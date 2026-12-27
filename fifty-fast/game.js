@@ -246,6 +246,15 @@ function shareText() {
   return lines.join('\n');
 }
 
+/* ---------- light and dark ---------- */
+// Follows the device until the player picks one.
+const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (document.documentElement.dataset.theme || (prefersDark.matches ? 'dark' : 'light')) === 'dark';
+const nameTheme = () => { $('theme').title = isDark() ? 'Switch to light mode' : 'Switch to dark mode'; $('theme').setAttribute('aria-label', $('theme').title); };
+$('theme').addEventListener('pointerdown', e => e.preventDefault());   // keeps the cursor in the answer box
+$('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; save('theme', t); nameTheme(); });
+prefersDark.addEventListener('change', nameTheme); nameTheme();
+
 /* ---------- controls ---------- */
 $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button id="mode-${k}">${m[0]}<small>${m[1]}</small></button>`).join('');
 for (const k in MODES) $('mode-' + k).addEventListener('click', () => start(k));
