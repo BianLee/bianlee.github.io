@@ -66,8 +66,8 @@ function quickSet() {
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
-  schools: ['College mascots', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
-  colleges: ['College mascots, hard mode', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
+  schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
+  colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
   teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
   list: ['List round', '45 seconds to name them', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]]
@@ -277,8 +277,15 @@ $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dar
 prefersDark.addEventListener('change', nameTheme); nameTheme();
 
 /* ---------- controls ---------- */
-$('practice').innerHTML = Object.entries(MODES).map(([k, m]) => `<button id="mode-${k}">${m[0]}<small>${m[1]}</small></button>`).join('');
-for (const k in MODES) $('mode-' + k).addEventListener('click', () => start(k));
+const button = (id, title, note) => `<button id="${id}">${title}<small>${note}</small></button>`;
+// The two college rounds share one button, which asks for easy or hard.
+$('practice').innerHTML = Object.entries(MODES).filter(([k]) => k !== 'colleges').map(([k, m]) => k === 'schools' ? button('mode-schools', 'College mascots', 'Easy or hard') : button('mode-' + k, m[0], m[1])).join('');
+for (const k in MODES) if (k !== 'schools' && k !== 'colleges') $('mode-' + k).addEventListener('click', () => start(k));
+$('levels').innerHTML = button('level-schools', 'Easy', MODES.schools[1]) + button('level-colleges', 'Hard', MODES.colleges[1]);
+$('mode-schools').addEventListener('click', () => $('level').showModal());
+for (const k of ['schools', 'colleges']) $('level-' + k).addEventListener('click', () => { $('level').close(); start(k); });
+$('level-close').addEventListener('click', () => $('level').close());
+$('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', leave); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' ? 'quick' : G.mode));
