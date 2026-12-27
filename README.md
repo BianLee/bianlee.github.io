@@ -5,6 +5,7 @@ The site at https://bianlee.github.io/
 - `index.html` is the homepage, which links to the games.
 - `fifty-fast/` is a US geography and sports speed game: https://bianlee.github.io/fifty-fast/
   - `data.js` holds the questions, lists, schools and teams.
+  - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/

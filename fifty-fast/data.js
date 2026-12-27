@@ -115,7 +115,7 @@ const LISTS = [
   ['states that end with the letter A','AL AK AZ CA FL GA IN IA LA MN MT NE NV NC ND OK PA SC SD VA WV']
 ];
 
-// College teams: state, school, team name, other accepted answers (short forms and costumed mascots).
+// Well-known college teams: state, school, team name, other accepted answers (short forms and costumed mascots).
 // Team names checked in December 2026 against Wikipedia's lists of NCAA Division I schools and FBS football programs.
 const SCHOOLS = `
 AL|the University of Alabama|Crimson Tide|Tide,Big Al,Elephant
@@ -227,7 +227,7 @@ NH|the University of New Hampshire|Wildcats
 RI|the University of Rhode Island|Rams`.trim().split('\n').map(r => r.split('|'));
 
 // Pro teams based in the US, by league: state, place, team, other accepted answers. Checked against Wikipedia in December 2026.
-// Places with two teams in a league list both, and either one counts. The Athletics are left out while they have no city name.
+// Places with two teams in a league list both, and either one counts. MLS clubs named only for their city, such as Nashville SC, are left out.
 const TEAMS = {
   NFL: `
 NY|Buffalo|Bills
@@ -314,7 +314,8 @@ MO|St. Louis|Cardinals|Cards
 AZ|Arizona|Diamondbacks|Dbacks,D-backs
 CO|Colorado|Rockies
 CA|San Diego|Padres
-CA|San Francisco|Giants`,
+CA|San Francisco|Giants
+CA|former Oakland|Athletics`,
   NHL: `
 NC|Carolina|Hurricanes|Canes
 OH|Columbus|Blue Jackets
@@ -339,6 +340,65 @@ CA|Anaheim|Ducks
 CA|Los Angeles|Kings
 CA|San Jose|Sharks
 WA|Seattle|Kraken
-NV|Las Vegas|Golden Knights|Knights`
+NV|Las Vegas|Golden Knights|Knights`,
+  WNBA: `
+GA|Atlanta|Dream
+IL|Chicago|Sky
+IN|Indiana|Fever
+NY|New York|Liberty
+DC|Washington|Mystics
+TX|Dallas|Wings
+CA|San Francisco|Valkyries|Golden State Valkyries,Valks
+TX|Houston|Comets
+NV|Las Vegas|Aces
+CA|Los Angeles|Sparks
+MN|Minnesota|Lynx
+AZ|Phoenix|Mercury
+OR|Portland|Fire
+WA|Seattle|Storm`,
+  MLS: `
+MA|New England|Revolution|Revs
+IL|Chicago|Fire
+CA|San Jose|Earthquakes|Quakes
+TX|Houston|Dynamo
+PA|Philadelphia|Union
+OH|Columbus|Crew
+CA|Los Angeles|Galaxy/LAFC|LA Galaxy,Los Angeles FC
+OR|Portland|Timbers
+WA|Seattle|Sounders
+UT|Utah|Real Salt Lake|RSL
+MN|Minnesota|Minnesota United|United,Loons
+CO|Colorado|Rapids
+NY|New York|Red Bulls/New York City FC|NYCFC,New York City
+FL|Miami|Inter Miami|Inter
+GA|Atlanta|Atlanta United|United
+DC|Washington|D.C. United|United
+MO|Kansas City|Sporting Kansas City|Sporting,Sporting KC`,
+  NWSL: `
+CA|Los Angeles|Angel City
+CA|San Jose|Bay FC|Bay
+MA|Boston|Legacy
+IL|Chicago|Stars
+CO|Denver|Summit
+NJ|New Jersey|Gotham FC|Gotham
+TX|Houston|Dash
+MO|Kansas City|Current
+NC|North Carolina|Courage
+FL|Orlando|Pride
+OR|Portland|Thorns
+KY|Louisville|Racing Louisville|Racing
+CA|San Diego|Wave
+WA|Seattle|Reign
+UT|Utah|Royals
+DC|Washington|Spirit`,
+  UFL: `
+CO|Colorado|Stampede
+OH|Columbus|Aviators
+TX|Dallas|Renegades
+DC|Washington|Defenders|DC Defenders
+KY|Louisville|Kings
+FL|Orlando|Storm
+RI|Rhode Island|Breakers
+MO|St. Louis|Battlehawks`
 };
 for (const k in TEAMS) TEAMS[k] = TEAMS[k].trim().split('\n').map(r => r.split('|'));
