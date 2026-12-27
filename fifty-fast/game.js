@@ -52,6 +52,7 @@ function quickSet() {
 }
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
+  caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   list: ['List round', 'Name them all in 45 seconds', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]]
 };
@@ -128,6 +129,7 @@ function start(mode) {
 }
 function run() {
   if (G.i >= G.set.length) return finish();
+  $('back').textContent = G.mode === 'caps' ? 'End round' : 'Leave game';
   show('ask'); $('guess').focus(); next();
 }
 function next() {
@@ -176,7 +178,7 @@ function settle(right) {
   }
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = fmt(total()); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
-  keep(); wait = setTimeout(next, c.list ? 3500 : right ? 1300 : 2400);
+  keep(); wait = setTimeout(next, c.list ? 3500 : !right ? 2400 : G.mode === 'caps' ? 700 : 1300);
 }
 function check(final) {
   if (!G || wait) return;
@@ -197,6 +199,12 @@ function check(final) {
 }
 function shake() { $('form').classList.remove('no'); void $('form').offsetWidth; $('form').classList.add('no'); }
 
+// Ending a capitals round early still shows the results so far.
+function leave() {
+  if (G?.mode !== 'caps' || !G.done.length) return home();
+  G.set.length = G.i = G.done.length; finish();
+}
+
 function finish() {
   stop(); show('end'); repaint(); $('guess').blur();
   const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.pts).length, quick = G.set.filter(c => !c.list).length;
@@ -208,11 +216,13 @@ function finish() {
   if (!daily && G.mode !== 'list' && total() > (top[G.mode] || 0)) { record = !!top[G.mode]; top[G.mode] = total(); save('best', top); }
   $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0];
-  $('total').textContent = fmt(total());
+  const caps = G.mode === 'caps';
+  $('total').textContent = caps ? `${right} of ${quick}` : fmt(total());
   const li = G.set.findIndex(c => c.list), parts = [];
   if (quick) parts.push(`${right} of ${quick} questions right`);
   if (li >= 0) parts.push(`${G.done[li].got.length} of ${G.set[li].st.length} on the list`);
-  $('sum').textContent = `Out of ${fmt(best())}. ${parts.join(', ')}.${record ? ' That is your best yet.' : ''}`;
+  const time = G.done.reduce((n, r) => n + r.t, 0);
+  $('sum').textContent = `${caps ? `${fmt(total())} points, ${(time / quick).toFixed(1)} seconds per capital on average.` : `Out of ${fmt(best())}. ${parts.join(', ')}.`}${record ? ' That is your best yet.' : ''}`;
   $('list').replaceChildren(...G.done.map((r, i) => {
     const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
     el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
@@ -227,8 +237,8 @@ function finish() {
 }
 function shareText() {
   const sq = {fast: '🟩', mid: '🟨', slow: '🟧', miss: '⬛'}, li = G.set.findIndex(c => c.list);
-  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${fmt(total())} of ${fmt(best())}`];
-  const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]).join(''); if (row) lines.push(row);
+  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${G.mode === 'caps' ? `${G.done.filter(r => r.pts).length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
+  const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
   lines.push(location.origin + location.pathname);
   return lines.join('\n');
@@ -238,7 +248,7 @@ function shareText() {
 $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button id="mode-${k}">${m[0]}<small>${m[1]}</small></button>`).join('');
 for (const k in MODES) $('mode-' + k).addEventListener('click', () => start(k));
 $('daily').addEventListener('click', () => start('daily'));
-$('back').addEventListener('click', home); $('menu').addEventListener('click', home);
+$('back').addEventListener('click', leave); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' ? 'quick' : G.mode));
 $('guess').addEventListener('input', () => check(false));
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
