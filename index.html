@@ -9,17 +9,17 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;display:flex;flex-direction:column;background:#fff;color:#0d2b45;font:500 18px/1.45 Overpass,"Segoe UI",sans-serif}
+body{margin:0;display:flex;flex-direction:column;background:#fff;color:#000;font:500 18px/1.45 Overpass,"Segoe UI",sans-serif}
 h1{font-weight:900;font-size:24px;line-height:1.1;margin:0;padding:20px max(20px,4vw) 16px}
 main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 main a{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:clamp(24px,4vw,56px) max(20px,4vw);color:inherit;text-decoration:none}
-main a:focus-visible{outline:4px solid #fff;outline-offset:-10px}
+main a:focus-visible{outline:4px solid currentColor;outline-offset:-10px}
 h2{font-size:clamp(40px,5vw,64px);line-height:1;margin:0 0 12px}
 p{margin:0;max-width:34ch}
 b{display:inline-block;margin-top:20px;padding:14px 22px 11px;border-radius:10px;font-weight:700}
-.geo{background:#86d3ea}.geo h2{font-weight:900;letter-spacing:-.03em}.geo b{background:#e23a2e;color:#fff}
+.geo{background:#fff;color:#000;border-top:2px solid #000}.geo h2{font-weight:900;letter-spacing:-.03em}.geo b{background:#000;color:#fff}
 .geo svg{display:block;width:100%;max-height:44vh}
-.geo path{stroke:#0d2b45;stroke-width:1.1;stroke-linejoin:round}
+.geo path{stroke:#000;stroke-width:1.3;stroke-linejoin:round}.geo .paper{fill:#fff}.geo .inked{fill:#000;stroke:none}
 .poker{background:#4a0a20;color:#fff1f3}.poker h2{font-family:Rokkitt,Rockwell,Georgia,serif;font-weight:800}.poker b{background:#35dcc4;color:#05302a}
 .cards{display:flex;justify-content:center;padding:24px 0}
 .cards span{width:clamp(76px,10vw,132px);aspect-ratio:5/7;margin-inline:-9px;padding:8px 10px;border-radius:12px;background:#fff;color:#20141a;font:800 clamp(34px,4.4vw,58px)/.95 Rokkitt,Rockwell,Georgia,serif;box-shadow:0 6px 16px #0006}
@@ -34,10 +34,10 @@ b{display:inline-block;margin-top:20px;padding:14px 22px 11px;border-radius:10px
 <a class="geo" href="fifty-fast/"><div><h2>Fifty Fast</h2><p>Type the answer before the clock runs out. A new US geography game every day.</p><b>Play Fifty Fast</b></div><svg id="map" viewBox="0 0 975 610" aria-hidden="true"></svg></a>
 <a class="poker" href="poker-trainer/"><div><h2>Poker trainer</h2><p>Learn Texas Hold'em with charts, quizzes and a practice table that has a coach.</p><b>Open the trainer</b></div><div class="cards" aria-hidden="true"><span>A<i>&#9829;&#xFE0E;</i></span><span>K<i>&#9824;&#xFE0E;</i></span><span>Q<i>&#9830;&#xFE0E;</i></span><span>J<i>&#9827;&#xFE0E;</i></span></div></a>
 </main>
-<script src="fifty-fast/map.js"></script>
+<script src="fifty-fast/map.js?v=3"></script>
 <script>
-const FILL = ['#f4a7bd', '#ffd24a', '#8ccf8a', '#ff9d5c', '#c3a5e8'];
-document.getElementById('map').innerHTML = STATES.map(s => `<path d="${s.d}" fill="${FILL[s.k]}"/>`).join('');
+const FILL = ['#fff', 'url(#p-stripe)', 'url(#p-dot)', '#000', 'url(#p-line)'];
+document.getElementById('map').innerHTML = PATTERNS + STATES.map(s => `<path d="${s.d}" fill="${FILL[s.k]}"/>`).join('');
 </script>
 </body>
 </html>

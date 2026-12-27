@@ -8,7 +8,7 @@ const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 /* ---------- questions ---------- */
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
 const BANK = {
-  map: FIFTY.map(s => ({q: 'Which state is lit up in red?', a: s.n, st: [s.id], lit: 1})),
+  map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
   nick: flat(NICKNAMES, x => `Which state is ${x}?`),
   cap: Object.entries(CAPITALS).flatMap(([id, c]) => {
     const back = {q: `${c} is the capital of which state?`, a: S[id].n, st: [id]};
@@ -81,6 +81,7 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
+$('map').insertAdjacentHTML('afterbegin', PATTERNS);
 for (const s of STATES) {
   const a = document.createElementNS(NS, 'path'); a.setAttribute('d', s.d); a.setAttribute('class', 'shade'); $('shade').append(a);
   const b = document.createElementNS(NS, 'path'); b.setAttribute('d', s.d); $('land').append(b); path[s.id] = b;
@@ -90,7 +91,7 @@ const wipe = () => { for (const s of STATES) paint(s.id, ''); $('fx').replaceChi
 const colourful = () => { for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
 const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', r); e.setAttribute('class', cls); $('fx').append(e); return e; };
 function burst(id) {
-  for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6, 'bit'), t = i * Math.PI / 4.5; e.style.fill = `var(--c${i % 5})`; e.style.setProperty('--x', Math.cos(t) * 75 + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 + 'px'); e.addEventListener('animationend', () => e.remove()); }
+  for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 + 'px'); e.addEventListener('animationend', () => e.remove()); }
 }
 function repaint() {   // everything answered so far
   wipe();
@@ -137,8 +138,9 @@ function next() {
   if (G.i >= G.set.length) return finish();
   const c = cur();
   repaint();
-  if (c.list) { wipe(); G.got.forEach(id => paint(id, 'k' + S[id].k)); }
+  if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
+  if (c.lit && !G.mode.startsWith('caps')) c.q = BANK.map[0].q;   // daily games saved before the restyle say red
   $('q').textContent = c.q; $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
   $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
@@ -165,7 +167,7 @@ function settle(right) {
   if (c.list) {
     const f = G.got.length / c.st.length;
     r = {pts: Math.round(3000 * f), t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
-    $('say').className = f === 1 ? 'ok' : ''; $('say').textContent = f === 1 ? `All ${c.st.length} in ${t.toFixed(1)} seconds` : `${count(c)}. The rest are in grey.`;
+    $('say').className = f === 1 ? 'ok' : ''; $('say').textContent = f === 1 ? `All ${c.st.length} in ${t.toFixed(1)} seconds` : `${count(c)}. The rest are crossed.`;
     c.st.forEach(id => { if (!G.got.includes(id)) paint(id, 'miss'); });
   } else {
     // Full points up to 1.5 seconds, then falling to 200 at the buzzer.
@@ -186,7 +188,7 @@ function check(final) {
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
     if (id && !G.got.includes(id)) {
-      G.got.push(id); $('guess').value = ''; paint(id, `k${S[id].k} pop`); burst(id);
+      G.got.push(id); $('guess').value = ''; paint(id, 'got pop'); burst(id);
       $('say').className = 'ok'; $('say').textContent = `${S[id].n}. ${count(c)}`;
       if (G.got.length === c.st.length) settle(true);
       return;
@@ -236,7 +238,7 @@ function finish() {
   $('again').textContent = daily ? 'Play a practice round' : 'Play again';
 }
 function shareText() {
-  const sq = {fast: '🟩', mid: '🟨', slow: '🟧', miss: '⬛'}, li = G.set.findIndex(c => c.list);
+  const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
   const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${G.mode === 'caps' ? `${G.done.filter(r => r.pts).length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
   const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);

@@ -1,3 +1,10 @@
+// Black and white fills. The page styles .paper and .inked.
+const PATTERNS = `<defs>
+  <pattern id="p-stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="paper" width="9" height="9"/><rect class="inked" width="4.5" height="9"/></pattern>
+  <pattern id="p-line" width="9" height="9" patternUnits="userSpaceOnUse"><rect class="paper" width="9" height="9"/><rect class="inked" width="9" height="2"/></pattern>
+  <pattern id="p-dot" width="9" height="9" patternUnits="userSpaceOnUse"><rect class="paper" width="9" height="9"/><circle class="inked" cx="4.5" cy="4.5" r="1.7"/></pattern>
+  <pattern id="p-cross" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="paper" width="14" height="14"/><path class="inked" d="M0 0H14V1.3H1.3V14H0Z"/></pattern>
+</defs>`;
 // State shapes (US Census Bureau via us-atlas), neighbours, label points and a map colour number
 const STATES = [
 {"id":"AL","n":"Alabama","c":[671.6,432.2],"a":5577,"nb":["FL","GA","MS","TN"],"d":"M641.6,384L641.5,383.7L655.9,382.6L666.5,381.9L689.2,379.7L689.9,382.4L693.3,394L702.5,427L702.9,428.1L703.9,428.9L704.5,431.8L705.3,433.1L706.7,434.3L707.1,435.9L707.8,436.5L707.3,438.8L709.6,439.9L708.9,441L707.5,442.1L706.7,443.2L707.1,446L706.9,447.7L705.9,450.1L706.6,453.3L708.1,454.9L708.6,457.1L708.1,460.8L708.3,462.3L707.9,462.8L708.3,464.8L709.9,466.4L710.8,468.8L693.6,470.8L681.5,472.1L669.5,473.1L660.7,474L661,474.7L660.3,477L662,478.7L662.5,479.6L665.1,480.9L665.4,481.9L664.6,484.7L666.3,486.4L665.2,487L664.9,488.5L663.7,490.1L661.1,491L657.6,491.8L655.2,492L655.6,491.2L656.5,491.6L658.9,490.9L659.1,490.2L657.2,488.4L655.9,487.8L655.2,486.1L655.7,484.9L655.4,483.1L654.8,482.2L653.4,481.7L652.4,482.7L652.6,483.4L651.9,485.8L652.1,488.9L651.6,490.2L650.5,490.4L650.5,489.6L649.1,489L647.7,489L646.5,489.5L645.1,478.3L642.2,455L642.5,443.9L643,413.2L643.7,386.2L642.6,385.6ZM648,492.4L651.8,491.5L652.9,491.8L649,492.6Z","k":0},
