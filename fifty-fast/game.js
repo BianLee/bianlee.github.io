@@ -53,7 +53,7 @@ function quickSet() {
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
-  list: ['List round', 'Name them all in 45 seconds', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
+  list: ['List round', '45 seconds to name them', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]]
 };
 
@@ -83,12 +83,11 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 const NS = 'http://www.w3.org/2000/svg', path = {};
 $('map').insertAdjacentHTML('afterbegin', PATTERNS);
 for (const s of STATES) {
-  const a = document.createElementNS(NS, 'path'); a.setAttribute('d', s.d); a.setAttribute('class', 'shade'); $('shade').append(a);
   const b = document.createElementNS(NS, 'path'); b.setAttribute('d', s.d); $('land').append(b); path[s.id] = b;
 }
 const paint = (id, cls) => { path[id].setAttribute('class', cls); if (/pop/.test(cls)) $('land').append(path[id]); };
 const wipe = () => { for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
-const colourful = () => { for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
+const fill = () => { for (const s of STATES) paint(s.id, 'full'); $('fx').replaceChildren(); };
 const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', r); e.setAttribute('class', cls); $('fx').append(e); return e; };
 function burst(id) {
   for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 + 'px'); e.addEventListener('animationend', () => e.remove()); }
@@ -109,14 +108,14 @@ const elapsed = () => (performance.now() - t0) / 1000;
 const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 
 function show(view) {
-  document.body.className = view === 'ask' ? 'play' : '';
+  document.body.className = view === 'ask' ? 'play' : view;
   $('home').hidden = $('modes').hidden = view !== 'home';
   $('ask').hidden = $('back').hidden = view !== 'ask';
   $('top').hidden = $('end').hidden = view !== 'end';
   if (view !== 'ask') scrollTo(0, 0);
 }
 function home() {
-  stop(); G = null; show('home'); colourful();
+  stop(); G = null; show('home'); fill();
   const d = load('daily', null), mine = d?.day === today();
   $('daily').textContent = !mine ? 'Play today’s game' : d.i >= d.set.length ? 'See today’s result' : 'Finish today’s game';
   const s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
@@ -235,7 +234,7 @@ function finish() {
     return el;
   }));
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Copy result';
-  $('again').textContent = daily ? 'Play a practice round' : 'Play again';
+  $('again').textContent = daily ? 'Practice round' : 'Play again';
 }
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
@@ -256,7 +255,7 @@ $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dar
 prefersDark.addEventListener('change', nameTheme); nameTheme();
 
 /* ---------- controls ---------- */
-$('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button id="mode-${k}">${m[0]}<small>${m[1]}</small></button>`).join('');
+$('practice').innerHTML = Object.entries(MODES).map(([k, m]) => `<button id="mode-${k}">${m[0]}<small>${m[1]}</small></button>`).join('');
 for (const k in MODES) $('mode-' + k).addEventListener('click', () => start(k));
 $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', leave); $('menu').addEventListener('click', home);
