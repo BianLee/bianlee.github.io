@@ -76,6 +76,16 @@ const MODES = {
 // Rounds that run straight through and count how many you got.
 const RUNS = {caps: 'capital', schools: 'school', colleges: 'school', teams: 'team'};
 
+// A test for each Learn topic, started from the end of its cards. These have no button under Practice.
+const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
+const idOf = name => STATES.find(s => s.n === name)?.id;
+for (const [k, d] of Object.entries(DECKS)) {
+  if (k !== 'routes') RUNS['test-' + k] = 'question';
+  MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...shuffle(BANK.nick, Math.random).slice(0, 5), ...shuffle(BANK.cap, Math.random).slice(0, 5)], Math.random)
+    : k === 'routes' ? [listQ(LISTS.find(l => l[0] === shuffle(d.cards, Math.random)[0].list))]
+    : shuffle(d.cards, Math.random).map(({ask: [q, a, st, also]}) => ({q, a, st: (st || idOf(a)).split(' '), also: also?.split(',')}))];
+}
+
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
   .replace(/^the /, '').replace(/^(lake|mount|mt) /, '').replace(/ (river|lake)$/, '').replace(/^st /, 'saint ');
@@ -104,13 +114,29 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
 $('map').insertAdjacentHTML('afterbegin', PATTERNS);
+$('map').insertAdjacentHTML('afterbegin', '<pattern id="p-soft" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" class="paper"/><rect width="1.4" height="7" class="inked"/></pattern>');
 for (const s of STATES) {
   const b = document.createElementNS(NS, 'path'); b.setAttribute('d', s.d); $('land').append(b); path[s.id] = b;
 }
 const paint = (id, cls) => { path[id].setAttribute('class', cls); if (/pop/.test(cls)) $('land').append(path[id]); };
-const wipe = () => { for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
-const fill = () => { for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
+const wipe = () => { look(); for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
+const fill = () => { look(); for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
 const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', r); e.setAttribute('class', cls); $('fx').append(e); return e; };
+// look() shows the whole country; look(box) glides to part of it, then calls done.
+const WHOLE = [-61, 11, 1021, 598];
+let box = WHOLE, glide = 0;
+const frame = b => { box = b; $('map').setAttribute('viewBox', b.join(' ')); const u = b[2] / ($('map').clientWidth || 1); $('map').style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`); };
+function look(to = WHOLE, done) {
+  cancelAnimationFrame(glide);
+  if (!done) return frame(to);
+  const from = box, began = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches || from.every((v, i) => Math.abs(v - to[i]) < 1) ? 0 : 450;
+  const step = now => {
+    const t = ms ? Math.min(1, Math.max(0, now - began) / ms) : 1, e = t * t * (3 - 2 * t);
+    frame(from.map((v, i) => v + (to[i] - v) * e));
+    if (t < 1) glide = requestAnimationFrame(step); else done();
+  };
+  step(began);
+}
 function burst(id) {
   for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 + 'px'); e.addEventListener('animationend', () => e.remove()); }
 }
@@ -132,8 +158,9 @@ const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 function show(view) {
   document.body.className = view === 'ask' ? 'play' : view;
   $('home').hidden = $('modes').hidden = view !== 'home';
-  $('ask').hidden = $('back').hidden = view !== 'ask';
+  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && view !== 'learn';
   $('top').hidden = $('end').hidden = view !== 'end';
+  $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
   if (view !== 'ask') scrollTo(0, 0);
 }
 function home() {
@@ -267,6 +294,127 @@ function shareText() {
   return lines.join('\n');
 }
 
+/* ---------- learn ---------- */
+let L = null;   // {k: topic, i: card} while a card is open
+const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const upper = s => s[0].toUpperCase() + s.slice(1);
+const ids = s => s ? s.split(' ') : [];
+
+function stateCard([id, date], i) {
+  const schools = [...SCHOOLS, ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
+  const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => `${r[1]} ${n}`)), more = teams.length - 4;
+  return {h: S[id].n, state: id, on: id, see: id, rows: [
+    ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],
+    ['Highest point', HIGHEST[id]], ['College teams', schools.join(', ')], ['Pro teams', teams.slice(0, 4).join(', ') + (more > 0 ? ` and ${more} more` : '')]
+  ].filter(r => r[1])};
+}
+DECKS.states.cards = JOINED.map(stateCard);
+
+function topics() {
+  show('learn'); document.body.classList.add('topics'); L = null; fill();
+  $('topics').hidden = false; $('card').hidden = true; $('back').textContent = 'Home'; $('step').textContent = $('score').textContent = '';
+  const at = load('learn', {});
+  for (const [k, d] of Object.entries(DECKS)) $('deck-' + k).lastChild.textContent = !at[k] ? `${d.about}. ${d.cards.length} cards` : at[k] >= d.cards.length ? `Finished. ${d.cards.length} cards` : `On card ${at[k] + 1} of ${d.cards.length}`;
+}
+function learn(k, i = load('learn', {})[k] || 0) {
+  const d = DECKS[k], n = d.cards.length;
+  if (i > n) i = 0;
+  const fresh = !L; show('learn'); L = {k, i: Math.max(0, i)}; save('learn', {...load('learn', {}), [k]: L.i});
+  document.body.classList.toggle('states', k === 'states');
+  $('topics').hidden = true; $('card').hidden = false; $('back').textContent = 'All topics';
+  $('step').textContent = ''; $('score').textContent = L.i < n ? `${L.i + 1} of ${n}` : '';
+  const c = d.cards[L.i], done = !c;
+  $('fact').textContent = done ? `That’s all ${n} cards` : c.h;
+  $('why').textContent = done ? `Next, see how much of it stuck. ${d.test ? d.test + ',' : 'One question per card,'} against the clock.` : c.t || '';
+  $('why').hidden = !$('why').textContent;
+  $('rows').replaceChildren(...(c?.rows || []).flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; return e; })));
+  const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
+  $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
+  $('tap').hidden = k !== 'states' || done;
+  $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
+  if (done) return fill();
+  drawCard(c, fresh);
+}
+// The part of the map to show: the states asked for, with room around them, in the map's own shape.
+function around(list) {
+  if (!list.length) return WHOLE;
+  const b = list.map(id => path[id].getBBox()), x0 = Math.min(...b.map(b => b.x)), y0 = Math.min(...b.map(b => b.y)), x1 = Math.max(...b.map(b => b.x + b.width)), y1 = Math.max(...b.map(b => b.y + b.height));
+  const w = Math.max((x1 - x0) * 1.5, (y1 - y0) * 1.5 * WHOLE[2] / WHOLE[3], 150);
+  if (w >= WHOLE[2]) return WHOLE;
+  const hgt = w * WHOLE[3] / WHOLE[2];
+  return [(x0 + x1 - w) / 2, (y0 + y1 - hgt) / 2, w, hgt];
+}
+function drawCard(c, still) {
+  for (const s of STATES) paint(s.id, '');
+  $('fx').replaceChildren(); ids(c.part).forEach(id => paint(id, 'part')); ids(c.on).forEach(id => paint(id, 'got'));
+  // Solid states go last so their outlines stay whole.
+  ids(c.on).forEach(id => $('land').append(path[id]));
+  const to = around(ids(c.see));
+  if (still) look(to);
+  look(to, () => annotate(c, to));
+}
+const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; $('fx').append(e); return e; };
+function annotate(c, view) {
+  const u = view[2] / ($('map').clientWidth || 1), [vx, vy, vw, vh] = view, taken = [];
+  const free = b => b.x > vx + 4 * u && b.y > vy + 4 * u && b.x + b.width < vx + vw - 4 * u && b.y + b.height < vy + vh - 4 * u && !taken.some(t => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height);
+  const label = (text, spots, cls) => {
+    const e = add('text', {class: cls, 'font-size': (cls === 'pin' ? 15 : 13) * u}, text);
+    for (const [x, y, anchor] of spots) { e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', anchor); const b = e.getBBox(); if (free(b)) { taken.push(b); return true; } }
+    e.remove(); return false;
+  };
+  if (c.overlay) {   // the usual inset is drawn at 35% of the scale of the lower 48
+    const b = path.AK.getBBox();
+    for (const cls of ['real case', 'real']) add('path', {d: S.AK.d, class: cls, transform: `translate(440 300) scale(${1 / .35}) translate(${-b.x - b.width / 2} ${-b.y - b.height / 2})`});
+    label('Alaska at its true size', [[480, 230, 'middle']], 'pin');
+  }
+  if (c.line) { add('path', {d: LINES[c.line], class: 'case'}); add('path', {d: LINES[c.line], class: 'river'}); }
+  if (vw < WHOLE[2] * .8) {   // a small map of the whole country shows where this is
+    const w = vw * .24, h = w * WHOLE[3] / WHOLE[2], lit = [...ids(c.on), ...ids(c.part)], m = 8 * u;
+    // In the corner that covers the least of what the card is about.
+    const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).filter(([k]) => SPOTS[k][0] > x - m && SPOTS[k][0] < x + w + m && SPOTS[k][1] > y - m && SPOTS[k][1] < y + h + m).length; };
+    const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [[R, B], [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
+    add('rect', {x: x - 5 * u, y: y - 5 * u, width: w + 10 * u, height: h + 10 * u, class: 'frame'});
+    const s = add('svg', {x, y, width: w, height: h, viewBox: WHOLE.join(' '), style: `--part:var(--ink);--line:${WHOLE[2] * u / w * .5}px`}), use = document.createElementNS(NS, 'use'); use.setAttribute('href', '#land'); s.append(use);
+    if (c.state && S[c.state].a < 1500) { const o = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({cx: S[c.state].c[0], cy: S[c.state].c[1], r: 42, class: 'here'})) o.setAttribute(k, v); s.append(o); }
+    taken.push({x: x - 9 * u, y: y - 9 * u, width: w + 18 * u, height: h + 18 * u});
+  }
+  const pins = [...(c.pins || []).map(([k, t]) => [SPOTS[k], t]), ...(c.state ? [[CAPITAL_AT[c.state], CAPITALS[c.state]]] : [])];
+  for (const [[x, y]] of pins) taken.push({x: x - 7 * u, y: y - 7 * u, width: 14 * u, height: 14 * u});
+  for (const [[x, y], t] of pins) {
+    add('circle', {cx: x, cy: y, r: 6 * u, class: 'spot'});
+    label(t, [[x + 11 * u, y + 5 * u, 'start'], [x - 11 * u, y + 5 * u, 'end'], [x, y - 13 * u, 'middle'], [x, y + 23 * u, 'middle'], [x + 9 * u, y - 11 * u, 'start'], [x - 9 * u, y - 11 * u, 'end'], [x + 9 * u, y + 21 * u, 'start'], [x - 9 * u, y + 21 * u, 'end']], 'pin');
+  }
+  const names = c.state ? S[c.state].nb.filter(id => id !== 'DC') : [...new Set([...ids(c.on), ...ids(c.part)])];
+  for (const id of names.sort((a, b) => S[b].a - S[a].a)) {
+    const spots = middle(id, view, u).map(([x, y]) => [x, y + 5 * u, 'middle']);
+    label(S[id].n, spots, 'name') || label(id, spots, 'name');
+  }
+}
+// Places inside the visible part of a state for its name, roomiest first.
+function middle(id, [x, y, w, h], u) {
+  const pts = [], out = [];
+  for (let i = 1; i < 28; i++) for (let j = 1; j < 17; j++) {
+    const p = new DOMPoint(x + w * i / 28, y + h * j / 17);
+    (path[id].isPointInFill(p) ? pts : out).push([p.x, p.y]);
+  }
+  const room = p => Math.min(...out.map(o => Math.hypot(p[0] - o[0], (p[1] - o[1]) * 1.6)), (p[0] - x) * .7, (x + w - p[0]) * .7, p[1] - y, y + h - p[1]);
+  const c = S[id].c, near = c[0] > x + 40 * u && c[0] < x + w - 40 * u && c[1] > y + 12 * u && c[1] < y + h - 12 * u;
+  return [...(near ? [c] : []), ...pts.map(p => [p, room(p)]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(p => p[0])];
+}
+$('decks').innerHTML = Object.entries(DECKS).map(([k, d]) => `<button id="deck-${k}">${d.name}<small></small></button>`).join('');
+for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
+$('learn').addEventListener('click', topics);
+$('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));
+$('prev').addEventListener('click', () => learn(L.k, L.i - 1));
+$('restart').addEventListener('click', () => learn(L.k, 0));
+$('land').addEventListener('click', e => { const s = L?.k === 'states' && STATES.find(s => path[s.id] === e.target), i = s ? JOINED.findIndex(j => j[0] === s.id) : -1; if (i >= 0) learn('states', i); });
+addEventListener('keydown', e => {
+  if (!L || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' && L.i < DECKS[L.k].cards.length) learn(L.k, L.i + 1);
+  if (e.key === 'ArrowLeft' && L.i) learn(L.k, L.i - 1);
+});
+addEventListener('resize', () => { const c = L && DECKS[L.k].cards[L.i]; if (c) drawCard(c, true); });
+
 /* ---------- light and dark ---------- */
 // Follows the device until the player picks one.
 const prefersDark = matchMedia('(prefers-color-scheme: dark)');
@@ -279,15 +427,15 @@ prefersDark.addEventListener('change', nameTheme); nameTheme();
 /* ---------- controls ---------- */
 const button = (id, title, note) => `<button id="${id}">${title}<small>${note}</small></button>`;
 // The two college rounds share one button, which asks for easy or hard.
-$('practice').innerHTML = Object.entries(MODES).filter(([k]) => k !== 'colleges').map(([k, m]) => k === 'schools' ? button('mode-schools', 'College mascots', 'Easy or hard') : button('mode-' + k, m[0], m[1])).join('');
-for (const k in MODES) if (k !== 'schools' && k !== 'colleges') $('mode-' + k).addEventListener('click', () => start(k));
+$('practice').innerHTML = PRACTICE.map(k => k === 'schools' ? button('mode-schools', 'College mascots', 'Easy or hard') : button('mode-' + k, ...MODES[k])).join('');
+for (const k of PRACTICE) if (k !== 'schools') $('mode-' + k).addEventListener('click', () => start(k));
 $('levels').innerHTML = button('level-schools', 'Easy', MODES.schools[1]) + button('level-colleges', 'Hard', MODES.colleges[1]);
 $('mode-schools').addEventListener('click', () => $('level').showModal());
 for (const k of ['schools', 'colleges']) $('level-' + k).addEventListener('click', () => { $('level').close(); start(k); });
 $('level-close').addEventListener('click', () => $('level').close());
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
-$('back').addEventListener('click', leave); $('menu').addEventListener('click', home);
+$('back').addEventListener('click', () => $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' ? 'quick' : G.mode));
 $('guess').addEventListener('input', () => check(false));
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });

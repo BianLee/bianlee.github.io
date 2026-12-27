@@ -43,11 +43,11 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #map{display:block;width:100%;margin-block:28px;overflow:visible}
 .play #map{flex:1 1 0;min-height:120px;margin-block:12px 0}
 .home #map{max-height:max(230px,calc(100vh - 560px))}
-#map path{fill:var(--sea);stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+#land path,#fx path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line,1.3px);stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
 #map .paper{fill:var(--sea)}#map .inked{fill:var(--ink);stroke:none}
-#map path.fast,#map path.k1{fill:url(#p-stripe)}#map path.slow,#map path.k2{fill:url(#p-dot)}#map path.mid,#map path.k4{fill:url(#p-line)}#map path.miss{fill:url(#p-cross)}
-#map path.ask,#map path.got,#map path.k3{fill:var(--ink)}#map path.got{stroke:var(--sea)}
-#map path.pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+#land path.fast,#land path.k1{fill:url(#p-stripe)}#land path.slow,#land path.k2{fill:url(#p-dot)}#land path.mid,#land path.k4{fill:url(#p-line)}#land path.miss{fill:url(#p-cross)}
+#land path.ask,#land path.got,#land path.k3{fill:var(--ink)}#land path.got{stroke:var(--sea)}#land path.part{fill:var(--part,url(#p-soft))}
+#land path.pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
 #map circle.ring{fill:none;stroke:var(--ink);stroke-width:4}
 #map circle.bit{fill:var(--ink);stroke:var(--sea);animation:fly .6s ease-out forwards}
 @keyframes pop{from{transform:scale(.6)}50%{transform:scale(1.14)}}
@@ -75,13 +75,31 @@ i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,trans
 li span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 #key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;margin-top:14px}#key span{display:flex;align-items:center;gap:8px}
 #share{width:100%;font:500 16px/1.4 Overpass,sans-serif;background:var(--sea);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:12px;margin-top:16px}
-@media(max-width:600px){#modes button{padding:11px 14px 9px}#home .go{width:100%}#home p{font-size:17px;margin:12px 0 18px}header{min-height:52px}#clock{margin:0 0 10px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:10px}.home #map{margin-block:22px}}
+#home .row{margin:0}#home .row button{font-size:21px;padding:17px 24px 14px}
+#topics p,#why{margin:14px 0 24px;font-size:19px;max-width:46ch;text-wrap:pretty}
+#decks{display:grid;gap:10px}#decks button{text-align:left;padding:13px 16px 11px;font-size:19px}#decks small{display:block;font-weight:500;font-size:15px;margin-top:3px}
+#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;margin:18px 0 20px}#rows:empty,#fills:empty{display:none}dt{font-weight:500}dd{margin:0;font-weight:700}
+#fills{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:20px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:5px;background:var(--ink)}
+#tap{font-size:15px;margin-bottom:20px}
+#turn{display:flex;gap:10px}#turn button.go{flex:1;max-width:220px;font-size:19px;padding:13px 20px 11px}button:disabled{opacity:.35;pointer-events:none}
+.learn #map{border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-block:4px 18px}.topics #map{border:0;overflow:visible}
+.learn #map{--line:calc(var(--u)*1.2px)}.states #land path{cursor:pointer}
+#fx path.case,#fx path.river,#fx path.real{fill:none;stroke-linecap:round}
+.learn #fx path.case{stroke:var(--sea);stroke-width:calc(var(--u)*9px)}.learn #fx path.river{stroke-width:calc(var(--u)*4px)}
+.learn #fx path.real{transform-box:view-box;transform-origin:0 0;stroke-width:calc(var(--u)*.9px)}.learn #fx path.real.case{stroke-width:calc(var(--u)*2.3px)}
+#map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
+#map text{font-family:Overpass,sans-serif;font-weight:700;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:900}
+#fx{pointer-events:none}.learn #fx{animation:in .25s}@keyframes in{from{opacity:0}}
+@media(max-width:899px){.learn:not(.topics) #app{min-height:100dvh}.learn:not(.topics) #map{order:1}.learn:not(.topics) #lesson{order:2;flex:1;display:flex}.learn #card{display:flex;flex-direction:column;flex:1}#card>div:first-child{flex:1}
+#turn{position:sticky;bottom:0;background:var(--sea);padding:10px 0 12px;margin-bottom:-24px}#turn button.go{max-width:none}}
+@media(max-width:600px){#modes button{padding:11px 14px 9px}#home .row button{width:100%}#why,#topics p{font-size:17px;margin:10px 0 16px}#rows{margin:12px 0 14px;gap:6px 14px;font-size:16px}#home .row button:not(.go){font-size:17px;padding:13px 18px 11px}#home p{font-size:17px;margin:12px 0 18px}header{min-height:52px}#clock{margin:0 0 10px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:10px}.home #map{margin-block:22px}}
 @media(min-width:900px){
-.home #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
+.home #app,.end #app,.learn #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
 header{grid-column:1/-1}
 .home #app{grid-template-rows:auto 1fr auto auto 1fr}
 #home{grid-row:3}#modes{grid-row:4;margin-top:32px}
 .home #map{grid-area:2/2/6/3;align-self:center;max-height:none;margin:0}
+.learn #app{grid-template-rows:auto 1fr;min-height:0}#lesson{grid-area:2/1}.learn #map{grid-area:2/2;align-self:start;margin:4px 0 0}.learn:not(.topics) #app{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .end #app{grid-template-rows:auto auto 1fr}
 .end #map{grid-area:3/1;align-self:start;position:sticky;top:24px}
 #end{grid-area:2/2/4/3}
@@ -91,15 +109,17 @@ header{grid-column:1/-1}
 </style></head><body>
 <div id="app">
 <header><button id="back" class="bare" hidden>Leave game</button><span id="step"></span><span id="score"></span><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
-<section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places and teams, then one <span>45-second list</span>.</p></div><button id="daily" class="go">Play today’s game</button></section>
+<section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button></div></section>
 <section id="ask" hidden><div id="clock"><i></i></div><h2 id="q"></h2>
 <form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
 <p id="say" role="status"></p></section>
 <section id="top" hidden><h3 id="which"></h3><div id="total"></div><p id="sum"></p><div class="row"><button id="copy" class="go">Copy result</button><button id="again">Practice round</button><button id="menu" class="bare">All modes</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
+<section id="lesson" hidden><div id="topics"><h2>Learn the facts</h2><p>One fact at a time, each shown on the map. No clock and no score.</p><div id="decks"></div></div>
+<div id="card" hidden><div aria-live="polite"><h2 id="fact"></h2><p id="why"></p><dl id="rows"></dl><p id="fills"></p><p id="tap">Tap another state on the map to jump to it.</p></div><div id="turn"><button id="prev">Back</button><button id="more" class="go">Next</button><button id="restart" class="bare">Start over</button></div></div></section>
 <svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><g id="land"></g><g id="fx"></g></svg>
 <section id="end" hidden><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
 <nav id="modes" aria-label="Practice"><h3>Practice</h3><div id="practice"></div></nav>
 </div>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
-<script src="map.js?v=10"></script><script src="data.js?v=10"></script><script src="colleges.js?v=10"></script><script src="game.js?v=10"></script>
+<script src="map.js?v=11"></script><script src="data.js?v=11"></script><script src="colleges.js?v=11"></script><script src="learn-map.js?v=11"></script><script src="learn.js?v=11"></script><script src="game.js?v=11"></script>
 </body></html>
