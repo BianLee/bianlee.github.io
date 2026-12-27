@@ -35,7 +35,7 @@ const BANK = {
       a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
   }))
 };
-// Every college. Quick questions, the daily game and the College mascots round stick to the well-known ones in BANK.school.
+// Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
 const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k));
 
@@ -66,8 +66,8 @@ function quickSet() {
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
-  schools: ['College mascots', '25 well-known schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
-  colleges: ['Every college', `25 from all ${COLLEGES.length.toLocaleString('en-US')}`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
+  schools: ['College mascots', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
+  colleges: ['College mascots, hard mode', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
   teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
   list: ['List round', '45 seconds to name them', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]]

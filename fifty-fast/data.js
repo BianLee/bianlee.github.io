@@ -115,7 +115,7 @@ const LISTS = [
   ['states that end with the letter A','AL AK AZ CA FL GA IN IA LA MN MT NE NV NC ND OK PA SC SD VA WV']
 ];
 
-// Well-known college teams: state, school, team name, other accepted answers (short forms and costumed mascots).
+// Major college teams, the only ones asked outside hard mode: state, school, team name, other accepted answers (short forms and costumed mascots).
 // Team names checked in December 2026 against Wikipedia's lists of NCAA Division I schools and FBS football programs.
 const SCHOOLS = `
 AL|the University of Alabama|Crimson Tide|Tide,Big Al,Elephant
@@ -189,42 +189,16 @@ OR|Oregon State University|Beavers|Benny Beaver
 WA|Washington State University|Cougars|Cougs
 IN|the University of Notre Dame|Fighting Irish|Irish,Leprechaun
 CT|the University of Connecticut|Huskies
-IN|Butler University|Bulldogs
 DC|Georgetown University|Hoyas|Bulldogs,Jack the Bulldog
 PA|Villanova University|Wildcats
-WI|Marquette University|Golden Eagles|Eagles
-NE|Creighton University|Bluejays|Blue Jays
-NY|St. John's University|Red Storm
-OH|Xavier University|Musketeers
-RI|Providence College|Friars
 WA|Gonzaga University|Bulldogs|Zags,Spike
 ID|Boise State University|Broncos
-CA|San Diego State University|Aztecs
-TN|the University of Memphis|Tigers
-LA|Tulane University|Green Wave
 MA|Harvard University|Crimson
 CT|Yale University|Bulldogs|Handsome Dan
 NJ|Princeton University|Tigers
-NY|Cornell University|Big Red
-NH|Dartmouth College|Big Green
-PA|the University of Pennsylvania|Quakers
 NY|the US Military Academy (Army)|Black Knights|Knights
 MD|the US Naval Academy|Midshipmen|Mids,Goat,Bill the Goat
-CO|the US Air Force Academy|Falcons
-NC|Appalachian State University|Mountaineers
-HI|the University of Hawaii|Rainbow Warriors|Warriors
-DE|the University of Delaware|Fightin' Blue Hens|Blue Hens,Fighting Blue Hens
-MT|the University of Montana|Grizzlies|Griz
-ND|North Dakota State University|Bison
-SD|South Dakota State University|Jackrabbits|Jacks
-WY|the University of Wyoming|Cowboys
-NV|UNLV|Rebels|Runnin Rebels
-NV|the University of Nevada, Reno|Wolf Pack|Wolfpack
-NM|the University of New Mexico|Lobos
-ME|the University of Maine|Black Bears|Bears
-VT|the University of Vermont|Catamounts
-NH|the University of New Hampshire|Wildcats
-RI|the University of Rhode Island|Rams`.trim().split('\n').map(r => r.split('|'));
+NV|UNLV|Rebels|Runnin Rebels`.trim().split('\n').map(r => r.split('|'));
 
 // Pro teams based in the US, by league: state, place, team, other accepted answers. Checked against Wikipedia in December 2026.
 // Places with two teams in a league list both, and either one counts. MLS clubs named only for their city, such as Nashville SC, are left out.

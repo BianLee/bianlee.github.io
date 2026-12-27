@@ -1,7 +1,34 @@
-// The rest of the NCAA: state, school, team name, other accepted answers. The best-known schools are in data.js.
+// The rest of the NCAA: state, school, team name, other accepted answers. Only hard mode asks these. The major schools are in data.js.
 // A slash separates the names of men's and women's teams. Either one counts.
 // Team names taken in December 2026 from Wikipedia's lists of NCAA Division I, II and III institutions.
 const MORE_SCHOOLS = [
+  // Division I, better known
+  `IN|Butler University|Bulldogs
+NE|Creighton University|Bluejays|Blue Jays
+WI|Marquette University|Golden Eagles|Eagles
+NY|St. John's University|Red Storm
+OH|Xavier University|Musketeers
+RI|Providence College|Friars
+CA|San Diego State University|Aztecs
+TN|the University of Memphis|Tigers
+LA|Tulane University|Green Wave
+NY|Cornell University|Big Red
+NH|Dartmouth College|Big Green
+PA|the University of Pennsylvania|Quakers
+CO|the US Air Force Academy|Falcons
+NC|Appalachian State University|Mountaineers
+HI|the University of Hawaii|Rainbow Warriors|Warriors
+DE|the University of Delaware|Fightin' Blue Hens|Blue Hens,Fighting Blue Hens
+MT|the University of Montana|Grizzlies|Griz
+ND|North Dakota State University|Bison
+SD|South Dakota State University|Jackrabbits|Jacks
+WY|the University of Wyoming|Cowboys
+NV|the University of Nevada, Reno|Wolf Pack|Wolfpack
+NM|the University of New Mexico|Lobos
+ME|the University of Maine|Black Bears|Bears
+VT|the University of Vermont|Catamounts
+NH|the University of New Hampshire|Wildcats
+RI|the University of Rhode Island|Rams`,
   // Division I
   `AL|Alabama A&M University|Bulldogs
 AL|Alabama State University|Hornets
