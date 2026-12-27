@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bian Lee's games</title>
-<meta name="description" content="Two browser games by Bian Lee: a US geography speed game and a Texas Hold'em trainer.">
+<meta name="description" content="Two browser games by Bian Lee: a US geography and sports speed game and a Texas Hold'em trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Rokkitt:wght@800&display=swap">
 <style>
@@ -31,10 +31,10 @@ b{display:inline-block;margin-top:20px;padding:14px 22px 11px;border-radius:10px
 <body>
 <h1>Bian Lee's games</h1>
 <main>
-<a class="geo" href="fifty-fast/"><div><h2>Fifty Fast</h2><p>Type the answer before the clock runs out. A new US geography game every day.</p><b>Play Fifty Fast</b></div><svg id="map" viewBox="-61 11 1021 598" aria-hidden="true"></svg></a>
+<a class="geo" href="fifty-fast/"><div><h2>Fifty Fast</h2><p>Type the answer before the clock runs out. A new US geography and sports game every day.</p><b>Play Fifty Fast</b></div><svg id="map" viewBox="-61 11 1021 598" aria-hidden="true"></svg></a>
 <a class="poker" href="poker-trainer/"><div><h2>Poker trainer</h2><p>Learn Texas Hold'em with charts, quizzes and a practice table that has a coach.</p><b>Open the trainer</b></div><div class="cards" aria-hidden="true"><span>A<i>&#9829;&#xFE0E;</i></span><span>K<i>&#9824;&#xFE0E;</i></span><span>Q<i>&#9830;&#xFE0E;</i></span><span>J<i>&#9827;&#xFE0E;</i></span></div></a>
 </main>
-<script src="fifty-fast/map.js?v=5"></script>
+<script src="fifty-fast/map.js?v=6"></script>
 <script>
 document.getElementById('map').innerHTML = STATES.map(s => `<path d="${s.d}"/>`).join('');
 </script>

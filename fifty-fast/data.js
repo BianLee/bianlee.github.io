@@ -114,3 +114,231 @@ const LISTS = [
   ['states crossed by Interstate 90','WA ID MT WY SD MN WI IL IN OH PA NY MA'],
   ['states that end with the letter A','AL AK AZ CA FL GA IN IA LA MN MT NE NV NC ND OK PA SC SD VA WV']
 ];
+
+// College teams: state, school, team name, other accepted answers (short forms and costumed mascots).
+// Team names checked in December 2026 against Wikipedia's lists of NCAA Division I schools and FBS football programs.
+const SCHOOLS = `
+AL|the University of Alabama|Crimson Tide|Tide,Big Al,Elephant
+AL|Auburn University|Tigers|Aubie
+AR|the University of Arkansas|Razorbacks|Hogs,Tusk
+FL|the University of Florida|Gators|Albert,Alligators
+GA|the University of Georgia|Bulldogs|Uga,Hairy Dawg,Dawgs
+KY|the University of Kentucky|Wildcats
+LA|Louisiana State University|Tigers|Mike the Tiger
+MS|the University of Mississippi|Rebels|Landshark,Tony the Landshark
+MS|Mississippi State University|Bulldogs|Bully
+MO|the University of Missouri|Tigers|Truman the Tiger
+OK|the University of Oklahoma|Sooners|Sooner Schooner
+SC|the University of South Carolina|Gamecocks|Cocky
+TN|the University of Tennessee|Volunteers|Vols,Smokey
+TX|the University of Texas|Longhorns|Bevo
+TX|Texas A&M University|Aggies|Reveille
+TN|Vanderbilt University|Commodores
+IL|the University of Illinois|Fighting Illini|Illini
+IN|Indiana University|Hoosiers
+IA|the University of Iowa|Hawkeyes|Herky
+MD|the University of Maryland|Terrapins|Terps,Testudo
+MI|the University of Michigan|Wolverines
+MI|Michigan State University|Spartans|Sparty
+MN|the University of Minnesota|Golden Gophers|Gophers,Goldy Gopher
+NE|the University of Nebraska|Cornhuskers|Huskers,Herbie Husker
+IL|Northwestern University|Wildcats
+OH|Ohio State University|Buckeyes|Brutus,Brutus Buckeye
+OR|the University of Oregon|Ducks|Puddles
+PA|Penn State University|Nittany Lions|Lions
+IN|Purdue University|Boilermakers|Purdue Pete
+NJ|Rutgers University|Scarlet Knights|Knights
+CA|UCLA|Bruins|Joe Bruin
+CA|the University of Southern California|Trojans|Traveler,Tommy Trojan
+WA|the University of Washington|Huskies|Dubs
+WI|the University of Wisconsin|Badgers|Bucky,Bucky Badger
+AZ|the University of Arizona|Wildcats
+AZ|Arizona State University|Sun Devils|Sparky
+TX|Baylor University|Bears
+UT|Brigham Young University|Cougars|Cosmo
+OH|the University of Cincinnati|Bearcats
+CO|the University of Colorado|Buffaloes|Buffs,Buffalos,Ralphie
+TX|the University of Houston|Cougars|Coogs,Shasta
+IA|Iowa State University|Cyclones
+KS|the University of Kansas|Jayhawks|Big Jay
+KS|Kansas State University|Wildcats|Willie the Wildcat
+OK|Oklahoma State University|Cowboys|Pistol Pete,Pokes
+TX|Texas Christian University|Horned Frogs|Frogs,SuperFrog
+TX|Texas Tech University|Red Raiders|Masked Rider,Raiders
+FL|the University of Central Florida|Knights|Knightro
+UT|the University of Utah|Utes|Swoop
+WV|West Virginia University|Mountaineers
+MA|Boston College|Eagles
+CA|the University of California, Berkeley|Golden Bears|Bears,Oski
+SC|Clemson University|Tigers
+NC|Duke University|Blue Devils
+FL|Florida State University|Seminoles|Noles
+GA|Georgia Tech|Yellow Jackets|Buzz
+KY|the University of Louisville|Cardinals|Cards
+FL|the University of Miami|Hurricanes|Canes,Sebastian the Ibis,Ibis
+NC|North Carolina State University|Wolfpack|Wolf Pack
+NC|the University of North Carolina|Tar Heels|Tarheels,Rameses
+PA|the University of Pittsburgh|Panthers
+TX|Southern Methodist University|Mustangs|Peruna
+CA|Stanford University|Cardinal|Tree
+NY|Syracuse University|Orange|Otto,Otto the Orange
+VA|the University of Virginia|Cavaliers|Cavs,Wahoos,Hoos
+VA|Virginia Tech|Hokies|HokieBird
+NC|Wake Forest University|Demon Deacons|Deacons
+OR|Oregon State University|Beavers|Benny Beaver
+WA|Washington State University|Cougars|Cougs
+IN|the University of Notre Dame|Fighting Irish|Irish,Leprechaun
+CT|the University of Connecticut|Huskies
+IN|Butler University|Bulldogs
+DC|Georgetown University|Hoyas|Bulldogs,Jack the Bulldog
+PA|Villanova University|Wildcats
+WI|Marquette University|Golden Eagles|Eagles
+NE|Creighton University|Bluejays|Blue Jays
+NY|St. John's University|Red Storm
+OH|Xavier University|Musketeers
+RI|Providence College|Friars
+WA|Gonzaga University|Bulldogs|Zags,Spike
+ID|Boise State University|Broncos
+CA|San Diego State University|Aztecs
+TN|the University of Memphis|Tigers
+LA|Tulane University|Green Wave
+MA|Harvard University|Crimson
+CT|Yale University|Bulldogs|Handsome Dan
+NJ|Princeton University|Tigers
+NY|Cornell University|Big Red
+NH|Dartmouth College|Big Green
+PA|the University of Pennsylvania|Quakers
+NY|the US Military Academy (Army)|Black Knights|Knights
+MD|the US Naval Academy|Midshipmen|Mids,Goat,Bill the Goat
+CO|the US Air Force Academy|Falcons
+NC|Appalachian State University|Mountaineers
+HI|the University of Hawaii|Rainbow Warriors|Warriors
+DE|the University of Delaware|Fightin' Blue Hens|Blue Hens,Fighting Blue Hens
+MT|the University of Montana|Grizzlies|Griz
+ND|North Dakota State University|Bison
+SD|South Dakota State University|Jackrabbits|Jacks
+WY|the University of Wyoming|Cowboys
+NV|UNLV|Rebels|Runnin Rebels
+NV|the University of Nevada, Reno|Wolf Pack|Wolfpack
+NM|the University of New Mexico|Lobos
+ME|the University of Maine|Black Bears|Bears
+VT|the University of Vermont|Catamounts
+NH|the University of New Hampshire|Wildcats
+RI|the University of Rhode Island|Rams`.trim().split('\n').map(r => r.split('|'));
+
+// Pro teams based in the US, by league: state, place, team, other accepted answers. Checked against Wikipedia in December 2026.
+// Places with two teams in a league list both, and either one counts. The Athletics are left out while they have no city name.
+const TEAMS = {
+  NFL: `
+NY|Buffalo|Bills
+FL|Miami|Dolphins
+MA|New England|Patriots|Pats
+MD|Baltimore|Ravens
+OH|Cincinnati|Bengals
+OH|Cleveland|Browns
+PA|Pittsburgh|Steelers
+TX|Houston|Texans
+IN|Indianapolis|Colts
+FL|Jacksonville|Jaguars|Jags
+TN|Tennessee|Titans
+CO|Denver|Broncos
+MO|Kansas City|Chiefs
+NV|Las Vegas|Raiders
+CA|Los Angeles|Chargers/Rams
+TX|Dallas|Cowboys
+NY|New York|Giants/Jets
+PA|Philadelphia|Eagles
+DC|Washington|Commanders
+IL|Chicago|Bears
+MI|Detroit|Lions
+WI|Green Bay|Packers
+MN|Minnesota|Vikings
+GA|Atlanta|Falcons
+NC|Carolina|Panthers
+LA|New Orleans|Saints
+FL|Tampa Bay|Buccaneers|Bucs
+AZ|Arizona|Cardinals
+CA|San Francisco|49ers|Niners,Forty Niners
+WA|Seattle|Seahawks`,
+  NBA: `
+MA|Boston|Celtics
+NY|Brooklyn|Nets
+NY|New York|Knicks
+PA|Philadelphia|76ers|Sixers,Seventy Sixers
+IL|Chicago|Bulls
+OH|Cleveland|Cavaliers|Cavs
+MI|Detroit|Pistons
+IN|Indiana|Pacers
+WI|Milwaukee|Bucks
+GA|Atlanta|Hawks
+NC|Charlotte|Hornets
+FL|Miami|Heat
+FL|Orlando|Magic
+DC|Washington|Wizards
+CO|Denver|Nuggets
+MN|Minnesota|Timberwolves|Wolves
+OK|Oklahoma City|Thunder
+OR|Portland|Trail Blazers|Blazers
+UT|Utah|Jazz
+CA|San Francisco|Warriors|Golden State Warriors
+CA|Los Angeles|Clippers/Lakers
+AZ|Phoenix|Suns
+CA|Sacramento|Kings
+TX|Dallas|Mavericks|Mavs
+TX|Houston|Rockets
+TN|Memphis|Grizzlies
+LA|New Orleans|Pelicans
+TX|San Antonio|Spurs`,
+  MLB: `
+MD|Baltimore|Orioles
+MA|Boston|Red Sox
+NY|New York|Mets/Yankees
+FL|Tampa Bay|Rays
+IL|Chicago|Cubs/White Sox
+OH|Cleveland|Guardians
+MI|Detroit|Tigers
+MO|Kansas City|Royals
+MN|Minnesota|Twins
+TX|Houston|Astros
+CA|Los Angeles|Angels/Dodgers
+WA|Seattle|Mariners
+TX|Dallas area|Rangers|Texas Rangers
+GA|Atlanta|Braves
+FL|Miami|Marlins
+PA|Philadelphia|Phillies
+DC|Washington|Nationals|Nats
+OH|Cincinnati|Reds
+WI|Milwaukee|Brewers
+PA|Pittsburgh|Pirates
+MO|St. Louis|Cardinals|Cards
+AZ|Arizona|Diamondbacks|Dbacks,D-backs
+CO|Colorado|Rockies
+CA|San Diego|Padres
+CA|San Francisco|Giants`,
+  NHL: `
+NC|Carolina|Hurricanes|Canes
+OH|Columbus|Blue Jackets
+NJ|New Jersey|Devils
+NY|New York|Islanders/Rangers
+PA|Philadelphia|Flyers
+PA|Pittsburgh|Penguins|Pens
+DC|Washington|Capitals|Caps
+MA|Boston|Bruins
+NY|Buffalo|Sabres|Sabers
+MI|Detroit|Red Wings
+FL|Miami area|Panthers|Florida Panthers
+FL|Tampa Bay|Lightning
+IL|Chicago|Blackhawks
+CO|Colorado|Avalanche|Avs
+TX|Dallas|Stars
+MN|Minnesota|Wild
+TN|Nashville|Predators|Preds
+MO|St. Louis|Blues
+UT|Utah|Mammoth
+CA|Anaheim|Ducks
+CA|Los Angeles|Kings
+CA|San Jose|Sharks
+WA|Seattle|Kraken
+NV|Las Vegas|Golden Knights|Knights`
+};
+for (const k in TEAMS) TEAMS[k] = TEAMS[k].trim().split('\n').map(r => r.split('|'));

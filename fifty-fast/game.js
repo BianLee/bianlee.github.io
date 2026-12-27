@@ -7,6 +7,7 @@ const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 
 /* ---------- questions ---------- */
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
+const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
 const BANK = {
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
   nick: flat(NICKNAMES, x => `Which state is ${x}?`),
@@ -24,9 +25,16 @@ const BANK = {
   }).map(s => {
     const n = s.nb.filter(x => x !== 'DC').map(x => S[x].n);
     return {q: `Which state borders ${n.slice(0, -1).join(', ')} and ${n.at(-1)}?`, a: s.n, st: [s.id]};
-  })
+  }),
+  // forms() adds the singular, so Rebel counts for Rebels.
+  school: SCHOOLS.map(([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a, st: [st], lit: 1, also: forms(a, also)})),
+  team: Object.entries(TEAMS).flatMap(([league, rows]) => rows.map(([st, place, names, also]) => {
+    const two = names.includes('/');
+    return {q: two ? `Name ${'AEIOFHLMNRSX'.includes(league[0]) ? 'an' : 'a'} ${place} ${league} team` : `What is the ${place} ${league} team called?`,
+      a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
+  }))
 };
-const KINDS = Object.keys(BANK);
+const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k));
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -35,8 +43,10 @@ const listQ = ([p, st]) => { const ids = st.split(' '); return {list: 1, q: `Nam
 
 function dailySet(day) {
   const used = new Set(), n = Math.max(0, day - 1);
-  const picks = KINDS.map((k, i) => {
-    const deck = shuffle(BANK[k], rng(1776 + i));
+  // Five kinds of place question, taking turns, plus one school and one pro team.
+  const kinds = [...PLACES.filter((k, i) => ![(2 * n) % 7, (2 * n + 1) % 7].includes(i)), ...SPORTS];
+  const picks = kinds.map(k => {
+    const deck = shuffle(BANK[k], rng(1776 + KINDS.indexOf(k)));
     let j = n; while (used.has(deck[j % deck.length].a) || used.has(deck[j % deck.length].st[0])) j++;
     const c = deck[j % deck.length]; used.add(c.a); c.st[0] && used.add(c.st[0]); return c;
   });
@@ -53,12 +63,17 @@ function quickSet() {
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
+  schools: ['College mascots', '25 random schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
+  teams: ['Pro teams', '25 from four leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
   list: ['List round', '45 seconds to name them', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]]
 };
 
+// Rounds that run straight through and count how many you got.
+const RUNS = {caps: 'capital', schools: 'school', teams: 'team'};
+
 /* ---------- checking answers ---------- */
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
   .replace(/^the /, '').replace(/^(lake|mount|mt) /, '').replace(/ (river|lake)$/, '').replace(/^st /, 'saint ');
 const KNOWN = new Set([...Object.values(BANK).flat().flatMap(c => [c.a, ...(c.also || [])]), ...STATES.map(s => s.n), ...Object.values(CAPITALS)].map(norm));
 function dist(a, b) {
@@ -67,10 +82,10 @@ function dist(a, b) {
   return p[b.length];
 }
 // A near miss counts only if no other place we know is as close to what was typed.
-function near(guess, target) {
+function near(guess, target, own = [target]) {
   const d = dist(guess, target), allow = target.length > 8 ? 2 : target.length > 4 ? 1 : 0;
   if (d > allow) return false;
-  for (const k of KNOWN) if (k !== target && dist(guess, k) <= d) return false;
+  for (const k of KNOWN) if (!own.includes(k) && dist(guess, k) <= d) return false;
   return true;
 }
 const accepts = c => [c.a, ...(c.also || [])].map(norm);
@@ -129,7 +144,7 @@ function start(mode) {
 }
 function run() {
   if (G.i >= G.set.length) return finish();
-  $('back').textContent = G.mode === 'caps' ? 'End round' : 'Leave game';
+  $('back').textContent = RUNS[G.mode] ? 'End round' : 'Leave game';
   show('ask'); $('guess').focus(); next();
 }
 function next() {
@@ -139,7 +154,7 @@ function next() {
   repaint();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
-  if (c.lit && !G.mode.startsWith('caps')) c.q = BANK.map[0].q;   // daily games saved before the restyle say red
+  if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
   $('q').textContent = c.q; $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
   $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
@@ -179,7 +194,7 @@ function settle(right) {
   }
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = fmt(total()); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
-  keep(); wait = setTimeout(next, c.list ? 3500 : !right ? 2400 : G.mode === 'caps' ? 700 : 1300);
+  keep(); wait = setTimeout(next, c.list ? 3500 : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
 }
 function check(final) {
   if (!G || wait) return;
@@ -195,14 +210,14 @@ function check(final) {
     if (final) { $('say').className = 'bad'; $('say').textContent = id ? `You already have ${S[id].n}` : 'Not on this list'; $('guess').value = ''; if (!id) shake(); }
     return;
   }
-  if (accepts(c).includes(g) || final && accepts(c).some(a => near(g, a))) return settle(true);
+  if (accepts(c).includes(g) || final && accepts(c).some(a => near(g, a, accepts(c)))) return settle(true);
   if (final) { $('say').className = 'bad'; $('say').textContent = 'Not that one, try again'; $('guess').select(); shake(); }
 }
 function shake() { $('form').classList.remove('no'); void $('form').offsetWidth; $('form').classList.add('no'); }
 
-// Ending a capitals round early still shows the results so far.
+// Ending one of these rounds early still shows the results so far.
 function leave() {
-  if (G?.mode !== 'caps' || !G.done.length) return home();
+  if (!RUNS[G?.mode] || !G.done.length) return home();
   G.set.length = G.i = G.done.length; finish();
 }
 
@@ -217,13 +232,13 @@ function finish() {
   if (!daily && G.mode !== 'list' && total() > (top[G.mode] || 0)) { record = !!top[G.mode]; top[G.mode] = total(); save('best', top); }
   $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0];
-  const caps = G.mode === 'caps';
-  $('total').textContent = caps ? `${right} of ${quick}` : fmt(total());
+  const run = RUNS[G.mode];
+  $('total').textContent = run ? `${right} of ${quick}` : fmt(total());
   const li = G.set.findIndex(c => c.list), parts = [];
   if (quick) parts.push(`${right} of ${quick} questions right`);
   if (li >= 0) parts.push(`${G.done[li].got.length} of ${G.set[li].st.length} on the list`);
   const time = G.done.reduce((n, r) => n + r.t, 0);
-  $('sum').textContent = `${caps ? `${fmt(total())} points, ${(time / quick).toFixed(1)} seconds per capital on average.` : `Out of ${fmt(best())}. ${parts.join(', ')}.`}${record ? ' That is your best yet.' : ''}`;
+  $('sum').textContent = `${run ? `${fmt(total())} points, ${(time / quick).toFixed(1)} seconds per ${run} on average.` : `Out of ${fmt(best())}. ${parts.join(', ')}.`}${record ? ' That is your best yet.' : ''}`;
   $('list').replaceChildren(...G.done.map((r, i) => {
     const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
     el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
@@ -238,7 +253,7 @@ function finish() {
 }
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
-  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${G.mode === 'caps' ? `${G.done.filter(r => r.pts).length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
+  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.pts).length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
   const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
   lines.push(location.origin + location.pathname);
