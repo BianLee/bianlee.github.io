@@ -109,7 +109,7 @@ for (const s of STATES) {
 }
 const paint = (id, cls) => { path[id].setAttribute('class', cls); if (/pop/.test(cls)) $('land').append(path[id]); };
 const wipe = () => { for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
-const fill = () => { for (const s of STATES) paint(s.id, 'full'); $('fx').replaceChildren(); };
+const fill = () => { for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
 const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', r); e.setAttribute('class', cls); $('fx').append(e); return e; };
 function burst(id) {
   for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 + 'px'); e.addEventListener('animationend', () => e.remove()); }
