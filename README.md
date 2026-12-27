@@ -1,10 +1,14 @@
-# Poker trainer
+# bianlee.github.io
 
-Learn Texas Hold'em in the browser: hand rankings, starting-hand charts, a practice table with a coach, and quizzes.
+The site at https://bianlee.github.io/
 
-Play it at https://bianlee.github.io/poker-trainer/
-
-- `index.html` is the page.
-- `engine.js` holds the poker rules, charts, bots and the coach's maths.
+- `index.html` is the homepage, which links to the games.
+- `fifty-fast/` is a US geography speed game: https://bianlee.github.io/fifty-fast/
+  - `data.js` holds the questions and lists.
+  - `game.js` holds the rules, scoring and screens.
+  - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
+- `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
+  - `index.html` is the page.
+  - `engine.js` holds the poker rules, charts, bots and the coach's maths.
 
 There is no build step. To run it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fifty Fast</title>
+<meta name="description" content="Type the answer before the clock runs out. A new US geography speed game every day.">
+<meta property="og:title" content="Fifty Fast">
+<meta property="og:description" content="Type the answer before the clock runs out. A new US geography speed game every day.">
+<meta property="og:url" content="https://bianlee.github.io/fifty-fast/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e23a2e'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='16' text-anchor='middle' fill='white'%3E50%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#86d3ea,#0d3a55);--deep:light-dark(#5fbfdd,#0a2f46);--ink:light-dark(#0d2b45,#f4f8f5);--land:light-dark(#fffaf0,#2c5f7c);--edge:light-dark(#0d2b45,#071f30);
+--paper:light-dark(#ffffff,#1f587b);--red:#e23a2e;--c0:#f4a7bd;--c1:#ffd24a;--c2:#8ccf8a;--c3:#ff9d5c;--c4:#c3a5e8;--fast:#1fae7a;--mid:#ffd24a;--slow:#ff9d5c;--miss:light-dark(#b4bcc4,#8296a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 17px/1.45 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1240px;margin:auto;padding:0 max(16px,3vw) 16px}
+.play #app{height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-weight:700}
+h1{font:900 clamp(44px,9vw,84px)/.95 Overpass,sans-serif;letter-spacing:-.03em;margin:0}
+h2{font:900 clamp(25px,4.6vw,44px)/1.1 Overpass,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h3{font-weight:900;font-size:20px;margin:0 0 8px}
+p{margin:0}
+button{font:700 17px/1.2 Overpass,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:10px;padding:13px 18px 11px;min-height:46px;cursor:pointer}
+button.go{background:var(--red);color:#fff;font-size:21px;padding:17px 28px 14px;box-shadow:0 5px 0 #9c1f17}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 #9c1f17}
+button.bare{background:none;padding-inline:4px;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+#home{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 32px;padding:clamp(4px,2vw,20px) 0 12px}
+#home p{max-width:36ch;margin-top:12px;font-size:18px}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px}
+#modes button{text-align:left;padding:14px 16px 12px}#modes small{display:block;font-weight:500;font-size:14px;margin-top:3px}
+#map{display:block;width:100%;overflow:visible}
+.play #map{flex:1 1 0;min-height:120px}
+#home~#map{max-height:max(240px,calc(100vh - 370px))}
+#map path{fill:var(--land);stroke:var(--edge);stroke-width:1.1;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
+#map .shade{fill:var(--deep);stroke:none}
+#map path.k0{fill:var(--c0)}#map path.k1{fill:var(--c1)}#map path.k2{fill:var(--c2)}#map path.k3{fill:var(--c3)}#map path.k4{fill:var(--c4)}
+#map path.ask{fill:var(--red)}#map path.fast{fill:var(--fast)}#map path.mid{fill:var(--mid)}#map path.slow{fill:var(--slow)}#map path.miss{fill:var(--miss)}
+#map path.pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+#map circle.ring{fill:none;stroke:var(--red);stroke-width:4}
+#map circle.bit{animation:fly .6s ease-out forwards}
+@keyframes pop{from{transform:scale(.6)}50%{transform:scale(1.14)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
+#ask{padding-bottom:10px}
+#clock{height:14px;border-radius:7px;background:var(--deep);overflow:hidden;margin-bottom:12px}
+#clock i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;border-radius:7px}
+#clock.low i{background:var(--red)}
+#q{min-height:2.2em;display:flex;align-items:center}
+form{display:flex;gap:8px;margin-top:10px}
+input{flex:1;font:700 24px/1.2 Overpass,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--edge);border-radius:12px;padding:12px 16px 8px;height:58px}
+input:focus{outline:none;border-color:var(--red)}
+input::placeholder{color:var(--ink);opacity:.6;font-weight:500;font-size:18px}
+form.no{animation:no .3s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#say{min-height:30px;padding-top:7px;font-weight:700;font-size:18px}
+#say.ok{color:light-dark(#075c3e,#7ff0c4)}#say.bad{color:light-dark(#9c1f17,#ffb3aa)}
+#end{padding:8px 0 24px}
+#total{font:900 clamp(56px,12vw,104px)/1 Overpass,sans-serif;letter-spacing:-.04em;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 22px}
+ol{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:14px;overflow:hidden}
+li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;padding:12px 16px 9px;align-items:center}
+li+li{border-top:1px solid var(--sea)}li small{display:block;font-size:14px}li b{font-weight:900}
+li i{width:14px;height:14px;border-radius:50%;background:var(--miss)}li i.fast{background:var(--fast)}li i.mid{background:var(--mid)}li i.slow{background:var(--slow)}
+li span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+#key{font-size:14px;margin-top:10px}
+#share{width:100%;font:500 16px/1.4 Overpass,sans-serif;background:var(--paper);color:var(--ink);border:0;border-radius:10px;padding:12px;margin-bottom:16px}
+@media(max-width:600px){#modes{grid-template-columns:1fr}#modes button{padding:11px 16px 9px}#home .go{width:100%}#home p{font-size:17px}header{min-height:48px}#clock{margin-bottom:6px}}
+@media(max-height:480px){#q{min-height:0}h2{font-size:24px}#say{padding-top:2px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="app">
+<header><button id="back" class="bare" hidden>Leave game</button><span id="step"></span><span id="score"></span></header>
+<section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick US geography questions, then one 45-second list.</p></div><button id="daily" class="go">Play today’s game</button></section>
+<section id="ask" hidden><div id="clock"><i></i></div><h2 id="q"></h2>
+<form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
+<p id="say" role="status"></p></section>
+<section id="top" hidden><h3 id="which"></h3><div id="total"></div><p id="sum"></p><div class="row"><button id="copy" class="go">Copy result</button><button id="again">Play a practice round</button><button id="menu" class="bare">All modes</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
+<svg id="map" viewBox="0 0 975 610" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><g id="shade" transform="translate(5 8)"></g><g id="land"></g><g id="fx"></g></svg>
+<section id="end" hidden><ol id="list"></ol><p id="key">Green is under 4 seconds, yellow under 8, orange slower, grey missed.</p></section>
+<nav id="modes" aria-label="Practice"></nav>
+</div>
+<script src="map.js"></script><script src="data.js"></script><script src="game.js"></script>
+</body></html>
