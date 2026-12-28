@@ -1,0 +1,18 @@
+{
+  "id": "/fifty-fast/",
+  "name": "Fifty Fast",
+  "short_name": "Fifty Fast",
+  "description": "Type the answer before the clock runs out. A new US geography and sports speed game every day.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["games", "education", "trivia"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

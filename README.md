@@ -8,8 +8,13 @@ The site at https://bianlee.github.io/
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
   - `challenge.js` reads and writes challenge links, which hold the questions and the score to beat.
+  - `maptap.js` and `maptap.css` run Find it on the map, where the player taps the state asked for.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
+  - `pictures.js` lists the flags and photos, which load from Wikimedia Commons.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
+  - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.
+  - `app.js` and `phone.css` handle the home screen, the phone keyboard and small screens. `manifest.webmanifest` and `icons/` describe the installed app.
+  - `fonts/` holds Overpass, under the SIL Open Font License.
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
   - `index.html` is the page.
   - `engine.js` holds the poker rules, charts, bots and the coach's maths.
