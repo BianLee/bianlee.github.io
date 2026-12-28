@@ -368,7 +368,7 @@ function credit(to, key, how) {
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
 $('map').insertAdjacentHTML('afterbegin', '<pattern id="p-soft" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" class="paper"/><rect width="1.4" height="7" class="inked"/></pattern>');
-[...$('land').children].forEach((el, i) => { path[STATES[i].id] = el; });   // drawn by start.js
+for (const el of $('land').children) path[el.dataset.st] = el;   // drawn by start.js
 const paint = (id, cls) => { path[id].setAttribute('class', cls); if (/pop/.test(cls)) $('land').append(path[id]); };
 const wipe = () => { look(); for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
 const fill = () => { look(); for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
@@ -380,7 +380,7 @@ const frame = b => { box = b; $('map').setAttribute('viewBox', b.join(' ')); con
 function look(to = part || WHOLE, done) {
   cancelAnimationFrame(glide);
   if (!done) return frame(to);
-  const from = box, began = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches || from.every((v, i) => Math.abs(v - to[i]) < 1) ? 0 : 450;
+  const from = box, began = performance.now(), ms = calm.matches || from.every((v, i) => Math.abs(v - to[i]) < 1) ? 0 : 450;
   const step = now => {
     const t = ms ? Math.min(1, Math.max(0, now - began) / ms) : 1, e = t * t * (3 - 2 * t);
     frame(from.map((v, i) => v + (to[i] - v) * e));
@@ -396,9 +396,24 @@ const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: 
   on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), done: () => zoomed()}).buttons();
 const unzoom = () => { part = null; $('map').classList.remove('zoomed'); };   // from the next drawing on
 const inView = ([x, y]) => x > box[0] && x < box[0] + box[2] && y > box[1] && y < box[1] + box[3];
-function burst(id) {
+// Dots fly out of a state. They have a layer of their own, so they finish while the next question is already up.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function burst(id, n = 9, far = 75) {
+  if (calm.matches) return;
   const z = box[2] / WHOLE[2];   // the same size on the screen when zoomed in
-  for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6 * z, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 * z + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 * z + 'px'); e.addEventListener('animationend', () => e.remove()); }
+  for (let i = 0; i < n; i++) { const e = dot(S[id].c, 6 * z, 'bit'), t = i * 2 * Math.PI / n; $('joy').append(e); e.style.setProperty('--x', Math.cos(t) * far * z + 'px'); e.style.setProperty('--y', Math.sin(t) * far * z + 'px'); e.addEventListener('animationend', () => e.remove()); }
+}
+// The next question draws the map again. The state just answered carries on growing and settling from where it was.
+function landed() {
+  const c = G.set[G.i - 1], r = G.done.at(-1);
+  if (c && r && r.tier !== 'miss' && !c.list && !c.lit && !G.timer) c.st.forEach(id => paint(id, r.tier + ' pop on'));
+}
+// A finished game: the states you got rise one after another, in the order you answered. all: each sends out dots as well.
+function cheer(all) {
+  const got = [...new Set(G.done.flatMap((r, i) => r.got || (r.tier === 'miss' ? [] : G.set[i].st)))], gap = Math.min(70, 900 / got.length);
+  if (calm.matches) return;
+  got.forEach((id, i) => { path[id].style.setProperty('--wait', i * gap + 'ms'); path[id].classList.add('cheer'); });
+  if (all) got.filter((id, i) => i % Math.ceil(got.length / 12) === 0).forEach((id, i, few) => setTimeout(() => { if (!$('end').hidden) burst(id); }, 900 * i / few.length));
 }
 function repaint() {   // everything answered so far
   wipe();
@@ -462,6 +477,8 @@ function nameWorth(c, k, t) {
 }
 const listWorth = c => Math.round(G.got.reduce((n, id, k) => n + nameWorth(c, k, G.when?.[k] ?? 0), 0));
 const total = () => G.done.reduce((n, r) => n + r.pts, 0);
+// Right answers in a row, up to question i. Lists don't count, and a timer brings skipped questions back, so it has none.
+const streakAt = (i = G.done.length) => { let n = 0; if (!G.timer) while (i-- && !G.set[i].list && G.done[i].tier !== 'miss') n++; return n; };
 const best = () => G.set.reduce((n, c) => n + (c.list ? 3000 : 1000), 0);
 const fmt = n => n.toLocaleString('en-US');
 const elapsed = () => (performance.now() - t0) / 1000;
@@ -519,12 +536,14 @@ function next() {
   document.body.classList.toggle('clued', !!c.clues);
   $('q').textContent = DUELS.of.get(c.q)?.ask || (c.pick ? Stats.words(c).replace(/^Name a (.+ team)$/, 'Which of these is a $1?') : Stats.words(c)); $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
-  $('say').className = ''; $('say').textContent = c.list ? count(c) : G.timer ? !G.i && !G.back.length ? 'Skipped ones come back at the end' : '' : !G.i && speedy() ? 'Faster answers earn more points' : '';
+  $('say').className = ''; $('say').textContent = c.list ? count(c) : G.timer ? !G.i && !G.back.length ? 'Skipped ones come back at the end' : '' : !G.i && speedy() ? 'Faster answers earn more points' : streakAt() > 2 ? `${streakAt()} in a row` : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
-  $('score').textContent = standing();
+  score();
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
   if (c.clues) { skipped = 0; showClue(clueAt()); }
   rounds.ask(c);
+  if (c.clues || c.shape || rounds.mine(c)) $('joy').replaceChildren();   // these change or hide the map
+  else if (!c.list && !c.lit) landed();
   if (!c.list && !c.lit && !c.tap && !rounds.mine(c)) dots(c);
   if (c.miles) $('guess').placeholder = 'Guess the miles';   // a phone's number pad has no Enter key, so Skip turns into Enter
   if (c.photo) credit($('maker'), c.photo, true);
@@ -644,7 +663,7 @@ function settle(right, share = +right) {
     c.st.forEach(id => paint(id, r.tier + ' pop'));
     if (c.lit) rounds.showCities(citiesIn(c));   // here the map starts over with each question
     else if (!c.tap) rounds.showCities([...G.done.flatMap((r, i) => citiesIn(G.set[i])), ...citiesIn(c)], citiesIn(c));
-    if (right && c.st[0]) burst(c.st[0]);
+    if (right && c.st[0]) streakAt() % 5 === 4 && !G.timer ? burst(c.st[0], 18, 120) : burst(c.st[0]);   // more for every fifth in a row
     $('say').className = right ? 'ok' : 'bad';
     $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds${G.timer ? '' : `, +${fmt(r.pts)}`}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
     if (clue) {
@@ -668,7 +687,7 @@ function settle(right, share = +right) {
   if (G.timer && !c.list && !right) { G.set.push(...G.set.splice(G.i, 1)); if (!G.back.includes(c.a)) G.back.push(c.a); }   // asked again at the end
   else { G.done.push(r); G.i++; }
   G.el = G.at = 0; G.got = []; G.when = [];
-  $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
+  score(true); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
   // A right answer moves straight on: just long enough to see it turn black, or for the last letters of a typed answer to land.
   // A wrong answer or a guessed distance stays long enough to read the right one, and longer where there are several things to read.
   const pause = right && !c.miles ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank ? 1800 : 1200;
@@ -710,7 +729,7 @@ function leave() {
 }
 
 function finish() {
-  stop(); show('end'); repaint(); rounds.recap(G.set.slice(0, G.done.length)); dots(); $('guess').blur();
+  stop(); show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length)); dots(); $('guess').blur();
   const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
   if (daily) {
     const s = load('streak', {n: 0, last: 0});
@@ -723,12 +742,14 @@ function finish() {
   $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0] + (G.timer ? ', timer' : '');
   const run = RUNS[G.mode];
-  $('total').textContent = run ? `${right} of ${quick}` : fmt(total());
+  const write = run ? n => `${n} of ${quick}` : fmt, reached = run ? right : total();
+  $('total').textContent = write(reached);
   const li = G.set.findIndex(c => c.list), parts = [];
   if (quick) parts.push(`${right} of ${quick} questions right`);
   if (li >= 0) parts.push(`${G.done[li].got.length} of ${G.set[li].st.length} on the list`);
   const time = G.done.reduce((n, r) => n + r.t, 0);
-  $('sum').textContent = `${run ? `${fmt(total())} points, ${(time / quick).toFixed(1)} seconds per ${run} on average.` : `Out of ${fmt(best())}. ${parts.join(', ')}.`}${record ? ' That is your best yet.' : ''}`;
+  const perfect = quick > 4 && right === quick, row = Math.max(...G.done.map((r, i) => streakAt(i + 1)));
+  $('sum').textContent = `${run ? `${fmt(total())} points, ${(time / quick).toFixed(1)} seconds per ${run} on average.` : `Out of ${fmt(best())}. ${parts.join(', ')}.`}${record ? ' That is your best yet.' : perfect ? ' A perfect round.' : row > 2 ? ` Best run: ${row} in a row.` : ''}`;
   if (G.timer) {
     const found = li >= 0 ? G.done[li].got.length : right, of = li >= 0 ? G.set[li].st.length : G.of, all = found === of;
     const times = load('times', {}), key = li >= 0 && G.mode === 'list' ? G.set[li].q : G.mode, old = times[key], t = Math.floor(G.spent * 10 + 1e-6) / 10;
@@ -737,6 +758,8 @@ function finish() {
     $('sum').textContent = [G.mode === 'list' ? `${G.set[li].q}.` : '', all ? `You got all ${of}${G.back.length ? `, ${G.back.length} of them after a skip` : ''}.` : `In ${clockTime(t, true)}.`,
       !all ? old ? `Your best time for all ${of} is ${clockTime(old, true)}.` : `Get all ${of} to set a best time.` : !old ? 'That is the time to beat.' : t < old ? `That is your best yet. It was ${clockTime(old, true)}.` : t === old ? 'That ties your best.' : `Your best is ${clockTime(old, true)}.`].filter(Boolean).join(' ');
   }
+  if (!G.timer) roll($('total'), 0, reached, 700, write);
+  cheer(record || perfect || G.timer && G.done.length && G.done.every(r => r.tier === 'fast' || !r.got) && !G.back.length);
   $('versus').hidden = !G.vs; if (G.vs) $('versus').textContent = verdict();
   $('list').replaceChildren(...G.done.map((r, i) => {
     const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
@@ -817,6 +840,26 @@ function verdict() {
   return `${gap > 0 ? `You win by ${fmt(gap)}.` : gap < 0 ? `Your friend wins by ${fmt(-gap)}.` : 'It’s a tie.'} Your friend scored ${fmt(them)}.`;
 }
 // The running score. In a challenge it also shows where the friend stood at the same point.
+// It counts up to the new number after an answer, which goes on while the next question shows.
+let rolling = 0;
+function roll(el, from, to, ms, write) {
+  cancelAnimationFrame(rolling); rolling = 0;
+  if (calm.matches || from === to) return void (el.textContent = write(to));
+  const began = performance.now();
+  const step = now => {
+    const t = Math.min(1, Math.max(0, now - began) / ms), n = Math.round(from + (to - from) * (1 - (1 - t) ** 3));
+    el.textContent = write(n); rolling = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  step(began);
+}
+let shown = 0;   // the points the header counts from
+function score(count) {
+  const now = total();
+  if (G.timer || G.vs) $('score').textContent = standing();
+  else if (count) roll($('score'), shown, now, 450, fmt);
+  else if (!rolling || shown !== now) { cancelAnimationFrame(rolling); rolling = 0; $('score').textContent = fmt(now); }
+  shown = now;
+}
 const standing = () => G.timer ? clockTime(G.spent + G.el) : G.vs ? `${fmt(total())} vs ${fmt(sum(G.vs.slice(0, G.done.length)))}` : fmt(total());
 
 /* ---------- learn ---------- */
