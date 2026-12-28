@@ -1,7 +1,7 @@
 /* Learn the facts: the topics as photo cards, and a topic's cards, which carry their headline on the photo.
    Words on a photo are white on a dark fade in both the light and the dark look. */
 #topics>p{font-size:var(--t-title);margin:16px 0 24px;text-wrap:pretty}
-#topics>#covers{font-size:var(--t-tiny);line-height:1.45;margin:24px 0 0;max-width:100ch}#covers a{color:inherit}
+#topics>#covers{font-size:var(--t-tiny);line-height:var(--l-text);margin:24px 0 0;max-width:100ch}#covers a{color:inherit}
 .topics #map{display:none}
 
 /* Topics, four to a row. The first ones are wider when that is what fills the last row. */
@@ -12,7 +12,7 @@
 #decks .pic,#decks .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #decks .pic.flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#decks .pic.flags img{position:static}
 #decks .words{position:relative;flex:1;padding:64px 16px 12px;background:linear-gradient(transparent,rgb(0 0 0/.72) 48%,rgb(0 0 0/.88));text-wrap:balance}
-#decks small{display:block;font-weight:400;font-size:var(--t-note);line-height:1.3;margin-top:4px}
+#decks small{display:block;font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px}
 #decks .count{white-space:nowrap}
 #decks button::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--done,0)*100%);background:#fff}   /* how far along */
 
@@ -35,7 +35,7 @@
 #why{max-width:60ch;text-wrap:pretty}
 #rows{margin:0}
 #fills{margin:12px 0 0;font-size:var(--t-note)}
-#credit{font-size:var(--t-tiny);line-height:1.45;margin-top:12px}#credit a{color:inherit}
+#credit{font-size:var(--t-tiny);line-height:var(--l-text);margin-top:12px}#credit a{color:inherit}
 #turn{order:4;display:flex;flex-wrap:wrap;gap:12px;position:sticky;bottom:0;z-index:1;background:var(--sea);padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}
 #turn button.go{flex:1;font-size:var(--t-body);padding:var(--p-button)}
 #tap{display:none;font-size:var(--t-note)}
@@ -61,6 +61,6 @@
 #fact{padding:72px 20px 14px}
 #facts{grid-area:3/1;padding-top:18px}
 #turn{grid-area:3/2;align-self:start;position:static;margin:0;padding:18px 0 0;align-items:center}
-#turn button{padding-block:14px 12px}#turn button.go{max-width:220px}
+#turn button.go{max-width:220px}
 #tap{display:block;flex-basis:100%}
 }

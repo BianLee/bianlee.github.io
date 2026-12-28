@@ -1,6 +1,6 @@
 /* Questions with choices to pick from. .pick is on the body while one is up. */
 #picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;counter-reset:n}
-#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:12px 14px 10px;touch-action:manipulation}
+#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:8px 12px 6px;touch-action:manipulation}
 #picks .right{background:var(--ink);color:var(--sea)}
 #picks .wrong{background:var(--sea);color:var(--ink);text-decoration:line-through;text-decoration-thickness:2px}
 /* Keys 1 to 4 work too, so number the choices where there is a mouse. */
@@ -14,7 +14,7 @@
 .pick #ask>*{grid-column:1/-1}
 .pick.play #map{margin-top:24px}
 .pick #ask>#form{grid-column:2;align-self:start}
-.pick #ask>#say{grid-column:1;align-self:center;margin-top:12px;padding-top:2px;line-height:1.3}
+.pick #ask>#say{grid-column:1;align-self:center;margin-top:12px;padding-top:2px;line-height:var(--l-note)}
 }
 @media(orientation:landscape){[data-tight] #picks{margin-top:4px;gap:4px}[data-tight] #picks button{min-height:40px;font-size:var(--t-note);padding:6px 10px 4px}[data-tight] .pick.play #form{margin-top:4px}}
 @media(max-width:359px){#picks button{padding-inline:8px}}

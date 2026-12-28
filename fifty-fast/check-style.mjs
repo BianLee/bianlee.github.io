@@ -8,16 +8,15 @@ import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = f => readFileSync(join(here, f), 'utf8');
 const names = new Set([...read('sizes.css').matchAll(/^(--[\w-]+):/gm)].map(m => m[1]));
-const STEPS = [0, 1, 2, 4, 8, 12, 16, 24, 32, 48], LINES = ['1', '1.1', '1.2', '1.3', '1.45'], WEIGHTS = ['400', '500', '600', '800', '100 900'];
+const STEPS = [0, 1, 2, 4, 8, 12, 16, 24, 32, 48], WEIGHTS = ['400', '500', '600', '800', '100 900'];
 const own = (v, kind) => v === 'inherit' || new RegExp(`^var\\(--${kind}-[a-z]+\\)$`).test(v) && names.has(v.slice(4, -1));
 const spaced = v => (v.replace(/calc\((?:[^()]|\([^()]*\))*\)/g, '').match(/(?<![\w.-])\d*\.?\d+px/g) || []).every(n => STEPS.includes(parseFloat(n)));   // negative margins and calc() line things up, so they are left alone; 1px is a hairline
 
 const RULES = [
   [/^font-size$/, v => own(v, 't'), 'text size: use a --t- name'],
-  [/^font$/, v => v === 'inherit' || /(^|\s)var\(--t-[a-z]+\)/.test(v), 'text size: use a --t- name'],
-  [/^font$/, v => !/^700/.test(v), 'weight: ' + WEIGHTS.slice(0, 4).join(', ')],
+  [/^font$/, v => v === 'inherit' || /(^|\s)var\(--t-[a-z]+\)/.test(v) && !/^700|\)\/1\./.test(v), 'use a --t- name, an --l- name and never 700'],
   [/^font-weight$/, v => v === 'inherit' || WEIGHTS.includes(v), 'weight: ' + WEIGHTS.slice(0, 4).join(', ')],
-  [/^line-height$/, v => LINES.includes(v) || v === '48px', 'line height: ' + LINES.join(', ')],
+  [/^line-height$/, v => v === '1' || v === '48px' || own(v, 'l'), 'line height: 1 or an --l- name'],
   [/^border(-\w+)*-radius$/, v => v === '0' || v === '50%' || own(v, 'r'), 'corner: use an --r- name'],
   [/^(margin(-[\w-]+)?|gap|row-gap|column-gap)$/, spaced, 'space: ' + STEPS.slice(2).join(', ') + 'px']
 ];
@@ -34,7 +33,7 @@ for (const file of readdirSync(here).filter(f => /\.(css|html)$/.test(f) && f !=
       seen++;
       if (!rule[1](v)) wrong.push(`${file}:${i + 1}  ${name}:${v}  (${rule[2]})`);
     }
-    for (const [, name] of line.matchAll(/var\((--[trp]-[\w-]+)\)/g)) if (!names.has(name)) wrong.push(`${file}:${i + 1}  ${name} is not in sizes.css`);
+    for (const [, name] of line.matchAll(/var\((--[trplh]-[\w-]+)\)/g)) if (!names.has(name)) wrong.push(`${file}:${i + 1}  ${name} is not in sizes.css`);
   });
 }
 for (const file of readdirSync(here).filter(f => f.endsWith('.js')))

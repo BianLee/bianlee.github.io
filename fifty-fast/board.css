@@ -7,16 +7,16 @@
 #stats-board{max-width:720px;margin-top:16px}
 #board-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
 #board-head p{flex:1 1 280px;font-size:var(--t-note);text-wrap:pretty}
-#board-span{display:flex;gap:8px}#board-span button{font-size:var(--t-note);padding:var(--p-small);min-height:44px}
+#board-span{display:flex;gap:8px}#board-span button{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button)}
 #board-join:not(:empty){border:2px solid var(--ink);border-radius:var(--r-box);padding:14px 16px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px}
 #board-join>p{flex:1 1 280px;text-wrap:pretty}
 #stats-board .go{font-size:var(--t-body);padding:var(--p-button)}
 #stats-board form{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin:0;max-width:480px}
 #stats-board form p{grid-column:1/-1}#stats-board form p:empty{display:none}
-#stats-board input{font-size:var(--t-title);height:50px}
+#stats-board input{font-size:var(--t-title);height:var(--h-input)}
 #board-me{margin-top:8px}#board-me button.bare{margin-right:24px}#board-me form{margin-top:16px}
 #stats-board table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#stats-board th,#stats-board td{padding:11px 0 8px;border-bottom:1px solid var(--ink);text-align:right;font-weight:400;line-height:1.3}
+#stats-board th,#stats-board td{padding:11px 0 8px;border-bottom:1px solid var(--ink);text-align:right;font-weight:400;line-height:var(--l-note)}
 #stats-board thead th{font-size:var(--t-note);border-bottom-width:2px;padding-top:0}
 #stats-board tr>:first-child{width:48px;text-align:left}#stats-board tr>:nth-child(2){text-align:left;overflow-wrap:anywhere}
 #stats-board tr>:nth-child(3){width:64px}#stats-board tr>:last-child{width:88px}

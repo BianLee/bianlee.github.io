@@ -1,30 +1,34 @@
-/* Every text size, corner and button padding in the game. Screens use these names and never their own numbers, so that they all match.
+/* Every text size, line height, corner and button padding in the game. Screens use these names and never their own numbers, so that they all match.
    To add or change a size, change it here. check-style.mjs lists anything that doesn't follow this file: node fifty-fast/check-style.mjs
    Overpass sits high in its line, which is why buttons have more space above the text than below. */
 :root{
 --t-tiny:13px;     /* credits, tab names, fine print */
---t-note:15px;     /* the second line on a card, small buttons, labels */
---t-body:17px;     /* text and buttons */
---t-title:20px;    /* section headings, a screen's main button, what someone types in a small box */
---t-large:24px;    /* the answer box */
---t-number:34px;   /* the name on phones, and the big numbers on Stats and Places */
---t-head:clamp(24px,3.4vw,32px);   /* questions and page headings */
---t-show:clamp(44px,9vw,84px);     /* the name on wide screens, and the final score */
+--t-note:14px;     /* the second line on a card, small buttons, labels */
+--t-body:16px;     /* text and buttons */
+--t-title:18px;    /* section headings, a screen's main button, what someone types in a small box */
+--t-large:22px;    /* the answer box */
+--t-number:31px;   /* the name on phones, and the big numbers on Stats and Places */
+--t-head:clamp(22px,3vw,28px);   /* questions and page headings */
+--t-show:clamp(40px,8vw,74px);     /* the name on wide screens, and the final score */
+--l-text:1.35;    /* line heights: sentences */
+--l-note:1.2;     /* the lines on a card or in a list */
+--l-button:1.15;
+--l-head:1.1;     /* questions, headings, big numbers */
 --r-box:14px;      /* panels, cards, photos, lists */
 --r-button:10px;   /* buttons and boxes to type in */
 --r-mark:5px;      /* small squares */
 --r-pill:99px;     /* bars */
---p-button:13px 18px 11px;
---p-main:16px 26px 13px;
---p-small:10px 14px 8px;
---p-row:12px 16px 9px;
---h-button:46px;    /* the lowest a button gets */
---h-choice:56px;    /* an answer to pick */
---h-input:58px;     /* the answer box */
+--p-button:8px 14px 6px;
+--p-main:10px 18px 8px;
+--p-small:7px 12px 5px;
+--p-row:9px 14px 7px;
+--h-button:36px;    /* the lowest a button gets */
+--h-choice:44px;    /* an answer to pick */
+--h-input:46px;     /* the answer box */
 }
 /* Space between things (margin and gap) goes in steps: 2, 4, 8, 12, 16, 24, 32 or 48px. */
 /* Weights: 800 the game's name and the final score; 600 headings, questions, photo titles and big numbers; 500 a screen's main button,
    mode names, the tab that is open and the first line in a list of answers; 400 everything else. */
-/* Phones are held closer, so text, buttons and boxes are a little smaller there. Nothing to tap is under 44px high. Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
-@media(max-width:600px){:root{--t-tiny:12px;--t-note:14px;--t-body:16px;--t-title:18px;--t-large:21px;--t-number:30px;--t-head:22px;--t-show:40px;
---p-button:11px 16px 9px;--p-main:12px 20px 10px;--p-small:10px 12px 8px;--p-row:11px 14px 8px;--h-button:44px;--h-choice:48px;--h-input:50px}}
+/* Phones are held closer, so text, buttons and boxes are a little smaller there. Buttons look 36px high, and take taps 44px high (phone.css). Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
+@media(max-width:600px){:root{--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;
+--p-main:10px 16px 8px;--p-row:10px 14px 8px}}

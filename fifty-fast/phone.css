@@ -1,5 +1,7 @@
 /* Phones: the on-screen keyboard, small screens, and the game opened from the home screen. app.js sets --seen and data-tight. */
 button,#land path{touch-action:manipulation}
+/* A slim button still takes taps 4px above and below it. Rows and photo cards are tall enough. */
+@media(pointer:coarse){:where(button:not(#practice *,#decks *,#groups *,#tabs *)){position:relative}:where(button:not(#practice *,#decks *,#groups *,#tabs *))::after{content:"";position:absolute;inset:-4px 0}}
 body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #app{padding-left:max(16px,3vw,env(safe-area-inset-left));padding-right:max(16px,3vw,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 #modes #install{margin-top:16px;padding-inline:0}
@@ -12,13 +14,11 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .play #app{height:var(--seen,100%);min-height:0}
 [data-tight] .play #app{padding-bottom:8px}
 [data-tight] .play header{min-height:44px}
-[data-tight] .play #back{padding-block:8px;min-height:44px}
 [data-tight] .play #clock{height:12px;margin:0 0 8px;flex:none}
 [data-tight] .play #q{min-height:0}
 [data-tight] .play #form{margin-top:8px}
-[data-tight] .play #guess{height:48px;padding:9px 12px 5px}
 [data-tight] .play #skip{padding:var(--p-small)}
-[data-tight] .play #say{font-size:var(--t-note);min-height:24px;padding-top:4px;line-height:1.3}
+[data-tight] .play #say{font-size:var(--t-note);min-height:24px;padding-top:4px;line-height:var(--l-note)}
 [data-tight] .play #map{min-height:60px;margin-top:4px}
 /* The question keeps its size when the keyboard comes up. Only the smallest phones, with under 280px left, need it smaller. */
 [data-tight=least] .play #q,[data-tight=least] .play #guess{font-size:var(--t-title)}
@@ -37,7 +37,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #clock{height:8px;margin-bottom:4px}
 [data-tight] .play #q{font-size:var(--t-body)}
 [data-tight] .play #form{margin-top:4px}
-[data-tight] .play #guess,[data-tight] .play #skip{height:40px;min-height:0;font-size:var(--t-body)}
+[data-tight] .play #guess,[data-tight] .play #skip{height:40px;min-height:0;font-size:var(--t-title)}
 [data-tight] .play #say{font-size:var(--t-note);min-height:18px;padding-top:2px}
 [data-tight] .play #app{position:relative}
 [data-tight] .play #flag{position:absolute;left:calc(50% + 10px);top:42px;margin:0;height:auto;max-width:40%;max-height:calc(var(--seen) - 50px)}
