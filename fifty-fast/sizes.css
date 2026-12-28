@@ -1,0 +1,22 @@
+/* Every text size, corner and button padding in the game. Screens use these names and never their own numbers, so that they all match.
+   To add or change a size, change it here. check-style.mjs lists anything that doesn't follow this file: node fifty-fast/check-style.mjs
+   Overpass sits high in its line, which is why buttons have more space above the text than below. */
+:root{
+--t-tiny:13px;     /* credits, tab names, fine print */
+--t-note:15px;     /* the second line on a card, small buttons, labels */
+--t-body:17px;     /* text and buttons */
+--t-title:20px;    /* section headings, a screen's main button, what someone types in a small box */
+--t-large:24px;    /* the answer box */
+--t-number:34px;   /* the name on phones, and the big numbers on Stats and Places */
+--t-head:clamp(24px,3.4vw,32px);   /* questions and page headings */
+--t-show:clamp(44px,9vw,84px);     /* the name on wide screens, and the final score */
+--r-box:14px;      /* panels, cards, photos, lists */
+--r-button:10px;   /* buttons and boxes to type in */
+--r-mark:5px;      /* small squares */
+--r-pill:99px;     /* bars */
+--p-button:13px 18px 11px;
+--p-main:16px 26px 13px;
+--p-small:10px 14px 8px;
+--p-row:12px 16px 9px;
+}
+/* Space between things (margin and gap) goes in steps: 2, 4, 8, 12, 16, 24, 32 or 48px. */

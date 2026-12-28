@@ -13,39 +13,39 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
-<style>
+<link rel="stylesheet" href="sizes.css?v=58"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 :root{color-scheme:light;--sea:light-dark(#fff,#000);--ink:light-dark(#000,#fff)}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--sea);color:var(--ink);font:400 17px/1.45 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--sea);color:var(--ink);font:400 var(--t-body)/1.45 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
 #app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:0 max(16px,3vw) 24px}
 .play #app{height:100%;max-width:900px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;font-weight:500}
-h1{font:800 clamp(44px,9vw,84px)/.95 Overpass,sans-serif;letter-spacing:-.03em;margin:0 0 0 -.04em}
-h2{font:700 clamp(25px,4.4vw,38px)/1.1 Overpass,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
-h3{font-weight:700;font-size:20px;margin:0 0 8px}
+h1{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.03em;margin:0 0 0 -.04em}
+h2{font:700 var(--t-head)/1.1 Overpass,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h3{font-weight:700;font-size:var(--t-title);margin:0 0 8px}
 p{margin:0}
-button{font:500 17px/1.2 Overpass,sans-serif;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:10px;padding:13px 18px 11px;min-height:46px;cursor:pointer}
+button{font:500 var(--t-body)/1.2 Overpass,sans-serif;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:var(--r-button);padding:var(--p-button);min-height:46px;cursor:pointer}
 button.go{background:var(--ink);color:var(--sea);font-weight:600}
-button.go{font-size:21px;padding:17px 28px 14px}
+button.go{font-size:var(--t-title);padding:var(--p-main)}
 button.bare{background:none;color:var(--ink);border-color:transparent;border-inline-width:0;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
 button.arrow{text-decoration:none}
-button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin:0 7px 1px 3px;border:solid;border-width:0 0 2.2px 2.2px;transform:rotate(45deg)}
+button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin:0 8px 1px 4px;border:solid;border-width:0 0 2.2px 2.2px;transform:rotate(45deg)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #back,#step{margin-right:auto}#step,#score{white-space:nowrap;padding-top:2px}
 #theme{flex:none;width:44px;min-height:44px;padding:0;margin-right:-10px;border-color:transparent;display:grid;place-items:center}
 #theme svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#theme path{fill:currentColor}
 [hidden]{display:none!important}
-#home p{max-width:34ch;margin:16px 0 24px;font-size:19px;text-wrap:pretty}#home p span{white-space:nowrap}
-#modes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#home p{max-width:34ch;margin:16px 0 24px;font-size:var(--t-title);text-wrap:pretty}#home p span{white-space:nowrap}
+#modes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #modes button:last-child:nth-child(odd){grid-column:1/-1}
-#levels{display:grid;gap:10px;margin-top:14px}
-#modes button,#levels button{text-align:left;padding:11px 16px 9px}#modes small,#levels small{display:block;font-weight:400;font-size:14px;margin-top:3px}
-dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:14px}dialog>div{padding:20px 20px 8px}
+#levels{display:grid;gap:12px;margin-top:16px}
+#modes button,#levels button{text-align:left;padding:var(--p-row)}#modes small,#levels small{display:block;font-weight:400;font-size:var(--t-note);margin-top:4px}
+dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:var(--r-box)}dialog>div{padding:20px 20px 8px}
 dialog::backdrop{background:rgb(0 0 0/.6)}
-#map{display:block;width:100%;margin-block:28px;overflow:visible}
+#map{display:block;width:100%;margin-block:24px;overflow:visible}
 .play #map{flex:1 1 0;min-height:120px;margin-block:12px 0}
 .home #map{max-height:max(230px,calc(100vh - 560px))}
 #land path,#fx path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line,1.3px);stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
@@ -57,36 +57,36 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #map circle.bit{fill:var(--ink);stroke:var(--sea);animation:fly .6s ease-out forwards}
 @keyframes pop{from{transform:scale(.6)}50%{transform:scale(1.14)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
-#clock{height:16px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 24px}
+#clock{height:16px;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden;margin:4px 0 24px}
 #clock i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
 #clock.low i{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,var(--sea) 6px 12px)}
-form{display:flex;gap:10px;margin-top:16px}
-input{flex:1;font:500 24px/1.2 Overpass,sans-serif;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:10px;padding:12px 16px 8px;height:58px}
+form{display:flex;gap:12px;margin-top:16px}
+input{flex:1;font:500 var(--t-large)/1.2 Overpass,sans-serif;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:var(--r-button);padding:12px 16px 8px;height:58px}
 input:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
-input::placeholder{color:var(--ink);opacity:.6;font-weight:400;font-size:18px}
+input::placeholder{color:var(--ink);opacity:.6;font-weight:400;font-size:var(--t-body)}
 form.no{animation:no .3s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#say{min-height:30px;padding-top:7px;font-weight:500;font-size:18px}
+#say{min-height:30px;padding-top:7px;font-weight:500;font-size:var(--t-body)}
 #say.ok::before{content:'✓ '}#say.bad::before{content:'✗ '}
-#top .row button{font-size:19px;padding:14px 26px 11px}#answers{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;margin-bottom:6px}#answers h3{margin:0;padding-top:2px}
-#total{font:800 clamp(56px,12vw,104px)/1 Overpass,sans-serif;letter-spacing:-.04em;margin:0 0 8px -.04em}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
-ol{list-style:none;margin:0;padding:0;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
-li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;padding:12px 16px 9px;align-items:center}
-li+li{border-top:1px solid var(--ink)}li small{display:block;font-size:14px}li b{font-weight:600}
-i.fast,i.mid,i.slow,i.miss{display:inline-block;width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;background:var(--sea)}
+#top .row button{font-size:var(--t-title);padding:var(--p-main)}#answers{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;margin-bottom:8px}#answers h3{margin:0;padding-top:2px}
+#total{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.04em;margin:0 0 8px -.04em}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+ol{list-style:none;margin:0;padding:0;border:2px solid var(--ink);border-radius:var(--r-box);overflow:hidden}
+li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;padding:var(--p-row);align-items:center}
+li+li{border-top:1px solid var(--ink)}li small{display:block;font-size:var(--t-note)}li b{font-weight:600}
+i.fast,i.mid,i.slow,i.miss{display:inline-block;width:22px;height:22px;border:2px solid var(--ink);border-radius:var(--r-mark);background:var(--sea)}
 i.fast{background:repeating-linear-gradient(135deg,var(--ink) 0 2.5px,var(--sea) 2.5px 5px)}i.mid{background:repeating-linear-gradient(var(--ink) 0 1.5px,var(--sea) 1.5px 6px)}
 i.slow{background:radial-gradient(var(--ink) 1.3px,var(--sea) 1.7px) 0 0/6px 6px}
 i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
 li>span:last-child{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
-#key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;margin-top:14px}#key span{display:flex;align-items:center;gap:8px}
-#versus{font-weight:700;font-size:22px;line-height:1.25;margin-bottom:8px;text-wrap:balance}
-#dare h1{font-size:clamp(40px,7vw,68px);text-wrap:balance}#dare p{max-width:36ch;margin:16px 0 0;font-size:19px;text-wrap:pretty}
-#share{width:100%;font:400 16px/1.4 Overpass,sans-serif;background:var(--sea);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:12px;margin-top:16px}
-#home .row{margin:0}#home .row button{font-size:21px;padding:17px 24px 14px}
-#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;margin:18px 0 20px}#rows:empty,#fills:empty{display:none}dt{font-weight:400}dd{margin:0;font-weight:500}
-#fills{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:20px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:5px;background:var(--ink)}
-#flag{display:block;object-fit:contain;object-position:left;margin-block:14px 16px;max-width:100%;width:auto;height:min(clamp(96px,24vh,168px),44vw);border:1px solid var(--ink)}
-figure{margin:0}figcaption{font-size:13px;margin-top:6px}figcaption a{color:inherit}
+#key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--t-note);margin-top:16px}#key span{display:flex;align-items:center;gap:8px}
+#versus{font-weight:700;font-size:var(--t-title);line-height:1.3;margin-bottom:8px;text-wrap:balance}
+#dare h1{font-size:var(--t-show);text-wrap:balance}#dare p{max-width:36ch;margin:16px 0 0;font-size:var(--t-title);text-wrap:pretty}
+#share{width:100%;font:400 var(--t-body)/1.45 Overpass,sans-serif;background:var(--sea);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r-button);padding:12px;margin-top:16px}
+#home .row{margin:0}#home .row button{font-size:var(--t-title);padding:var(--p-main)}
+#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:16px 0 24px}#rows:empty,#fills:empty{display:none}dt{font-weight:400}dd{margin:0;font-weight:500}
+#fills{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:24px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:2px solid var(--ink);border-radius:var(--r-mark);background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:var(--r-mark);background:var(--ink)}
+#flag{display:block;object-fit:contain;object-position:left;margin-block:16px 16px;max-width:100%;width:auto;height:min(clamp(96px,24vh,168px),44vw);border:1px solid var(--ink)}
+figure{margin:0}figcaption{font-size:var(--t-tiny);margin-top:8px}figcaption a{color:inherit}
 button:disabled{opacity:.35;pointer-events:none}
 .learn #map{--line:calc(var(--u)*1.2px)}.states #land path{cursor:pointer}
 #fx path.case,#fx path.river,#fx path.real{fill:none;stroke-linecap:round}
@@ -95,9 +95,9 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:700}
 #fx{pointer-events:none}
-@media(max-width:600px){#modes button{padding:11px 14px 9px}#home p{font-size:17px;margin:12px 0 18px}header{min-height:56px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:0 0 14px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:12px}.home #map{margin-block:22px}}
+@media(max-width:600px){#modes button{padding:var(--p-row)}#home p{font-size:var(--t-body);margin:12px 0 16px}header{min-height:56px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:0 0 16px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:12px}.home #map{margin-block:24px}}
 @media(min-width:900px){
-.home #app,.dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
+.home #app,.dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
 .dare #app{grid-template-rows:auto 1fr}#dare,.dare #map{align-self:center}
 .end #app{grid-template-rows:auto auto 1fr}
@@ -105,9 +105,9 @@ header{grid-column:1/-1}
 .end #map{grid-area:3/1;align-self:start;position:sticky;top:24px}
 #end{grid-area:2/2/4/3}
 }
-@media(max-height:480px){#q{min-height:0}h2{font-size:24px}#say{padding-top:2px}}
+@media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style><link rel="stylesheet" href="home.css?v=57"><link rel="stylesheet" href="stats.css?v=57"><link rel="stylesheet" href="phone.css?v=57"><link rel="stylesheet" href="maptap.css?v=57"><link rel="stylesheet" href="picks.css?v=57"><link rel="stylesheet" href="versus.css?v=57"><link rel="stylesheet" href="rounds.css?v=57"><link rel="stylesheet" href="mystery.css?v=57"><link rel="stylesheet" href="places.css?v=57"><link rel="stylesheet" href="photos.css?v=57"><link rel="stylesheet" href="learn.css?v=57"><link rel="stylesheet" href="account.css?v=57"><link rel="stylesheet" href="tabs.css?v=57"><link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=57"><link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=57"><link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=57"><link id="populations" rel="preload" as="fetch" fetchpriority="low" crossorigin href="populations.txt?v=57"><link id="states" rel="preload" as="fetch" fetchpriority="low" crossorigin href="states.txt?v=57"><link id="counties" rel="preload" as="fetch" fetchpriority="low" crossorigin href="counties.txt?v=57"><link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=57"><link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="drives.txt?v=57"><link id="places" rel="prefetch" as="fetch" fetchpriority="low" crossorigin href="places.txt?v=57"><script src="map.js?v=57"></script><script src="symbols.js?v=57"></script><script src="start.js?v=57"></script>
+</style><link rel="stylesheet" href="home.css?v=58"><link rel="stylesheet" href="stats.css?v=58"><link rel="stylesheet" href="phone.css?v=58"><link rel="stylesheet" href="maptap.css?v=58"><link rel="stylesheet" href="picks.css?v=58"><link rel="stylesheet" href="versus.css?v=58"><link rel="stylesheet" href="rounds.css?v=58"><link rel="stylesheet" href="mystery.css?v=58"><link rel="stylesheet" href="places.css?v=58"><link rel="stylesheet" href="photos.css?v=58"><link rel="stylesheet" href="learn.css?v=58"><link rel="stylesheet" href="account.css?v=58"><link rel="stylesheet" href="tabs.css?v=58"><link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=58"><link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=58"><link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=58"><link id="populations" rel="preload" as="fetch" fetchpriority="low" crossorigin href="populations.txt?v=58"><link id="states" rel="preload" as="fetch" fetchpriority="low" crossorigin href="states.txt?v=58"><link id="counties" rel="preload" as="fetch" fetchpriority="low" crossorigin href="counties.txt?v=58"><link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=58"><link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="drives.txt?v=58"><link id="places" rel="prefetch" as="fetch" fetchpriority="low" crossorigin href="places.txt?v=58"><script src="map.js?v=58"></script><script src="symbols.js?v=58"></script><script src="start.js?v=58"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <div id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
@@ -138,5 +138,5 @@ header{grid-column:1/-1}
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
 <dialog id="duels" aria-labelledby="duels-name"><div><h3 id="duels-name">This or that</h3><p>Hard ones are closer together.</p><div id="duel-topics"></div><button id="duels-close" class="bare">Cancel</button></div></dialog>
-<script src="data.js?v=57"></script><script src="questions.js?v=57"></script><script src="colleges.js?v=57"></script><script src="learn-map.js?v=57"></script><script src="learn.js?v=57"></script><script src="pictures.js?v=57"></script><script src="stats.js?v=57"></script><script src="challenge.js?v=57"></script><script src="maptap.js?v=57"></script><script src="versus.js?v=57"></script><script src="rounds.js?v=57"></script><script src="outlines.js?v=57"></script><script src="mystery.js?v=57"></script><script src="story.js?v=57"></script><script src="places.js?v=57"></script><script src="game.js?v=57"></script><script src="app.js?v=57"></script><script src="progress.js?v=57"></script><script src="cloud-config.js?v=57"></script><script src="account.js?v=57"></script>
+<script src="data.js?v=58"></script><script src="questions.js?v=58"></script><script src="colleges.js?v=58"></script><script src="learn-map.js?v=58"></script><script src="learn.js?v=58"></script><script src="pictures.js?v=58"></script><script src="stats.js?v=58"></script><script src="challenge.js?v=58"></script><script src="maptap.js?v=58"></script><script src="versus.js?v=58"></script><script src="rounds.js?v=58"></script><script src="outlines.js?v=58"></script><script src="mystery.js?v=58"></script><script src="story.js?v=58"></script><script src="places.js?v=58"></script><script src="game.js?v=58"></script><script src="app.js?v=58"></script><script src="progress.js?v=58"></script><script src="cloud-config.js?v=58"></script><script src="account.js?v=58"></script>
 </body></html>

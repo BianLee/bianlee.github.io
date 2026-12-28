@@ -84,7 +84,7 @@ function Rounds({drives, people, state, shuffle, seeded, look, whole, say, settl
     const wide = Math.max(box[2], u * svg.clientWidth), left = box[0] - (wide - box[2]) / 2;
     for (const [[x, y], , r = 6] of list) make('circle', {cx: x, cy: y, r: r * u, class: 'town'});
     for (const [[x, y], name, r = 6] of list) {
-      const e = make('text', {class: 'town-name', 'font-size': 14 * u}, name), d = (r + 5) * u;
+      const e = make('text', {class: 'town-name', 'font-size': 13 * u}, name), d = (r + 5) * u;
       const spots = [[x + d, y + 5 * u, 'start'], [x - d, y + 5 * u, 'end'], [x, y - d, 'middle'], [x, y + d + 10 * u, 'middle']];
       const fits = spots.some(([x, y, side]) => {
         e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', side);

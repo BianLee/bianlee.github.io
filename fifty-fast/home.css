@@ -3,22 +3,21 @@
 .sym .f{fill:currentColor}
 .sym .c{fill:var(--sea);stroke:var(--sea);stroke-width:2.4}
 .sym .hole{fill:var(--sea);stroke:none}
-.sym text{font:900 15px Overpass,sans-serif;text-anchor:middle;letter-spacing:-.02em;fill:var(--sea);stroke:none}
-#home .row button{display:flex;align-items:center;justify-content:center;gap:10px}
+.sym text{font:900 var(--t-note) Overpass,sans-serif;text-anchor:middle;letter-spacing:-.02em;fill:var(--sea);stroke:none}
+#home .row button{display:flex;align-items:center;justify-content:center;gap:12px}
 #home .row .sym{width:22px;height:22px;margin-top:-3px}
 #modes #practice button{display:flex;font-weight:600;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:13px 14px 10px}
-#modes #practice .sym{margin-bottom:10px}
+#modes #practice .sym{margin-bottom:12px}
 @media(max-width:600px){
 /* The main button, then three equal ones with the symbol on top. */
 #home .row{align-items:stretch}
 #home .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #home .row .go{grid-column:1/-1}
-#home .row button:not(.go){flex-direction:column;justify-content:flex-start;gap:7px;font-size:15px;padding:13px 6px 9px;text-wrap:balance}
+#home .row button:not(.go){flex-direction:column;justify-content:flex-start;gap:8px;font-size:var(--t-note);padding:13px 6px 9px;text-wrap:balance}
 #home .row .sym{width:26px;height:26px;margin:0}
 #modes #practice{grid-auto-rows:1fr}
 #modes #practice button{padding-inline:12px 8px}
 #modes #practice small{text-wrap:balance}
-@media(max-width:359px){#home .row button:not(.go){font-size:14px;padding-inline:3px}}
 /* After a round: the main button takes the room that Share leaves. */
 #top .row .go{flex:1;padding-inline:8px}
 }
@@ -30,13 +29,13 @@
 .home #app{max-width:1360px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
 #home{grid-area:2/1;align-self:center}
 .home #map{grid-area:2/2;align-self:center;max-height:none;margin:0}
-#modes{grid-area:3/1/4/3;margin-top:36px}
+#modes{grid-area:3/1/4/3;margin-top:32px}
 #home .row::before{content:'';order:1;flex:0 0 100%;margin-top:-10px}  /* starts a new line after the main button */
 #home .row button:not(.go){order:2;white-space:nowrap}
-#home .row button:not(.go){font-size:17px;padding:14px 16px 12px}
+#home .row button:not(.go){font-size:var(--t-body);padding:14px 16px 12px}
 }
 @media(min-width:1180px){
 #modes #practice{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 #modes #practice button{padding:18px 18px 13px}
-#modes #practice .sym{width:36px;height:36px;margin-bottom:14px;align-self:flex-start}
+#modes #practice .sym{width:36px;height:36px;margin-bottom:16px;align-self:flex-start}
 }

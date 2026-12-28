@@ -1,0 +1,45 @@
+/* Checks that every screen follows sizes.css. Run before publishing: node fifty-fast/check-style.mjs
+   Prints each line that doesn't, and exits with 1 if there are any. */
+import {readFileSync, readdirSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = f => readFileSync(join(here, f), 'utf8');
+const names = new Set([...read('sizes.css').matchAll(/^(--[\w-]+):/gm)].map(m => m[1]));
+const STEPS = [0, 1, 2, 4, 8, 12, 16, 24, 32, 48], LINES = ['1', '1.1', '1.2', '1.3', '1.45'], WEIGHTS = ['400', '500', '600', '700', '800', '100 900'];
+const own = (v, kind) => v === 'inherit' || new RegExp(`^var\\(--${kind}-[a-z]+\\)$`).test(v) && names.has(v.slice(4, -1));
+const spaced = v => (v.replace(/calc\((?:[^()]|\([^()]*\))*\)/g, '').match(/(?<![\w.-])\d*\.?\d+px/g) || []).every(n => STEPS.includes(parseFloat(n)));   // negative margins and calc() line things up, so they are left alone; 1px is a hairline
+
+const RULES = [
+  [/^font-size$/, v => own(v, 't'), 'text size: use a --t- name'],
+  [/^font$/, v => v === 'inherit' || /(^|\s)var\(--t-[a-z]+\)/.test(v), 'text size: use a --t- name'],
+  [/^font-weight$/, v => v === 'inherit' || WEIGHTS.includes(v), 'weight: ' + WEIGHTS.slice(0, 5).join(', ')],
+  [/^line-height$/, v => LINES.includes(v) || v === '48px', 'line height: ' + LINES.join(', ')],
+  [/^border(-\w+)*-radius$/, v => v === '0' || v === '50%' || own(v, 'r'), 'corner: use an --r- name'],
+  [/^(margin(-[\w-]+)?|gap|row-gap|column-gap)$/, spaced, 'space: ' + STEPS.slice(2).join(', ') + 'px']
+];
+
+const wrong = [];
+let seen = 0;
+for (const file of readdirSync(here).filter(f => /\.(css|html)$/.test(f) && f !== 'sizes.css')) {
+  const text = read(file).replace(/\/\*[\s\S]*?\*\/|<script[\s\S]*?<\/script>/g, c => c.replace(/[^\n]/g, ' '));
+  if (file.endsWith('.html') && !text.includes('sizes.css')) wrong.push(`${file}: doesn't load sizes.css`);
+  text.split('\n').forEach((line, i) => {
+    for (const [, name, value] of line.matchAll(/(?<=[{;"\s])([a-z-]+)\s*:\s*([^;}"]+)/g)) {
+      const rule = RULES.find(r => r[0].test(name)), v = value.replace('!important', '').trim();
+      if (!rule) continue;
+      seen++;
+      if (!rule[1](v)) wrong.push(`${file}:${i + 1}  ${name}:${v}  (${rule[2]})`);
+    }
+    for (const [, name] of line.matchAll(/var\((--[trp]-[\w-]+)\)/g)) if (!names.has(name)) wrong.push(`${file}:${i + 1}  ${name} is not in sizes.css`);
+  });
+}
+for (const file of readdirSync(here).filter(f => f.endsWith('.js')))
+  read(file).split('\n').forEach((line, i) => {
+    for (const [, size] of line.matchAll(/'font-size': ([^}]+?) \* u/g)) if (size.match(/\b\d+\b(?! *\*)/g).some(n => n !== '13' && n !== '15')) wrong.push(`${file}:${i + 1}  names on a map are 13 or 15`);
+    if (/\.style\.(font|margin|padding|gap|borderRadius)|font-size:\s*\d/.test(line)) wrong.push(`${file}:${i + 1}  sizes belong in the stylesheets`);
+  });
+
+console.log(wrong.length ? wrong.join('\n') + `\n${wrong.length} to fix` : `Sizes match on all screens (${seen} checked)`);
+process.exitCode = wrong.length ? 1 : 0;

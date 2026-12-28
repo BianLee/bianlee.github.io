@@ -1,31 +1,30 @@
 /* Places you've been. Shares the colours, buttons and list styles in index.html. */
-#places-tiles{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 10px}
-#places-tiles div{display:flex;align-items:baseline;gap:7px}
-#places-tiles b{font:700 34px/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.places #map{margin-block:14px 20px;cursor:pointer}
+#places-tiles{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0 12px}
+#places-tiles div{display:flex;align-items:baseline;gap:8px}
+#places-tiles b{font:700 var(--t-number)/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.places #map{margin-block:16px 24px;cursor:pointer}
 #map circle.place{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1px)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:16px;padding:10px 14px 8px;min-height:44px;text-align:left}
+.chip{font-size:var(--t-note);padding:var(--p-small);min-height:44px;text-align:left}
 .chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--ink);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
-#places-rest h3{margin:24px 0 10px}
-#places-here{margin-bottom:16px}#places-name{margin-bottom:10px}
-#places-form{margin:0 0 10px}#places-find{font-size:19px;height:52px}
-#places-find::placeholder{font-size:17px}
+#places-rest h3{margin:24px 0 12px}
+#places-here{margin-bottom:16px}#places-name{margin-bottom:12px}
+#places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:52px}
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
 #places-log li{display:block;padding:0}
-.row-go{width:100%;border:0;border-radius:0;background:none;text-align:left;font-weight:400;padding:12px 16px 9px}
+.row-go{width:100%;border:0;border-radius:0;background:none;text-align:left;font-weight:400;padding:var(--p-row)}
 .row-go b{text-decoration:underline;text-underline-offset:4px}
 .row-go:focus-visible{outline-offset:-5px}
-#places-note{font-size:14px;margin:28px 0 8px;max-width:60ch}
-@media(max-width:600px){#places-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#places-tiles div{display:block}#places-tiles span{display:block;font-size:15px}}
+#places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
+@media(max-width:600px){#places-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#places-tiles div{display:block}#places-tiles span{display:block;font-size:var(--t-note)}}
 @media(min-width:900px){
-.places #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;grid-template-rows:auto auto 1fr}
+.places #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;grid-template-rows:auto auto 1fr}
 #places-top{grid-area:2/1}.places #map{grid-area:3/1;align-self:start;position:sticky;top:24px}#places-rest{grid-area:2/2/4/3}
 }
-#places-back{margin-top:14px}
+#places-back{margin-top:16px}
 #places-share{margin-top:4px}
 /* The story picture, seen before it is shared; see story.js. */
-#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border:2px solid var(--ink);border-radius:14px}
-#story-say{margin:12px 0;font-size:15px}
+#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border:2px solid var(--ink);border-radius:var(--r-box)}
+#story-say{margin:12px 0;font-size:var(--t-note)}
 #story-go{width:100%}
