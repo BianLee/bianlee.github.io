@@ -1,7 +1,9 @@
 /* Phones: the on-screen keyboard, small screens, and the game opened from the home screen. app.js sets --seen and data-tight. */
 button,#land path{touch-action:manipulation}
 /* A slim button still takes taps 4px above and below it. Rows and photo cards are tall enough. */
-@media(pointer:coarse){:where(button:not(#practice *,#decks *,#groups *,#tabs *)){position:relative}:where(button:not(#practice *,#decks *,#groups *,#tabs *))::after{content:"";position:absolute;inset:-4px 0}}
+@media(pointer:coarse){:where(button:not(#practice *,#decks *,#groups *,#tabs *)){position:relative}:where(button:not(#practice *,#decks *,#groups *,#tabs *))::after{content:"";position:absolute;inset:-4px 0}
+/* The small x takes taps in an unseen 44px square, up to the corner of its box. */
+dialog>.x::after{inset:-8px -8px -14px -14px}}
 body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #app{padding-left:max(16px,3vw,env(safe-area-inset-left));padding-right:max(16px,3vw,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 #modes #install{margin-top:16px;padding-inline:0}
