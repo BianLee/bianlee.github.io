@@ -34,7 +34,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #app{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);column-gap:24px;max-width:none}
 [data-tight] .play header{grid-column:1/-1;min-height:36px}
 [data-tight] .play #back,[data-tight] .play #theme{min-height:36px;padding-block:4px}
-[data-tight] .play #map{grid-area:2/2;height:100%;min-height:0;margin:0}
+[data-tight] .play #map{grid-area:2/2;align-self:start;height:auto;max-height:100%;min-height:0;margin:0}
 [data-tight] .play #ask{grid-area:2/1}
 [data-tight] .play #clock{height:8px;margin-bottom:8px}
 [data-tight] .play #q{font-size:var(--t-body)}
@@ -45,5 +45,3 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #app{position:relative}
 [data-tight] .play #flag{position:absolute;left:calc(50% + 10px);top:42px;margin:0;height:auto;max-width:40%;max-height:calc(var(--seen) - 50px)}
 }
-/* On a phone held upright, a question's map sits in the middle of the room that is left. */
-@media(max-width:600px) and (orientation:portrait){:root:not([data-tight]) .play:not(.tap) #map{flex:0 1 auto;aspect-ratio:1021/598;margin-block:auto}}

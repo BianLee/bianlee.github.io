@@ -62,7 +62,10 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #map{display:block;width:100%;margin-block:24px;overflow:visible}
 /* The states are white land on the gray page. In the dark look they are gray land on black. */
 :root[data-theme=dark] body:not(.home) :is(#map,#close){--sea:#242426}
-.play #map{flex:1 1 0;min-height:120px;margin-block:12px 0}
+.play #map{flex:0 1 auto;aspect-ratio:1021/640;min-height:120px;margin-block:12px 0}
+/* Every map sits in the same gray panel, the water around the land. Zoomed in, the land goes to its edges. */
+:is(.play,.end,.stats,.places,.dare) #map{background:var(--water);border-radius:var(--r-box);padding:12px}:is(.end,.stats,.places,.dare) #map{aspect-ratio:1021/610}
+:is(.tap,.stats,.places) #map{padding:4px}:is(.tap,.stats,.places) #map.zoomed,.drive.play #map{padding:0}
 :is(.play,.end,.stats,.places) #map{--line:min(2.3px,var(--u,1.3)*1px)}   /* lines between states are about one screen pixel at any size or zoom */
 #land path,#fx path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line,1.3px);stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
 #map .paper{fill:var(--sea)}#map .inked{fill:var(--ink);stroke:none}
@@ -128,15 +131,15 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
 <link rel="stylesheet" href="stats.css?v=e33ed538">
 <link rel="stylesheet" href="board.css?v=29d7e5a9">
-<link rel="stylesheet" href="phone.css?v=d80d5909">
-<link rel="stylesheet" href="maptap.css?v=4fc87195">
+<link rel="stylesheet" href="phone.css?v=ea543076">
+<link rel="stylesheet" href="maptap.css?v=6183507e">
 <link rel="stylesheet" href="picks.css?v=d88f21e1">
 <link rel="stylesheet" href="versus.css?v=db6a5ba7">
-<link rel="stylesheet" href="rounds.css?v=2dd23c49">
+<link rel="stylesheet" href="rounds.css?v=d67d2f44">
 <link rel="stylesheet" href="mystery.css?v=5076cc30">
-<link rel="stylesheet" href="places.css?v=20bcd248">
+<link rel="stylesheet" href="places.css?v=f0afd75a">
 <link rel="stylesheet" href="photos.css?v=d521fe43">
-<link rel="stylesheet" href="zoom.css?v=3f6a1311">
+<link rel="stylesheet" href="zoom.css?v=ba0d769a">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=ec62865b">
 <link rel="stylesheet" href="tabs.css?v=0e95ef85">

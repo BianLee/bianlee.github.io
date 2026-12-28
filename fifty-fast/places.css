@@ -1,5 +1,6 @@
 /* Places you've been. Shares the colours, buttons and list styles in index.html. */
-#places-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px;max-width:480px}
+#places-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px;max-width:480px}
+#places-tiles>*{padding:12px 12px 8px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #places-tiles span{display:block;font-size:var(--t-note)}
 #places-top p{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--sea))}
 #places-tiles b{display:block;font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -27,14 +28,13 @@
 #places-list{margin-top:16px}#places-list summary{cursor:pointer;font-size:var(--t-note);padding:14px 0;text-decoration:underline;text-underline-offset:4px}
 #places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
 #places-back{margin-top:16px}
-@media(max-width:600px){.places #map{width:calc(100% + 24px);margin-inline:-12px}}   /* nearly to the edges of the screen */
 /* Wide screens: the map takes the room, and everything that goes with a tap on it is beside it. The log runs below both. */
 @media(min-width:900px){
-.places #app{display:grid;grid-template:auto auto auto 1fr auto/minmax(0,1fr) 296px;column-gap:32px;min-height:0}
+.places #app{display:grid;grid-template:auto auto auto 1fr auto/minmax(0,1fr) 320px;column-gap:32px;min-height:0}
 .places header{grid-column:1/-1}
 .places #map{grid-area:2/1/5/2;align-self:start;margin-block:8px 0}
 #places-top{grid-area:2/2}#places-side{grid-area:3/2;margin-top:24px}#places-rest{grid-area:5/1/6/3}
-.places.inside #back{left:auto;right:max(16px,3vw);width:296px;text-align:left}
+.places.inside #back{left:auto;right:max(16px,3vw);width:320px;text-align:left}
 #places-rows{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 }
 /* The story picture, seen before it is shared; see story.js. */

@@ -16,7 +16,7 @@
 @media(min-aspect-ratio:1/1){
 .tap #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27%);grid-template-rows:auto auto minmax(0,1fr);column-gap:24px}
 .tap header,.tap #ask{grid-column:1/-1}
-.tap #map{aspect-ratio:auto;height:100%;min-height:0;margin:0}.tap #close{height:100%;max-height:520px;min-height:0}
+.tap #map{aspect-ratio:auto;height:100%;max-height:520px;min-height:0;margin:0}.tap #close{height:100%;max-height:520px;min-height:0}
 }
 /* A phone on its side: the question in one line, then both maps as large as they fit. */
 @media(orientation:landscape){
