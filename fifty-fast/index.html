@@ -111,22 +111,22 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
-<link rel="stylesheet" href="stats.css?v=e07d1320">
+<link rel="stylesheet" href="stats.css?v=2bc7f0fd">
 <link rel="stylesheet" href="board.css?v=89b3e3da">
-<link rel="stylesheet" href="phone.css?v=915c5a7e">
+<link rel="stylesheet" href="phone.css?v=cd979dd7">
 <link rel="stylesheet" href="maptap.css?v=6b7668d5">
 <link rel="stylesheet" href="picks.css?v=6b75fe0c">
 <link rel="stylesheet" href="versus.css?v=db6a5ba7">
 <link rel="stylesheet" href="rounds.css?v=63f54df6">
 <link rel="stylesheet" href="mystery.css?v=a11c4cbc">
 <link rel="stylesheet" href="places.css?v=879c4f76">
-<link rel="stylesheet" href="photos.css?v=06ca6dac">
+<link rel="stylesheet" href="photos.css?v=007afc54">
 <link rel="stylesheet" href="zoom.css?v=73f5772c">
-<link rel="stylesheet" href="learn.css?v=ca66a24c">
+<link rel="stylesheet" href="learn.css?v=857c138d">
 <link rel="stylesheet" href="account.css?v=2982325c">
 <link rel="stylesheet" href="tabs.css?v=6fedeef8">
 <link rel="stylesheet" href="welcome.css?v=aadd1e1c">
-<link rel="stylesheet" href="flat.css?v=e370189c">
+<link rel="stylesheet" href="flat.css?v=d648a044">
 <link rel="stylesheet" href="hover.css?v=880522eb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=3beaa10f">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
@@ -144,11 +144,11 @@ header{grid-column:1/-1}
 <script src="start.js?v=7dfe6a20"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
-<div id="app">
+<main id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
 <section id="home"><div><h1>KnowMy50</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
-<section id="ask" hidden><div id="clock"><i></i></div><h2 id="q"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
+<section id="ask" hidden><div id="clock"><i></i></div><h2 id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
 <div id="picks" hidden></div><p id="source" hidden></p><form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
 <p id="say" role="status"></p></section>
 <section id="top" hidden><h3 id="which"></h3><div id="total"></div><p id="versus" hidden></p><p id="sum"></p><div class="row"><button id="again" class="go">Play again</button><button id="copy">Share</button><button id="menu" hidden>Start page</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
@@ -156,14 +156,14 @@ header{grid-column:1/-1}
 <div id="card" hidden><div id="hero"><img id="photo" alt="" hidden><div id="flags" hidden></div><h2 id="fact" aria-live="polite"></h2></div>
 <div id="facts" aria-live="polite"><p id="why"></p><dl id="rows"></dl><p id="fills"></p><p id="credit"></p></div>
 <div id="turn"><button id="prev" title="Previous"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>Previous</span></button><button id="jump" type="button" hidden></button><button id="more" class="go" title="Next"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg><span>Next</span></button><button id="restart" class="bare">Start over</button><p id="tap">Tap another state on the map to jump to it.</p></div></div></section>
-<section id="stats-top" hidden><h2>Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><p id="stats-new">Nothing here yet. Play a round and your results show up on this page.</p><button id="stats-first" class="go" type="button">Play today’s game</button></section>
+<section id="stats-top" hidden><h2>Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><div id="stats-empty"><p id="stats-new">Play a round and your results show up here: how many you get right, how fast you are, and which states you know best.</p><button id="stats-first" class="go" type="button">Play today’s game</button></div></section>
 <section id="stats-board" hidden><div id="board-head"><p>Points from the daily game, where everyone gets the same questions. Faster answers earn more.</p><div id="board-span" role="group" aria-label="Rank by"><button type="button" data-span="all">All time</button><button type="button" data-span="today">Today</button></div></div>
 <div id="board-join"></div><table hidden><thead><tr><th scope="col"><span aria-hidden="true">#</span></th><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table><p id="board-say" role="status"></p><button id="board-more" class="bare" type="button" hidden>Show more</button><button id="board-back" class="bare" type="button" hidden></button><p id="board-hint" hidden>Tap a player to report their name or hide them.</p><div id="board-me"></div></section>
 <section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
 <div id="stats-rounds"><h3>By mode</h3><table><thead><tr><th scope="col">Mode</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>
 <section id="stats-states" hidden><h3>By state</h3><p id="stats-say"></p><p id="stats-tap" role="status"></p></section>
 <section id="places-top" hidden><h2>Places you’ve been</h2><div id="places-tiles" role="status"></div><p>Tap a state to mark it, and again to unmark it.</p></section>
-<svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g><g id="joy"></g></svg>
+<svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g><g id="joy"></g></svg>
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
 <p id="stats-note" hidden><span id="stats-where">Your stats are saved on this device only.</span></p>
 <section id="places-side" hidden><div id="places-here" hidden><h2 id="places-name"></h2><button id="places-been" type="button"></button><p id="places-why" hidden></p><button id="places-drop" type="button" hidden></button></div><form id="places-form"><input id="places-find" aria-label="Find a city or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="places-found" class="chips"></div><p id="places-none" role="status" hidden></p>
@@ -174,28 +174,28 @@ header{grid-column:1/-1}
 <p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
 <section id="end" hidden><div id="answers"><h3>Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
 <nav id="modes" aria-label="Practice"><div id="groups"></div><h2 id="group-name" tabindex="-1"></h2><div id="practice"></div></nav>
-</div>
+</main>
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div></div></dialog>
 <script src="data.js?v=ae97271d"></script>
 <script src="questions.js?v=50f2a986"></script>
 <script src="colleges.js?v=4dad7f47"></script>
 <script src="learn-map.js?v=76d9389c"></script>
-<script src="learn.js?v=e5377ccf"></script>
+<script src="learn.js?v=bdd5486f"></script>
 <script src="pictures.js?v=a14ace91"></script>
-<script src="stats.js?v=9153c6c7"></script>
+<script src="stats.js?v=a7227f0b"></script>
 <script src="challenge.js?v=fba09200"></script>
 <script src="maptap.js?v=3f4ece03"></script>
 <script src="zoom.js?v=1801eaaf"></script>
 <script src="versus.js?v=8c17c934"></script>
-<script src="rounds.js?v=5f1e2c51"></script>
+<script src="rounds.js?v=94f63175"></script>
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=93292eb4"></script>
 <script src="places.js?v=b009a843"></script>
-<script src="learn-page.js?v=5b9e3e0c"></script>
-<script src="game.js?v=83957b32"></script>
+<script src="learn-page.js?v=5cf85a90"></script>
+<script src="game.js?v=65481151"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
-<script src="app.js?v=5cb291bc"></script>
+<script src="app.js?v=4b33c669"></script>
 <script src="progress.js?v=8d34d080"></script>
 <script src="cloud-config.js?v=e56e9f8e"></script>
 <script src="account.js?v=d520ce22"></script>
