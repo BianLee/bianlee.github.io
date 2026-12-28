@@ -5,12 +5,16 @@
 const Versus = (() => {
   const PARTNERS = 3;   // how many others each place meets in one level of one topic. Keeps the list short enough to look through
   const LONG = 20;      // questions in a round
+  // Cities added to the files since the round came out. They pick partners after all the others have, so the pairs already in
+  // friends' links and players' missed questions stay. Add new ones here as well, as another list at the end
+  // of their file's.
+  const ADDED = {populations: [['Manchester, NH', 'Wilmington, DE', 'Portland, ME', 'Cheyenne, WY', 'Charleston, WV', 'Burlington, VT']], weather: [['Wilmington, DE']]};
   const n = x => x.toLocaleString('en-US'), one = x => x.toFixed(1), inches = x => x < 1 ? (x ? 'Under 1 inch' : 'None') : Math.round(x) === 1 ? '1 inch' : `${Math.round(x)} inches`;
 
   // Rows of a file as {name, st, well, v: [figures]}. A figure of ? becomes NaN and is never asked about.
-  const rows = list => list.map(([group, row]) => {
+  const rows = (list, file) => list.map(([group, row]) => {
     const [name, ...v] = row.split(' | ');
-    return {name, st: name.match(/, (\w\w)\b/)?.[1], well: group === 'well', v: v.map(x => x === '?' ? NaN : +x)};
+    return {name, st: name.match(/, (\w\w)\b/)?.[1], well: group === 'well', batch: (ADDED[file] || []).findIndex(l => l.includes(name)) + 1, v: v.map(x => x === '?' ? NaN : +x)};
   });
 
   // An ask is one way of putting a topic: the question, the figure that decides it (the bigger one wins), how to show it, and how far
@@ -53,9 +57,9 @@ const Versus = (() => {
   // Every pair one ask gives at one level. The same files always give the same pairs, so a friend's link and the stats can find them again.
   function pairs(ask, level, rand, shuffle) {
     const [places, least, most = Infinity] = ask[level], gap = ask.gap || ((a, b) => a - b), seen = new Set(), out = [];
-    for (const a of places) {
+    for (let i = 0; places.some(p => p.batch >= i); i++) for (const a of places.filter(p => p.batch === i)) {
       let met = 0;
-      for (const b of shuffle(places, rand)) {
+      for (const b of shuffle(places.filter(p => p.batch <= i), rand)) {
         if (met === PARTNERS) break;
         const [win, lose] = ask.by(a) > ask.by(b) ? [a, b] : [b, a], g = gap(ask.by(win), ask.by(lose)), key = [win.name, lose.name].join('|');
         if (a === b || !(g >= least && g <= most) || seen.has(key) || ask.not?.(win, lose)) continue;
@@ -69,7 +73,7 @@ const Versus = (() => {
   // code(p) is the state's two letters for a place, to mark it on the map.
   function build(files, {seeded, shuffle, code}) {
     const of = new Map(), all = [], rounds = {};
-    for (const [id, t] of Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list)]))))) {
+    for (const [id, t] of Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list, k)]))))) {
       const levels = {};
       for (const level of ['easy', 'hard']) levels[level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
         // Listed in either order, by a coin toss that always lands the same way for the same pair.

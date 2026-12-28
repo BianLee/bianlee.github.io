@@ -302,3 +302,82 @@ Roseville, CA | IL MI OH
 Carrollton, TX | AL GA IL KY MI MO MS OH VA
 Simi Valley, CA
 Concord, CA | AR GA IL MA MI NC NE NH PA TX VA VT
+Peoria, IL | AZ
+Evansville, IN | AR IL MN WI WY
+Kalamazoo, MI
+Traverse City, MI
+Youngstown, OH | FL NY PA
+Canton, OH | CT GA IL KS MA ME MI MN MO MS NC NY OK PA SD TX
+Eau Claire, WI | MI PA
+La Crosse, WI | FL IN KS VA
+Oshkosh, WI | NE
+Kenosha, WI
+Dubuque, IA
+Sioux City, IA
+Council Bluffs, IA
+Ames, IA | NE OK
+Joplin, MO | MT
+Independence, MO | CA IA KS KY LA MS OH OR VA WI WV
+Lawrence, KS | MA MI MS NE NY PA
+Salina, KS | OK PA UT
+Grand Island, NE | FL NY
+Minot, ND | MA ME
+Grand Forks, ND
+Aberdeen, SD | ID KY MD MS NC OH WA
+St. Cloud, MN | FL WI
+Mankato, MN | KS
+Allentown, PA | GA NJ NY
+Bethlehem, PA | CT GA IN KY MD NH
+Utica, NY | IL KS KY MI MN MO MS NE OH PA SD
+Poughkeepsie, NY | AR
+Lowell, MA | AR FL IN MI NC OH OR VT WI
+Waterbury, CT | NE VT
+Norwalk, CT | CA IA OH WI
+Danbury, CT | IA NC NE NH TX WI
+Warwick, RI | GA MA MD ND NY
+Portsmouth, NH | IA OH RI VA
+Keene, NH | CA KY ND NY OH TX VA
+Rutland, VT | IA IL MA ND OH SD
+Brattleboro, VT
+Lewiston, ME | CA ID MI MN NE NY UT
+Bar Harbor, ME
+Camden, NJ | AL AR IL IN ME MI MO MS NC NY OH SC TN TX WV
+Princeton, NJ | AL CA IA ID IL IN KS KY LA MA ME MN MO NC OR TX WI WV
+Frederick, MD | CO IL OK PA SD
+Hagerstown, MD | IN
+Huntington, WV | AR IN MA NY OR TX UT VT
+Wheeling, WV | IL MO
+Lynchburg, VA | MO OH SC TN
+Winston-Salem, NC
+Greenville, SC | AL CA FL GA IA IL IN KY ME MI MO MS NC NH NY OH PA RI TX UT VA WI WV
+Spartanburg, SC
+Athens, GA | AL IL IN LA ME MI NY OH PA TN TX WI WV
+Murfreesboro, TN | AR NC
+Owensboro, KY
+Paducah, KY | TX
+Dothan, AL | WV
+Gulfport, MS
+Hattiesburg, MS
+Lake Charles, LA
+Fort Smith, AR
+Jonesboro, AR | GA IL IN LA ME TX
+Norman, OK | AR IN NC
+Lawton, OK | IA MI ND PA
+Las Cruces, NM
+Pueblo, CO
+Grand Junction, CO | IA MI TN
+Ogden, UT | AR IA IL KS
+St. George, UT | GA KS SC
+Elko, NV | GA MN SC
+Twin Falls, ID
+Pocatello, ID
+Great Falls, MT | SC VA
+Butte, MT | ND NE
+Gillette, WY | NJ
+Cody, WY | NE
+Yakima, WA
+Bellingham, WA | MA MN
+Medford, OR | MA MN NJ NY OK WI
+Sitka, AK | KY
+Ketchikan, AK
+Lahaina, HI

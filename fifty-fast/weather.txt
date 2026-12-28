@@ -1,5 +1,6 @@
 # Typical weather in well-known cities, as City, State code | inches of snow a year | average summer high in Fahrenheit | inches of rain and melted snow a year
 # NOAA climate normals for 1991 to 2020 at each city's main weather station, usually the airport. A ? means no figure, or one best not asked about.
+# Denver's snow is from the old airport, Stapleton, since the new one has no snow average.
 
 [Cities]
 Anchorage, AK | 77.9 | 64.5 | 16.42
@@ -10,8 +11,9 @@ San Francisco, CA | 0.0 | 72.5 | 19.64
 San Diego, CA | 0.0 | 74.8 | 9.79
 Sacramento, CA | 0.0 | 90.8 | 18.14
 Fresno, CA | 0.0 | 95.2 | 10.99
-Denver, CO | ? | 86.9 | 14.48
+Denver, CO | 49.0 | 86.9 | 14.48
 Hartford, CT | 51.7 | 82.8 | 47.05
+Wilmington, DE | 20.2 | 84.7 | 45.33
 Washington, DC | 13.7 | 87.5 | 41.82
 Miami, FL | 0.0 | 90.2 | 67.41
 Orlando, FL | 0.0 | 91.5 | 51.45

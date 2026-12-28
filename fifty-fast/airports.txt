@@ -131,6 +131,7 @@ HPN | Westchester County | White Plains, NY | near New York, Newark, Islip
 ISP | Long Island MacArthur | Islip, NY | near New York, Newark, White Plains
 ACY | Atlantic City | Atlantic City, NJ
 GRB | Austin Straubel | Green Bay, WI
+ILG | Wilmington | Wilmington, DE | near Philadelphia
 DLH | Duluth | Duluth, MN
 EUG | Eugene | Eugene, OR
 FAI | Fairbanks | Fairbanks, AK

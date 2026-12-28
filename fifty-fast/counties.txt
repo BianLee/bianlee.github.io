@@ -1,5 +1,6 @@
 # Counties around well-known cities, as Name (its main city) | Harris % | Trump % in the 2024 presidential election
 # From county totals at github.com/tonmcg/US_County_Level_Election_Results_08-24, whose state sums match the American Presidency Project.
+# Alaska and Connecticut are left out: Alaska reports votes by house district, and Connecticut has planning regions in place of counties.
 
 [Counties]
 Jefferson County, AL (Birmingham) | 54.6 | 44.2

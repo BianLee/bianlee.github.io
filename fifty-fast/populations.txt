@@ -1,5 +1,6 @@
 # Bigger US cities, as City, State code | people in July 2025 | people in April 2020 | latitude | longitude
 # People: Census Bureau estimate for July 1, 2025 and the 2020 census, from Wikipedia's list of US cities by population, December 2026.
+# The five under 100,000, there so every state has a city, are from the same estimates, read from uspopulationdata.com, with the census count from each city's article.
 # Positions: github.com/plotly/datasets, us-cities-top-1k.csv. Used by This or That and the ranking round.
 
 [Well known]
@@ -129,6 +130,12 @@ Ann Arbor, MI | 122233 | 123851 | 42.28 | -83.74
 Hartford, CT | 121981 | 121054 | 41.76 | -72.69
 Berkeley, CA | 121911 | 124321 | 37.87 | -122.27
 Billings, MT | 121239 | 117116 | 45.78 | -108.50
+Manchester, NH | 116818 | 115644 | 43.00 | -71.45
+Wilmington, DE | 73512 | 70898 | 39.74 | -75.54
+Portland, ME | 69911 | 68408 | 43.66 | -70.26
+Cheyenne, WY | 66507 | 65132 | 41.14 | -104.82
+Charleston, WV | 46117 | 48864 | 38.35 | -81.63
+Burlington, VT | 44019 | 44743 | 44.48 | -73.21
 
 [Harder]
 Mesa, AZ | 513656 | 504258 | 33.42 | -111.83
