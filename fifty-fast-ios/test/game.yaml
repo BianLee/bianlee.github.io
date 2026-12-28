@@ -1,0 +1,19 @@
+# Plays a daily game and shares it.
+appId: io.github.bianlee.fiftyfast
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: {visible: "Play today.s game", timeout: 60000}
+- tapOn: "Play today.s game"
+- extendedWaitUntil: {visible: "1 of 8", timeout: 10000}
+- takeScreenshot: 4-question
+- repeat:
+    while: {notVisible: "Share result"}
+    times: 40
+    commands:
+      - tapOn: {text: "Skip|Next|Give up", optional: true}
+- extendedWaitUntil: {visible: "Share result", timeout: 10000}
+- takeScreenshot: 5-result
+- tapOn: "Share result"
+- waitForAnimationToEnd
+- takeScreenshot: 6-share
