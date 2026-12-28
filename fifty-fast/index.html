@@ -111,22 +111,22 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
-<link rel="stylesheet" href="stats.css?v=e07d1320">
+<link rel="stylesheet" href="stats.css?v=2bc7f0fd">
 <link rel="stylesheet" href="board.css?v=89b3e3da">
-<link rel="stylesheet" href="phone.css?v=915c5a7e">
+<link rel="stylesheet" href="phone.css?v=cd979dd7">
 <link rel="stylesheet" href="maptap.css?v=6b7668d5">
 <link rel="stylesheet" href="picks.css?v=6b75fe0c">
 <link rel="stylesheet" href="versus.css?v=db6a5ba7">
 <link rel="stylesheet" href="rounds.css?v=63f54df6">
 <link rel="stylesheet" href="mystery.css?v=a11c4cbc">
 <link rel="stylesheet" href="places.css?v=879c4f76">
-<link rel="stylesheet" href="photos.css?v=06ca6dac">
+<link rel="stylesheet" href="photos.css?v=007afc54">
 <link rel="stylesheet" href="zoom.css?v=73f5772c">
-<link rel="stylesheet" href="learn.css?v=ca66a24c">
+<link rel="stylesheet" href="learn.css?v=857c138d">
 <link rel="stylesheet" href="account.css?v=2982325c">
 <link rel="stylesheet" href="tabs.css?v=6fedeef8">
 <link rel="stylesheet" href="welcome.css?v=aadd1e1c">
-<link rel="stylesheet" href="flat.css?v=e370189c">
+<link rel="stylesheet" href="flat.css?v=d648a044">
 <link rel="stylesheet" href="hover.css?v=880522eb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=3beaa10f">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
@@ -155,7 +155,7 @@ header{grid-column:1/-1}
 <div id="card" hidden><div id="hero"><img id="photo" alt="" hidden><div id="flags" hidden></div><h2 id="fact" aria-live="polite"></h2></div>
 <div id="facts" aria-live="polite"><p id="why"></p><dl id="rows"></dl><p id="fills"></p><p id="credit"></p></div>
 <div id="turn"><button id="prev" title="Previous"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>Previous</span></button><button id="jump" type="button" hidden></button><button id="more" class="go" title="Next"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg><span>Next</span></button><button id="restart" class="bare">Start over</button><p id="tap">Tap another state on the map to jump to it.</p></div></div></section>
-<section id="stats-top" hidden><h2>Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><p id="stats-new">Nothing here yet. Play a round and your results show up on this page.</p><button id="stats-first" class="go" type="button">Play today’s game</button></section>
+<section id="stats-top" hidden><h2>Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><div id="stats-empty"><p id="stats-new">Play a round and your results show up here: how many you get right, how fast you are, and which states you know best.</p><button id="stats-first" class="go" type="button">Play today’s game</button></div></section>
 <section id="stats-board" hidden><div id="board-head"><p>Points from the daily game, where everyone gets the same questions. Faster answers earn more.</p><div id="board-span" role="group" aria-label="Rank by"><button type="button" data-span="all">All time</button><button type="button" data-span="today">Today</button></div></div>
 <div id="board-join"></div><table hidden><thead><tr><th scope="col"><span aria-hidden="true">#</span></th><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table><p id="board-say" role="status"></p><button id="board-more" class="bare" type="button" hidden>Show more</button><button id="board-back" class="bare" type="button" hidden></button><p id="board-hint" hidden>Tap a player to report their name or hide them.</p><div id="board-me"></div></section>
 <section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
@@ -182,7 +182,7 @@ header{grid-column:1/-1}
 <script src="learn-map.js?v=76d9389c"></script>
 <script src="learn.js?v=e5377ccf"></script>
 <script src="pictures.js?v=a14ace91"></script>
-<script src="stats.js?v=9153c6c7"></script>
+<script src="stats.js?v=a7227f0b"></script>
 <script src="challenge.js?v=fba09200"></script>
 <script src="maptap.js?v=3f4ece03"></script>
 <script src="zoom.js?v=1801eaaf"></script>

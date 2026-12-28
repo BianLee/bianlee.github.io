@@ -63,6 +63,7 @@
 }
 /* Wider: the photo beside the map, the same size, and the buttons under the map so they stay in one place. */
 @media(min-width:700px){
+.learn:not(.topics) header{grid-column:1/-1}
 .learn:not(.topics) #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px}
 #hero{grid-area:2/1;align-self:start}
 .learn #map{grid-area:2/2;align-self:start;margin:0;aspect-ratio:1021/598}

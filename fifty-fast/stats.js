@@ -136,6 +136,7 @@ function fold() {
 
 $('stats-more').addEventListener('click', () => { every = !every; fold(); });
 $('stats-first').addEventListener('click', () => g.start('daily'));
+$('stats-empty').insertAdjacentHTML('afterbegin', symbol('stats'));
 $('stats-open').addEventListener('click', open);
 $('stats-go').addEventListener('click', () => g.start('missed'));
 $('land').addEventListener('click', e => {
