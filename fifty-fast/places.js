@@ -12,6 +12,7 @@
 // Where someone has been is personal, so nothing here is shared unless the player shares a picture
 // of it (story.js). The log leaves the device only for the player's own account (account.js).
 const Places = (() => {
+const PLANE = 'M16 2.5c1.5 0 2.3 1.7 2.3 3.5v6L29 18.5v3l-10.7-3.2v6L21.5 27v2.2L16 27.7l-5.5 1.5V27l3.2-2.7v-6L3 21.5v-3L13.7 12V6c0-1.8.8-3.5 2.3-3.5z';   // in a 32 by 32 box
 let g, st = null, shown = {cities: [], airports: []}, loading = null;   // st: the state that is open, or null for all of them
 let CITIES = [], AIRPORTS = [], CITY = new Map(), AIRPORT = new Map();
 const SOME = 8;   // how many to offer before the player searches
@@ -35,8 +36,8 @@ const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f.'’]/g, '').toLow
   .replace(/\b(saint|sainte|fort|mount)\b/g, w => ({saint: 'st', sainte: 'ste', fort: 'ft', mount: 'mt'})[w]);
 const fetchPlaces = () => loading ||= fetch($('places').href).then(r => { if (!r.ok) throw r; return r.text(); }).then(text => {
   const [cities, airports] = text.split('[Airports]').map(t => t.split('\n').filter(l => l.includes('|') && l[0] !== '#').map(l => l.trim().split('|')));
-  CITIES = cities.map(([name, st, x, y]) => ({kind: 'cities', id: `${name}, ${st}`, name, st, at: x && [+x, +y], key: plain(name)}));
-  AIRPORTS = airports.map(([id, name, city, st, site]) => ({kind: 'airports', id, name, city, st, site, key: plain(`${city} ${name}`)}));
+  CITIES = cities.map(([name, st, x, y], rank) => ({rank, kind: 'cities', id: `${name}, ${st}`, name, st, at: x && [+x, +y], key: plain(name)}));
+  AIRPORTS = airports.map(([id, name, city, st, site, x, y]) => ({kind: 'airports', id, name, city, st, site, at: x && [+x, +y], key: plain(`${city} ${name}`)}));
   CITY = new Map(CITIES.map(c => [c.id, c])); AIRPORT = new Map(AIRPORTS.map(a => [a.id, a]));
 }).catch(() => { loading = null; });   // tried again the next time the page is opened
 
@@ -66,9 +67,10 @@ function draw() {
   const old = document.activeElement, box = old?.closest?.('.chips'), at = box && [...box.children].indexOf(old);
   const now = been(), {states, cities, airports} = now, count = [...states].filter(id => id !== 'DC').length;
   g.wipe(); for (const id of states) g.paint(id, 'got');
-  for (const c of cities) { const at = CITY.get(c)?.at; if (at) g.dot(at); }
-  $('places-tiles').replaceChildren(...[[count, `of 50 states${states.has('DC') ? ', and DC' : ''}`], [cities.length, cities.length === 1 ? 'city' : 'cities'], [airports.length, airports.length === 1 ? 'airport' : 'airports']]
-    .map(([n, t]) => { const e = make('div'); e.append(make('b', n.toLocaleString('en-US')), make('span', t)); return e; }));
+  marks(now);
+  const key = {c: '<circle cx="16" cy="16" r="9"/>', a: `<path d="${PLANE}"/>`};   // the same marks as on the map
+  $('places-tiles').replaceChildren(...[[count, `of 50 states${states.has('DC') ? ', and DC' : ''}`], [cities.length, cities.length === 1 ? 'city' : 'cities', key.c], [airports.length, airports.length === 1 ? 'airport' : 'airports', key.a]]
+    .map(([n, t, mark]) => { const e = make('div'), s = make('span', t); if (mark) s.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 32 32" aria-hidden="true">${mark}</svg>`); e.append(make('b', n.toLocaleString('en-US')), s); return e; }));
   $('places-here').hidden = $('places-state').hidden = !st; $('places-all').hidden = !!st;
   $('places-find').placeholder = st ? 'Add another city or airport' : 'Add a city or airport';
   st ? drawState(now) : drawAll(now);
@@ -76,12 +78,43 @@ function draw() {
   if (box && !old.isConnected) (box.children[Math.min(at, box.children.length - 1)] || $('places-find')).focus({preventScroll: true});
 }
 
+// Marks the logged cities with dots and the airports with planes, all the same size on the screen however far the map is zoomed in.
+// Every mark stays at its real spot. A plane right by a dot joins it, as a larger dot with a plane inside, and of planes on top of
+// each other one is drawn. Zooming in pulls them apart, and gives room for names.
+function marks({cities, airports} = been()) {
+  if (!document.body.classList.contains('places')) return;
+  const {box, u} = g.view(), NS = 'http://www.w3.org/2000/svg', w = box[2] / u, h = box[3] / u;
+  const svg = (tag, at, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
+  const known = (list, from) => list.map(id => from.get(id)).filter(p => p?.at).map(p => ({p, x: (p.at[0] - box[0]) / u, y: (p.at[1] - box[1]) / u})).filter(m => m.x > -9 && m.x < w + 9 && m.y > -9 && m.y < h + 9);
+  const dots = known(cities, CITY).sort((a, b) => a.p.rank - b.p.rank), planes = [];
+  const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
+  for (const m of known(airports, AIRPORT)) if (!planes.some(o => near(o, m, 9))) planes.push({...m, joined: dots.some(d => near(d, m, 10))});
+  const all = document.createDocumentFragment();
+  const mark = (m, cls) => { const e = svg('g', {class: 'mark ' + cls}, all); e.style.transform = `translate(${m.p.at[0]}px,${m.p.at[1]}px) scale(var(--u))`; return e; };
+  const drawn = [...dots.map(m => { const e = mark(m, 'city'); svg('circle', {r: 3.4}, e); return {m, e, r: 5}; }), ...planes.map(m => {
+    const e = mark(m, m.joined ? 'flight joined' : 'flight'); if (m.joined) svg('circle', {r: 8.5}, e);
+    svg('path', {d: PLANE, transform: `scale(${m.joined ? .4 : .44}) translate(-16 -16)`}, e); return {m, e, r: 9};
+  })];
+  $('fx').replaceChildren(all);
+  if (box[2] > g.view().whole * .55) return;
+  const taken = [[w - 46, h - 90, w, h], ...drawn.map(({m, r}) => [m.x - r, m.y - r, m.x + r, m.y + r])];   // the zoom buttons, and every mark
+  for (const {m, e} of drawn) {   // cities first, the biggest of them before the rest
+    const t = svg('text', {}, e); t.textContent = m.p.kind === 'cities' ? m.p.name : m.p.id;
+    const long = t.getComputedTextLength(), at = [5, 9, 13].flatMap(r => [[r + 4, 4], [-r - 4 - long, 4], [-long / 2, -r - 5], [-long / 2, r + 13]])
+      .find(([x, y]) => { const b = [m.x + x, m.y + y - 11, m.x + x + long, m.y + y + 3]; return b[0] > 3 && b[1] > 3 && b[2] < w - 3 && b[3] < h - 3 && !taken.some(o => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]) && taken.push(b); });
+    if (at) { t.setAttribute('x', at[0]); t.setAttribute('y', at[1]); } else t.remove();
+  }
+}
+
 function drawState({states, cities, airports}) {
   const here = cities.some(c => stateOf(c) === st);
   $('places-name').textContent = g.name(st);
   $('places-been').hidden = here; $('places-been').setAttribute('aria-pressed', states.has(st));
   $('places-been').textContent = states.has(st) ? 'I’ve been here' : 'Mark as been here';
-  $('places-why').hidden = !here;
+  const some = cities.filter(c => stateOf(c) === st).length, its = some === 1 ? 'the city' : `the ${some} cities`;
+  $('places-why').hidden = $('places-drop').hidden = !here;
+  $('places-why').textContent = `${g.name(st)} is marked because of ${its} you logged here.`;
+  $('places-drop').textContent = `Unmark it and remove ${its}`;
   for (const [kind, list] of [['cities', cities], ['airports', airports]]) {
     $('places-' + kind).replaceChildren(...shown[kind].map(id => { const p = (kind === 'cities' ? CITY : AIRPORT).get(id), yes = list.includes(id); return chip(p ? label(p) : kind === 'cities' ? nameOf(id) : id, yes, () => toggle(kind, id, !yes)); }));
     $('places-' + kind).previousElementSibling.hidden = !shown[kind].length;
@@ -143,18 +176,25 @@ function init(game) {
   $('places-form').addEventListener('submit', e => { e.preventDefault(); const b = $('places-found').querySelector('[aria-pressed=false]'); b ? b.click() : $('places-find').select(); });
   $('places-found').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
   $('places-been').addEventListener('click', () => toggle('states', st, !been().states.has(st)));
-  $('places-share').addEventListener('click', () => {
+  $('places-share').addEventListener('click', async () => {
+    await fetchPlaces();   // it knows where everything is
     const {states, cities, airports} = been();
-    Story.open({states, cities: cities.length, airports: airports.length, dots: cities.map(c => CITY.get(c)?.at).filter(Boolean)});
+    Story.open({states, cities: cities.length, airports: airports.length, dots: cities.map(c => CITY.get(c)?.at).filter(Boolean), flights: airports.map(a => AIRPORT.get(a)?.at).filter(Boolean)});
   });
   $('places-back').addEventListener('click', () => { open(); $('places-find').blur(); });
-  // The first tap on a state logs it and opens it. Taking it back is the button's job, so a second tap can't undo it by accident.
+  // Its cities go with it, so this has a button of its own that says so.
+  $('places-drop').addEventListener('click', () => { const id = st; for (const c of been().cities) if (stateOf(c) === id) set('cities', c, false); set('states', id, false); open(); });
+  // A tap marks a state and opens it, and the next one unmarks it. A state with cities only opens, so a stray tap can't lose them.
+  // Airports don't matter here: they never mark a state, and they stay in the log without it.
   $('map').addEventListener('click', e => {
     if (!document.body.classList.contains('places')) return;
     const id = g.stateAt(e); if (!id) return;
-    if (!been().states.has(id)) set('states', id, true);
+    const {states, cities} = been();
+    if (!states.has(id)) set('states', id, true);
+    else if (!cities.some(c => stateOf(c) === id)) { set('states', id, false); return st && st !== id ? draw() : open(); }
     open(id);
   });
+  let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (document.body.classList.contains('places')) draw(); } });
 }
-return {init, draw};
+return {init, draw, marks: () => marks(), PLANE};
 })();

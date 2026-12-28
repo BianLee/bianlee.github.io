@@ -14,4 +14,3 @@
 :is(.tap,.places,.stats) #map.zoomed{overflow:hidden;outline:var(--b-line) solid var(--ink);border-radius:var(--r-box)}
 #map.zoomed #lens{display:none}
 #map.zoomed{cursor:grab}
-#map circle.place{r:calc(var(--u)*3.2px)}

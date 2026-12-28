@@ -1,7 +1,7 @@
 # What Places you've been can find.
 # Cities, biggest first: Name|State code|x|y, where x and y are its spot on the map in map.js. From GeoNames (geonames.org), CC BY 4.0.
 # A player's log saves a city as "Name, State code", so a name that changes here loses its dot in old logs.
-# Airports with airline service: Code|Name|City|State code, then the state it stands in if that is another one. From OurAirports (ourairports.com), public domain.
+# Airports with airline service: Code|Name|City|State code|the state it stands in, if that is another one|x|y. From OurAirports (ourairports.com), public domain.
 
 [Cities]
 New York|NY|870|216
@@ -16270,682 +16270,682 @@ Jayton|TX|412|428
 Jackson Hole|WY||
 
 [Airports]
-ATL|Hartsfield-Jackson|Atlanta|GA
-DFW|Dallas-Fort Worth|Dallas-Fort Worth|TX
-ORD|O’Hare|Chicago|IL
-DEN|Denver|Denver|CO
-LAX|Los Angeles|Los Angeles|CA
-JFK|John F. Kennedy|New York|NY
-MCO|Orlando|Orlando|FL
-LAS|Harry Reid|Las Vegas|NV
-MIA|Miami|Miami|FL
-SFO|San Francisco|San Francisco|CA
-CLT|Charlotte Douglas|Charlotte|NC
-SEA|Seattle-Tacoma|Seattle|WA
-PHX|Phoenix Sky Harbor|Phoenix|AZ
-EWR|Newark Liberty|Newark|NJ
-IAH|George Bush|Houston|TX
-BOS|Logan|Boston|MA
-MSP|Minneapolis-St. Paul|Minneapolis|MN
-DTW|Detroit Metropolitan|Detroit|MI
-LGA|LaGuardia|New York|NY
-FLL|Fort Lauderdale|Fort Lauderdale|FL
-PHL|Philadelphia|Philadelphia|PA
-IAD|Dulles|Washington|DC|VA
-SLC|Salt Lake City|Salt Lake City|UT
-SAN|San Diego|San Diego|CA
-BNA|Nashville|Nashville|TN
-BWI|Baltimore/Washington|Baltimore|MD
-TPA|Tampa|Tampa|FL
-DCA|Reagan National|Washington|DC|VA
-AUS|Austin|Austin|TX
-HNL|Honolulu|Honolulu|HI
-MDW|Midway|Chicago|IL
-PDX|Portland|Portland|OR
-DAL|Love Field|Dallas|TX
-RDU|Raleigh-Durham|Raleigh|NC
-STL|St. Louis Lambert|St. Louis|MO
-HOU|Hobby|Houston|TX
-MSY|Louis Armstrong|New Orleans|LA
-MCI|Kansas City|Kansas City|MO
-SAT|San Antonio|San Antonio|TX
-IND|Indianapolis|Indianapolis|IN
-CLE|Cleveland Hopkins|Cleveland|OH
-PIT|Pittsburgh|Pittsburgh|PA
-CMH|John Glenn|Columbus|OH
-CVG|Cincinnati/Northern Kentucky|Cincinnati|OH|KY
-JAX|Jacksonville|Jacksonville|FL
-MKE|General Mitchell|Milwaukee|WI
-ANC|Ted Stevens|Anchorage|AK
-OAK|Oakland|Oakland|CA
-SJC|San Jose|San Jose|CA
-SMF|Sacramento|Sacramento|CA
-ABQ|Albuquerque Sunport|Albuquerque|NM
-BUF|Buffalo Niagara|Buffalo|NY
-RSW|Southwest Florida|Fort Myers|FL
-DJT|Donald J. Trump|West Palm Beach|FL
-SNA|John Wayne|Santa Ana|CA
-ONT|Ontario|Ontario|CA
-BUR|Bob Hope|Burbank|CA
-LGB|Long Beach|Long Beach|CA
-OGG|Kahului|Kahului|HI
-BDL|Bradley|Hartford|CT
-CHS|Charleston|Charleston|SC
-BOI|Boise|Boise|ID
-OMA|Eppley Airfield|Omaha|NE
-RIC|Richmond|Richmond|VA
-ORF|Norfolk|Norfolk|VA
-MEM|Memphis|Memphis|TN
-SDF|Muhammad Ali|Louisville|KY
-OKC|Will Rogers|Oklahoma City|OK
-TUL|Tulsa|Tulsa|OK
-LIT|Bill and Hillary Clinton|Little Rock|AR
-DSM|Des Moines|Des Moines|IA
-ICT|Dwight D. Eisenhower|Wichita|KS
-BHM|Birmingham-Shuttlesworth|Birmingham|AL
-TUS|Tucson|Tucson|AZ
-ELP|El Paso|El Paso|TX
-RNO|Reno-Tahoe|Reno|NV
-GEG|Spokane|Spokane|WA
-BZN|Bozeman Yellowstone|Bozeman|MT
-JAC|Jackson Hole|Jackson|WY
-ASE|Aspen|Aspen|CO
-EYW|Key West|Key West|FL
-SAV|Savannah/Hilton Head|Savannah|GA
-MYR|Myrtle Beach|Myrtle Beach|SC
-GSO|Piedmont Triad|Greensboro|NC
-GRR|Gerald R. Ford|Grand Rapids|MI
-MSN|Dane County|Madison|WI
-FAR|Hector|Fargo|ND
-FSD|Sioux Falls|Sioux Falls|SD
-BIL|Billings Logan|Billings|MT
-BTV|Patrick Leahy|Burlington|VT
-PWM|Portland Jetport|Portland|ME
-MHT|Manchester-Boston|Manchester|NH
-PVD|T. F. Green|Providence|RI
-ALB|Albany|Albany|NY
-ROC|Frederick Douglass|Rochester|NY
-SYR|Syracuse Hancock|Syracuse|NY
-LEX|Blue Grass|Lexington|KY
-HSV|Huntsville|Huntsville|AL
-JAN|Medgar Wiley Evers|Jackson|MS
-SRQ|Sarasota-Bradenton|Sarasota|FL
-PNS|Pensacola|Pensacola|FL
-TLH|Tallahassee|Tallahassee|FL
-SBA|Santa Barbara|Santa Barbara|CA
-PSP|Palm Springs|Palm Springs|CA
-FAT|Fresno Yosemite|Fresno|CA
-SBN|South Bend|South Bend|IN
-FWA|Fort Wayne|Fort Wayne|IN
-AVL|Asheville|Asheville|NC
-TYS|McGhee Tyson|Knoxville|TN
-CHA|Chattanooga|Chattanooga|TN
-COS|Colorado Springs|Colorado Springs|CO
-BIS|Bismarck|Bismarck|ND
-RAP|Rapid City|Rapid City|SD
-CPR|Casper|Casper|WY
-LNK|Lincoln|Lincoln|NE
-CID|Eastern Iowa|Cedar Rapids|IA
-CRW|Yeager|Charleston|WV
-MDT|Harrisburg|Harrisburg|PA
-HPN|Westchester County|White Plains|NY
-ISP|Long Island MacArthur|Islip|NY
-ACY|Atlantic City|Atlantic City|NJ
-GRB|Austin Straubel|Green Bay|WI
-DLH|Duluth|Duluth|MN
-EUG|Eugene|Eugene|OR
-FAI|Fairbanks|Fairbanks|AK
-JNU|Juneau|Juneau|AK
-ITO|Hilo|Hilo|HI
-SGF|Springfield-Branson|Springfield|MO
-DAB|Daytona Beach|Daytona Beach|FL
-AMA|Rick Husband|Amarillo|TX
-LBB|Lubbock|Lubbock|TX
-CRP|Corpus Christi|Corpus Christi|TX
-SHV|Shreveport|Shreveport|LA
-BTR|Baton Rouge|Baton Rouge|LA
-CAE|Columbia|Columbia|SC
-DAY|Dayton|Dayton|OH
-KOA|Ellison Onizuka Kona|Kailua-Kona|HI
-LIH|Lihue|Lihue|HI
-PIE|St. Petersburg Clearwater|Pinellas Park|FL
-SBD|San Bernardino|San Bernardino|CA
-SFB|Orlando Sanford|Orlando|FL
-ABE|Lehigh Valley|Allentown|PA
-ABI|Abilene|Abilene|TX
-ABL|Ambler|Ambler|AK
-ABR|Aberdeen|Aberdeen|SD
-ABY|Southwest Georgia|Albany|GA
-ACK|Nantucket|Nantucket|MA
-ACT|Waco|Waco|TX
-ACV|California Redwood Coast-Humboldt|Arcata|CA
-ADK|Adak|Adak|AK
-ADQ|Kodiak|Kodiak|AK
-AEX|Alexandria|Alexandria|LA
-AGS|Augusta|Augusta|GA
-AIA|Alliance|Alliance|NE
-AIN|Wainwright|Wainwright|AK
-AKN|King Salmon|King Salmon|AK
-AKP|Anaktuvuk Pass|Anaktuvuk Pass|AK
-ALO|Waterloo|Waterloo|IA
-ALS|San Luis Valley|Alamosa|CO
-ALW|Walla Walla|Walla Walla|WA
-ANI|Aniak|Aniak|AK
-ANV|Anvik|Anvik|AK
-AOO|Altoona Blair|Altoona|PA
-APF|Naples|Naples|FL
-APN|Alpena|Alpena|MI
-ARC|Arctic Village|Arctic Village|AK
-ART|Watertown|Watertown|NY
-ATK|Atqasuk Edward Burnell Sr|Atqasuk|AK
-ATW|Appleton|Appleton|WI
-ATY|Watertown|Watertown|SD
-AUG|Augusta State|Augusta|ME
-AVP|Wilkes-Barre|Wilkes-Barre|PA
-AZA|Mesa Gateway|Mesa|AZ
-AZO|Kalamazoo|Kalamazoo|MI
-BED|Laurence G Hanscom Field|Bedford|MA
-BET|Bethel|Bethel|AK
-BFD|Bradford|Bradford|PA
-BFF|Western Neb. Rgnl|Scottsbluff|NE
-BFI|King|Seattle|WA
-BFL|Meadows Field|Bakersfield|CA
-BGM|Greater Binghamton|Binghamton|NY
-BGR|Bangor|Bangor|ME
-BHB|Hancock County-Bar Harbor|Bar Harbor|ME
-BIH|Eastern Sierra|Bishop|CA
-BKG|Branson|Branson|MO
-BKW|Raleigh|Beaver|WV
-BLD|Boulder City|Boulder City|NV
-BLI|Bellingham|Bellingham|WA
-BLV|Scott AFB|Belleville|IL
-BMI|Central Illinois|Bloomington|IL
-BPT|Jack Brooks|Beaumont|TX
-BQK|Brunswick Golden Isles|Brunswick|GA
-BRD|Brainerd Lakes|Brainerd|MN
-BRL|Southeast Iowa|Burlington|IA
-BRO|Brownsville South Padre Island|Brownsville|TX
-BRW|Wiley Post Will Rogers|Utqiaġvik|AK
-BTI|Barter Island Long Range Radar Station|Barter Island|AK
-BTM|Bert Mooney|Butte|MT
-CAK|Akron Canton|Akron|OH
-CCR|Buchanan Field|Concord|CA
-CDB|Cold Bay|Cold Bay|AK
-CDC|Cedar City|Cedar City|UT
-CDR|Chadron|Chadron|NE
-CDV|Merle K|Cordova|AK
-CEC|Jack McNamara Field|Crescent City|CA
-CEZ|Cortez|Cortez|CO
-CGI|Cape Girardeau|Cape Girardeau|MO
-CHO|Charlottesville Albemarle|Charlottesville|VA
-CIU|Chippewa|Kincheloe|MI
-CKB|North Central West Virginia|Bridgeport|WV
-CLD|McClellan-Palomar|Carlsbad|CA
-CLL|Easterwood Field|College Station|TX
-CMI|University of Illinois Willard|Savoy|IL
-CMX|Houghton|Hancock|MI
-CNM|Cavern City Air Terminal|Carlsbad|NM
-CNY|Canyonlands|Moab|UT
-COD|Yellowstone|Cody|WY
-COU|Columbia|Columbia|MO
-CSG|Columbus|Columbus|GA
-CVN|Clovis|Clovis|NM
-CWA|Central Wisconsin|Mosinee|WI
-CYS|Cheyenne|Cheyenne|WY
-DBQ|Dubuque|Dubuque|IA
-DDC|Dodge City|Dodge City|KS
-DEC|Decatur|Decatur|IL
-DHN|Dothan|Dothan|AL
-DIK|Dickinson Theodore Roosevelt|Dickinson|ND
-DLG|Dillingham|Dillingham|AK
-DOV|Dover Civil Air Terminal|Dover|DE
-DRG|Deering|Deering|AK
-DRO|Durango La Plata|Durango|CO
-DSI|Destin Executive|Destin|FL
-DUJ|DuBois|Dubois|PA
-DUT|Tom Madsen|Unalaska|AK
-DVL|Devils Lake|Devils Lake|ND
-EAR|Kearney|Kearney|NE
-EAT|Pangborn|Wenatchee|WA
-EAU|Chippewa Valley|Eau Claire|WI
-ECP|Northwest Florida Beaches|Panama City Beach|FL
-EGE|Eagle|Eagle|CO
-EGX|Egegik|Egegik|AK
-EKO|Elko|Elko|NV
-ELD|South Arkansas|El Dorado|AR
-ELM|Elmira Corning|Elmira|NY
-EMK|Emmonak|Emmonak|AK
-ENA|Kenai|Kenai|AK
-ERI|Erie International Tom Ridge Field|Erie|PA
-ESC|Delta|Escanaba|MI
-ESD|Orcas Island|Eastsound|WA
-EVV|Evansville|Evansville|IN
-EWB|New Bedford|New Bedford|MA
-EWN|Coastal Carolina|New Bern|NC
-FAY|Fayetteville|Fayetteville|NC
-FCA|Glacier Park|Kalispell|MT
-FLG|Flagstaff Pulliam|Flagstaff|AZ
-FLO|Florence|Florence|SC
-FNT|Bishop|Flint|MI
-FOD|Fort Dodge|Fort Dodge|IA
-FRD|Friday Harbor|Friday Harbor|WA
-FSM|Fort Smith|Fort Smith|AR
-FTW|Fort Worth Meacham|Fort Worth|TX
-FYU|Fort Yukon|Fort Yukon|AK
-GAL|Edward G. Pitka Sr|Galena|AK
-GAM|Gambell|Gambell|AK
-GCC|Northeast Wyoming|Gillette|WY
-GCK|Garden City|Garden City|KS
-GCN|Grand Canyon National Park|Grand Canyon - Tusayan|AZ
-GDV|Dawson Community|Glendive|MT
-GFK|Grand Forks|Grand Forks|ND
-GGG|East Texas|Longview|TX
-GGW|Glasgow Valley|Glasgow|MT
-GJT|Grand Junction|Grand Junction|CO
-GKN|Gulkana|Gulkana|AK
-GLH|Mid Delta|Greenville|MS
-GNV|Gainesville|Gainesville|FL
-GPT|Gulfport Biloxi|Gulfport|MS
-GRI|Central Nebraska|Grand Island|NE
-GRK|Killeen|Fort Cavazos|TX
-GSP|Greenville-Spartanburg|Greenville|SC
-GST|Gustavus|Gustavus|AK
-GTF|Great Falls|Great Falls|MT
-GTR|Golden Triangle|Columbus|MS
-GUC|Gunnison Crested Butte|Gunnison|CO
-GUP|Gallup|Gallup|NM
-GYY|Gary|Gary|IN
-HCR|Holy Cross|Holy Cross|AK
-HDN|Yampa Valley|Hayden|CO
-HGR|Hagerstown|Hagerstown|MD
-HHH|Hilton Head|Hilton Head Island|SC
-HHR|Jack Northrop Field Hawthorne|Hawthorne|CA
-HIB|Range|Hibbing|MN
-HII|Lake Havasu City|Lake Havasu City|AZ
-HLN|Helena|Helena|MT
-HNM|Hana|Hana|HI
-HNS|Haines|Haines|AK
-HOB|Lea|Hobbs|NM
-HOM|Homer|Homer|AK
-HOT|Memorial Field|Hot Springs|AR
-HRL|Valley|Harlingen|TX
-HRO|Boone|Harrison|AR
-HSL|Huslia|Huslia|AK
-HTS|Tri-State|Huntington|WV
-HVN|Tweed New Haven|New Haven|CT
-HVR|Havre City|Havre|MT
-HYA|Cape Cod Gateway|Hyannis|MA
-HYS|Hays|Hays|KS
-IAG|Niagara Falls|Niagara Falls|NY
-IAN|Bob Baker|Kiana|AK
-IDA|Idaho Falls|Idaho Falls|ID
-ILG|Wilmington|Wilmington|DE
-ILI|Iliamna|Iliamna|AK
-ILM|Wilmington|Wilmington|NC
-IMT|Ford|Kingsford|MI
-INL|Falls|International Falls|MN
-IPL|Imperial|Imperial|CA
-IPT|Williamsport|Williamsport|PA
-IRK|Kirksville|Kirksville|MO
-ITH|Ithaca Tompkins|Ithaca|NY
-JBR|Jonesboro|Jonesboro|AR
-JHM|Kapalua|Lahaina|HI
-JLN|Joplin|Joplin|MO
-JMS|Jamestown|Jamestown|ND
-JST|John Murtha Johnstown Cambria|Johnstown|PA
-KLW|Klawock|Klawock|AK
-KTN|Ketchikan|Ketchikan|AK
-LAF|Purdue University|West Lafayette|IN
-LAL|Lakeland Linder|Lakeland|FL
-LAN|Capital Region|Lansing|MI
-LAR|Laramie|Laramie|WY
-LAW|Lawton Fort Sill|Lawton|OK
-LBE|Arnold Palmer|Latrobe|PA
-LBF|North Platte|North Platte|NE
-LBL|Liberal Mid-America|Liberal|KS
-LCH|Lake Charles|Lake Charles|LA
-LCK|Rickenbacker|Columbus|OH
-LEB|Lebanon|Lebanon|NH
-LFT|Lafayette|Lafayette|LA
-LNS|Lancaster|Lancaster|PA
-LNY|Lanai|Lanai City|HI
-LRD|Laredo|Laredo|TX
-LRU|Las Cruces|Las Cruces|NM
-LSE|La Crosse|La Crosse|WI
-LUK|Cincinnati|Cincinnati|OH
-LUR|Cape Lisburne LRRS|Cape Lisburne|AK
-LWB|Greenbrier Valley|Lewisburg|WV
-LWS|Lewiston Nez Perce|Lewiston|ID
-LYH|Lynchburg|Lynchburg|VA
-MAF|Midland International Air and Space Port|Midland|TX
-MBS|MBS|Freeland|MI
-MCE|Merced|Merced|CA
-MCG|McGrath|McGrath|AK
-MCK|McCook Ben Nelson|McCook|NE
-MCN|Middle Georgia|Macon|GA
-MCW|Mason City|Mason City|IA
-MEI|Key Field|Meridian|MS
-MFE|McAllen Miller|McAllen|TX
-MFR|Rogue Valley International-Medford|Medford|OR
-MGC|Michigan City|Michigan City|IN
-MGM|Montgomery Regional|Montgomery|AL
-MGW|Morgantown|Morgantown|WV
-MHK|Manhattan|Manhattan|KS
-MKG|Muskegon|Muskegon|MI
-MKK|Molokai|Kaunakakai|HI
-MKL|McKellar-Sipes|Jackson|TN
-MLB|Melbourne Orlando|Melbourne|FL
-MLI|Quad City|Moline|IL
-MLU|Monroe|Monroe|LA
-MMH|Mammoth Yosemite|Mammoth Lakes|CA
-MOB|Mobile|Mobile|AL
-MOT|Minot|Minot|ND
-MQT|Marquette Sawyer|Gwinn|MI
-MRI|Merrill Field|Anchorage|AK
-MRY|Monterey|Monterey|CA
-MSL|Northwest Alabama|Muscle Shoals|AL
-MSO|Missoula Montana|Missoula|MT
-MSS|Massena|Massena|NY
-MTJ|Montrose|Montrose|CO
-MUE|Waimea Kohala|Waimea|HI
-MWA|Veterans|Marion|IL
-MWL|Mineral Wells|Mineral Wells|TX
-MYL|McCall|McCall|ID
-MYU|Mekoryuk|Mekoryuk|AK
-NPT|Newport State|Newport|RI
-NUI|Nuiqsut|Nuiqsut|AK
-OAJ|Albert J Ellis|Richlands|NC
-OCE|Ocean City|Ocean City|MD
-OGD|Ogden Hinckley|Ogden|UT
-OGS|Ogdensburg|Ogdensburg|NY
-OLF|L M Clayton|Wolf Point|MT
-OLM|Olympia|Olympia|WA
-OME|Nome|Nome|AK
-OPF|Miami-Opa Locka Executive|Miami|FL
-ORH|Worcester|Worcester|MA
-ORT|Northway|Northway|AK
-OTH|Southwest Oregon|North Bend|OR
-OTZ|Ralph Wien|Kotzebue|AK
-OWB|Owensboro Daviess|Owensboro|KY
-PAE|Seattle Paine Field|Everett|WA
-PAH|Barkley|Paducah|KY
-PBG|Plattsburgh|Plattsburgh|NY
-PDK|DeKalb Peachtree|Atlanta|GA
-PDT|Eastern Oregon|Pendleton|OR
-PGA|Page|Page|AZ
-PGD|Punta Gorda|Punta Gorda|FL
-PGV|Pitt-Greenville|Greenville|NC
-PHF|Newport News Williamsburg|Newport News|VA
-PIA|General Wayne A. Downing Peoria|Peoria|IL
-PIB|Hattiesburg Laurel|Moselle|MS
-PIH|Pocatello|Pocatello|ID
-PIR|Pierre|Pierre|SD
-PIZ|Point Lay LRRS|Point Lay|AK
-PKB|Mid Ohio Valley|Parkersburg|WV
-PLN|Pellston|Pellston|MI
-PQI|Presque Isle|Presque Isle|ME
-PRC|Prescott|Prescott|AZ
-PSC|Tri Cities|Pasco|WA
-PSG|Petersburg James A Johnson|Petersburg|AK
-PSM|Portsmouth|Portsmouth|NH
-PTH|Port Heiden|Port Heiden|AK
-PTU|Platinum|Platinum|AK
-PUB|Pueblo|Pueblo|CO
-PUW|Pullman-Moscow|Pullman|WA
-PVU|Provo|Provo|UT
-RBY|Ruby|Ruby|AK
-RDD|Redding|Redding|CA
-RDM|Roberts Field|Redmond|OR
-RFD|Chicago Rockford|Chicago|IL
-RHI|Rhinelander Oneida|Rhinelander|WI
-RIW|Central Wyoming|Riverton|WY
-RKD|Knox|Rockland|ME
-RKS|Southwest Wyoming|Rock Springs|WY
-ROA|Roanoke–Blacksburg|Roanoke|VA
-ROW|Roswell Air Center|Roswell|NM
-RST|Rochester|Rochester|MN
-RUT|Rutland - Southern Vermont|Rutland|VT
-SAF|Santa Fe|Santa Fe|NM
-SBP|San Luis|San Luis Obispo|CA
-SBY|Salisbury Ocean City Wicomico|Salisbury|MD
-SCC|Deadhorse|Deadhorse|AK
-SCE|State College|State College|PA
-SCK|Stockton Metropolitan|Stockton|CA
-SDP|Sand Point|Sand Point|AK
-SDY|Sidney - Richland|Sidney|MT
-SGU|St George|St George|UT
-SHD|Shenandoah Valley|Weyers Cave|VA
-SHR|Sheridan|Sheridan|WY
-SIT|Sitka Rocky Gutierrez|Sitka|AK
-SJT|San Angelo|San Angelo|TX
-SLE|Salem-Willamette Valley|Salem|OR
-SLK|Adirondack|Saranac Lake|NY
-SLN|Salina|Salina|KS
-SMN|Lemhi|Salmon|ID
-SMX|Santa Maria|Santa Maria|CA
-SNP|St Paul Island|St Paul Island|AK
-SOW|Show Low|Show Low|AZ
-SPI|Abraham Lincoln Capital|Springfield|IL
-SPS|Wichita Falls|Wichita Falls|TX
-SQL|San Carlos|San Carlos|CA
-STC|Saint Cloud|Saint Cloud|MN
-STG|St George|St George|AK
-STS|Charles M. Schulz Sonoma|Santa Rosa|CA
-SUN|Friedman|Hailey|ID
-SUX|Sioux Gateway|Sioux City|IA
-SVA|Savoonga|Savoonga|AK
-SVC|Grant|Silver City|NM
-SWF|New York Stewart|Newburgh|NY
-SWO|Stillwater|Stillwater|OK
-TBN|Waynesville-St. Robert|Fort Leonard Wood|MO
-TEB|Teterboro|Teterboro|NJ
-TEX|Telluride|Telluride|CO
-TIW|Tacoma Narrows|Tacoma|WA
-TKF|Truckee Tahoe|Truckee|CA
-TOL|Eugene F. Kranz Toledo Express|Toledo|OH
-TRI|Tri-Cities Regional TN|Blountville|TN
-TSM|Taos|Taos|NM
-TTN|Trenton Mercer|Ewing Township|NJ
-TUP|Tupelo|Tupelo|MS
-TVC|Cherry Capital|Traverse City|MI
-TVF|Thief River Falls|Thief River Falls|MN
-TWF|Joslin Field Magic Valley|Twin Falls|ID
-TXK|Texarkana|Texarkana|AR
-TYR|Tyler Pounds|Tyler|TX
-UIN|Quincy|Quincy|IL
-UNK|Unalakleet|Unalakleet|AK
-USA|Concord-Padgett|Concord|NC
-UST|Northeast Florida|St Augustine|FL
-UTO|Indian Mountain LRRS|Utopia Creek|AK
-VCT|Victoria|Victoria|TX
-VDZ|Valdez Pioneer Field|Valdez|AK
-VEL|Vernal|Vernal|UT
-VLD|Valdosta|Valdosta|GA
-VPS|Destin-Fort Walton Beach|Valparaiso|FL
-VRB|Vero Beach|Vero Beach|FL
-WKK|Aleknagik|Aleknagik|AK
-WRG|Wrangell|Wrangell|AK
-WST|Westerly State|Westerly|RI
-WYS|Yellowstone|West Yellowstone|MT
-XNA|Northwest Arkansas National|Fayetteville|AR
-XWA|Williston Basin|Williston|ND
-YAK|Yakutat|Yakutat|AK
-YKM|Yakima Air Terminal McAllister Field|Yakima|WA
-YUM|Yuma|Yuma|AZ
-AET|Allakaket|Allakaket|AK
-AGN|Angoon|Angoon|AK
-AKB|Atka|Atka|AK
-AKI|Akiak|Akiak|AK
-AKK|Akhiok|Akhiok|AK
-ALZ|Alitak|Lazy Bay|AK
-AOS|Amook Bay|Amook Bay|AK
-ATT|Atmautluak|Atmautluak|AK
-AUK|Alakanuk|Alakanuk|AK
-BID|Block Island State|Block Island|RI
-BKC|Buckland|Buckland|AK
-BKF|Lake Brooks|Katmai National Park|AK
-BTT|Bettles|Bettles|AK
-BYW|Blakely Island|Blakely Island|WA
-CEM|Central|Central|AK
-CGA|Craig|Craig|AK
-CHU|Chuathbaluk|Chuathbaluk|AK
-CIK|Chalkyitsik|Chalkyitsik|AK
-CKD|Crooked Creek|Crooked Creek|AK
-CKX|Chicken|Chicken|AK
-CLP|Clarks Point|Clarks Point|AK
-CWS|Center Island|Center Island|WA
-CYF|Chefornak|Chefornak|AK
-CYM|Chatham|Chatham|AK
-CYT|Yakataga|Yakataga|AK
-DHB|Deer Harbor SPB|Deer Harbor|WA
-DIO|Diomede|Diomede|AK
-DTR|Decatur Shores|Decatur|WA
-EAA|Eagle|Eagle|AK
-EDA|Edna Bay|Edna Bay|AK
-EEK|Eek|Eek|AK
-ELI|Elim|Elim|AK
-ELV|Elfin Cove|Elfin Cove|AK
-EXI|Excursion Inlet|Excursion Inlet|AK
-FBS|Friday Harbor|Friday Harbor|WA
-FNR|Funter Bay|Funter Bay|AK
-GLV|Golovin|Golovin|AK
-GNU|Goodnews|Goodnews|AK
-HNH|Hoonah|Hoonah|AK
-HPB|Hooper Bay|Hooper Bay|AK
-HUS|Hughes|Hughes|AK
-HYG|Hydaburg|Hydaburg|AK
-HYL|Hollis Clark Bay|Hollis|AK
-IGG|Igiugig|Igiugig|AK
-IKO|Nikolski Air Station|Nikolski|AK
-IRC|Circle City|Circle|AK
-IWD|Gogebic Iron|Ironwood|MI
-JRA|West 30th Street|New York|NY
-KAE|Kake|Kake|AK
-KAL|Kaltag|Kaltag|AK
-KBC|Birch Creek|Birch Creek|AK
-KCC|Coffman Cove|Coffman Cove|AK
-KCG|Chignik|Chignik|AK
-KCQ|Chignik Lake|Chignik Lake|AK
-KEB|Nanwalek|Nanwalek|AK
-KEH|Kenmore Air Harbor LLC|Kenmore|WA
-KFP|False Pass|False Pass|AK
-KGK|Koliganek|Koliganek|AK
-KGX|Grayling|Grayling|AK
-KKA|Koyuk Alfred Adams|Koyuk|AK
-KKB|Kitoi Bay|Kitoi Bay|AK
-KKH|Kongiganak|Kongiganak|AK
-KKI|Akiachak|Akiachak|AK
-KLG|Kalskag|Kalskag|AK
-KLN|Larsen Bay|Larsen Bay|AK
-KMO|Manokotak|Manokotak|AK
-KMY|Moser Bay|Moser Bay|AK
-KNK|Kokhanok|Kokhanok|AK
-KNW|New Stuyahok|New Stuyahok|AK
-KOT|Kotlik|Kotlik|AK
-KOY|Olga Bay|Olga Bay|AK
-KOZ|Ouzinkie|Ouzinkie|AK
-KPB|Point Baker|Point Baker|AK
-KPN|Kipnuk|Kipnuk|AK
-KPR|Port Williams|Port Williams|AK
-KPV|Perryville|Perryville|AK
-KPY|Port Bailey|Port Bailey|AK
-KQA|Akutan|Akutan|AK
-KSM|St Mary's|St Mary's|AK
-KTB|Thorne Bay|Thorne Bay|AK
-KTS|Brevig Mission|Brevig Mission|AK
-KUK|Kasigluk|Kasigluk|AK
-KVC|King Cove|King Cove|AK
-KVL|Kivalina|Kivalina|AK
-KWK|Kwigillingok|Kwigillingok|AK
-KWN|Quinhagak|Quinhagak|AK
-KWP|West Point Village|West Point|AK
-KWT|Kwethluk|Kwethluk|AK
-KXA|Kasaan|Kasaan|AK
-KYK|Karluk|Karluk|AK
-KYU|Koyukuk|Koyukuk|AK
-KZB|Zachar Bay|Zachar Bay|AK
-LKE|Kenmore Air Harbor|Seattle|WA
-LMA|Minchumina|Minchumina|AK
-LPS|Lopez Island|Lopez|WA
-LUP|Kalaupapa|Kalaupapa|HI
-MBL|Manistee County Blacker|Manistee|MI
-MLL|Marshall Don Hunter Sr|Marshall|AK
-MLY|Manley Hot Springs|Manley Hot Springs|AK
-MNT|Minto Al Wright|Minto|AK
-MOU|Mountain Village|Mountain Village|AK
-MTM|Metlakatla|Metlakatla|AK
-MTP|Montauk|Montauk|NY
-MVY|Martha's Vineyard|Martha's Vineyard|MA
-MYK|May Creek|May Creek|AK
-NCN|Chenega Bay|Chenega|AK
-NIB|Nikolai|Nikolai|AK
-NKI|Naukati Bay|Tuxekan Island|AK
-NLG|Nelson Lagoon|Nelson Lagoon|AK
-NME|Nightmute|Nightmute|AK
-NUL|Nulato|Nulato|AK
-NUP|Nunapitchuk|Nunapitchuk|AK
-NYS|New York Skyports Inc|New York|NY
-OBU|Kobuk|Kobuk|AK
-OLH|Old Harbor|Old Harbor|AK
-OOK|Toksook Bay|Toksook Bay|AK
-ORI|Port Lions|Port Lions|AK
-ORV|Robert|Noorvik|AK
-OTS|Anacortes|Anacortes|WA
-PDB|Pedro Bay|Pedro Bay|AK
-PEC|Pelican|Pelican|AK
-PGM|Port Graham|Port Graham|AK
-PHO|Point Hope|Point Hope|AK
-PIP|Pilot Point|Pilot Point|AK
-PKA|Napaskiak|Napaskiak|AK
-PPV|Port Protection|Port Protection|AK
-PQS|Pilot Station|Pilot Station|AK
-PTA|Port Alsworth|Port Alsworth|AK
-PTD|Port Alexander|Port Alexander|AK
-RCE|Roche Harbor|Roche Harbor|WA
-RDV|Red Devil|Red Devil|AK
-RMP|Rampart|Rampart|AK
-RSH|Russian Mission|Russian Mission|AK
-RSJ|Rosario|Rosario|WA
-SCM|Scammon Bay|Scammon Bay|AK
-SGY|Skagway|Skagway|AK
-SHG|Shungnak|Shungnak|AK
-SHH|Shishmaref|Shishmaref|AK
-SKK|Shaktoolik|Shaktoolik|AK
-SLQ|Sleetmute|Sleetmute|AK
-SMK|St Michael|St Michael|AK
-SOV|Seldovia|Seldovia|AK
-SRV|Stony River 2|Stony River|AK
-SSW|Stuart Island Airpark|Friday Harbor|WA
-SVS|Stevens Village|Stevens Village|AK
-SXP|Nunam Iqua|Nunam Iqua|AK
-SYB|Seal Bay|Seal Bay|AK
-TAL|Ralph M Calhoun|Tanana|AK
-TCT|Takotna|Takotna|AK
-TEK|Tatitlek|Tatitlek|AK
-TKE|Tenakee|Tenakee Springs|AK
-TKJ|Tok Junction|Tok|AK
-TLA|Teller|Teller|AK
-TLT|Tuluksak|Tuluksak|AK
-TNC|Tin City Long Range Radar Station|Tin City|AK
-TNK|Tununak|Tununak|AK
-TOG|Togiak|Togiak Village|AK
-TSS|East 34th Street|New York|NY
-TWA|Twin Hills|Twin Hills|AK
-UGI|San Juan|San Juan|AK
-VAK|Chevak|Chevak|AK
-VEE|Venetie|Venetie|AK
-WAA|Wales|Wales|AK
-WBB|Stebbins|Stebbins|AK
-WBQ|Beaver|Beaver|AK
-WDN|Waldron Airstrip|Eastsound|WA
-WFB|Ketchikan Harbor|Ketchikan|AK
-WHD|Hyder|Hyder|AK
-WLK|Selawik|Selawik|AK
-WMO|White Mountain|White Mountain|AK
-WNA|Napakiak|Napakiak|AK
-WSN|South Naknek Number 2|South Naknek|AK
-WSX|Westsound|West Sound|WA
-WTK|Noatak|Noatak|AK
-WTL|Tuntutuliak|Tuntutuliak|AK
-WWP|Whale Pass Seaplane Float Harbor Facility|Whale Pass|AK
-WWT|Mertarvik|Mertarvik|AK
+ATL|Hartsfield-Jackson|Atlanta|GA||714.5|407.8
+DFW|Dallas-Fort Worth|Dallas-Fort Worth|TX||478.4|437.7
+ORD|O’Hare|Chicago|IL||633.4|224.2
+DEN|Denver|Denver|CO||348.5|271.6
+LAX|Los Angeles|Los Angeles|CA||83.2|364.8
+JFK|John F. Kennedy|New York|NY||873.9|216.5
+MCO|Orlando|Orlando|FL||790.7|516.8
+LAS|Harry Reid|Las Vegas|NV||152.4|330
+MIA|Miami|Miami|FL||820.6|572.1
+SFO|San Francisco|San Francisco|CA||34.6|265.1
+CLT|Charlotte Douglas|Charlotte|NC||773.6|363
+SEA|Seattle-Tacoma|Seattle|WA||97|49.8
+PHX|Phoenix Sky Harbor|Phoenix|AZ||198.5|400.3
+EWR|Newark Liberty|Newark|NJ||867.1|216.9
+IAH|George Bush|Houston|TX||511|504.1
+BOS|Logan|Boston|MA||909.5|166.8
+MSP|Minneapolis-St. Paul|Minneapolis|MN||542.6|163.2
+DTW|Detroit Metropolitan|Detroit|MI||708.5|210.6
+LGA|LaGuardia|New York|NY||871.6|213.8
+FLL|Fort Lauderdale|Fort Lauderdale|FL||822.4|565.5
+PHL|Philadelphia|Philadelphia|PA||853.4|239.2
+IAD|Dulles|Washington|DC|VA|820.1|267.9
+SLC|Salt Lake City|Salt Lake City|UT||227.1|234.4
+SAN|San Diego|San Diego|CA||99.3|396.9
+BNA|Nashville|Nashville|TN||667|355.7
+BWI|Baltimore/Washington|Baltimore|MD||832.5|260
+TPA|Tampa|Tampa|FL||767.9|530.6
+DCA|Reagan National|Washington|DC|VA|827.7|268.6
+AUS|Austin|Austin|TX||465.5|499.1
+HNL|Honolulu|Honolulu|HI||265.5|548.9
+MDW|Midway|Chicago|IL||636.4|228.4
+PDX|Portland|Portland|OR||81.1|89
+DAL|Love Field|Dallas|TX||482|439
+RDU|Raleigh-Durham|Raleigh|NC||809.9|341.4
+STL|St. Louis Lambert|St. Louis|MO||596.6|301
+HOU|Hobby|Houston|TX||512.3|511.8
+MSY|Louis Armstrong|New Orleans|LA||610.5|500.6
+MCI|Kansas City|Kansas City|MO||520.4|291.1
+SAT|San Antonio|San Antonio|TX||449.3|513.8
+IND|Indianapolis|Indianapolis|IN||665.6|273.2
+CLE|Cleveland Hopkins|Cleveland|OH||736|225.2
+PIT|Pittsburgh|Pittsburgh|PA||766.5|241.7
+CMH|John Glenn|Columbus|OH||723.1|259.8
+CVG|Cincinnati/Northern Kentucky|Cincinnati|OH|KY|695.3|285.3
+JAX|Jacksonville|Jacksonville|FL||776.2|471.7
+MKE|General Mitchell|Milwaukee|WI||631.7|202.2
+ANC|Ted Stevens|Anchorage|AK||111.9|544.6
+OAK|Oakland|Oakland|CA||37.9|263.6
+SJC|San Jose|San Jose|CA||40.7|272.9
+SMF|Sacramento|Sacramento|CA||54.6|245.1
+ABQ|Albuquerque Sunport|Albuquerque|NM||303|378
+BUF|Buffalo Niagara|Buffalo|NY||781.7|182.2
+RSW|Southwest Florida|Fort Myers|FL||788.3|560.4
+DJT|Donald J. Trump|West Palm Beach|FL||821.2|551.8
+SNA|John Wayne|Santa Ana|CA||91.6|373.1
+ONT|Ontario|Ontario|CA||98.5|365.8
+BUR|Bob Hope|Burbank|CA||85.5|359.3
+LGB|Long Beach|Long Beach|CA||87.3|368.8
+OGG|Kahului|Kahului|HI||297.3|558.5
+BDL|Bradley|Hartford|CT||884.8|183.2
+CHS|Charleston|Charleston|SC||798.8|412.6
+BOI|Boise|Boise|ID||169.5|158.7
+OMA|Eppley Airfield|Omaha|NE||499.8|245.4
+RIC|Richmond|Richmond|VA||828.9|299.8
+ORF|Norfolk|Norfolk|VA||851.3|309.5
+MEM|Memphis|Memphis|TN||608.9|385.3
+SDF|Muhammad Ali|Louisville|KY||679|307.4
+OKC|Will Rogers|Oklahoma City|OK||468.7|380.5
+TUL|Tulsa|Tulsa|OK||500.1|362.4
+LIT|Bill and Hillary Clinton|Little Rock|AR||567.8|394.6
+DSM|Des Moines|Des Moines|IA||537.5|239.7
+ICT|Dwight D. Eisenhower|Wichita|KS||472.6|328.9
+BHM|Birmingham-Shuttlesworth|Birmingham|AL||671.4|414.2
+TUS|Tucson|Tucson|AZ||213.6|433.3
+ELP|El Paso|El Paso|TX||299.3|451.8
+RNO|Reno-Tahoe|Reno|NV||90.1|235.5
+GEG|Spokane|Spokane|WA||169.3|64.4
+BZN|Bozeman Yellowstone|Bozeman|MT||259.1|124.4
+JAC|Jackson Hole|Jackson|WY||257.9|174.2
+ASE|Aspen|Aspen|CO||309.2|282.2
+EYW|Key West|Key West|FL||794.8|604.4
+SAV|Savannah/Hilton Head|Savannah|GA||779.8|433.4
+MYR|Myrtle Beach|Myrtle Beach|SC||816.3|391.3
+GSO|Piedmont Triad|Greensboro|NC||788.4|340
+GRR|Gerald R. Ford|Grand Rapids|MI||670.9|199.9
+MSN|Dane County|Madison|WI||607.7|199.6
+FAR|Hector|Fargo|ND||485.3|117.6
+FSD|Sioux Falls|Sioux Falls|SD||485.9|193.3
+BIL|Billings Logan|Billings|MT||300.1|129.7
+BTV|Patrick Leahy|Burlington|VT||863.4|129
+PWM|Portland Jetport|Portland|ME||912.9|135.5
+MHT|Manchester-Boston|Manchester|NH||899.3|156.1
+PVD|T. F. Green|Providence|RI||906.5|182.7
+ALB|Albany|Albany|NY||862.3|169.7
+ROC|Frederick Douglass|Rochester|NY||798.1|174.9
+SYR|Syracuse Hancock|Syracuse|NY||823.4|170
+LEX|Blue Grass|Lexington|KY||699.2|308.2
+HSV|Huntsville|Huntsville|AL||668.6|389.8
+JAN|Medgar Wiley Evers|Jackson|MS||610.9|447.7
+SRQ|Sarasota-Bradenton|Sarasota|FL||769.4|543.6
+PNS|Pensacola|Pensacola|FL||669.8|485.1
+TLH|Tallahassee|Tallahassee|FL||724.9|480.8
+SBA|Santa Barbara|Santa Barbara|CA||60|347.7
+PSP|Palm Springs|Palm Springs|CA||117.3|375.3
+FAT|Fresno Yosemite|Fresno|CA||75.5|296.1
+SBN|South Bend|South Bend|IN||660.5|227.9
+FWA|Fort Wayne|Fort Wayne|IN||681.2|242.4
+AVL|Asheville|Asheville|NC||743.8|362.4
+TYS|McGhee Tyson|Knoxville|TN||716.3|357.4
+CHA|Chattanooga|Chattanooga|TN||696.5|377.7
+COS|Colorado Springs|Colorado Springs|CO||345.9|295.6
+BIS|Bismarck|Bismarck|ND||424|119.1
+RAP|Rapid City|Rapid City|SD||383.4|178.6
+CPR|Casper|Casper|WY||325.5|199.3
+LNK|Lincoln|Lincoln|NE||485.1|255.9
+CID|Eastern Iowa|Cedar Rapids|IA||569.9|230.5
+CRW|Yeager|Charleston|WV||750.8|293.3
+MDT|Harrisburg|Harrisburg|PA||826.2|237.5
+HPN|Westchester County|White Plains|NY||872.8|206.7
+ISP|Long Island MacArthur|Islip|NY||884.3|210.3
+ACY|Atlantic City|Atlantic City|NJ||866.7|246
+GRB|Austin Straubel|Green Bay|WI||624.9|167.6
+ILG|Wilmington|Wilmington|DE||848.1|244.9
+DLH|Duluth|Duluth|MN||557.2|118.2
+EUG|Eugene|Eugene|OR||62.3|118.2
+FAI|Fairbanks|Fairbanks|AK||117.4|515.2
+JNU|Juneau|Juneau|AK||176.2|555.9
+ITO|Hilo|Hilo|HI||327.1|584.9
+SGF|Springfield-Branson|Springfield|MO||544.7|337.7
+DAB|Daytona Beach|Daytona Beach|FL||793|499.2
+AMA|Rick Husband|Amarillo|TX||393.2|381.6
+LBB|Lubbock|Lubbock|TX||388.9|417
+CRP|Corpus Christi|Corpus Christi|TX||467.8|554.1
+SHV|Shreveport|Shreveport|LA||539.4|447.7
+BTR|Baton Rouge|Baton Rouge|LA||592.6|489.3
+CAE|Columbia|Columbia|SC||774.8|392.4
+DAY|Dayton|Dayton|OH||700.7|264.9
+KOA|Ellison Onizuka Kona|Kailua-Kona|HI||305.7|584.6
+LIH|Lihue|Lihue|HI||235.6|534
+PIE|St. Petersburg Clearwater|Pinellas Park|FL||765.1|532.5
+SBD|San Bernardino|San Bernardino|CA||105.3|366.4
+SFB|Orlando Sanford|Orlando|FL||791|508.8
+ABE|Lehigh Valley|Allentown|PA||846.1|222.5
+ABI|Abilene|Abilene|TX||427.9|447.6
+ABL|Ambler|Ambler|AK||84.7|497.6
+ABR|Aberdeen|Aberdeen|SD||459.5|150.4
+ABY|Southwest Georgia|Albany|GA||724.8|454.9
+ACK|Nantucket|Nantucket|MA||931.5|187.1
+ACT|Waco|Waco|TX||474.3|467
+ACV|California Redwood Coast-Humboldt|Arcata|CA||27.4|182.8
+ADK|Adak|Adak|AK||-12.7|600.1
+ADQ|Kodiak|Kodiak|AK||103|572.3
+AEX|Alexandria|Alexandria|LA||564.7|472.5
+AGS|Augusta|Augusta|GA||761.2|407.6
+AIA|Alliance|Alliance|NE||384.3|224.2
+AIN|Wainwright|Wainwright|AK||80.6|469.5
+AKN|King Salmon|King Salmon|AK||85.8|564.8
+AKP|Anaktuvuk Pass|Anaktuvuk Pass|AK||103.4|489.8
+ALO|Waterloo|Waterloo|IA||557.8|215.6
+ALS|San Luis Valley|Alamosa|CO||322.3|324.9
+ALW|Walla Walla|Walla Walla|WA||149.9|95.3
+ANI|Aniak|Aniak|AK||75.8|541
+ANV|Anvik|Anvik|AK||74.2|532.3
+AOO|Altoona Blair|Altoona|PA||799.5|240.3
+APF|Naples|Naples|FL||789.2|569
+APN|Alpena|Alpena|MI||696.5|146.3
+ARC|Arctic Village|Arctic Village|AK||121.7|488.4
+ART|Watertown|Watertown|NY||820.6|150
+ATK|Atqasuk Edward Burnell Sr|Atqasuk|AK||87.4|471.3
+ATW|Appleton|Appleton|WI||619.1|173.2
+ATY|Watertown|Watertown|SD||479.5|163
+AUG|Augusta State|Augusta|ME||916.8|118.5
+AVP|Wilkes-Barre|Wilkes-Barre|PA||838.1|208.2
+AZA|Mesa Gateway|Mesa|AZ||204.5|404.2
+AZO|Kalamazoo|Kalamazoo|MI||672|214.6
+BED|Laurence G Hanscom Field|Bedford|MA||904.3|165.6
+BET|Bethel|Bethel|AK||66.5|546.5
+BFD|Bradford|Bradford|PA||787.9|207.5
+BFF|Western Neb. Rgnl|Scottsbluff|NE||370.8|227.3
+BFI|King|Seattle|WA||97.6|48.2
+BFL|Meadows Field|Bakersfield|CA||79.7|328.9
+BGM|Greater Binghamton|Binghamton|NY||829.7|189.7
+BGR|Bangor|Bangor|ME||928.7|103.5
+BHB|Hancock County-Bar Harbor|Bar Harbor|ME||938.2|109.2
+BIH|Eastern Sierra|Bishop|CA||102.4|288.7
+BKG|Branson|Branson|MO||548.6|354
+BKW|Raleigh|Beaver|WV||761.1|305.3
+BLD|Boulder City|Boulder City|NV||157|334.2
+BLI|Bellingham|Bellingham|WA||101.9|19.8
+BLV|Scott AFB|Belleville|IL||606.3|305.1
+BMI|Central Illinois|Bloomington|IL||619.1|259.8
+BPT|Jack Brooks|Beaumont|TX||536.9|504.5
+BQK|Brunswick Golden Isles|Brunswick|GA||777.8|453.8
+BRD|Brainerd Lakes|Brainerd|MN||527.4|129
+BRL|Southeast Iowa|Burlington|IA||581|255.2
+BRO|Brownsville South Padre Island|Brownsville|TX||468.7|596.1
+BRW|Wiley Post Will Rogers|Utqiaġvik|AK||89.4|465.1
+BTI|Barter Island Long Range Radar Station|Barter Island|AK||125.2|471.9
+BTM|Bert Mooney|Butte|MT||238.8|116.9
+CAK|Akron Canton|Akron|OH||744.6|235.4
+CCR|Buchanan Field|Concord|CA||42.4|258.5
+CDB|Cold Bay|Cold Bay|AK||57.3|590
+CDC|Cedar City|Cedar City|UT||195.7|300.7
+CDR|Chadron|Chadron|NE||380.8|206
+CDV|Merle K|Cordova|AK||129.8|548.4
+CEC|Jack McNamara Field|Crescent City|CA||30.7|164.6
+CEZ|Cortez|Cortez|CO||273|322.1
+CGI|Cape Girardeau|Cape Girardeau|MO||613|334.9
+CHO|Charlottesville Albemarle|Charlottesville|VA||806.4|289.4
+CIU|Chippewa|Kincheloe|MI||679|122
+CKB|North Central West Virginia|Bridgeport|WV||771.1|268.7
+CLD|McClellan-Palomar|Carlsbad|CA||99.6|387.8
+CLL|Easterwood Field|College Station|TX||490.9|490.4
+CMI|University of Illinois Willard|Savoy|IL||630.8|268.9
+CMX|Houghton|Hancock|MI||614.4|107.4
+CNM|Cavern City Air Terminal|Carlsbad|NM||340.7|443.8
+CNY|Canyonlands|Moab|UT||257.8|286.4
+COD|Yellowstone|Cody|WY||288.5|157.7
+COU|Columbia|Columbia|MO||564.2|301
+CSG|Columbus|Columbus|GA||708|434.3
+CVN|Clovis|Clovis|NM||366.7|398
+CWA|Central Wisconsin|Mosinee|WI||599.7|162.8
+CYS|Cheyenne|Cheyenne|WY||348.9|241.9
+DBQ|Dubuque|Dubuque|IA||586|217.9
+DDC|Dodge City|Dodge City|KS||427.6|325
+DEC|Decatur|Decatur|IL||621.1|274.4
+DHN|Dothan|Dothan|AL||701.4|462.5
+DIK|Dickinson Theodore Roosevelt|Dickinson|ND||392|116.6
+DLG|Dillingham|Dillingham|AK||78.3|561.5
+DOV|Dover Civil Air Terminal|Dover|DE||853.2|256.7
+DRG|Deering|Deering|AK||68.4|504.3
+DRO|Durango La Plata|Durango|CO||288|327.5
+DSI|Destin Executive|Destin|FL||683.8|485.4
+DUJ|DuBois|Dubois|PA||786.2|222.3
+DUT|Tom Madsen|Unalaska|AK||38.2|597.5
+DVL|Devils Lake|Devils Lake|ND||453.6|90
+EAR|Kearney|Kearney|NE||446.8|257.8
+EAT|Pangborn|Wenatchee|WA||128|59.4
+EAU|Chippewa Valley|Eau Claire|WI||570.5|162.5
+ECP|Northwest Florida Beaches|Panama City Beach|FL||697.1|485
+EGE|Eagle|Eagle|CO||309.5|272.6
+EGX|Egegik|Egegik|AK||82.6|568.6
+EKO|Elko|Elko|NV||163.5|221.4
+ELD|South Arkansas|El Dorado|AR||558.1|429.4
+ELM|Elmira Corning|Elmira|NY||815.1|193.9
+EMK|Emmonak|Emmonak|AK||58.8|529.3
+ENA|Kenai|Kenai|AK||107.4|549.7
+ERI|Erie International Tom Ridge Field|Erie|PA||761.4|205.6
+ESC|Delta|Escanaba|MI||639.1|138.1
+ESD|Orcas Island|Eastsound|WA||96|20.1
+EVV|Evansville|Evansville|IN||647.7|313.6
+EWB|New Bedford|New Bedford|MA||914.4|181.7
+EWN|Coastal Carolina|New Bern|NC||844.7|353.4
+FAY|Fayetteville|Fayetteville|NC||811.8|361.6
+FCA|Glacier Park|Kalispell|MT||221.6|59.7
+FLG|Flagstaff Pulliam|Flagstaff|AZ||211.1|362.9
+FLO|Florence|Florence|SC||799.7|382.5
+FNT|Bishop|Flint|MI||699.8|194.3
+FOD|Fort Dodge|Fort Dodge|IA||528.1|216.6
+FRD|Friday Harbor|Friday Harbor|WA||93.2|23.6
+FSM|Fort Smith|Fort Smith|AR||528|381.8
+FTW|Fort Worth Meacham|Fort Worth|TX||472.2|439.4
+FYU|Fort Yukon|Fort Yukon|AK||124.3|500.4
+GAL|Edward G. Pitka Sr|Galena|AK||86.7|516.5
+GAM|Gambell|Gambell|AK||35.3|516.2
+GCC|Northeast Wyoming|Gillette|WY||344|168.2
+GCK|Garden City|Garden City|KS||414.3|320.7
+GCN|Grand Canyon National Park|Grand Canyon - Tusayan|AZ||205.6|343.1
+GDV|Dawson Community|Glendive|MT||361.6|106.4
+GFK|Grand Forks|Grand Forks|ND||480|94.3
+GGG|East Texas|Longview|TX||522.6|449.4
+GGW|Glasgow Valley|Glasgow|MT||336.4|79.5
+GJT|Grand Junction|Grand Junction|CO||280.2|280.9
+GKN|Gulkana|Gulkana|AK||128.2|535.3
+GLH|Mid Delta|Greenville|MS||592.2|422
+GNV|Gainesville|Gainesville|FL||767.6|491.4
+GPT|Gulfport Biloxi|Gulfport|MS||633.3|489.7
+GRI|Central Nebraska|Grand Island|NE||458.8|252.6
+GRK|Killeen|Fort Cavazos|TX||462.6|479.2
+GSP|Greenville-Spartanburg|Greenville|SC||751.4|373.8
+GST|Gustavus|Gustavus|AK||171.5|556.6
+GTF|Great Falls|Great Falls|MT||261.9|85.8
+GTR|Golden Triangle|Columbus|MS||637.2|419.8
+GUC|Gunnison Crested Butte|Gunnison|CO||306.3|297.8
+GUP|Gallup|Gallup|NM||264.6|362.3
+GYY|Gary|Gary|IN||642.4|231.7
+HCR|Holy Cross|Holy Cross|AK||75.4|536.1
+HDN|Yampa Valley|Hayden|CO||306.6|252.9
+HGR|Hagerstown|Hagerstown|MD||812.1|251.6
+HHH|Hilton Head|Hilton Head Island|SC||789|429.7
+HHR|Jack Northrop Field Hawthorne|Hawthorne|CA||84.5|365.6
+HIB|Range|Hibbing|MN||546.9|106.3
+HII|Lake Havasu City|Lake Havasu City|AZ||159.9|366.9
+HLN|Helena|Helena|MT||249.2|103.7
+HNM|Hana|Hana|HI||306.3|560.7
+HNS|Haines|Haines|AK||170.5|550.2
+HOB|Lea|Hobbs|NM||361.1|437.4
+HOM|Homer|Homer|AK||106.7|557.1
+HOT|Memorial Field|Hot Springs|AR||551.9|400.9
+HRL|Valley|Harlingen|TX||464.1|588.8
+HRO|Boone|Harrison|AR||549.6|360.1
+HSL|Huslia|Huslia|AK||89|509
+HTS|Tri-State|Huntington|WV||734|296
+HVN|Tweed New Haven|New Haven|CT||885.2|199
+HVR|Havre City|Havre|MT||289.8|66
+HYA|Cape Cod Gateway|Hyannis|MA||925.4|178.9
+HYS|Hays|Hays|KS||440.7|300.7
+IAG|Niagara Falls|Niagara Falls|NY||777.5|179.1
+IAN|Bob Baker|Kiana|AK||76.6|498
+IDA|Idaho Falls|Idaho Falls|ID||236.1|172.7
+ILI|Iliamna|Iliamna|AK||93|556.4
+ILM|Wilmington|Wilmington|NC||832.6|374.5
+IMT|Ford|Kingsford|MI||622.7|137.4
+INL|Falls|International Falls|MN||537.4|80
+IPL|Imperial|Imperial|CA||129.7|401.2
+IPT|Williamsport|Williamsport|PA||818.7|214.5
+IRK|Kirksville|Kirksville|MO||557.4|272
+ITH|Ithaca Tompkins|Ithaca|NY||820.6|185
+JBR|Jonesboro|Jonesboro|AR||595.6|368
+JHM|Kapalua|Lahaina|HI||292.2|557
+JLN|Joplin|Joplin|MO||524.9|340.3
+JMS|Jamestown|Jamestown|ND||456.3|116.8
+JST|John Murtha Johnstown Cambria|Johnstown|PA||790.8|241.5
+KLW|Klawock|Klawock|AK||189|575
+KTN|Ketchikan|Ketchikan|AK||195.4|574.7
+LAF|Purdue University|West Lafayette|IN||652.9|258.4
+LAL|Lakeland Linder|Lakeland|FL||778.1|528.8
+LAN|Capital Region|Lansing|MI||686.5|200.4
+LAR|Laramie|Laramie|WY||334.7|236.9
+LAW|Lawton Fort Sill|Lawton|OK||453.2|399.1
+LBE|Arnold Palmer|Latrobe|PA||781.3|244.1
+LBF|North Platte|North Platte|NE||418.7|247.5
+LBL|Liberal Mid-America|Liberal|KS||409.1|340.6
+LCH|Lake Charles|Lake Charles|LA||552.4|500.2
+LCK|Rickenbacker|Columbus|OH||723|264
+LEB|Lebanon|Lebanon|NH||881.5|144.3
+LFT|Lafayette|Lafayette|LA||576.6|497.5
+LNS|Lancaster|Lancaster|PA||834.4|237.5
+LNY|Lanai|Lanai City|HI||286.3|561
+LRD|Laredo|Laredo|TX||428.1|558.2
+LRU|Las Cruces|Las Cruces|NM||290.1|439.8
+LSE|La Crosse|La Crosse|WI||575.3|184.7
+LUK|Cincinnati|Cincinnati|OH||699.5|283.5
+LUR|Cape Lisburne LRRS|Cape Lisburne|AK||61.8|480.8
+LWB|Greenbrier Valley|Lewisburg|WV||773.5|301.7
+LWS|Lewiston Nez Perce|Lewiston|ID||170.9|93.6
+LYH|Lynchburg|Lynchburg|VA||796.6|310
+MAF|Midland International Air and Space Port|Midland|TX||379.3|455.8
+MBS|MBS|Freeland|MI||692.6|182.3
+MCE|Merced|Merced|CA||64.6|281.3
+MCG|McGrath|McGrath|AK||90.9|530.9
+MCK|McCook Ben Nelson|McCook|NE||419.2|268.6
+MCN|Middle Georgia|Macon|GA||731.8|427.3
+MCW|Mason City|Mason City|IA||542|202.4
+MEI|Key Field|Meridian|MS||636.1|445.5
+MFE|McAllen Miller|McAllen|TX||452.1|589.7
+MFR|Rogue Valley International-Medford|Medford|OR||56.5|158.1
+MGC|Michigan City|Michigan City|IN||652.1|228.8
+MGM|Montgomery Regional|Montgomery|AL||681|442.2
+MGW|Morgantown|Morgantown|WV||775.1|259.9
+MHK|Manhattan|Manhattan|KS||486.3|294.9
+MKG|Muskegon|Muskegon|MI||658.4|194.6
+MKK|Molokai|Kaunakakai|HI||283.2|552.7
+MKL|McKellar-Sipes|Jackson|TN||627.4|371.2
+MLB|Melbourne Orlando|Melbourne|FL||805.1|522
+MLI|Quad City|Moline|IL||590.7|239.4
+MLU|Monroe|Monroe|LA||573.4|445.1
+MMH|Mammoth Yosemite|Mammoth Lakes|CA||95.4|281
+MOB|Mobile|Mobile|AL||648.8|482
+MOT|Minot|Minot|ND||417.6|85.2
+MQT|Marquette Sawyer|Gwinn|MI||632.9|124.4
+MRI|Merrill Field|Anchorage|AK||112.5|544.3
+MRY|Monterey|Monterey|CA||37.4|290.4
+MSL|Northwest Alabama|Muscle Shoals|AL||652.9|388.8
+MSO|Missoula Montana|Missoula|MT||218.1|91
+MSS|Massena|Massena|NY||834.5|125
+MTJ|Montrose|Montrose|CO||289.4|296.3
+MUE|Waimea Kohala|Waimea|HI||313.7|578.6
+MWA|Veterans|Marion|IL||622|322.2
+MWL|Mineral Wells|Mineral Wells|TX||459|440.1
+MYL|McCall|McCall|ID||177.8|129.7
+MYU|Mekoryuk|Mekoryuk|AK||49|547.1
+NPT|Newport State|Newport|RI||910|186.3
+NUI|Nuiqsut|Nuiqsut|AK||104.9|473.4
+OAJ|Albert J Ellis|Richlands|NC||835.5|360.9
+OCE|Ocean City|Ocean City|MD||863.1|273.7
+OGD|Ogden Hinckley|Ogden|UT||228.1|225.1
+OGS|Ogdensburg|Ogdensburg|NY||826|132.8
+OLF|L M Clayton|Wolf Point|MT||351.9|83.8
+OLM|Olympia|Olympia|WA||85.2|57.7
+OME|Nome|Nome|AK||57.8|515.2
+OPF|Miami-Opa Locka Executive|Miami|FL||820.4|569.6
+ORH|Worcester|Worcester|MA||896.1|172.6
+ORT|Northway|Northway|AK||139.9|526.9
+OTH|Southwest Oregon|North Bend|OR||41.5|128.8
+OTZ|Ralph Wien|Kotzebue|AK||69.8|498
+OWB|Owensboro Daviess|Owensboro|KY||654.7|319.7
+PAE|Seattle Paine Field|Everett|WA||100.2|40
+PAH|Barkley|Paducah|KY||627.5|337.7
+PBG|Plattsburgh|Plattsburgh|NY||857.5|126.2
+PDK|DeKalb Peachtree|Atlanta|GA||716.2|402
+PDT|Eastern Oregon|Pendleton|OR||139.3|102
+PGA|Page|Page|AZ||221.7|323.2
+PGD|Punta Gorda|Punta Gorda|FL||782.2|552.5
+PGV|Pitt-Greenville|Greenville|NC||836.1|342
+PHF|Newport News Williamsburg|Newport News|VA||845|305.2
+PIA|General Wayne A. Downing Peoria|Peoria|IL||605.6|256.5
+PIB|Hattiesburg Laurel|Moselle|MS||626.4|466
+PIH|Pocatello|Pocatello|ID||225.2|184.8
+PIR|Pierre|Pierre|SD||428.7|173.6
+PIZ|Point Lay LRRS|Point Lay|AK||71.6|475.6
+PKB|Mid Ohio Valley|Parkersburg|WV||750.1|270.9
+PLN|Pellston|Pellston|MI||675.6|137.7
+PQI|Presque Isle|Presque Isle|ME||928.4|59.1
+PRC|Prescott|Prescott|AZ||195.6|371.5
+PSC|Tri Cities|Pasco|WA||138.1|88.5
+PSG|Petersburg James A Johnson|Petersburg|AK||186.5|565.6
+PSM|Portsmouth|Portsmouth|NH||908.2|150.2
+PTH|Port Heiden|Port Heiden|AK||76.7|578
+PTU|Platinum|Platinum|AK||64.9|560.4
+PUB|Pueblo|Pueblo|CO||348.4|307.8
+PUW|Pullman-Moscow|Pullman|WA||171.2|85.2
+PVU|Provo|Provo|UT||229.3|248
+RBY|Ruby|Ruby|AK||91.7|516.8
+RDD|Redding|Redding|CA||54.1|201.8
+RDM|Roberts Field|Redmond|OR||95.3|124.5
+RFD|Chicago Rockford|Chicago|IL||613.2|220.9
+RHI|Rhinelander Oneida|Rhinelander|WI||601.6|143.2
+RIW|Central Wyoming|Riverton|WY||293.2|191.8
+RKD|Knox|Rockland|ME||929.3|121.1
+RKS|Southwest Wyoming|Rock Springs|WY||278.7|223.7
+ROA|Roanoke–Blacksburg|Roanoke|VA||783|312.4
+ROW|Roswell Air Center|Roswell|NM||337.5|421.4
+RST|Rochester|Rochester|MN||555|184.9
+RUT|Rutland - Southern Vermont|Rutland|VT||871.8|149.1
+SAF|Santa Fe|Santa Fe|NM||313.9|365.9
+SBP|San Luis|San Luis Obispo|CA||50.4|326
+SBY|Salisbury Ocean City Wicomico|Salisbury|MD||856.3|274.5
+SCC|Deadhorse|Deadhorse|AK||111.8|473.1
+SCE|State College|State College|PA||805.1|226.4
+SCK|Stockton Metropolitan|Stockton|CA||55.8|264.4
+SDP|Sand Point|Sand Point|AK||67.3|590.3
+SDY|Sidney - Richland|Sidney|MT||372.2|94.5
+SGU|St George|St George|UT||185.7|314.3
+SHD|Shenandoah Valley|Weyers Cave|VA||798.1|288
+SHR|Sheridan|Sheridan|WY||321.9|156.2
+SIT|Sitka Rocky Gutierrez|Sitka|AK||175.9|566.8
+SJT|San Angelo|San Angelo|TX||411.3|470.9
+SLE|Salem-Willamette Valley|Salem|OR||70.6|102.1
+SLK|Adirondack|Saranac Lake|NY||847.4|134.8
+SLN|Salina|Salina|KS||469.1|302.7
+SMN|Lemhi|Salmon|ID||213.7|131.5
+SMX|Santa Maria|Santa Maria|CA||51.7|334.3
+SNP|St Paul Island|St Paul Island|AK||27.7|568.6
+SOW|Show Low|Show Low|AZ||238.4|387.4
+SPI|Abraham Lincoln Capital|Springfield|IL||607.1|275.2
+SPS|Wichita Falls|Wichita Falls|TX||451.5|412.3
+SQL|San Carlos|San Carlos|CA||36.1|268
+STC|Saint Cloud|Saint Cloud|MN||528.9|148.4
+STG|St George|St George|AK||28.9|573.7
+STS|Charles M. Schulz Sonoma|Santa Rosa|CA||32.8|243.3
+SUN|Friedman|Hailey|ID||200.2|166.4
+SUX|Sioux Gateway|Sioux City|IA||491.7|220.4
+SVA|Savoonga|Savoonga|AK||39.3|517.9
+SVC|Grant|Silver City|NM||267.8|429
+SWF|New York Stewart|Newburgh|NY||863.9|198.5
+SWO|Stillwater|Stillwater|OK||478.3|363.1
+TBN|Waynesville-St. Robert|Fort Leonard Wood|MO||566.6|325.6
+TEB|Teterboro|Teterboro|NJ||868.1|212.9
+TEX|Telluride|Telluride|CO||287.6|308.9
+TIW|Tacoma Narrows|Tacoma|WA||91.9|52.6
+TKF|Truckee Tahoe|Truckee|CA||82.8|237.8
+TOL|Eugene F. Kranz Toledo Express|Toledo|OH||702.8|225.8
+TRI|Tri-Cities Regional TN|Blountville|TN||742.8|338.5
+TSM|Taos|Taos|NM||323.4|347.6
+TTN|Trenton Mercer|Ewing Township|NJ||858.5|228.6
+TUP|Tupelo|Tupelo|MS||632.4|401.4
+TVC|Cherry Capital|Traverse City|MI||665.3|157.8
+TVF|Thief River Falls|Thief River Falls|MN||495.2|91.8
+TWF|Joslin Field Magic Valley|Twin Falls|ID||192.6|188.7
+TXK|Texarkana|Texarkana|AR||535.8|424.7
+TYR|Tyler Pounds|Tyler|TX||509.4|450.2
+UIN|Quincy|Quincy|IL||580.8|274.5
+UNK|Unalakleet|Unalakleet|AK||73|522.3
+USA|Concord-Padgett|Concord|NC||777.2|358.4
+UST|Northeast Florida|St Augustine|FL||784.8|482.6
+UTO|Indian Mountain LRRS|Utopia Creek|AK||97.6|506.8
+VCT|Victoria|Victoria|TX||479.7|529.8
+VDZ|Valdez Pioneer Field|Valdez|AK||126.2|543.7
+VEL|Vernal|Vernal|UT||267.5|248.9
+VLD|Valdosta|Valdosta|GA||744.6|469.5
+VPS|Destin-Fort Walton Beach|Valparaiso|FL||682.8|483.7
+VRB|Vero Beach|Vero Beach|FL||811.2|531.2
+WKK|Aleknagik|Aleknagik|AK||78|559.5
+WRG|Wrangell|Wrangell|AK||189.7|567.2
+WST|Westerly State|Westerly|RI||902.5|192.6
+WYS|Yellowstone|West Yellowstone|MT||255.7|148.9
+XNA|Northwest Arkansas National|Fayetteville|AR||528.7|360.2
+XWA|Williston Basin|Williston|ND||380|82.6
+YAK|Yakutat|Yakutat|AK||153.8|552.2
+YKM|Yakima Air Terminal McAllister Field|Yakima|WA||118.2|76.3
+YUM|Yuma|Yuma|AZ||146.8|409
+AET|Allakaket|Allakaket|AK||101|502.3
+AGN|Angoon|Angoon|AK||178.2|562.4
+AKB|Atka|Atka|AK||-0.6|601.4
+AKI|Akiak|Akiak|AK||68.9|545.8
+AKK|Akhiok|Akhiok|AK||95.9|578.9
+ALZ|Alitak|Lazy Bay|AK||95.6|579.2
+AOS|Amook Bay|Amook Bay|AK||97.5|574.6
+ATT|Atmautluak|Atmautluak|AK||64.9|545.6
+AUK|Alakanuk|Alakanuk|AK||57.9|530
+BID|Block Island State|Block Island|RI||907.2|195.7
+BKC|Buckland|Buckland|AK||73.6|505.6
+BKF|Lake Brooks|Katmai National Park|AK||89.3|565.9
+BTT|Bettles|Bettles|AK||104.4|499.3
+BYW|Blakely Island|Blakely Island|WA||96.4|23.2
+CEM|Central|Central|AK||126.9|508
+CGA|Craig|Craig|AK||188.9|575.9
+CHU|Chuathbaluk|Chuathbaluk|AK||77|541.1
+CIK|Chalkyitsik|Chalkyitsik|AK||129|499.1
+CKD|Crooked Creek|Crooked Creek|AK||81.2|539.1
+CKX|Chicken|Chicken|AK||138.2|518.3
+CLP|Clarks Point|Clarks Point|AK||78.1|563.1
+CWS|Center Island|Center Island|WA||95.8|25.1
+CYF|Chefornak|Chefornak|AK||56.3|550.3
+CYM|Chatham|Chatham|AK||176.6|562.7
+CYT|Yakataga|Yakataga|AK||141.8|549.9
+DHB|Deer Harbor SPB|Deer Harbor|WA||94.1|21.6
+DIO|Diomede|Diomede|AK||48.3|503.2
+DTR|Decatur Shores|Decatur|WA||96.1|25
+EAA|Eagle|Eagle|AK||139.9|512.2
+EDA|Edna Bay|Edna Bay|AK||185.6|573
+EEK|Eek|Eek|AK||65.1|550.9
+ELI|Elim|Elim|AK||68.6|516
+ELV|Elfin Cove|Elfin Cove|AK||169.5|559.1
+EXI|Excursion Inlet|Excursion Inlet|AK||172.6|556.4
+FBS|Friday Harbor|Friday Harbor|WA||93.5|23.3
+FNR|Funter Bay|Funter Bay|AK||175.1|557
+GLV|Golovin|Golovin|AK||66.1|516.1
+GNU|Goodnews|Goodnews|AK||66|559.8
+HNH|Hoonah|Hoonah|AK||173.4|558.8
+HPB|Hooper Bay|Hooper Bay|AK||51.1|538.1
+HUS|Hughes|Hughes|AK||95.8|506.4
+HYG|Hydaburg|Hydaburg|AK||191|577.5
+HYL|Hollis Clark Bay|Hollis|AK||191.1|575.1
+IGG|Igiugig|Igiugig|AK||89|559.7
+IKO|Nikolski Air Station|Nikolski|AK||26|602.7
+IRC|Circle City|Circle|AK||128.9|505.7
+IWD|Gogebic Iron|Ironwood|MI||589.9|123.7
+JRA|West 30th Street|New York|NY||869.5|214.8
+KAE|Kake|Kake|AK||182|565.6
+KAL|Kaltag|Kaltag|AK||80.4|519.5
+KBC|Birch Creek|Birch Creek|AK||122.8|502.9
+KCC|Coffman Cove|Coffman Cove|AK||188.9|571.4
+KCG|Chignik|Chignik|AK||77.5|583.2
+KCQ|Chignik Lake|Chignik Lake|AK||75.7|583.5
+KEB|Nanwalek|Nanwalek|AK||105|559.5
+KEH|Kenmore Air Harbor LLC|Kenmore|WA||99.6|43.4
+KFP|False Pass|False Pass|AK||53.8|592.4
+KGK|Koliganek|Koliganek|AK||83.7|556.3
+KGX|Grayling|Grayling|AK||74.8|530.4
+KKA|Koyuk Alfred Adams|Koyuk|AK||72.7|513.8
+KKB|Kitoi Bay|Kitoi Bay|AK||103.5|568.8
+KKH|Kongiganak|Kongiganak|AK||61.6|552.4
+KKI|Akiachak|Akiachak|AK||67.9|545.6
+KLG|Kalskag|Kalskag|AK||72.8|541.1
+KLN|Larsen Bay|Larsen Bay|AK||96.8|574.1
+KMO|Manokotak|Manokotak|AK||76.7|562.2
+KMY|Moser Bay|Moser Bay|AK||96|578.2
+KNK|Kokhanok|Kokhanok|AK||93.4|559
+KNW|New Stuyahok|New Stuyahok|AK||83.1|558.5
+KOT|Kotlik|Kotlik|AK||62.5|527.9
+KOY|Olga Bay|Olga Bay|AK||95.7|577.1
+KOZ|Ouzinkie|Ouzinkie|AK||103.1|570.8
+KPB|Point Baker|Point Baker|AK||184.8|569.9
+KPN|Kipnuk|Kipnuk|AK||57.1|552
+KPR|Port Williams|Port Williams|AK||102.5|566.4
+KPV|Perryville|Perryville|AK||73.7|586.2
+KPY|Port Bailey|Port Bailey|AK||100.7|570.9
+KQA|Akutan|Akutan|AK||42.9|596.4
+KSM|St Mary's|St Mary's|AK||62.3|535.6
+KTB|Thorne Bay|Thorne Bay|AK||191|573.5
+KTS|Brevig Mission|Brevig Mission|AK||55.6|508.2
+KUK|Kasigluk|Kasigluk|AK||63.9|545.4
+KVC|King Cove|King Cove|AK||59.2|591
+KVL|Kivalina|Kivalina|AK||64.8|490.5
+KWK|Kwigillingok|Kwigillingok|AK||60.4|552.9
+KWN|Quinhagak|Quinhagak|AK||65.5|554.6
+KWP|West Point Village|West Point|AK||98.6|572.2
+KWT|Kwethluk|Kwethluk|AK||68|546.6
+KXA|Kasaan|Kasaan|AK||192|574.4
+KYK|Karluk|Karluk|AK||94.7|573.9
+KYU|Koyukuk|Koyukuk|AK||84.1|515.3
+KZB|Zachar Bay|Zachar Bay|AK||97.7|574
+LKE|Kenmore Air Harbor|Seattle|WA||97.7|45.8
+LMA|Minchumina|Minchumina|AK||102.6|523.4
+LPS|Lopez Island|Lopez|WA||94.2|24.8
+LUP|Kalaupapa|Kalaupapa|HI||285.8|551.4
+MBL|Manistee County Blacker|Manistee|MI||655.7|169.6
+MLL|Marshall Don Hunter Sr|Marshall|AK||66.8|537.8
+MLY|Manley Hot Springs|Manley Hot Springs|AK||107.9|514.4
+MNT|Minto Al Wright|Minto|AK||112.1|512.9
+MOU|Mountain Village|Mountain Village|AK||60.9|535.2
+MTM|Metlakatla|Metlakatla|AK||196.5|576.2
+MTP|Montauk|Montauk|NY||902.1|199.2
+MVY|Martha's Vineyard|Martha's Vineyard|MA||921.7|186.5
+MYK|May Creek|May Creek|AK||139.4|540.2
+NCN|Chenega Bay|Chenega|AK||120.3|552.8
+NIB|Nikolai|Nikolai|AK||95.4|530.4
+NKI|Naukati Bay|Tuxekan Island|AK||187.7|573.2
+NLG|Nelson Lagoon|Nelson Lagoon|AK||65|584.6
+NME|Nightmute|Nightmute|AK||55.1|547.4
+NUL|Nulato|Nulato|AK||82.9|516.4
+NUP|Nunapitchuk|Nunapitchuk|AK||64.3|545.2
+NYS|New York Skyports Inc|New York|NY||870.2|215.1
+OBU|Kobuk|Kobuk|AK||87.6|499.3
+OLH|Old Harbor|Old Harbor|AK||99.8|576.6
+OOK|Toksook Bay|Toksook Bay|AK||53.7|546.6
+ORI|Port Lions|Port Lions|AK||101.5|571.3
+ORV|Robert|Noorvik|AK||74.7|499.1
+OTS|Anacortes|Anacortes|WA||98.3|25.6
+PDB|Pedro Bay|Pedro Bay|AK||96.2|556.1
+PEC|Pelican|Pelican|AK||170.4|560.8
+PGM|Port Graham|Port Graham|AK||105.4|559.5
+PHO|Point Hope|Point Hope|AK||59.1|484.5
+PIP|Pilot Point|Pilot Point|AK||81.5|573.3
+PKA|Napaskiak|Napaskiak|AK||66.6|547.1
+PPV|Port Protection|Port Protection|AK||184.9|570.1
+PQS|Pilot Station|Pilot Station|AK||63.5|536.6
+PTA|Port Alsworth|Port Alsworth|AK||95.4|552.9
+PTD|Port Alexander|Port Alexander|AK||180.7|572
+RCE|Roche Harbor|Roche Harbor|WA||92.1|21.2
+RDV|Red Devil|Red Devil|AK||84.1|539.9
+RMP|Rampart|Rampart|AK||109.4|510.3
+RSH|Russian Mission|Russian Mission|AK||69.3|538.8
+RSJ|Rosario|Rosario|WA||96.2|21.6
+SCM|Scammon Bay|Scammon Bay|AK||53.7|536
+SGY|Skagway|Skagway|AK||170.8|548.3
+SHG|Shungnak|Shungnak|AK||86.8|499.5
+SHH|Shishmaref|Shishmaref|AK||58.1|501.2
+SKK|Shaktoolik|Shaktoolik|AK||71.9|518.3
+SLQ|Sleetmute|Sleetmute|AK||84.8|540.6
+SMK|St Michael|St Michael|AK||68.1|524.9
+SOV|Seldovia|Seldovia|AK||105.9|558.8
+SRV|Stony River 2|Stony River|AK||87|540
+SSW|Stuart Island Airpark|Friday Harbor|WA||91.9|19.7
+SVS|Stevens Village|Stevens Village|AK||112.6|506
+SXP|Nunam Iqua|Nunam Iqua|AK||57.2|531.2
+SYB|Seal Bay|Seal Bay|AK||104.1|567.3
+TAL|Ralph M Calhoun|Tanana|AK||103|513.2
+TCT|Takotna|Takotna|AK||89.4|530.5
+TEK|Tatitlek|Tatitlek|AK||124.8|546
+TKE|Tenakee|Tenakee Springs|AK||174.9|561
+TKJ|Tok Junction|Tok|AK||135.8|524.7
+TLA|Teller|Teller|AK||55.8|508.9
+TLT|Tuluksak|Tuluksak|AK||70.2|544.4
+TNC|Tin City Long Range Radar Station|Tin City|AK||51.2|505.4
+TNK|Tununak|Tununak|AK||53.2|546.2
+TOG|Togiak|Togiak Village|AK||70.7|560.8
+TSS|East 34th Street|New York|NY||870.1|214.9
+TWA|Twin Hills|Twin Hills|AK||71.2|560.6
+UGI|San Juan|San Juan|AK||99.5|572.5
+VAK|Chevak|Chevak|AK||53.2|538.4
+VEE|Venetie|Venetie|AK||120.4|497.4
+WAA|Wales|Wales|AK||50.8|504.8
+WBB|Stebbins|Stebbins|AK||67.5|524.6
+WBQ|Beaver|Beaver|AK||117.7|502.8
+WDN|Waldron Airstrip|Eastsound|WA||94.4|19.5
+WFB|Ketchikan Harbor|Ketchikan|AK||195.5|574.7
+WHD|Hyder|Hyder|AK||201|568
+WLK|Selawik|Selawik|AK||77.7|501.1
+WMO|White Mountain|White Mountain|AK||64.8|514.9
+WNA|Napakiak|Napakiak|AK||65.8|547.1
+WSN|South Naknek Number 2|South Naknek|AK||84.3|564.5
+WSX|Westsound|West Sound|WA||94.7|21.8
+WTK|Noatak|Noatak|AK||69.4|492.5
+WTL|Tuntutuliak|Tuntutuliak|AK||62.9|549.5
+WWP|Whale Pass Seaplane Float Harbor Facility|Whale Pass|AK||187.5|571
+WWT|Mertarvik|Mertarvik|AK||56.3|544.8

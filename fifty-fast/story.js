@@ -1,7 +1,7 @@
 // The picture of a player's map, sized for an Instagram story. places.js opens it from Places you've been.
 // It is drawn on the device and goes only where the player sends it: phones open their own share menu, computers save a file.
 //
-// Story.open({states: Set of state codes, cities: how many, airports: how many, dots: [[x, y], ...]}), with dots as on the map in map.js.
+// Story.open({states: Set of state codes, cities: how many, airports: how many, dots: [[x, y], ...], flights: the same for airports}), with spots as on the map in map.js.
 // The iPhone app has to provide FiftyFastApp.sharePicture(blob, name), since its web view can't share or save files. Without it there is no button.
 const Story = (() => {
 const W = 1080, H = 1920, EDGE = 72, NAME = 'knowmy50-map.png';
@@ -9,7 +9,7 @@ const APP = window.FiftyFastApp, $ = id => document.getElementById(id);
 const font = (weight, size) => `${weight} ${size}px Overpass, "Segoe UI", sans-serif`;
 
 // Instagram covers about 250 pixels at the top and 340 at the bottom with its own buttons, so everything stays between.
-function paint({states, cities, airports, dots}) {
+function paint({states, cities, airports, dots, flights}) {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   const write = (text, x, y, style, colour = '#fff') => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); return c.measureText(text).width; };
@@ -30,6 +30,8 @@ function paint({states, cities, airports, dots}) {
   c.lineWidth = 1.5; c.strokeStyle = '#8c8c8c'; for (const [been, d] of shapes) if (!been) c.stroke(d);
   c.fillStyle = '#fff'; c.strokeStyle = '#000'; for (const [been, d] of shapes) if (been) { c.fill(d); c.stroke(d); }
   for (const [dx, dy] of dots) { c.beginPath(); c.arc(dx, dy, 4.2, 0, 7); c.fillStyle = '#000'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#fff'; c.stroke(); }
+  const plane = new Path2D(Places.PLANE);
+  for (const [px, py] of flights) { c.save(); c.translate(px, py); c.scale(.6, .6); c.translate(-16, -16); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(plane); c.fillStyle = '#000'; c.fill(plane); c.restore(); }
   c.restore();
 
   write('KnowMy50', EDGE, 1560, font(800, 60));

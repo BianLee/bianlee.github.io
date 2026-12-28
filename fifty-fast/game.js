@@ -373,10 +373,12 @@ function look(to = part || WHOLE, done) {
   };
   step(began);
 }
+// The map has come to rest, so names and marks are placed again to suit what is on show.
+const zoomed = () => { learnPage.zoomed(box); Places.marks(); };
 // Zooming by hand, on every map with something to tap; see zoom.js.
-function zoomTo(b, slow) { part = b; $('map').classList.toggle('zoomed', !!b); look(b || WHOLE, slow && (() => learnPage.zoomed(box))); }
+function zoomTo(b, slow) { part = b; $('map').classList.toggle('zoomed', !!b); look(b || WHOLE, slow && zoomed); }
 const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: $('map'), whole: WHOLE, most: 12, get: () => box, set: zoomTo, zoomed: () => !!part,
-  on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), done: () => learnPage.zoomed(box)}).buttons();
+  on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), done: () => zoomed()}).buttons();
 const unzoom = () => { part = null; $('map').classList.remove('zoomed'); };   // from the next drawing on
 const inView = ([x, y]) => x > box[0] && x < box[0] + box[2] && y > box[1] && y < box[1] + box[3];
 function burst(id) {
@@ -868,7 +870,7 @@ document.addEventListener('progress-changed', e => {
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: picked(COLLEGES), team: picked(BANK.team), flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
-  dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});
+  view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
 dare() || home();
 START.ready();
 })();

@@ -3,13 +3,18 @@
 #places-tiles div{display:flex;align-items:baseline;gap:8px}
 #places-tiles b{font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .places #map{margin-block:16px 24px;cursor:pointer}
-#map circle.place{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1px)}
+#map .mark{pointer-events:none}
+#map .mark circle{fill:var(--sea);stroke:var(--ink);stroke-width:1.2px}
+#map .mark path{fill:var(--sea);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;transform-box:view-box;transform-origin:0 0}
+#map .joined path{fill:var(--ink);stroke:none}
+#map .mark text{font-size:var(--t-tiny);stroke-width:4px}
+#places-tiles svg{width:.9em;height:.9em;margin-right:4px;vertical-align:-.08em;fill:var(--sea);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left}
 .chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--ink);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
 #places-rest h3{margin:24px 0 12px}
-#places-here{margin-bottom:16px}#places-name{margin-bottom:12px}
+#places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-drop{margin-top:12px}
 #places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:var(--h-input)}
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
 #places-log li{display:block;padding:0}
