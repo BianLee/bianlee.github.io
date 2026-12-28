@@ -1,0 +1,91 @@
+// Keeps Fifty Fast playable with no connection. It only looks after /fifty-fast/, not the rest of the site.
+//
+// The network always comes first, so players get each new version the next time they open the game.
+// The saved copy is used only when the network fails or takes longer than WAIT.
+// There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
+const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 300, WAIT = 3000;
+const HOME = self.registration.scope;
+const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
+
+const fresh = url => fetch(url, {cache: 'no-cache'});   // skips the ten minutes that GitHub Pages lets browsers reuse a file
+const fromSaved = new Set();                            // open pages that came from the saved copy
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(fresh(HOME).then(save));
+});
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', e => {
+  const {request} = e, url = new URL(request.url);
+  if (request.method !== 'GET') return;
+  if (PICTURE_HOSTS.includes(url.hostname)) {
+    if (request.destination === 'image') e.respondWith(picture(e));
+    return;
+  }
+  if (!url.href.startsWith(HOME)) return;
+  if (request.mode === 'navigate') {
+    if ([HOME, HOME + 'index.html'].includes(url.origin + url.pathname)) e.respondWith(page(e));
+  } else e.respondWith(file(e));
+});
+
+// The first good answer from the network, or the saved copy if that fails or is slow.
+async function networkFirst(live, saved) {
+  const good = live.then(r => { if (!r.ok) throw r; return r; });
+  const slow = new Promise(done => setTimeout(done, WAIT));
+  const first = await Promise.race([good, slow]).catch(() => null);
+  return first || await saved() || live;
+}
+
+async function page(e) {
+  const live = fresh(e.request.url);
+  // Saved as soon as it arrives, even if the player was given the older copy meanwhile.
+  e.waitUntil(live.then(r => save(r.clone())).catch(() => {}));
+  return networkFirst(live, async () => {
+    const copy = await (await caches.open(APP)).match(HOME);
+    if (copy) fromSaved.add(e.resultingClientId);
+    return copy;
+  });
+}
+
+async function file(e) {
+  const app = await caches.open(APP), saved = () => app.match(e.request);
+  // A saved page gets the files saved with it, never a mix of two versions.
+  if (fromSaved.has(e.clientId)) { const copy = await saved(); if (copy) return copy; }
+  return networkFirst(fresh(e.request.url), saved);
+}
+
+// Saves a page with every file it uses. If a script or stylesheet is missing, the last complete copy stays.
+async function save(response) {
+  if (!response.ok) throw new Error('Page not available');
+  const html = await response.clone().text();
+  const files = [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
+    .map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag)}))
+    .filter(f => f.url.startsWith(HOME) && f.url !== HOME);
+  const got = (await Promise.all(files.map(async f => {
+    const r = await fresh(f.url).catch(() => null);
+    if (r?.ok) return [f.url, r];
+    if (f.needed) throw new Error('Missing ' + f.url);
+  }))).filter(Boolean);
+  const app = await caches.open(APP);
+  await Promise.all(got.map(([url, r]) => app.put(url, r)));
+  await app.put(HOME, new Response(html, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
+  const keep = new Set([HOME, ...files.map(f => f.url)]);
+  for (const r of await app.keys()) if (!keep.has(r.url)) await app.delete(r);
+}
+
+// Pictures don't change, so a saved one is used straight away. The oldest go once there are too many.
+async function picture(e) {
+  const box = await caches.open(PICTURES), saved = await box.match(e.request.url);
+  if (saved) return saved;
+  const r = await fetch(e.request.url, {mode: 'cors', credentials: 'omit'}).catch(() => null);
+  if (!r) return fetch(e.request);
+  if (r.ok) {
+    const copy = r.clone();
+    e.waitUntil(box.put(e.request.url, copy).then(async () => {
+      const all = await box.keys();
+      await Promise.all(all.slice(0, Math.max(0, all.length - MAX_PICTURES)).map(k => box.delete(k)));
+    }).catch(() => {}));   // storage may be full; the picture still shows
+  }
+  return r;
+}

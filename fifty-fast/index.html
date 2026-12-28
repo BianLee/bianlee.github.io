@@ -6,10 +6,15 @@
 <meta property="og:description" content="Type the answer before the clock runs out. A new US geography and sports speed game every day.">
 <meta property="og:url" content="https://bianlee.github.io/fifty-fast/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='16' text-anchor='middle' fill='white'%3E50%3C/text%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Fifty Fast">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <style>
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 :root{color-scheme:light dark;--sea:light-dark(#fff,#000);--ink:light-dark(#000,#fff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -106,7 +111,9 @@ header{grid-column:1/-1}
 }
 @media(max-height:480px){#q{min-height:0}h2{font-size:24px}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="phone.css?v=12">
+</head><body>
 <div id="app">
 <header><button id="back" class="bare" hidden>Leave game</button><span id="step"></span><span id="score"></span><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
 <section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button></div></section>
@@ -121,5 +128,5 @@ header{grid-column:1/-1}
 <nav id="modes" aria-label="Practice"><h3>Practice</h3><div id="practice"></div></nav>
 </div>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
-<script src="map.js?v=11"></script><script src="data.js?v=11"></script><script src="colleges.js?v=11"></script><script src="learn-map.js?v=11"></script><script src="learn.js?v=11"></script><script src="game.js?v=11"></script>
+<script src="map.js?v=12"></script><script src="data.js?v=12"></script><script src="colleges.js?v=12"></script><script src="learn-map.js?v=12"></script><script src="learn.js?v=12"></script><script src="game.js?v=12"></script><script src="app.js?v=12"></script>
 </body></html>
