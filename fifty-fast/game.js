@@ -661,11 +661,18 @@ const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd
 const upper = s => s[0].toUpperCase() + s.slice(1);
 const ids = s => s ? s.split(' ') : [];
 
+// People and size of each state with where it ranks, from states.txt. Size counts water.
+const [PEOPLE_IN, SIZE_OF] = [7, 5].map(col => {
+  const all = FIGURES.states.map(([, row]) => row.split('|').map(x => x.trim())).map(v => [idOf(v[0]), +v[col]]).filter(([id]) => JOINED.some(j => j[0] === id)).sort((a, b) => b[1] - a[1]);
+  return Object.fromEntries(all.map(([id, n], i) => [id, {n, rank: `${ordinal(i + 1)} of ${all.length}`}]));
+});
+const inMillions = n => n < 1e6 ? fmt(Math.round(n / 1000) * 1000) : `${(n / 1e6).toFixed(1)} million`;
 function stateCard([id, date], i) {
   const schools = [...SCHOOLS, ...MORE.flatMap(b => b.school || []), ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
   const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => `${r[1]} ${n}`)), more = teams.length - 4;
   return {h: `${S[id].n} (${id})`, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, rows: [
     ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],
+    ['Population', `${inMillions(PEOPLE_IN[id].n)}, ${PEOPLE_IN[id].rank}`], ['Size', `${fmt(SIZE_OF[id].n)} square miles, ${SIZE_OF[id].rank}`],
     ['Highest point', HIGHEST[id]], ['College teams', schools.join(', ')], ['Pro teams', teams.slice(0, 4).join(', ') + (more > 0 ? ` and ${more} more` : '')]
   ].filter(r => r[1])};
 }
