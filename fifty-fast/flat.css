@@ -1,0 +1,23 @@
+/* No borders: buttons, choices, boxes and lists have a light gray fill instead. Bian's choice, 28 December 2026. A new box
+   needs its fill here. (Without this file, everything has 1px borders again.) */
+:root{--b-line:0px;--fill:color-mix(in srgb,var(--ink) 7%,var(--sea));--focus:color-mix(in srgb,var(--ink) 13%,var(--sea));--rule:color-mix(in srgb,var(--ink) 16%,var(--sea))}
+:root[data-theme=dark]{--fill:color-mix(in srgb,var(--ink) 15%,var(--sea));--focus:color-mix(in srgb,var(--ink) 24%,var(--sea));--rule:color-mix(in srgb,var(--ink) 30%,var(--sea))}
+button,input,ol,#share,#clock,#stats-missed,#board-join:not(:empty),#picks .wrong{background:var(--fill)}
+input:focus{box-shadow:none;background:var(--focus)}
+#theme,#login.face,#install-help ol,#stats-look ol,#stage{background:none}
+#board-join input{background:var(--sea)}
+/* In the dark look a box over the page has to stand out from it, and its buttons from the box. */
+:root[data-theme=dark] dialog{background:var(--fill);--fill:color-mix(in srgb,var(--ink) 15%,var(--sea))}
+:root[data-theme=dark] dialog :is(button:not(.go,.bare),input){background:var(--rule)}
+/* Lines inside a list or table stay, in light gray. */
+li+li,#stage li,#stats-rounds :is(th,td),#stats-board :is(th,td),#flag{border-color:var(--rule)}
+#stats-rounds thead th,#stats-board thead th{border-bottom-width:1px}
+#account-box .foot{border-top:1px solid var(--rule)}
+#practice section>div{background:var(--rule)}
+/* The small pattern squares keep a light gray edge, or the empty one would not show. */
+i.fast,i.mid,i.slow,i.miss,i.part,#stats-key i.none{border:1px solid var(--rule)}
+.rank #picks i{background:var(--sea);color:var(--ink)}
+/* Maps in a frame sit on the gray, so the frame still shows. */
+.learn:not(.topics) #map,.drive.play #map,.tap #close,:is(.tap,.places,.stats) #map.zoomed{background:var(--fill)}
+#zoom rect{fill:var(--rule)}#map .frame{stroke:var(--rule)}
+@media(max-width:600px){#tabs{background:var(--fill)}}

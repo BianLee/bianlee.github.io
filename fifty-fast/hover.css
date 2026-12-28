@@ -13,6 +13,6 @@ button:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
 /* Text with no box around it turns gray instead. */
 button.bare:hover{background-image:none!important}
 button.bare:hover,summary:hover,#tabs b:hover,#app a:hover,dialog a:hover{color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
-#zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 9%,var(--sea))}
-:root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 18%,var(--sea))}
+#zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 25%,var(--sea))}
+:root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 42%,var(--sea))}
 }
