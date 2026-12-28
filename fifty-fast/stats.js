@@ -26,7 +26,7 @@ const key = c => `${c.q}|${c.a}`;
 // Questions shown in other words than the ones they are kept under. Players' history, saved games and challenge links know a question
 // by its first wording, so to reword one, leave it as it is and add a line here.
 const REWORDED = {'Which state is filled in solid?': 'Which state is highlighted?'};
-const words = c => REWORDED[c.q] || c.q;
+const words = c => REWORDED[c.q] || c.q.replace(/^Name an (?=.+ team$)/, 'Name a ');   // kept as 'an New York NHL team'
 const now = () => Math.round(Date.now() / 1000);
 const read = () => ({v: 1, q: {}, lists: {}, days: {}, long: 0, ...g.load('stats', {})});
 const many = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
@@ -131,7 +131,7 @@ function open() {
 function fold() {
   const rows = [...$('stats-rows').children], extra = rows.length > ROWS + 1;   // one more line takes no more room than the button would
   rows.forEach((e, i) => { e.hidden = extra && !every && i >= ROWS; });
-  $('stats-more').hidden = !extra; $('stats-more').textContent = every ? 'Show fewer' : `Show all ${rows.length} rounds`; $('stats-more').setAttribute('aria-expanded', every);
+  $('stats-more').hidden = !extra; $('stats-more').textContent = every ? 'Show fewer' : `Show all ${rows.length} modes`; $('stats-more').setAttribute('aria-expanded', every);
 }
 
 $('stats-more').addEventListener('click', () => { every = !every; fold(); });

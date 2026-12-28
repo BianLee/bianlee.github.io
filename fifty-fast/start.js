@@ -19,7 +19,7 @@ const CARDS = {
   schools: ['College mascots', 'Easy or hard'],
   teams: ['Pro teams', '25 from 8 leagues'],
   trivia: ['Trivia', '20 mixed questions'],
-  list: ['List round', 'Name all you can'],
+  list: ['Lists', 'Name all you can'],
   all: ['All 50 states', 'Three minutes'],
   missed: ['Missed questions', '']
 };
@@ -84,7 +84,7 @@ const START = (() => {
   // Going back from a round, or from its result, returns to its group.
   const reopen = () => { if (from && phone.matches) open(from); };
   function drawPhone() {
-    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} rounds</small></span></button>`).join('');
+    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} modes</small></span></button>`).join('');
     const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp?color=2`; };   // wider screens don't need them
     photos();
     $('tabs').innerHTML = Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
