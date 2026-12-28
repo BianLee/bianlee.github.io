@@ -74,7 +74,7 @@ function open() {
   for (const [, found, asked] of Object.values(s.lists)) { lists.n += asked; lists.right += found; }
 
   g.show('stats'); g.wipe();
-  $('back').textContent = 'Home'; $('step').textContent = $('score').textContent = '';
+  $('step').textContent = $('score').textContent = '';
   for (const [id, t] of Object.entries(states)) g.paint(id, t.right === t.n ? 'got' : t.right > t.n / 2 ? 'fast' : t.right ? 'slow' : 'miss');
 
   const days = Object.values(s.days), streak = Math.max(s.long, g.load('streak', {n: 0}).n), empty = !all.n && !lists.n;

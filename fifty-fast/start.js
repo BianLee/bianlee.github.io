@@ -64,14 +64,17 @@ const START = (() => {
     for (const k in CARDS) $('mode-' + k)?.classList.toggle('in', groupOf(k) === g);
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
+  let from = '';   // the group that the round on screen was opened from
   const close = () => { delete root.dataset.group; };
   // The tabs press the buttons that wider screens show, so a press before game.js is ready is kept in the same way.
   const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
   // game.js says which screen is up.
   function view(name) {
-    if (name !== 'home') close();
+    if (name !== 'home') { from = root.dataset.group || ''; close(); }
     for (const b of $('tabs').children) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }
+  // Going back from a round returns to its group.
+  const reopen = () => { if (from && phone.matches) open(from); };
   function drawPhone() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} rounds</small></span></button>`).join('');
     const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp`; };   // wider screens don't need them
@@ -104,5 +107,5 @@ const START = (() => {
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
-  return {today, button, player, draw, ready, login, view};
+  return {today, button, player, draw, ready, login, view, reopen};
 })();

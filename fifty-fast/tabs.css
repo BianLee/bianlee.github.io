@@ -10,8 +10,9 @@
 #tabs button:focus-visible{outline-offset:-4px}
 #tabs .sym{width:25px;height:25px}
 /* The tabs lead here, so these pages need no Home link, and the heading takes its place beside the light and dark switch. */
-.stats #back,.places #back,.topics #back{display:none}
-.stats header,.places header,.topics header{margin-bottom:-52px;justify-content:flex-end;pointer-events:none}
+.stats #back,.places:not(.inside) #back,.topics #back{display:none}
+.inside #places-top h2{visibility:hidden}   /* Back takes its place while one state is open */
+.stats header,.places header,.topics header{margin-bottom:-52px;justify-content:flex-end;position:relative;pointer-events:none}
 .stats header button,.places header button,.topics header button{pointer-events:auto}
 #stats-top,#places-top,.topics #topics{padding-top:13px}
 .stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:52px}
@@ -52,5 +53,6 @@
 #modes #practice,[data-group] #home,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install,[data-group] #remind{display:none}
 [data-group] #modes #practice button:not(.in){display:none}
 [data-group] .home #group-back{display:block;margin-right:auto}
+[data-group] .home header{min-height:56px}
 [data-group] #group-name{display:block;margin:8px 0 16px;outline:none}
 }

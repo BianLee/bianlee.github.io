@@ -338,7 +338,10 @@ const fmt = n => n.toLocaleString('en-US');
 const elapsed = () => (performance.now() - t0) / 1000;
 const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 
+// The link at the top left. Once a practice round has an answer, it leads to the result instead of back.
+function backLink(ends = false) { $('back').textContent = ends ? 'End round' : 'Back'; $('back').classList.toggle('arrow', !ends); }
 function show(view) {
+  backLink();
   document.body.className = view === 'ask' ? 'play' : view; START.view(view);
   $('home').hidden = $('modes').hidden = view !== 'home';
   $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && !['learn', 'stats', 'places'].includes(view);
@@ -364,13 +367,12 @@ function start(mode) {
 }
 function run() {
   if (G.i >= G.set.length) return finish();
-  $('back').textContent = RUNS[G.mode] ? 'End round' : 'Leave game';
   show('ask'); next();
 }
 function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
-  const c = cur();
+  const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
   repaint(); mapGame.ask(c); stage.ask(c); offer(c); $('guess').inputMode = c.miles ? 'numeric' : 'text'; cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) wipe();   // the highlighted state is the only one filled in
@@ -550,7 +552,7 @@ function shake() { $('form').classList.remove('no'); void $('form').offsetWidth;
 
 // Ending one of these rounds early still shows the results so far.
 function leave() {
-  if (!RUNS[G?.mode] || !G.done.length) return home();
+  if (!RUNS[G?.mode] || !G.done.length) { home(); START.reopen(); return; }
   G.set.length = G.i = G.done.length; finish();
 }
 
@@ -672,7 +674,7 @@ DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y, t]) => ({photo, h: 
 
 function topics() {
   show('learn'); document.body.classList.add('topics'); L = null; fill();
-  $('topics').hidden = false; $('card').hidden = true; $('back').textContent = 'Home'; $('step').textContent = $('score').textContent = '';
+  $('topics').hidden = false; $('card').hidden = true; $('step').textContent = $('score').textContent = '';
   const at = load('learn', {});
   for (const [k, d] of Object.entries(DECKS)) {
     const n = d.cards.length, on = at[k] || 0, b = $('deck-' + k);
@@ -693,7 +695,7 @@ function learn(k, i = load('learn', {})[k] || 0) {
   if (i > n) i = 0;
   const fresh = !L; show('learn'); L = {k, i: Math.max(0, i)}; save('learn', {...load('learn', {}), [k]: L.i});
   document.body.classList.toggle('states', k === 'states');
-  $('topics').hidden = true; $('card').hidden = false; $('back').textContent = 'All topics';
+  $('topics').hidden = true; $('card').hidden = false;
   $('step').textContent = ''; $('score').textContent = L.i < n ? `${L.i + 1} of ${n}` : '';
   const c = d.cards[L.i], done = !c;
   $('fact').textContent = done ? `That’s all ${n} cards` : c.h;
@@ -847,7 +849,7 @@ for (const id of ['level', 'duels']) {
   $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });   // a click outside the box
 }
 $('daily').addEventListener('click', () => start('daily'));
-$('back').addEventListener('click', () => $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
+$('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode));
 $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });

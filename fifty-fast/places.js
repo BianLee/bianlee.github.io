@@ -124,12 +124,12 @@ function open(id = null) {
   // The player's own first, then the biggest. The order holds while the state is open, so nothing moves under a finger.
   const some = (mine, all) => [...mine, ...all.filter(p => p.st === st || p.site === st).map(p => p.id).filter(x => !mine.includes(x)).slice(0, SOME)];
   if (st) shown = {cities: some(now.cities.filter(c => stateOf(c) === st).sort(byName), CITIES), airports: some(now.airports.filter(a => AIRPORT.get(a) && inState(AIRPORT.get(a))), AIRPORTS)};
-  draw();
+  draw(); document.body.classList.toggle('inside', !!st);
 }
 
 function page() {
   st = null; g.show('places');
-  $('back').textContent = 'Home'; $('step').textContent = $('score').textContent = '';
+  $('step').textContent = $('score').textContent = '';
   open();
   if (!CITIES.length) fetchPlaces().then(() => { if (document.body.classList.contains('places')) { const typed = $('places-find').value; open(st); $('places-find').value = typed; found(); } });
 }
