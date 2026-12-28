@@ -10,7 +10,7 @@
 // Best scores and the streak stay where game.js has always kept them (fifty-fast-best, fifty-fast-streak).
 const Stats = (() => {
 let g, book;   // g: what game.js shares; book: every question that can be asked, by key
-const TOPICS = {map: 'States by shape', find: 'Finding states', nick: 'Nicknames', cap: 'Capitals', land: 'Landmarks', city: 'Cities', fact: 'Trivia', edge: 'Neighbors', school: 'College mascots', team: 'Pro teams', flag: 'State flags', past: 'History', food: 'Food and brands', big: 'Biggest cities', air: 'Airports'};
+const TOPICS = {map: 'States by shape', find: 'Finding states', nick: 'Nicknames', cap: 'Capitals', land: 'Landmarks', city: 'Cities', fact: 'Trivia', edge: 'Neighbors', school: 'College mascots', team: 'Pro teams', flag: 'State flags', past: 'History', food: 'Food and brands', big: 'Biggest cities', air: 'Airports', duel: 'This or that'};
 const ROUND = 10, SHOWN = 30;
 const $ = id => document.getElementById(id);
 const key = c => `${c.q}|${c.a}`;

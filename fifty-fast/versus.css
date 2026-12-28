@@ -1,0 +1,13 @@
+/* This or That: the list of topics, and two choices that show their figures once one is picked. */
+#duels p{font-size:15px;margin-bottom:12px}
+#duel-topics{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#duel-topics h4{margin:0;font-weight:700;font-size:17px;line-height:1.2}
+#duel-topics button{min-height:44px;padding:9px 13px 7px;font-size:16px}
+.duel #picks button{display:flex;flex-direction:column;justify-content:center;position:relative;text-align:center;align-items:center}
+@media(hover:hover){.duel #picks button{padding-inline:34px}.duel #picks button::before{position:absolute;left:14px;top:14px;margin:0}}
+.duel #picks small{font-weight:500;font-size:16px;line-height:1.25;margin-top:3px;visibility:hidden;font-variant-numeric:tabular-nums}
+#source{font-size:14px;margin-top:8px;visibility:hidden}
+.duel #picks.seen small,#source.seen{visibility:visible}
+.duel #picks .wrong{text-decoration:none}.duel #picks .wrong span{text-decoration:line-through;text-decoration-thickness:2px}
+@media(max-width:600px){.duel #picks{grid-template-columns:minmax(0,1fr)}}
+@media(orientation:landscape){[data-tight] .duel #picks{grid-template-columns:minmax(0,1fr)}[data-tight] .duel #picks small{font-size:14px;margin-top:0}[data-tight] #source{font-size:13px;margin-top:3px}}
