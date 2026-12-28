@@ -7,6 +7,7 @@ The site at https://bianlee.github.io/
   - `data.js` holds the questions, lists, schools and teams.
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
+  - `challenge.js` reads and writes challenge links, which hold the questions and the score to beat.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/

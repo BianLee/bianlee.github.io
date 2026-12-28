@@ -3,6 +3,7 @@
 .tap #app{max-width:1200px;height:100dvh;padding-bottom:16px}
 .tap #ask{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
 .tap #clock,.tap #say{grid-column:1/-1}
+.tap #say{min-height:34px}
 .tap #guess{display:none}.tap form{margin:0}
 .tap #map,.tap #close{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;cursor:crosshair}
 .tap #map{flex:0 1 auto;aspect-ratio:1021/598;margin-block:8px 12px}

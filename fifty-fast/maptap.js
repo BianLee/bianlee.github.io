@@ -12,7 +12,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
   svg.after(close);
   make('use', {href: '#' + land.id}, close);   // a live copy, so fills stay in step with the big map
 
-  let c = null, tries = [], touch = false, flash = 0, boxes = null;
+  let c, tries = [], touch = false, flash = 0, boxes = null;
   const inside = (id, x, y) => {
     const b = boxes[id];
     return x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height && path[id].isPointInFill(new DOMPoint(x, y));
@@ -32,7 +32,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
   const settled = s => /fast|mid|slow|miss/.test(path[s.id].getAttribute('class'));
 
   function tap(e) {
-    if (!c || waiting()) return;
+    if (!document.body.classList.contains('tap') || waiting()) return;
     boxes ||= Object.fromEntries(states.map(s => [s.id, path[s.id].getBBox()]));
     const el = e.currentTarget, m = el.getScreenCTM(), {x, y} = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), px = 1 / m.a;
     const goal = c.st[0];
@@ -59,7 +59,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
     el.addEventListener('click', tap);
   }
   return {
-    ask(q) { c = q.tap ? q : null; tries = []; document.body.classList.toggle('tap', !!c); close.classList.remove('nudge'); },
+    ask(q) { c = q; tries = []; document.body.classList.toggle('tap', !!q.tap); close.classList.remove('nudge'); },
     note: r => !tries.length ? r ? 'Right the first time' : 'Not found' : `${r ? 'After tapping' : 'Not found. Tapped'} ${tries.join(' and ')}`
   };
 }
