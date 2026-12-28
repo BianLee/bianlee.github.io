@@ -39,8 +39,9 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #clock{height:8px;margin-bottom:8px}
 [data-tight] .play #q{font-size:var(--t-body)}
 [data-tight] .play #form{margin-top:4px}
-[data-tight] .play #guess,[data-tight] .play #skip{height:40px;min-height:0;font-size:var(--t-title)}
-[data-tight] .play #say{font-size:var(--t-note);min-height:18px;padding-top:2px}
+[data-tight] .play #guess,[data-tight] .play #skip{height:40px;min-height:0}
+[data-tight] .play #guess{font-size:var(--t-title)}
+[data-tight] .play #say{font-size:var(--t-note);min-height:18px;padding-top:4px}
 [data-tight] .play #app{position:relative}
 [data-tight] .play #flag{position:absolute;left:calc(50% + 10px);top:42px;margin:0;height:auto;max-width:40%;max-height:calc(var(--seen) - 50px)}
 }

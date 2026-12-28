@@ -15,6 +15,10 @@ document.addEventListener('visibilitychange', () => {
   if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload();
 });
 
+// Left open past midnight, the start page would still show yesterday's game.
+const opened = START.today();
+setInterval(() => { if (START.today() !== opened && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload(); }, 6e4);
+
 /* ---------- the browser's own way back ---------- */
 // The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. While the player is past the
 // start page there is one extra step in the browser's history. Going back uses it up, and then does what the Back on screen does.
