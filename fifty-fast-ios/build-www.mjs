@@ -17,5 +17,5 @@ let html = readFileSync(here('www/index.html'), 'utf8');
 const swap = (from, to) => { if (!html.includes(from)) throw new Error('index.html no longer has ' + from); html = html.replace(from, () => to); };
 swap('<link rel="manifest" href="manifest.webmanifest">', '');
 swap('</head>', '<link rel="stylesheet" href="native.css"></head>');
-swap('<script src="map.js', '<script src="native.js"></script><script src="map.js');
+swap('<script src="data.js', '<script src="native.js"></script><script src="data.js');   // map.js and start.js are in the head, before there is a page for native.js to use
 writeFileSync(here('www/index.html'), html);

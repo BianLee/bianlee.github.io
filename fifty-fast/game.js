@@ -3,7 +3,6 @@ const $ = id => document.getElementById(id);
 const S = Object.fromEntries(STATES.map(s => [s.id, s]));
 const FIFTY = STATES.filter(s => s.id !== 'DC');
 const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
-const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 
 // The iPhone app (../fifty-fast-ios) sets FiftyFastApp, so links still point at the website and results open the share sheet.
 const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/', location).href;   // the address players share, which opens this page
@@ -102,7 +101,7 @@ const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const seeded = (text, day) => rng([...text].reduce((n, x) => Math.imul(n, 31) + x.charCodeAt() | 0, day));
 const idOf = name => STATES.find(s => s.n === name)?.id;
-const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH + 1; };
+const today = START.today;   // the number of today's daily game
 // Every list, each ending with the daily game it starts in.
 const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists || []).map(([p, st]) => [p, st, b.from])),
   // Neighbors come from the map. Utah and Colorado are left out, since they touch a fourth state at the Four Corners.
@@ -186,23 +185,23 @@ for (const [group, row] of FIGURES.populations) {
 const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, seeded, look: b => look(b), whole: [-61, 11, 1021, 598],
   say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait});
 const MODES = {
-  quick: ['Quick questions', '10 random questions', quickSet],
-  cities: ['Cities', 'Pick the state, 20 cities', () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
+  quick: [...CARDS.quick, quickSet],
+  cities: [...CARDS.cities, () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
-  find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIND, Math.random).slice(0, 25)],
-  mystery: ['Mystery state', 'Five states, clue by clue', () => shuffle(FIFTY, Math.random).slice(0, 5).map(s => shuffle(MYSTERIES.filter(c => c.st[0] === s.id), Math.random)[0])],
-  shapes: ['State outlines', '25 states by shape alone', () => shuffle(SHAPES, Math.random).slice(0, 25)],
+  find: [...CARDS.find, () => shuffle(FIND, Math.random).slice(0, 25)],
+  mystery: [...CARDS.mystery, () => shuffle(FIFTY, Math.random).slice(0, 5).map(s => shuffle(MYSTERIES.filter(c => c.st[0] === s.id), Math.random)[0])],
+  shapes: [...CARDS.shapes, () => shuffle(SHAPES, Math.random).slice(0, 25)],
   ...rounds.modes,
-  caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
-  flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
+  caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
+  flags: [...CARDS.flags, () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
-  teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
-  trivia: ['Trivia', '20 on history, food, places', () => shuffle(['fact', 'past', 'food', 'land'].flatMap(k => shuffle(BANK[k], Math.random).slice(0, 5)), Math.random)],
-  list: ['List round', '45 seconds to name them', () => [listQ(EVERY_LIST[Math.floor(Math.random() * EVERY_LIST.length)])]],
-  all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
-  missed: ['Missed questions', '', () => shuffle(Stats.round(), Math.random)]   // see stats.js
+  teams: [...CARDS.teams, () => shuffle(BANK.team, Math.random).slice(0, 25)],
+  trivia: [...CARDS.trivia, () => shuffle(['fact', 'past', 'food', 'land'].flatMap(k => shuffle(BANK[k], Math.random).slice(0, 5)), Math.random)],
+  list: [...CARDS.list, () => [listQ(EVERY_LIST[Math.floor(Math.random() * EVERY_LIST.length)])]],
+  all: [...CARDS.all, () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
+  missed: [...CARDS.missed, () => shuffle(Stats.round(), Math.random)]   // see stats.js
 };
 
 // Rounds that run straight through and count how many you got.
@@ -265,11 +264,8 @@ const photoUrl = key => `photos/${key}.webp`;
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
-$('map').insertAdjacentHTML('afterbegin', PATTERNS);
 $('map').insertAdjacentHTML('afterbegin', '<pattern id="p-soft" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" class="paper"/><rect width="1.4" height="7" class="inked"/></pattern>');
-for (const s of STATES) {
-  const b = document.createElementNS(NS, 'path'); b.setAttribute('d', s.d); $('land').append(b); path[s.id] = b;
-}
+[...$('land').children].forEach((el, i) => { path[STATES[i].id] = el; });   // drawn by start.js
 const paint = (id, cls) => { path[id].setAttribute('class', cls); if (/pop/.test(cls)) $('land').append(path[id]); };
 const wipe = () => { look(); for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
 const fill = () => { look(); for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
@@ -321,13 +317,9 @@ function show(view) {
 function home() {
   stop(); G = null; show('home'); fill();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  const d = load('daily', null), mine = d?.day === today();
-  $('daily').textContent = !mine ? 'Play today’s game' : d.i >= d.set.length ? 'See today’s result' : 'Finish today’s game';
-  const s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
   const left = Stats.missed().length;
-  $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry right now'; $('mode-missed').disabled = !left;
-  $('step').textContent = `Game ${today()}`;
-  $('score').textContent = live ? `${live}-day streak` : '';
+  if (left !== load('missed-left', 0)) save('missed-left', left);   // so start.js can show it before the questions are here
+  START.player(left);
 }
 function start(mode) {
   const old = mode === 'daily' && load('daily', null);
@@ -746,8 +738,9 @@ $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dar
 nameTheme();
 
 /* ---------- controls ---------- */
-const button = (id, title, note) => `<button id="${id}">${title}<small>${note}</small></button>`;
-$('practice').innerHTML = PRACTICE.map(k => HARD[k] ? button('mode-' + k, MODES[k][0].split(',')[0], 'Easy or hard') : button('mode-' + k, ...MODES[k])).join('');
+// The cards are drawn by start.js. A round whose file didn't load loses its card.
+const button = START.button;
+for (const k in CARDS) if (k === 'duels' ? !DUELS.all.length : !MODES[k]) $('mode-' + k).remove();
 for (const k of PRACTICE) if (!HARD[k]) $('mode-' + k).addEventListener('click', () => start(k));
 for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListener('click', () => {
   $('level-name').textContent = MODES[easy][0].split(',')[0];
@@ -755,8 +748,7 @@ for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListe
   for (const [id, k] of [['level-easy', easy], ['level-hard', hard]]) $(id).addEventListener('click', () => { $('level').close(); start(k); });
   $('level').showModal();
 });
-if (DUELS.all.length) {   // no button if the files didn't load
-  $('mode-airports').insertAdjacentHTML('afterend', button('mode-duels', 'This or that', 'Pick one of two'));
+if (DUELS.all.length) {
   $('mode-duels').addEventListener('click', () => $('duels').showModal());
   $('duel-topics').innerHTML = Object.entries(DUELS.rounds).map(([k, r]) => `<h4>${r.name}</h4>${['easy', 'hard'].map(level => `<button id="vs-${k}-${level}" aria-label="${r.name}, ${level}">${level === 'easy' ? 'Easy' : 'Hard'}</button>`).join('')}`).join('');
   for (const b of $('duel-topics').querySelectorAll('button')) b.addEventListener('click', () => { $('duels').close(); start(b.id); });
@@ -793,4 +785,5 @@ Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view)
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});
 dare() || home();
+START.ready();
 })();

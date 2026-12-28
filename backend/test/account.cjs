@@ -20,7 +20,7 @@ const errs=[];
  const a=await dev(ann); assert.equal(await a.locator('#home, #modes').filter({hasText:/sign in|save your/i}).count(),0); assert(!await a.locator('#account').isVisible());
  await seed(a,{stats:st({'x|y':[5,3,9,2,100,1]},{[today]:4000}),streak:{n:1,last:today},best:{quick:500}});
  await stats(a); await a.screenshot({path:'/tmp/out.png',fullPage:true});
- await a.click('#account button'); await a.waitForSelector('.go:has-text("Continue")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
+ await a.click('#account button'); await a.waitForSelector('.go:has-text("Email me")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
  // a bad address, then a wrong code
  await a.click('#account button'); await a.fill('#account-box input','nonsense'); await a.click('#account-box .go'); await a.waitForSelector('text=doesn’t look right');
  await a.fill('#account-box input',ann+'@example.com'); await a.click('#account-box .go'); await a.waitForSelector('text=Check your email'); await a.screenshot({path:'/tmp/code.png'});
