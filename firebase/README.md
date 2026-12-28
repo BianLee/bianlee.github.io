@@ -1,4 +1,4 @@
-# Accounts for Fifty Fast
+# Accounts for KnowMy50
 
 - `sdk.js` lists the parts of Google's Firebase library the game uses. After changing it: `npm ci && npm run build`, which writes `fifty-fast/firebase.js`.
 - `firestore.rules` lets each player reach only their own progress. Changes here do nothing until they are pasted into the Firebase console (Firestore, Rules) or deployed.
