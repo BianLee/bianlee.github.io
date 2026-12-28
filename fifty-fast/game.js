@@ -16,7 +16,7 @@ const read = (id, add) => fetch($(id).href).then(r => r.ok ? r.text() : '').catc
     if (row[0] === '[') group = row.match(/\w+/)[0].toLowerCase(); else if (row && row[0] !== '#') add(group, row);
   }
 });
-const CITY = {biggest: [], well: [], harder: []};   // [city, state, states with a place of the same name]
+const CITY = {biggest: [], well: [], harder: [], hard: []};   // [city, state, states with a place of the same name]
 const CLUES = {};                                   // {state: {1: [clue, clue], 2: [clue, clue]}}, see mystery.js
 const DRIVES = {drives: [], well: [], harder: []};   // for rounds.js
 const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by, was: an old code players may still know}
@@ -96,7 +96,10 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
-const ALL_CITIES = [...BANK.city, ...cityQ(firsts([...CITY.biggest, ...CITY.well, ...CITY.harder])).filter(c => !BANK.city.some(b => b.q === c.q))];
+// Every city: the ones quick questions and the daily game use, the harder ones, and the ones only hard mode asks for.
+const citiesFrom = (rows, but) => { const had = new Set(but.map(c => c.q)); return cityQ(firsts(rows)).filter(c => !had.has(c.q)); };
+const HARDER_CITIES = citiesFrom([...CITY.biggest, ...CITY.well, ...CITY.harder], BANK.city), SMALL_CITIES = citiesFrom(CITY.hard, [...BANK.city, ...HARDER_CITIES]);
+const ALL_CITIES = [...BANK.city, ...HARDER_CITIES, ...SMALL_CITIES];
 // The Sports rounds and Missed questions give sports questions four choices. Elsewhere the same ones are typed.
 // The choice is a field, so a friend's link knows which way a question was asked.
 const picked = list => list.map(c => ({...c, pick: 1}));
@@ -113,6 +116,17 @@ const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.fil
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// The list in a random order, but with what the player has not been asked yet first, then what was asked longest ago.
+// of gives the questions behind an item that is not a question itself. The daily game doesn't use this: it is the same for everyone.
+let kept = null, past = {q: {}, lists: {}};   // the player's history as saved, and as read
+const given = new Map();                      // questions drawn for a round that may still be on screen
+const recall = c => c.list ? past.lists?.[c.q]?.[4] || 0 : Math.max(past.q?.[`${c.q}|${c.a}`]?.[4] || 0, given.get(c.q + c.a) || 0);
+function fresh(list, of = c => [c]) {
+  let now = null; try { now = localStorage.getItem('fifty-fast-stats'); if (now !== kept) past = JSON.parse(now) || {}; } catch { past = {}; }
+  kept = now;
+  return shuffle(list, Math.random).map(x => [Math.max(...of(x).map(recall)), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+}
+const some = (list, n, of) => shuffle(fresh(list, of).slice(0, n), Math.random);
 const hash = (text, n) => { for (let i = 0; i < text.length; i++) n = Math.imul(n, 31) + text.charCodeAt(i) | 0; return n; };
 const seeded = (text, day) => rng(hash(text, day));
 const idOf = name => STATES.find(s => s.n === name)?.id;
@@ -151,7 +165,7 @@ function quickSet() {
   const used = new Set(), out = [], bank = {...BANK, sky: SKIES, sight: SIGHTS}, kinds = Object.keys(bank).filter(k => bank[k].length);
   for (const k of shuffle([...kinds, ...kinds], Math.random)) {
     if (out.length === 10) break;
-    const c = shuffle(bank[k], Math.random).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
+    const c = fresh(bank[k]).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
   }
   return out;
 }
@@ -161,9 +175,9 @@ const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `$
 const SKIES = SKYLINES.map(row => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo: row[0]}));
 const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
-const DRAW = {quick: quickSet, skylines: () => shuffle(SKIES, Math.random).slice(0, 20), sights: () => shuffle(SIGHTS, Math.random).slice(0, 20)};
-const coming = Object.fromEntries(Object.keys(DRAW).map(k => [k, DRAW[k]()]));
-const drawn = k => { const set = coming[k]; coming[k] = DRAW[k](); return set; };
+const DRAW = {quick: quickSet, skylines: () => some(SKIES, 20), sights: () => some(SIGHTS, 20)};
+const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
+const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
 // The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
 const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
@@ -172,7 +186,7 @@ const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do thes
 const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
   landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
 // This or That. Not in the daily game or Quick questions, where a coin toss would be right half the time.
-const DUELS = Versus.build(FIGURES, {seeded, shuffle, code: p => p.st || idOf(p.name)});
+const DUELS = Versus.build(FIGURES, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
 // Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
 function choices(c, day) {
   if (SQUADS().has(c.q)) return squadChoices(c, day);
@@ -214,33 +228,34 @@ function stateChoices(c, day) {
   return shuffle([st, ...shuffle(near, rand).slice(0, 3).map(s => s.id)], rand).map(id => S[id].n);
 }
 // One question from each of 20 airports.
-const airportRound = list => shuffle(list, Math.random).slice(0, 20).map(p => shuffle(airportQs(p), Math.random)[0]);
+const airportRound = list => some(list, 20, airportQs).map(p => fresh(airportQs(p))[0]);
 // Driving distances, interstates, and cities in order of size; see rounds.js.
 const PEOPLE = {well: [], harder: []};
 for (const [group, row] of FIGURES.populations) {
   const [place, now, , lat, lon] = row.split(' | '), [city, st] = place.split(', ');
   PEOPLE[group].push({city, st, now: +now, lat: +lat, lon: +lon});
 }
-const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, seeded, rng, hash, look: b => look(b), whole: [-61, 11, 1021, 598],
+const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, fresh, seeded, rng, hash, look: b => look(b), whole: [-61, 11, 1021, 598],
   say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait});
 const MODES = {
   quick: [...CARDS.quick, () => drawn('quick')],
-  cities: [...CARDS.cities, () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
+  cities: ['Cities, easy', '15 well known, 5 less so', () => [...some(BANK.city, 15), ...some(HARDER_CITIES, 5)]],
+  towns: ['Cities, hard', `20 from ${SMALL_CITIES.length} smaller ones`, () => some(SMALL_CITIES, 20)],
   skylines: [...CARDS.skylines, () => drawn('skylines')],
   sights: [...CARDS.sights, () => drawn('sights')],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
-  find: [...CARDS.find, () => shuffle(FIND, Math.random).slice(0, 25)],
-  mystery: [...CARDS.mystery, () => shuffle(FIFTY, Math.random).slice(0, 5).map(s => shuffle(MYSTERIES.filter(c => c.st[0] === s.id), Math.random)[0])],
-  shapes: [...CARDS.shapes, () => shuffle(SHAPES, Math.random).slice(0, 25)],
+  find: [...CARDS.find, () => some(FIND, 25)],
+  mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
+  shapes: [...CARDS.shapes, () => some(SHAPES, 25)],
   ...rounds.modes,
   caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: [...CARDS.flags, () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
-  schools: ['College mascots, easy', '25 major schools', () => shuffle(picked(BANK.school), Math.random).slice(0, 25)],
-  colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(picked(COLLEGES), Math.random).slice(0, 25)],
-  teams: [...CARDS.teams, () => shuffle(picked(BANK.team), Math.random).slice(0, 25)],
-  trivia: [...CARDS.trivia, () => shuffle(['fact', 'past', 'food', 'land'].flatMap(k => shuffle(BANK[k], Math.random).slice(0, 5)), Math.random)],
-  list: [...CARDS.list, () => [listQ(EVERY_LIST[Math.floor(Math.random() * EVERY_LIST.length)])]],
+  schools: ['College mascots, easy', '25 major schools', () => some(picked(BANK.school), 25)],
+  colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => some(picked(COLLEGES), 25)],
+  teams: [...CARDS.teams, () => some(picked(BANK.team), 25)],
+  trivia: [...CARDS.trivia, () => shuffle(['fact', 'past', 'food', 'land'].flatMap(k => some(BANK[k], 5)), Math.random)],
+  list: [...CARDS.list, () => [fresh(EVERY_LIST.map(listQ))[0]]],
   all: [...CARDS.all, () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
   missed: [...CARDS.missed, () => shuffle(Stats.round(), Math.random)]   // see stats.js
 };
@@ -250,10 +265,10 @@ const MODES = {
 const TIMED = {all: 'Three minutes', list: `${LIST_SECS} seconds`, caps: `${QUICK_SECS} seconds each`, flags: `${QUICK_SECS} seconds each`};
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {cities: 'city', skylines: 'skyline', sights: 'photo', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', sights: 'photo', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
-const HARD = {airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
+const HARD = {cities: 'towns', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));
@@ -263,10 +278,10 @@ const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skyline
 const cardQs = k => DECKS[k].cards.map(({ask: [q, a, st, also]}) => ({q, a, st: ids(st || idOf(a)), also: also?.split(',')}));
 for (const [k, d] of Object.entries(DECKS)) {
   if (k !== 'routes') RUNS['test-' + k] = 'question';
-  MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...shuffle(BANK.nick, Math.random).slice(0, 5), ...shuffle(BANK.cap, Math.random).slice(0, 5)], Math.random)
+  MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...some(BANK.nick, 5), ...some(BANK.cap, 5)], Math.random)
     : k === 'routes' ? (pick => [listQ(EVERY_LIST.find(l => l[0] === pick))])(shuffle(d.cards, Math.random)[0].list)
-    : k === 'skylines' ? shuffle(SKIES, Math.random).slice(0, 20)
-    : shuffle(cardQs(k), Math.random).slice(0, 15)];
+    : k === 'skylines' ? some(SKIES, 20)
+    : some(cardQs(k), 15)];
 }
 
 // This or That has one button too, which opens a list of its topics.
@@ -324,7 +339,7 @@ function pump() {
 // for each round and the one each Learn topic opens on.
 function preload() {
   if (navigator.connection?.saveData) return;
-  const at = load('learn', {}), photos = ['skylines', 'sights', 'quick'].map(k => coming[k].filter(c => c.photo).slice(0, 3));
+  const at = load('learn', {}), photos = ['skylines', 'sights', 'quick'].map(k => upcoming(k).filter(c => c.photo).slice(0, 3));
   ahead([...photos.flatMap(p => p.slice(0, 1)), ...FIFTY.map(s => ({flag: s.id})), ...photos.flatMap(p => p.slice(1)),
     ...Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[at[k] || 0] || d.cards[0]))]);
   learnPage.coversAhead();
@@ -398,7 +413,7 @@ const loadSpots = () => { fetch($('places').href).then(r => r.ok ? r.text() : ''
 const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
 function spotOf(name, st) {
   const known = CALLED[name] || name;
-  for (const n of [known, known.replace(/^St\. /, 'Saint '), known.replace(/^Saint /, 'St. ')]) {
+  for (const n of [known, known.replace(/\bSt\. /, 'Saint '), known.replace(/^Saint /, 'St. '), known.replace(/^St\. /, 'St ')]) {
     const line = `\n${n}|${st}|`, i = SPOTS.indexOf(line);
     if (i >= 0) return [{at: SPOTS.slice(i + line.length).split('\n', 1)[0].split('|').map(Number), name, st}];
   }

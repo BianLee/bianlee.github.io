@@ -1,7 +1,7 @@
 // Three practice rounds: driving distances, interstates, and cities in order of size.
 // Drives and interstates come from drives.txt, city sizes from populations.txt. game.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
-function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole, say, settle, waiting}) {
+function Rounds({drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting}) {
   const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';
   const fmt = n => n.toLocaleString('en-US'), sum = list => list.reduce((a, b) => a + b, 0);
 
@@ -40,7 +40,7 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
     rank: once(() => sets(people.well.slice(0, 60), 4, r => r >= 1.3)),                               // big names, sizes well apart
     rankHard: once(() => sets([...people.well, ...people.harder], 2, r => r >= 1.08 && r <= 1.8))     // close calls
   };
-  const some = (list, n) => shuffle(list, Math.random).slice(0, n);
+  const some = (list, n) => fresh(list).slice(0, n);
   // Ten drives of all lengths: the list is in order of miles, and each tenth of it gives one.
   function tenDrives() {
     const list = [...Q.drive].sort((a, b) => a.miles - b.miles), n = list.length;
@@ -49,7 +49,7 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
   // Ten sets, with no city twice where that can be managed.
   function tenSets(list) {
     const used = new Set(), out = [], rest = [];
-    for (const c of shuffle(list, Math.random)) {
+    for (const c of fresh(list)) {
       const four = RANK.get(c.a);
       if (four.some(x => used.has(x))) rest.push(c); else { four.forEach(x => used.add(x)); out.push(c); }
     }

@@ -11,7 +11,7 @@ const CARDS = {
   shapes: ['State outlines', '25 states by shape'],
   skylines: ['Skylines', '20 photos of cities'],
   sights: ['State photos', '20 photos of states'],
-  cities: ['Cities', '20 cities to place'],
+  cities: ['Cities', 'Easy or hard'],
   ranks: ['Biggest to smallest', 'Easy or hard'],
   airports: ['Airports', 'Easy or hard'],
   drives: ['Driving distance', '10 drives to guess'],

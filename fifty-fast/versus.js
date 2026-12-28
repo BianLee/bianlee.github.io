@@ -82,7 +82,7 @@ const Versus = (() => {
   // Gives {all: every question, of: question's text -> what its screen shows, rounds: {topic: {name, run, easy(), hard()}}}.
   // There are thousands of questions, so they are made the first time any of them is needed, not while the game opens.
   // code(p) is the state's two letters for a place, to mark it on the map.
-  function build(files, {seeded, shuffle, code}) {
+  function build(files, {seeded, shuffle, fresh, code}) {
     if (!Object.values(files).some(list => list.length)) return {all: [], of: new Map(), rounds: {}};
     const list = Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list, k)])))), rounds = {};
     const known = new Set(list.flatMap(([, t]) => t.asks.map(ask => ask.q)));   // tells at once that a question is from another round
@@ -104,7 +104,7 @@ const Versus = (() => {
     };
     const get = () => made ??= make();
     for (const [id, t] of list) {
-      const round = level => () => { const {levels, of} = get(); return deal(levels[id][level], of, shuffle); };
+      const round = level => () => { const {levels, of} = get(); return deal(levels[id][level], of, shuffle, fresh); };
       rounds[id] = {name: t.name, run: t.run, easy: round('easy'), hard: round('hard')};
     }
     const mixed = level => () => shuffle(Object.values(rounds).filter(r => r !== rounds.mix).flatMap(r => r[level]().slice(0, 3)), Math.random).slice(0, LONG);
@@ -114,8 +114,8 @@ const Versus = (() => {
   }
 
   // A round: as many from each way of asking, with no place coming up more than it has to.
-  function deal(asks, of, shuffle) {
-    const used = {}, out = [], left = asks.map(list => shuffle(list, Math.random)), both = c => of.get(c.q).names, times = c => Math.max(...both(c).map(name => used[name] || 0));
+  function deal(asks, of, shuffle, fresh) {
+    const used = {}, out = [], left = asks.map(list => fresh(list)), both = c => of.get(c.q).names, times = c => Math.max(...both(c).map(name => used[name] || 0));
     for (let i = 0; out.length < LONG && left.some(l => l.length); i++) {
       const list = left[i % left.length]; if (!list.length) continue;
       const c = list.reduce((best, c) => times(c) < times(best) ? c : best);

@@ -3,7 +3,7 @@
 # It reorders which cities the daily game picks, that day's included, so late evening is the best time.
 # After the bar are other states that have a place with the same name. The game never offers those as wrong choices.
 # If a city is listed twice, only the first is asked about, so the bigger one goes first.
-# States and same-named places are from github.com/kelvins/US-Cities-Database, and the biggest cities from Wikipedia, December 2026.
+# States and same-named places, and the hard cities since December 2026, are from github.com/kelvins/US-Cities-Database, and the biggest cities from Wikipedia, December 2026.
 
 [Biggest in each state]
 New York, NY
@@ -381,3 +381,718 @@ Medford, OR | MA MN NJ NY OK WI
 Sitka, AK | KY
 Ketchikan, AK
 Lahaina, HI
+
+[Hard mode: smaller cities, mostly by size, spread over the states]
+Metairie, LA
+West Valley City, UT
+Thornton, CO | AR CA IA IL KY NH PA TX WA WV
+Midland, TX | AR GA IN MD MI NC OH OR PA SD VA WA
+Denton, TX | GA KS KY MD MT NC NE
+Surprise, AZ | NE NY
+Santa Clara, CA | NM UT
+Abilene, TX | KS
+Vallejo, CA
+Odessa, TX | DE FL MN MO NE NY WA
+Beaumont, TX | CA KS KY MS VA
+Round Rock, TX | AZ
+Arvada, CO | WY
+Westminster, CO | CA LA MA MD SC TX VT
+Clearwater, FL | KS MN NE SC
+Elgin, IL | AZ IA MN ND NE OH OK OR PA SC TN TX
+Temecula, CA
+West Jordan, UT
+Inglewood, CA
+Gresham, OR | NE SC WI
+High Point, NC | FL MO OH
+North Charleston, SC
+Everett, WA | MA PA
+College Station, TX | AR
+West Palm Beach, FL
+Broken Arrow, OK
+Daly City, CA
+Sandy Springs, GA | SC
+Burbank, CA | IL OH OK SD WA
+Wichita Falls, TX
+Lakeland, FL | GA LA MI MN NY TN
+Tyler, TX | AL MN
+San Mateo, CA | FL
+Edison, NJ | CA GA NE OH
+Hillsboro, OR | AL GA IA IL IN KS KY MD MO MS ND NM OH TN TX WI WV
+Greeley, CO | IA KS NE PA
+San Angelo, TX
+Renton, WA
+Compton, CA | AR IL MD
+Ventura, CA | IA
+Beaverton, OR | AL MI
+Sparks, NV | GA NE OK TX
+Brockton, MA | MT PA
+Dearborn, MI | MO
+Lee’s Summit, MO
+New Bedford, MA | IL PA
+Spokane Valley, WA
+Orem, UT
+Yuma, AZ | CO TN
+The Woodlands, TX
+Quincy, MA | CA FL IL IN KY MI MO OH PA WA
+Boca Raton, FL
+Lynn, MA | AL AR IN NC
+Miami Beach, FL
+Longmont, CO
+Redding, CA | CT IA
+Chico, CA | TX WA
+Edmond, OK | WV
+Nampa, ID
+Newton, MA | AL GA IA IL KS MS NC NH NJ TX UT WI WV
+Toms River, NJ
+Fall River, MA | KS WI
+Carmel, IN | CA ME NY
+Waukegan, IL
+Suffolk, VA
+Sugar Land, TX
+Reading, PA | KS MA MI MN OH VT
+Indio, CA
+Rio Rancho, NM
+Sandy, UT | OR PA
+Kirkland, WA | AZ IL
+Newport Beach, CA
+Champaign, IL
+Hoover, AL
+Bloomington, IN | CA ID IL MD MN NE NY TX WI
+Cicero, IL | IN NY
+Johns Creek, GA
+Troy, MI | AL ID IL IN KS ME MO MT NC NH NY OH PA SC TN TX VA VT WV
+Merced, CA
+Longview, TX | IL NC WA
+Bryan, TX | OH
+Mount Pleasant, SC | AR IA MI MS NC OH PA TN TX UT WI
+Cranston, RI
+Avondale, AZ | CO IL LA PA WV
+Mountain View, CA | AR HI MO NC OK WY
+Napa, CA
+Somerville, MA | AL IN NJ OH TN TX VA
+Melbourne, FL | AR IA KY
+Parma, OH | ID MI MO
+New Rochelle, NY
+Kennewick, WA
+Springdale, AR | MD MT NJ OH PA SC UT WA WV
+Racine, WI | MN MO OH WV
+Hammond, IN | IL LA MT NY OR WI
+Fishers, IN | NY
+St. Joseph, MO | IL LA MI MN TN
+Loveland, CO | OH OK
+Schaumburg, IL
+Gastonia, NC
+Iowa City, IA
+Layton, UT | NJ
+Appleton, WI | ME MN NY WA
+Fort Myers, FL
+Warner Robins, GA
+Decatur, IL | AL AR GA IA IN MI MS NE OH TN TX WI
+New Britain, CT | PA
+Franklin, TN | AL AR GA ID IL IN KS KY LA MA ME MI MN MO NC NE NH NJ NY OH PA TX VA VT WI WV
+Temple, TX | GA ME NH OK PA
+Waukesha, WI
+Rock Hill, SC | MO NY
+Silver Spring, MD | PA
+New Braunfels, TX
+Cherry Hill, NJ | VA
+Muncie, IN | IL
+Pasco, WA
+Union City, NJ | CA GA IN MI OH OK PA TN
+Kissimmee, FL
+Mount Vernon, NY | AL AR GA IA IL IN KY ME MO OH OR SD TX VA WA
+Waterloo, IA | AL IL IN NE NY OH SC WI
+Framingham, MA
+Bossier City, LA
+Davis, CA | IL NC OK SD WV
+Victoria, TX | IL KS MN MS VA
+Gaithersburg, MD
+Kenner, LA
+Rockville, MD | CT IN MN MO NE RI UT VA
+Palo Alto, CA | PA
+Bayonne, NJ
+Johnson City, TN | NY TX
+St. Charles, MO | AR IA ID IL KY MD MI MN SD VA
+Schenectady, NY
+Broomfield, CO
+Shawnee, KS | CO OH OK WY
+Conway, AR | FL MA MI MO NC NH PA SC WA
+East Orange, NJ
+Skokie, IL
+Janesville, WI | CA IA IL MN
+West Des Moines, IA
+Alpharetta, GA
+Lorain, OH
+Eden Prairie, MN
+West Hartford, CT | VT
+Rogers, AR | CT KY MN ND NE NM OH TX
+Jupiter, FL
+Hamilton, OH | AL CO GA IA IL IN KS MA MI MO MS MT NC ND NY PA TX VA WA
+Bethesda, MD | OH
+Terre Haute, IN | MO
+Vineland, NJ | MN
+San Marcos, TX | CA
+West Allis, WI
+Redmond, WA | OR UT
+Bristol, CT | FL GA IL IN ME NH PA RI SD TN VA VT WI
+Moore, OK | ID MT SC TX
+Petaluma, CA
+Pontiac, MI | IL MO
+Chapel Hill, NC | TN
+Royal Oak, MI | MD
+Brookline, MA | MO NH
+Lehi, UT
+White Plains, NY | GA KY MD NC VA
+Reston, VA
+Ocala, FL
+Kokomo, IN | MS
+New Brunswick, NJ
+Ankeny, IA
+Rocky Mount, NC | MO VA
+Corvallis, OR | MT
+Valdosta, GA
+Castle Rock, CO | MN WA
+Hempstead, NY | TX
+Port Arthur, TX
+Anderson, IN | AK AL CA MO SC TX
+Towson, MD
+Bradenton, FL
+Richland, WA | GA IA IN MI MO MS MT NJ NY OR PA SC TX
+Elyria, OH | NE
+Lake Havasu City, AZ
+Kingsport, TN
+Southaven, MS
+Harrisonburg, VA | LA
+Elkhart, IN | IA IL KS TX
+Oak Park, IL | CA IN MI MN VA
+Levittown, NY | PA
+Enid, OK | MS
+Caldwell, ID | AR KS NJ OH TX WV
+Battle Creek, MI | IA NE
+Casa Grande, AZ
+The Villages, FL
+Plainfield, NJ | CT IA IL IN MA NH OH PA VT WI
+Leesburg, VA | AL FL GA IN NJ OH TX
+Coral Gables, FL
+Logan, UT | AL IA IL KS NM OH WV
+Edina, MN | MO
+Monroe, LA | AR CT GA IA IN ME MI NC NE NH NY OH OK OR SD TN UT VA WA WI
+Saginaw, MI | AL MN MO OR TX
+Cuyahoga Falls, OH
+Stillwater, OK | ME MN NJ NY OH PA
+Summerville, SC | GA OR PA
+Sheboygan, WI
+East Lansing, MI
+Mishawaka, IN
+Pearl City, HI | IL
+East Providence, RI
+San Luis Obispo, CA
+Mansfield, OH | AR GA IL LA MA MO PA SD TN TX WA
+Littleton, CO | IL MA NC NH WV
+Kannapolis, NC
+Binghamton, NY
+West Lafayette, IN | OH
+Altoona, PA | AL FL IA KS WI
+Dublin, OH | CA GA IN MS NC NH PA TX VA
+Hackensack, NJ | MN
+Pine Bluff, AR | NC
+Fort Pierce, FL
+Blacksburg, VA | SC
+York, PA | AL ME ND NE NY SC
+Sierra Vista, AZ
+Pittsfield, MA | IL ME NH PA VT WI
+DeKalb, IL | MO MS TX
+Jefferson City, MO | MT TN
+Fond du Lac, WI
+Farmington, NM | AR CA CT GA IA IL KY ME MI MN MO MS NH NY PA UT WA WV
+Moline, IL | KS MI
+Urbana, IL | AR IA IN MD MO OH
+State College, PA
+Danville, VA | AL AR CA GA IA IL IN KS KY ME NH OH PA VT WA WV
+Moorhead, MN | IA MS
+Prescott, AZ | AR IA KS MI WA WI
+Manassas, VA | GA
+Hutchinson, KS | MN PA
+Woonsocket, RI | SD
+Cedar Falls, IA | NC
+Findlay, OH | IL
+Covington, KY | GA IN LA MI OH OK PA TN TX VA WA
+Sumter, SC
+Wilkes-Barre, PA
+Hilton Head Island, SC
+Hickory, NC | KY MS PA
+Norwich, CT | KS ND NY OH VT
+Amherst, MA | CO NE NH NY OH SD TX VA WI
+Montclair, NJ | CA VA
+Meridian, MS | CA CO GA ID NY OK PA TX
+Bremerton, WA
+Clovis, NM | CA
+Cape Girardeau, MO
+Bullhead City, AZ
+Wausau, WI | FL
+Kailua, HI
+Rock Island, IL | FL TN TX WA
+Muskogee, OK
+Hobbs, NM | IN
+Muskegon, MI
+Panama City, FL
+Florence, SC | AL AZ CO IN KS KY MO MS MT NJ OR SD TX VT WI
+Waipahu, HI
+Lima, OH | IL MT NY PA
+Phenix City, AL
+Grants Pass, OR
+Beloit, WI | KS OH
+Bartlesville, OK
+Pahrump, NV
+Lufkin, TX
+Rome, GA | IA IL IN ME MS NY OH PA WI
+Del Rio, TX | CA TN
+Gadsden, AL | AZ SC TN
+Leavenworth, KS | IN WA
+Coventry, RI | CT VT
+Peachtree City, GA
+Torrington, CT | WY
+Beverly Hills, CA | FL MI TX
+Kaneohe, HI
+Houma, LA
+Bay City, MI | OR TX WI
+Nacogdoches, TX
+McMinnville, OR | TN
+Dalton, GA | MA MN MO NE NY OH PA WI
+Holland, MI | IA IN KY MA MN MO NY OH TX
+Wenatchee, WA
+West Fargo, ND
+Kearney, NE | MO
+Manitowoc, WI
+Goshen, IN | AL AR CA CT KY MA NH NJ NY OH UT VA
+Salisbury, MD | CT MA MO NC NH NY PA VT
+Pullman, WA | MI WV
+Valparaiso, IN | FL NE
+Petersburg, VA | AK IL IN KY MI ND NE NY OH PA TN TX WV
+College Park, MD | GA
+Walla Walla, WA
+Hopkinsville, KY
+Cookeville, TN
+Michigan City, IN | MS
+Galesburg, IL | KS MI ND
+Parkersburg, WV | IA IL
+Long Branch, NJ | TX WA
+New Iberia, LA
+Alamogordo, NM
+Statesboro, GA
+Aiken, SC | TX
+Post Falls, ID
+Cedar City, UT
+New Bern, NC | AL TN VA
+Kent, OH | AL CT IL MN NY OR PA WA
+Gloucester, MA | NC VA
+Elizabethtown, KY | IL IN NC NY PA
+Opelika, AL
+Port Huron, MI
+Oak Ridge, TN | FL LA MO NC NJ OR PA
+Williamsport, PA | IN KY MD OH TN
+Russellville, AR | AL IN KY MO OH SC TN
+Carlsbad, NM | CA TX
+Kingman, AZ | IN KS ME
+Eagle Pass, TX
+Northampton, MA | PA
+Monterey, CA | IN LA MA TN VA
+Newburgh, NY | IN
+Elmira, NY | CA MI OR
+Fredericksburg, VA | IA IN OH PA TX
+Slidell, LA | TX
+Frankfort, KY | IL IN KS ME MI NY OH SD
+Saratoga Springs, NY | UT
+Rexburg, ID
+Marshalltown, IA
+Mason City, IA | IL NE
+Winchester, VA | AR CA ID IL IN KS KY MA MO NH NV OH OR TN
+New London, CT | IA MN MO NC NH OH PA TX WI
+Winona, MN | KS MO MS OH TX WV
+Eureka, CA | IL KS MI MO MT NV SD UT WI
+East St. Louis, IL
+Garden City, KS | AL GA IA ID LA MI MN MO NY SC SD TX UT
+Alton, IL | AL IA KS MO NH NY TX UT VA
+Williston, ND | FL NC OH SC TN VT
+Easton, PA | CA CT IL KS MA MD ME MN MO TX WA WI
+Wooster, OH | AR
+Kankakee, IL
+Stevens Point, WI
+Superior, WI | AZ CO IA MT NE WY
+Carbondale, IL | CO KS OH PA
+Westport, CT | CA IN KY MA NC NY PA SD TN WA
+Kahului, HI
+Zanesville, OH | IN
+Starkville, MS
+Sandusky, OH | MI NY
+Ardmore, OK | AL PA TN
+Moscow, ID | AR IA KS MI OH PA TN TX VT
+West Memphis, AR
+Hastings, NE | FL IA MI MN NY OK PA
+Hazleton, PA | IA IN
+Paris, TX | AR ID IL KY ME MI MO MS OH TN VA
+Ponca City, OK
+Fort Dodge, IA | KS
+Emporia, KS | VA
+Ottumwa, IA
+Junction City, KS | AR CA GA KY OH OR WI
+Staunton, VA | IL IN
+North Platte, NE
+Fairfax, VA | CA IA MN MO OH OK SC SD VT
+Muscatine, IA
+Rock Springs, WY | TX WI
+Dickinson, ND | AL TX
+Barstow, CA | IL MD TX
+Brookings, SD | OR
+Faribault, MN
+Laguna Beach, CA | FL
+Gallup, NM
+Kerrville, TX
+Vicksburg, MS | MI PA
+Anniston, AL | MO
+Ruston, LA
+Oxford, MS | AL AR CT FL GA IA IN KS MA MD ME MI NC NE NJ NY OH PA WI
+Pascagoula, MS
+Roseburg, OR
+Moses Lake, WA
+Watertown, SD | CT FL MA MN NY OH TN WI
+Kalispell, MT
+Derry, NH | NM PA
+Chillicothe, OH | IA IL MO TX
+South Lake Tahoe, CA
+Sedalia, MO | CO IN KY NC OH
+Klamath Falls, OR
+Mandan, ND
+Marquette, MI | IA KS NE WI
+Biddeford, ME
+Hays, KS | MT NC
+Ferguson, MO | IA KY NC
+Kīhei, HI
+Ashland, OR | AL CA IL KS KY LA MA ME MO MS MT NE NH NJ NY OH PA VA WI
+Liberal, KS | MO
+Chambersburg, PA | IL
+Pittsburg, KS | CA IL KY MO NH OK TX
+Golden, CO | IL MO MS OK TX
+Nogales, AZ
+Cumberland, MD | IA IN KY NC OH RI VA WI
+Rolla, MO | KS ND
+Johnstown, PA | CO NE NY OH
+Ypsilanti, MI | ND
+King of Prussia, PA
+Marblehead, MA
+Plattsburgh, NY
+New Canaan, CT
+Madisonville, KY | LA TN TX
+Selma, AL | CA IA IN NC OR TX VA
+Port Angeles, WA
+Central Falls, RI
+Altus, OK | AR
+Weirton, WV
+Carlisle, PA | AR IA IN KY MA NY OH SC
+Montrose, CO | AL AR CA GA IA IL MI MN MO NY PA SD VA WV
+Ellensburg, WA
+Claremore, OK
+Murray, KY | IA ID NE UT
+Milledgeville, GA | IL OH TN
+Laurel, MS | DE FL IA IN MD MT NE NY VA
+South Burlington, VT
+Thomasville, GA | AL NC PA
+Fairmont, WV | IL MN NC NE OK
+Fairhope, AL | PA
+Morristown, NJ | AZ IN MN NY OH SD TN VT
+Natchitoches, LA
+McAlester, OK
+Steubenville, OH
+Boone, NC | CO IA
+Vincennes, IN
+Durango, CO | IA
+Elizabeth City, NC
+Westerly, RI
+Sheridan, WY | AR CA CO IL IN ME MI MO MT NY OR TX
+Hannibal, MO | NY OH WI
+Takoma Park, MD
+Martinsburg, WV | IA MO NY OH PA
+Ocean Springs, MS
+Kirksville, MO
+Durant, OK | FL IA MS
+Poplar Bluff, MO
+Beckley, WV
+Pendleton, OR | IN KY NC SC TX
+Clarksdale, MS | MO
+Tahlequah, OK
+Sevierville, TN
+Red Wing, MN
+Sikeston, MO
+Cañon City, CO
+Vero Beach, FL
+Truckee, CA
+Waterville, ME | IA KS MN NY OH PA VT WA
+Laconia, NH | IN TN
+Hibbing, MN
+Coos Bay, OR
+Brunswick, GA | MD ME MO NC NE OH TN
+Clarksburg, WV | CA IN MD MO OH PA TN
+Siloam Springs, AR
+Americus, GA | KS
+Narragansett, RI
+Asbury Park, NJ
+Pinehurst, NC | GA ID MA TX
+Great Bend, KS | NY PA
+Talladega, AL
+Mitchell, SD | GA IL IN NE OR
+Boulder City, NV
+Clemson, SC
+Jamestown, ND | CA CO IN KS KY LA MI MO NC NM NY OH PA RI SC TN VA
+Cullman, AL
+Storrs, CT
+The Dalles, OR
+Wailuku, HI
+Kapolei, HI
+Natchez, MS | LA
+Front Royal, VA
+Williamsburg, VA | FL IA IN KS KY MA MI MO NM NY OH PA WV
+Berea, KY | OH SC WV
+Corinth, MS | KY ME NY TX VT
+Scottsbluff, NE
+Scottsboro, AL
+Bemidji, MN
+Bloomsburg, PA
+Thibodaux, LA
+Yankton, SD
+Deming, NM | WA
+Glens Falls, NY
+Fort Payne, AL
+Hyannis, MA | NE
+Waycross, GA
+Marietta, OH | GA IL MN MS NC NY OK PA SC TX WA
+Oneonta, NY | AL
+Sault Ste. Marie, MI
+Pottsville, PA | AR TX
+Muscle Shoals, AL
+Lebanon, NH | CT GA IL IN KS KY ME MO NE NJ OH OK OR PA SD TN VA WI
+Southern Pines, NC
+Destin, FL
+Orangeburg, SC | NY
+Brainerd, MN
+New Ulm, MN | TX
+Huron, SD | CA IN OH TN
+Beaufort, SC | MO NC
+McPherson, KS
+Bardstown, KY
+Claremont, NH | CA IL MN NC SD VA
+St. Augustine, FL | IL
+Greenwich, CT | KS NJ NY OH UT
+Panama City Beach, FL
+Eufaula, AL | OK
+Green River, WY | UT
+Steamboat Springs, CO
+Beatrice, NE | AL
+Mountain Home, AR | ID NC PA TN TX UT
+Evanston, WY | IL IN
+Artesia, NM | CA MS
+Los Alamos, NM | CA
+Portales, NM
+Kailua-Kona, HI
+Morgan City, LA | MS
+Blackfoot, ID
+Cocoa Beach, FL
+Somerset, KY | CA CO IN MA MD MI NJ OH PA TX VA WI
+Smyrna, DE | GA MI NC NY SC TN
+Spearfish, SD
+Yazoo City, MS
+Vernal, UT
+Gulf Shores, AL
+Corning, NY | AR CA IA KS OH
+Riverton, WY | CT IA IL KS NE NJ UT WA WV
+Arkadelphia, AR
+Vermillion, SD | KS MN
+Middlesboro, KY
+Kapa’a, HI
+Vidalia, GA | LA
+Picayune, MS
+Massena, NY | IA
+Sebring, FL | OH
+Key Largo, FL
+Pella, IA
+Bluefield, WV | VA
+Alpena, MI | AR SD
+Essex Junction, VT
+Silver City, NM | IA MS NV
+Cape Canaveral, FL
+Glenwood Springs, CO
+Havre, MT
+Alamosa, CO
+Astoria, OR | IL NY SD
+Winslow, AZ | AR IL IN ME NE NJ
+Orono, ME | MN
+Anaconda, MT
+Berlin, NH | CT GA MA MD ND NJ NY OH PA WI
+Port Townsend, WA
+Wasilla, AK
+Bay St. Louis, MS
+Exeter, NH | CA ME MO NE PA RI
+Groton, CT | MA NY SD VT
+Presque Isle, ME | MI WI
+East Rutherford, NJ
+Grinnell, IA | KS
+Bennington, VT | IN KS NE NH OK
+Georgetown, SC | CA CO CT DE FL GA ID IL IN KY LA MA MD ME MN MS NY OH PA TN TX
+Rawlins, WY
+Sturgeon Bay, WI
+Tuskegee, AL
+Miles City, MT
+Incline Village, NV
+Marathon, FL | IA NY OH TX WI
+Barre, VT | MA
+Socorro, NM | TX
+Moundsville, WV
+Hanover, NH | CT IL IN KS MA MD ME MI MN NJ NM OH PA VA WI WV
+Palm Beach, FL
+Alliance, NE | NC OH
+Fallon, NV | MT
+Breaux Bridge, LA
+Price, UT | MD TX
+Oberlin, OH | KS LA
+Trinidad, CO | CA TX
+Ludington, MI
+Houghton, MI | IA NY SD
+Mammoth Lakes, CA
+Decorah, IA
+Winnemucca, NV
+Fort Scott, KS
+Sandpoint, ID | AK
+Caribou, ME
+Lake Geneva, WI | FL
+Ruidoso, NM
+Lander, WY
+Kenai, AK
+Hood River, OR
+Gettysburg, PA | OH SD
+Seaford, DE | NY VA
+McCook, NE
+St. Johnsbury, VT
+Rhinelander, WI
+Iron Mountain, MI
+Plymouth, MA | CA CT FL IA IL IN ME MI MN NC NE NH NY OH PA UT VT WA WI
+Nantucket, MA
+Corbin, KY | VA
+Devils Lake, ND
+Laughlin, NV
+Livingston, MT | AL CA IL KY LA NJ NY TN TX WI
+Rockland, ME | DE ID MA MI WI
+Sanibel, FL
+Elkins, WV | AR NH
+Winooski, VT
+Sausalito, CA
+Whitefish, MT
+Pikeville, KY | NC TN
+St. Albans, VT | ME MO NY WV
+Palmer, AK | IA IL KS MA MI NE TN TX
+West Point, NY | AR CA GA IA IL IN KY MS NE OH PA TN TX UT VA
+Sturgis, SD | KY MI MS
+Belfast, ME | NY PA TN
+Valley City, ND | OH
+Seaside, OR | CA FL NY
+Douglas, WY | AK AL AZ GA IL MA MI ND NE OK
+Powell, WY | MO OH TN TX
+Lihue, HI
+Bethel, AK | CT DE ME MN MO NC NY OH OK PA VT WA
+Dahlonega, GA
+Estes Park, CO
+Kodiak, AK
+Pigeon Forge, TN
+International Falls, MN
+Truth or Consequences, NM
+Lewistown, MT | IL MO OH PA
+Punxsutawney, PA
+Chadron, NE
+Solvang, CA
+Petoskey, MI
+Homer, AK | GA IL IN LA MI MN NE NY OH
+Glendive, MT
+Salida, CO | CA
+Stroudsburg, PA
+Hazard, KY | NE
+Calistoga, CA
+Bisbee, AZ | ND
+Wildwood, NJ | FL GA MO PA TN TX
+Frankenmuth, MI
+Tucumcari, NM
+Holbrook, AZ | ID MA NE NY PA
+Tillamook, OR
+Breckenridge, CO | MI MN MO TX
+Polson, MT
+Ogallala, NE
+Kittery, ME
+Soldotna, AK
+Millinocket, ME
+Goodland, KS | FL IN MN
+Osage Beach, MO
+Kanab, UT
+Stowe, VT | PA
+Dillon, MT | CO SC
+Mystic, CT | GA IA
+Gatlinburg, TN
+Ely, NV | IA MN
+Lewisburg, WV | KY OH PA TN
+Carmel-by-the-Sea, CA
+Valdez, AK | NM
+Falmouth, MA | IN KY ME MI VA
+Yellow Springs, OH
+Forks, WA
+Cape May, NJ
+Kitty Hawk, NC
+Glasgow, MT | DE KY MO PA VA WV
+Montauk, NY
+Galena, IL | AK IN KS MD MO OH
+Kotzebue, AK
+Southampton, NY | MA PA
+McCall, ID
+Tybee Island, GA
+Lewes, DE
+Thermopolis, WY
+Chincoteague, VA
+Nags Head, NC
+Seaside Heights, NJ
+South Padre Island, TX
+Rugby, ND | TN
+Valentine, NE | AZ TX
+Seward, AK | IL NE PA
+Ketchum, ID | OK
+Leadville, CO
+Provincetown, MA
+Tonopah, NV | AZ
+Cairo, IL | GA MO NE NY OH WV
+Lake Placid, NY | FL
+Telluride, CO
+North Conway, NH
+Friday Harbor, WA
+Big Sky, MT
+White River Junction, VT
+Apalachicola, FL
+Red Lodge, MT
+Princeville, HI | IL NC
+Cherokee, NC | AL IA KS OK TX
+Woodstock, NY | AL CT GA IL MD ME MN NH OH VA VT
+Eureka Springs, AR
+Custer, SD | KY MI MT WA WI
+Pinedale, WY | AZ
+French Lick, IN
+Cooperstown, NY | ND PA WI
+Appomattox, VA
+Marfa, TX
+Haines, AK | OR
+Cannon Beach, OR
+Harlan, KY | IA IN
+Freeport, ME | FL IL KS MI MN NY OH PA TX
+Sun Valley, ID | AZ CA NV PA
+West Yellowstone, MT
+Ogunquit, ME
+Eastport, ME | ID MI NY
+Kennebunkport, ME
+Hana, HI
+Bethany Beach, DE
+St. Michaels, MD | AZ
+Virginia City, NV | MT
+Utqiagvik, AK
+Middlebury, VT | CT IN
