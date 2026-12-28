@@ -15,6 +15,33 @@ document.addEventListener('visibilitychange', () => {
   if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload();
 });
 
+/* ---------- the browser's own way back ---------- */
+// The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. While the player is past the
+// start page there is one extra step in the browser's history. Going back uses it up, and then does what the Back on screen does.
+// A step is {deep: false} for the page as it was opened, or {deep: true} for the extra one.
+const atStart = () => document.body.classList.contains('home') && !root.dataset.group || document.body.classList.contains('dare');
+let quiet = false;   // the game itself is taking the extra step away
+function steps() {
+  if (quiet) return;
+  if (!history.state) history.replaceState({deep: false}, '');
+  if (atStart() === !history.state.deep) return;
+  if (atStart()) { quiet = true; history.back(); } else history.pushState({deep: true}, '');
+}
+const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
+addEventListener('popstate', () => {
+  if (!history.state) return;   // a friend's link opened in this tab, which game.js deals with
+  if (quiet) { quiet = false; noLink(); return steps(); }
+  if (!history.state.deep && !atStart()) {
+    noLink();   // or the friend's link that this round came from would open again
+    const box = document.querySelector('dialog[open]');
+    if (box) box.close(); else ([$('group-back'), $('back')].find(b => b.checkVisibility()) || $('menu')).click();
+  }
+  steps();
+});
+history.scrollRestoration = 'manual';   // game.js puts the start page back where it was
+const screens = new MutationObserver(steps);
+screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group']}); steps();
+
 /* ---------- keyboard ---------- */
 // Phones lay the keyboard over the page. --seen is the height that is still visible, and phone.css fits the question into it.
 const view = window.visualViewport;

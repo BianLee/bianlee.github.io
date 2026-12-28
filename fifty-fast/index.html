@@ -143,11 +143,11 @@ header{grid-column:1/-1}
 <script src="start.js?v=8da79d28"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
-<div id="app">
+<main id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
 <section id="home"><div><h1>KnowMy50</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
-<section id="ask" hidden><div id="clock"><i></i></div><h2 id="q"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
+<section id="ask" hidden><div id="clock"><i></i></div><h2 id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
 <div id="picks" hidden></div><p id="source" hidden></p><form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
 <p id="say" role="status"></p></section>
 <section id="top" hidden><h3 id="which"></h3><div id="total"></div><p id="versus" hidden></p><p id="sum"></p><div class="row"><button id="again" class="go">Play again</button><button id="copy">Share</button><button id="menu" hidden>Start page</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
@@ -162,7 +162,7 @@ header{grid-column:1/-1}
 <div id="stats-rounds"><h3>By mode</h3><table><thead><tr><th scope="col">Mode</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>
 <section id="stats-states" hidden><h3>By state</h3><p id="stats-say"></p><p id="stats-tap" role="status"></p></section>
 <section id="places-top" hidden><h2>Places you’ve been</h2><div id="places-tiles" role="status"></div><p>Tap a state to mark it, and again to unmark it.</p></section>
-<svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g><g id="joy"></g></svg>
+<svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g><g id="joy"></g></svg>
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
 <p id="stats-note" hidden><span id="stats-where">Your stats are saved on this device only.</span></p>
 <section id="places-side" hidden><div id="places-here" hidden><h2 id="places-name"></h2><button id="places-been" type="button"></button><p id="places-why" hidden></p><button id="places-drop" type="button" hidden></button></div><form id="places-form"><input id="places-find" aria-label="Find a city or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="places-found" class="chips"></div><p id="places-none" role="status" hidden></p>
@@ -173,7 +173,7 @@ header{grid-column:1/-1}
 <p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
 <section id="end" hidden><div id="answers"><h3>Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
 <nav id="modes" aria-label="Practice"><div id="groups"></div><h2 id="group-name" tabindex="-1"></h2><div id="practice"></div></nav>
-</div>
+</main>
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div></div></dialog>
 <script src="data.js?v=ae97271d"></script>
@@ -187,14 +187,14 @@ header{grid-column:1/-1}
 <script src="maptap.js?v=3f4ece03"></script>
 <script src="zoom.js?v=1801eaaf"></script>
 <script src="versus.js?v=8c17c934"></script>
-<script src="rounds.js?v=5f1e2c51"></script>
+<script src="rounds.js?v=94f63175"></script>
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=93292eb4"></script>
 <script src="places.js?v=b009a843"></script>
 <script src="learn-page.js?v=5cf85a90"></script>
-<script src="game.js?v=1846e8c2"></script>
+<script src="game.js?v=3b59c16f"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
-<script src="app.js?v=5cb291bc"></script>
+<script src="app.js?v=4b33c669"></script>
 <script src="progress.js?v=8d34d080"></script>
 <script src="cloud-config.js?v=e56e9f8e"></script>
 <script src="account.js?v=d520ce22"></script>

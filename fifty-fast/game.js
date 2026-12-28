@@ -524,7 +524,7 @@ let warm = false;   // the slow lists are made
 function home() {
   stop(); G = null; show('home'); fill();
   if (document.readyState === 'complete') idle();   // photos for the rounds drawn since
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   warm ? countMissed() : START.player(load('missed-left', 0));   // the first time, the count from last time does until prepare() has checked it
 }
 function countMissed() {
@@ -720,6 +720,9 @@ const tooSoon = () => performance.now() - moved < 250;
 function check(final) {
   if (!G || wait || waiting) return;
   const c = cur(), g = norm($('guess').value); if (!g) return;
+  // TX for Texas is not wrong, only too short, so it says what to do instead.
+  const short = final && !c.miles && S[$('guess').value.trim().toUpperCase()] && !(c.a && accepts(c).includes(g));
+  if (short) { $('say').className = 'bad'; $('say').textContent = 'Type the whole name'; $('guess').select(); return; }
   if (c.miles) return final ? rounds.miles(c, $('guess').value) : undefined;
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
