@@ -47,7 +47,7 @@ const errs=[];
  await c.reload(); await c.waitForTimeout(2000); assert.equal((await get(c,'stats')).q['x|y'][0],8); console.log('lost reply ok',lost);
  // offline play then back
  await c.context().setOffline(true); await c.click('#daily').catch(()=>{}); await c.waitForTimeout(300); if(await c.locator('#ask').isVisible())await home(c);
- await c.click('[data-open=mixed]'); await c.click('#mode-quick'); for(let i=0;i<40&&!await c.locator('#end').isVisible();i++){await c.click('#skip').catch(()=>{});await c.waitForTimeout(60)} assert(await c.locator('#end').isVisible());
+ await c.click('[data-open=trivia]'); await c.click('#mode-quick'); for(let i=0;i<40&&!await c.locator('#end').isVisible();i++){await c.click('#skip').catch(()=>{});await c.waitForTimeout(60)} assert(await c.locator('#end').isVisible());
  const n=Object.keys((await get(c,'stats')).q).length; assert(n>1); await c.waitForTimeout(2500); await c.context().setOffline(false); await c.waitForTimeout(3000);
  await a.reload(); await a.waitForTimeout(2000); assert.equal(Object.keys((await get(a,'stats')).q).length,n); console.log('offline ok',n);
  // someone else on the same computer

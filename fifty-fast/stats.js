@@ -114,7 +114,7 @@ function open() {
   const names = [...new Set([...Object.keys(rounds), ...Object.keys(best)])].sort((a, b) => (b === 'daily') - (a === 'daily') || (rounds[b]?.n || 0) - (rounds[a]?.n || 0));
   $('stats-rounds').hidden = !names.length; every = false;
   $('stats-rows').replaceChildren(...names.map(k => {
-    const e = make('tr'), name = make('th', k === 'daily' ? 'Daily game' : CARDS[k]?.[0] || g.title(k)); name.scope = 'row';
+    const e = make('tr'), name = make('th', k === 'daily' ? 'Daily game' : k === 'duels' ? GROUPS.duels[0] : CARDS[k]?.[0] || g.title(k)); name.scope = 'row';
     e.append(name, make('td', rounds[k] ? percent(rounds[k]) : '–'), make('td', best[k] ? plain(best[k]) : '–')); return e;
   }));
   fold();

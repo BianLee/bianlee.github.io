@@ -1,37 +1,49 @@
 /* Draws the start page as the page is read, so it appears complete instead of in pieces. game.js needs all the question files, so it
    takes over later: until then START remembers the last button pressed, and START.ready() presses it. Loaded in the head, after map.js and symbols.js. */
-// The Practice cards in order: {key in MODES: [title, note]}. A new round needs a card here and a symbol in symbols.js.
+// The Practice cards: {key in MODES: [title, note]}. A new one needs a card here, a place in GROUPS and a symbol in symbols.js.
 const CARDS = {
-  quick: ['Quick questions', '10 random questions'],
-  cities: ['Cities', '20 cities to place'],
-  skylines: ['Skylines', '20 photos of cities'],
-  sights: ['State photos', '20 photos of states'],
-  airports: ['Airports', 'Easy or hard'],
-  duels: ['This or that', 'Pick one of two'],
   find: ['Find it on the map', '25 states to tap'],
-  mystery: ['Mystery state', '5 states from clues'],
-  shapes: ['State outlines', '25 states by shape'],
-  drives: ['Driving distance', '10 drives to guess'],
-  roads: ['Interstates', 'Easy or hard'],
-  ranks: ['Biggest to smallest', 'Easy or hard'],
   caps: ['State capitals', 'All 50 in a row'],
-  flags: ['State flags', 'All 50 in a row'],
-  schools: ['College mascots', 'Easy or hard'],
-  teams: ['Pro teams', '25 from 8 leagues'],
-  trivia: ['Trivia', '20 mixed questions'],
+  mystery: ['Mystery state', '5 states from clues'],
   list: ['Lists', 'Name all you can'],
   all: ['All 50 states', 'Three minutes'],
+  flags: ['State flags', 'All 50 in a row'],
+  shapes: ['State outlines', '25 states by shape'],
+  skylines: ['Skylines', '20 photos of cities'],
+  sights: ['State photos', '20 photos of states'],
+  cities: ['Cities', '20 cities to place'],
+  ranks: ['Biggest to smallest', 'Easy or hard'],
+  airports: ['Airports', 'Easy or hard'],
+  drives: ['Driving distance', '10 drives to guess'],
+  roads: ['Interstates', 'Easy or hard'],
+  // This or that: the topics in versus.js, each easy or hard.
+  'vs-people': ['City population', 'Which is bigger'],
+  'vs-growth': ['Growth since 2020', 'Which grew faster'],
+  'vs-prices': ['Cost of living', 'Which costs more'],
+  'vs-income': ['Household income', 'Which earns more'],
+  'vs-weather': ['Snow, heat and rain', 'Which gets more'],
+  'vs-place': ['Farther north or west', 'Which is farther'],
+  'vs-land': ['State size and age', 'Bigger or older'],
+  'vs-states': ['2024 vote by state', 'Who won by more'],
+  'vs-counties': ['2024 vote by county', 'Who won by more'],
+  'vs-mix': ['A bit of everything', 'All nine topics'],
+  schools: ['College mascots', 'Easy or hard'],
+  teams: ['Pro teams', '25 from 8 leagues'],
+  quick: ['Quick questions', '10 on anything'],
+  trivia: ['Trivia', 'History, food, sights'],
   missed: ['Missed questions', '']
 };
-// On phones the cards sit in groups, one tap away: {key: [title, keys in CARDS]}. Each has a photo, photos/tile-<key>.webp. A card in no group joins the first.
-// The photos are cut from public domain or CC0 pictures: Seven Mile Bridge, Devils Tower, Seattle and Mount Rainier (credited in pictures.js),
+// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Phones show a photo for each, photos/tile-<key>.webp,
+// with its cards one tap away; wider screens show every card under the group's title. The photos are cut from public domain or CC0 pictures:
+// Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
-  mixed: ['Mixed', ['quick', 'duels', 'trivia', 'list', 'missed']],
-  states: ['States', ['find', 'mystery', 'shapes', 'caps', 'flags', 'all']],
-  cities: ['Cities and roads', ['cities', 'airports', 'drives', 'roads', 'ranks']],
-  photos: ['Identify', ['skylines', 'sights']],
-  teams: ['Sports', ['schools', 'teams']]
+  states: ['States', 'Map, capitals, lists', ['find', 'caps', 'mystery', 'list', 'all']],
+  photos: ['Identify', 'Flags and skylines', ['flags', 'shapes', 'skylines', 'sights']],
+  cities: ['Cities and roads', 'Airports and drives', ['cities', 'ranks', 'airports', 'drives', 'roads']],
+  duels: ['This or that', '10 topics', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
+  teams: ['Sports', 'Pros and colleges', ['schools', 'teams']],
+  trivia: ['Trivia', 'A bit of everything', ['quick', 'trivia', 'missed']]
 };
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
@@ -66,9 +78,8 @@ const START = (() => {
   // account.js loads last and says here what the Sign in button does. A press before that is kept for it.
   const login = f => { account = f; if (wanted) f(); };
 
-  const groupOf = k => Object.keys(GROUPS).find(g => GROUPS[g][1].includes(k)) || Object.keys(GROUPS)[0];
   function open(g) {
-    for (const k in CARDS) $('mode-' + k)?.classList.toggle('in', groupOf(k) === g);
+    for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
   let from = '', last = 'home';   // the group that the round on screen was opened from, and the screen before this one
@@ -84,7 +95,7 @@ const START = (() => {
   // Going back from a round, or from its result, returns to its group.
   const reopen = () => { if (from && phone.matches) open(from); };
   function drawPhone() {
-    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} modes</small></span></button>`).join('');
+    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title, note]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${note}</small></span></button>`).join('');
     const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp?color=2`; };   // wider screens don't need them
     photos();
     $('tabs').innerHTML = Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
@@ -100,7 +111,7 @@ const START = (() => {
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}"/>`).join('');
-    $('practice').innerHTML = Object.entries(CARDS).map(([k, card]) => button('mode-' + k, ...card)).join('');
+    $('practice').innerHTML = Object.entries(GROUPS).map(([g, [title, , keys]]) => `<section data-in="${g}"><h3>${title}</h3><div>${keys.map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
     for (const [id, key] of [['learn', 'learn'], ['places-open', 'places'], ['stats-open', 'stats']]) $(id).insertAdjacentHTML('afterbegin', symbol(key));
     drawPhone(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then

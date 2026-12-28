@@ -1,8 +1,4 @@
-/* This or That: the list of topics, and two choices that show their figures once one is picked. */
-#duels p{font-size:var(--t-note);margin-bottom:12px}
-#duel-topics{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
-#duel-topics h4{margin:0;font-weight:500;font-size:var(--t-body);line-height:1.2}
-#duel-topics button{min-height:44px;padding:var(--p-small);font-size:var(--t-note)}
+/* This or that: two choices that show their figures once one is picked. */
 .duel #picks button{display:flex;flex-direction:column;justify-content:center;position:relative;text-align:center;align-items:center}
 @media(hover:hover){.duel #picks button{padding-inline:34px}.duel #picks button::before{position:absolute;left:14px;top:14px;margin:0}}
 .duel #picks small{font-weight:400;font-size:var(--t-note);line-height:1.3;margin-top:4px;visibility:hidden;font-variant-numeric:tabular-nums}

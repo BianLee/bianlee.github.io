@@ -267,7 +267,7 @@ for (const [k, d] of Object.entries(DECKS)) {
 
 // This or That has one button too, which opens a list of its topics.
 for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 'hard']) {
-  MODES[`vs-${k}-${level}`] = [`${r.name}, ${level}`, '', r[level]]; RUNS[`vs-${k}-${level}`] = r.run;
+  MODES[`vs-${k}-${level}`] = [`${r.name}, ${level}`, level === 'easy' ? '20 clear ones' : '20 close calls', r[level]]; RUNS[`vs-${k}-${level}`] = r.run;
 }
 
 // Challenges are played from a friend's link and have no button either.
@@ -738,23 +738,21 @@ nameTheme();
 /* ---------- controls ---------- */
 // The cards are drawn by start.js. A round whose file didn't load loses its card.
 const button = START.button;
-for (const k in CARDS) if (k === 'duels' ? !DUELS.rounds.mix : !MODES[k]) $('mode-' + k).remove();
-for (const k of PRACTICE) if (!HARD[k]) $('mode-' + k).addEventListener('click', () => start(k));
-for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListener('click', () => {
-  $('level-name').textContent = MODES[easy][0].split(',')[0];
-  $('levels').innerHTML = button('level-easy', 'Easy', MODES[easy][1]) + button('level-hard', 'Hard', MODES[hard][1]);
-  for (const [id, k] of [['level-easy', easy], ['level-hard', hard]]) $(id).addEventListener('click', () => { $('level').close(); start(k); });
-  $('level').showModal();
-});
-if (DUELS.rounds.mix) {
-  $('mode-duels').addEventListener('click', () => $('duels').showModal());
-  $('duel-topics').innerHTML = Object.entries(DUELS.rounds).map(([k, r]) => `<h4>${r.name}</h4>${['easy', 'hard'].map(level => `<button id="vs-${k}-${level}" aria-label="${r.name}, ${level}">${level === 'easy' ? 'Easy' : 'Hard'}</button>`).join('')}`).join('');
-  for (const b of $('duel-topics').querySelectorAll('button')) b.addEventListener('click', () => { $('duels').close(); start(b.id); });
+// Each of the others asks for easy or hard first: {card: [easy mode, hard mode]}.
+const LEVELS = {...Object.fromEntries(Object.entries(HARD).map(([k, hard]) => [k, [k, hard]])), ...Object.fromEntries(Object.keys(DUELS.rounds).map(k => ['vs-' + k, [`vs-${k}-easy`, `vs-${k}-hard`]]))};
+for (const k in CARDS) {
+  const card = $('mode-' + k), levels = LEVELS[k];
+  if (!levels) { if (MODES[k]) card.addEventListener('click', () => start(k)); else card.remove(); continue; }
+  card.addEventListener('click', () => {
+    $('level-name').textContent = CARDS[k][0];
+    $('levels').innerHTML = levels.map((mode, i) => button(['level-easy', 'level-hard'][i], ['Easy', 'Hard'][i], MODES[mode][1])).join('');
+    levels.forEach((mode, i) => $('levels').children[i].addEventListener('click', () => { $('level').close(); start(mode); }));
+    $('level').showModal();
+  });
 }
-for (const id of ['level', 'duels']) {
-  $(id + '-close').addEventListener('click', () => $(id).close());
-  $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });   // a click outside the box
-}
+for (const e of [...$('practice').children]) if (!e.querySelector('button')) { $('groups').querySelector(`[data-open=${e.dataset.in}]`).remove(); e.remove(); }
+$('level-close').addEventListener('click', () => $('level').close());
+$('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : learnPage.reading() ? learnPage.open() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode));
