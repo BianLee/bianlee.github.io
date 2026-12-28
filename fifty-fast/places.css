@@ -24,3 +24,8 @@
 #places-top{grid-area:2/1}.places #map{grid-area:3/1;align-self:start;position:sticky;top:24px}#places-rest{grid-area:2/2/4/3}
 }
 #places-back{margin-top:14px}
+#places-share{margin-top:4px}
+/* The story picture, seen before it is shared; see story.js. */
+#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border:2px solid var(--ink);border-radius:14px}
+#story-say{margin:12px 0;font-size:15px}
+#story-go{width:100%}

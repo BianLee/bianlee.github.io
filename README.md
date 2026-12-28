@@ -15,6 +15,7 @@ The site at https://bianlee.github.io/
   - `outlines.js` holds each state's shape on its own, from the same data as `map.js`.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `flags/` holds the state flags, `photos/` the photos (`sky-` for city skylines, `state-` for one place in each state, the rest for Learn cards). `pictures.js` holds their credits and the list of skylines, and `photos.css` lays out the two photo rounds.
+  - `story.js` draws the player's map as a picture for an Instagram story and shares or saves it.
   - `places.js` and `places.css` run Places you've been, the player's own log of states, cities and airports. `places.txt` holds the cities (from GeoNames, CC BY 4.0) and airports (from OurAirports) to choose from.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
   - `account.js` and `account.css` run the optional sign-in, `progress.js` puts progress from two devices together, and `privacy.html` says what is kept. `cloud-config.js` turns it on, and `cloud.js` is Supabase's library, built in `backend/`.

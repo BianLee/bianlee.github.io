@@ -9,7 +9,8 @@
 // been is 1, or 0 once the player takes it back. changed is when, in seconds. A place taken back stays in the list as a 0,
 // so that joining the logs of two devices can't bring it back. Only what the player chose is saved: a state that counts because
 // of a city in it is worked out here. The log is read again for every drawing, so anything that arrives meanwhile shows.
-// Where someone has been is personal, so nothing here is shared. It leaves the device only for the player's own account (account.js).
+// Where someone has been is personal, so nothing here is shared unless the player shares a picture
+// of it (story.js). The log leaves the device only for the player's own account (account.js).
 const Places = (() => {
 let g, st = null, shown = {cities: [], airports: []}, loading = null;   // st: the state that is open, or null for all of them
 let CITIES = [], AIRPORTS = [], CITY = new Map(), AIRPORT = new Map();
@@ -89,6 +90,7 @@ function drawState({states, cities, airports}) {
 
 function drawAll({states, cities, airports}) {
   $('places-states').replaceChildren(...g.states.map(s => chip(s.n, states.has(s.id), () => cities.some(c => stateOf(c) === s.id) ? open(s.id) : toggle('states', s.id, !states.has(s.id)))));
+  $('places-share').hidden = !states.size || !Story.ready;
   $('places-log').hidden = !states.size;
   $('places-rows').replaceChildren(...g.states.filter(s => states.has(s.id)).map(s => {
     const li = make('li'), b = make('button', null, 'row-go'), its = cities.filter(c => stateOf(c) === s.id).map(nameOf).sort(byName);
@@ -141,6 +143,10 @@ function init(game) {
   $('places-form').addEventListener('submit', e => { e.preventDefault(); const b = $('places-found').querySelector('[aria-pressed=false]'); b ? b.click() : $('places-find').select(); });
   $('places-found').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
   $('places-been').addEventListener('click', () => toggle('states', st, !been().states.has(st)));
+  $('places-share').addEventListener('click', () => {
+    const {states, cities, airports} = been();
+    Story.open({states, cities: cities.length, airports: airports.length, dots: cities.map(c => CITY.get(c)?.at).filter(Boolean)});
+  });
   $('places-back').addEventListener('click', () => { open(); $('places-find').blur(); });
   // The first tap on a state logs it and opens it. Taking it back is the button's job, so a second tap can't undo it by accident.
   $('map').addEventListener('click', e => {
