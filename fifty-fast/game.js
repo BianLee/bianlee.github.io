@@ -70,13 +70,13 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
   land: [...flat(LANDMARKS, homeTo), ...more('land', b => flat(b, homeTo))],
   city: cityQ(firsts([...CITY.biggest, ...CITY.well])),
   fact: [...FACTS.map(fact), ...more('fact', b => b.map(fact)), ...more('called', b => b.map(([name, a, st, also]) => fact([`Which city is ${name}?`, a, st, also])))],
-  edge: FIFTY.filter(s => {
+  edge: [...FIFTY.filter(s => {
     const n = s.nb.filter(x => x !== 'DC');
     return n.length > 1 && n.length < 5 && STATES.filter(o => n.every(x => o.nb.includes(x))).length === 1;
   }).map(s => {
     const n = s.nb.filter(x => x !== 'DC').map(x => S[x].n);
     return {q: `Which state borders ${n.slice(0, -1).join(', ')} and ${n.at(-1)}?`, a: s.n, st: [s.id]};
-  }),
+  }), ...more('both', b => b.split(', ').map(t => t.split(' ')).map(([id, x, y]) => ({q: `Which state borders both ${S[x].n} and ${S[y].n}?`, a: S[id].n, st: [id]})))],
   // forms() adds the singular, so Rebel counts for Rebels.
   school: [...SCHOOLS.map(mascot), ...more('school', b => b.map(mascot))],
   team: Object.entries(TEAMS).flatMap(([league, rows]) => rows.map(([st, place, names, also]) => {
@@ -155,9 +155,10 @@ function dailySet(day) {
   const places = PLACES.filter(k => decks[k].length), m = places.length;
   const kinds = [...places.filter((k, i) => ((i - 2 * n - 2) % m + m) % m < 5), ...SPORTS];
   const picks = kinds.map(k => {
-    const deck = decks[k], half = 1 + (deck.length >> 1);   // a clash skips half the deck ahead, or tomorrow would ask the same one
-    let j = n; while (used.has(deck[j % deck.length].a) || used.has(deck[j % deck.length].st[0])) j += half;
-    const c = deck[j % deck.length]; used.add(c.a); c.st[0] && used.add(c.st[0]); return c;
+    // A clash skips half the deck ahead, or tomorrow would ask the same one. After that it goes a little further each time.
+    const deck = decks[k], size = deck.length, half = 1 + (size >> 1), skip = i => day < 5 ? i * half : i && half + Math.floor(size * .17 * (i - 1));
+    let i = 0, j = n; while (used.has(deck[j % size].a) || used.has(deck[j % size].st[0])) j = n + skip(++i);
+    const c = deck[j % size]; used.add(c.a); c.st[0] && used.add(c.st[0]); return c;
   });
   const lists = deckOn(day, EVERY_LIST, l => l[2], 1492);
   return [...shuffle(picks, rng(day * 7919)), listQ(lists[n % lists.length])];
