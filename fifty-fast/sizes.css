@@ -18,9 +18,13 @@
 --p-main:16px 26px 13px;
 --p-small:10px 14px 8px;
 --p-row:12px 16px 9px;
+--h-button:46px;    /* the lowest a button gets */
+--h-choice:56px;    /* an answer to pick */
+--h-input:58px;     /* the answer box */
 }
 /* Space between things (margin and gap) goes in steps: 2, 4, 8, 12, 16, 24, 32 or 48px. */
 /* Weights: 800 the game's name and the final score; 600 headings, questions, photo titles and big numbers; 500 a screen's main button,
    mode names, the tab that is open and the first line in a list of answers; 400 everything else. */
-/* Phones are held closer, so everything is a little smaller there. Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
-@media(max-width:600px){:root{--t-tiny:12px;--t-note:14px;--t-body:16px;--t-title:18px;--t-large:21px;--t-number:30px;--t-head:22px;--t-show:40px}}
+/* Phones are held closer, so text, buttons and boxes are a little smaller there. Nothing to tap is under 44px high. Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
+@media(max-width:600px){:root{--t-tiny:12px;--t-note:14px;--t-body:16px;--t-title:18px;--t-large:21px;--t-number:30px;--t-head:22px;--t-show:40px;
+--p-button:11px 16px 9px;--p-main:12px 20px 10px;--p-small:10px 12px 8px;--p-row:11px 14px 8px;--h-button:44px;--h-choice:48px;--h-input:50px}}

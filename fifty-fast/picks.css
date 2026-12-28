@@ -1,6 +1,6 @@
 /* Questions with choices to pick from. .pick is on the body while one is up. */
 #picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;counter-reset:n}
-#picks button{min-height:56px;font-size:var(--t-body);padding:12px 14px 10px;touch-action:manipulation}
+#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:12px 14px 10px;touch-action:manipulation}
 #picks .right{background:var(--ink);color:var(--sea)}
 #picks .wrong{background:var(--sea);color:var(--ink);text-decoration:line-through;text-decoration-thickness:2px}
 /* Keys 1 to 4 work too, so number the choices where there is a mouse. */

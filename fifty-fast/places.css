@@ -10,7 +10,7 @@
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
 #places-rest h3{margin:24px 0 12px}
 #places-here{margin-bottom:16px}#places-name{margin-bottom:12px}
-#places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:52px}
+#places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:min(52px,var(--h-input))}
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
 #places-log li{display:block;padding:0}
 .row-go{width:100%;border:0;border-radius:0;background:none;text-align:left;font-weight:400;padding:var(--p-row)}
