@@ -1,0 +1,26 @@
+/* The three first questions for a new player, on the start page's panel, and the small rewards in a game. See welcome.js and game.js. */
+#home .row #try{grid-column:1/-1;justify-self:stretch}
+#try-top{display:flex;justify-content:space-between;gap:12px;font-size:var(--t-note);line-height:var(--l-note);min-height:1.2em;font-variant-numeric:tabular-nums}
+#try-q{font-size:var(--t-title);line-height:var(--l-head);margin:8px 0 12px}
+#try-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#home .row #try-picks button{display:block;min-height:var(--h-choice);font-size:var(--t-body);font-weight:400;padding:8px 12px 6px;background:#fff;color:#000}
+/* Once answered, the right one stays white and the others step back. */
+#home .row #try-picks.seen button:not(.right){background:rgb(255 255 255/.18);color:#fff}
+#home .row #try-picks .wrong{text-decoration:line-through;text-decoration-thickness:2px}
+.home #map #land path.lit{fill:var(--ink);stroke:var(--sea)}
+/* Today's game waits its turn below. */
+.trying #home .row .go{background:rgb(255 255 255/.18);color:#fff}
+.trying #today{font-size:var(--t-body)}.trying #today small{font-size:var(--t-note)}
+@media(min-width:601px){
+.new #home .row{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding-right:32px}
+#try-q{font-size:var(--t-head)}
+.new #home::before{--shade:linear-gradient(90deg,rgb(6 22 56/.95) 40%,transparent 47%)}   /* no stars behind the words */
+}
+@media(min-width:601px) and (max-width:899px){.new #home .row{gap:12px;padding-block:12px}#try-q{font-size:var(--t-title);margin:4px 0 8px}}   /* no taller than the flag's blue corner */
+@media(max-width:600px){.new #home::before{--shade:linear-gradient(transparent 32%,rgb(6 22 56/.94) 50%);background-size:auto,148% auto;background-repeat:no-repeat}}   /* the flag stays the size it is without the questions */
+
+/* In a game. .on: the state answered last carries on as the next question shows. .cheer: the states you got, once a game is over. */
+#joy{pointer-events:none}
+#land path.on{animation-delay:-.25s}
+#land path.cheer{animation:cheer .5s ease-in-out var(--wait,0s)}
+@keyframes cheer{50%{transform:scale(1.16)}}

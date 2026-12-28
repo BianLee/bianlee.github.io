@@ -3,7 +3,9 @@
 button{--hover:color-mix(in srgb,var(--ink) 9%,transparent)}
 :root[data-theme=dark] button{--hover:color-mix(in srgb,var(--ink) 18%,transparent)}
 :root button:is(.go,[aria-pressed=true]){--hover:color-mix(in srgb,var(--sea) 24%,transparent)}
-:root #home .go{--hover:rgb(0 0 0/.16)}   /* always white, on the flag */
+:root #home button{--hover:rgb(0 0 0/.16)}   /* always white, on the flag */
+:root.trying #home .go{--hover:rgb(255 255 255/.16)}
+#try-picks.seen button:hover{background-image:none!important}
 button:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
 #tabs button:hover{border-radius:var(--r-button)}
 /* Once an answer is in, the choices show only what was right and wrong. */

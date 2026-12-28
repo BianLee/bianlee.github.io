@@ -186,7 +186,7 @@ const PROBLEMS = {
   over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.', signup_disabled: 'New accounts are closed right now.'
 };
 // The name others see on the leaderboard (backend/leaderboard.sql). Empty takes the player off it. Answers what went wrong, or ''.
-const NAMES = {taken: 'Someone already has that name. Try another.', invalid: 'Use 2 to 20 letters, numbers or spaces.', refused: 'That name can’t be used. Try another.'};
+const NAMES = {taken: 'Someone already has that name. Try another.', invalid: 'Use 2 to 20 letters, numbers or spaces.', refused: 'That name can’t be used. Try another.', wait: 'You’ve changed your name 3 times this week. Try again in a few days.'};
 async function rename(text) {
   await connect(); if (!await player()) throw new Error('Signed out');
   const said = await ask(db.rpc('set_name', {name: text})); return said === 'ok' ? '' : NAMES[said] || NAMES.invalid;
@@ -241,7 +241,8 @@ function open(kind, address = '') {
 
 // What the leaderboard (board.js) needs. Reading it takes no account, so Supabase's library loads only for players who have one.
 window.KnowMy50Account = {
-  who: () => active()?.uid || '', signUp: () => open('up'), rename, sync,
+  who: () => active()?.uid || '', signUp: () => open('up'), signIn: () => open('in'), rename, sync,
+  async report(tag, seen) { await connect(); return ask(db.rpc('report_name', {tag, seen})); },   // 'ok', 'changed', 'limit' or 'invalid'
   behind: () => !!active() && !Progress.same(progress(), active().base),   // something here isn't in the account yet
   async board(day, skip) {
     if (active()) { await connect(); return ask(db.rpc('leaderboard', {day, skip})); }

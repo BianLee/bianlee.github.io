@@ -22,5 +22,8 @@
 #stats-board tr>:nth-child(3){width:64px}#stats-board tr>:last-child{width:88px}
 #stats-board .day tr>:nth-child(3){display:none}
 #stats-board .you>*{font-weight:500}
+#board-rows button.bare{display:block;width:100%;min-height:0;margin:-11px 0 -8px;padding:11px 0 8px;text-align:left;text-decoration:none;line-height:inherit;overflow-wrap:anywhere}
+#board-hint{font-size:var(--t-note);margin-top:12px}#board-back{display:block}
+#board-box p{margin-bottom:16px;text-wrap:pretty}#board-box .other{display:block;width:100%;margin-bottom:12px}
 #board-say:not(:empty){padding:12px 0}
 @media(min-width:900px){.board.stats:not(.new) #app{display:flex}}

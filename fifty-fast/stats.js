@@ -16,7 +16,7 @@ const book = () => {
   return made;
 };
 // Which kinds of question each round on the page counts, by the round's key in CARDS (start.js). The rest count as trivia.
-const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', airports: 'air', duels: 'duel', find: 'find', mystery: 'mystery', shapes: 'shape', drives: 'drive', roads: 'road', ranks: 'rank', caps: 'cap', flags: 'flag', schools: 'school', teams: 'team'};
+const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', parks: 'park', airports: 'air', duels: 'duel', find: 'find', mystery: 'mystery', shapes: 'shape', drives: 'drive', roads: 'road', ranks: 'rank', caps: 'cap', flags: 'flag', schools: 'school', teams: 'team'};
 const roundOf = kind => Object.keys(KINDS).find(k => KINDS[k] === kind) || 'trivia';
 // The round a best score belongs to: easy, hard and every kind of This or that go together.
 const homeOf = mode => mode.startsWith('vs-') ? 'duels' : g.easier(mode) || mode;

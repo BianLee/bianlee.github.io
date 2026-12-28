@@ -44,6 +44,8 @@
 #turn .arrow{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #turn .worded .arrow{display:none}
 #prev span,#more:not(.worded) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#jump{white-space:nowrap}
+#jump-box{width:min(560px,calc(100vw - 32px));max-height:min(640px,calc(100dvh - 32px))}#jump-box h3{padding-right:32px;margin-bottom:12px}#jump-box>div{padding-bottom:20px}#jump-box .chip:not([aria-pressed=true]){box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,var(--sea))}:root[data-theme=dark] #jump-box .chip:not([aria-pressed=true]){background:var(--rule)}
 #tap{display:none;font-size:var(--t-note)}
 
 @media(max-width:899px){

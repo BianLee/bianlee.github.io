@@ -9,8 +9,9 @@ const CARDS = {
   all: ['All 50 states', 'Countdown or timer'],
   flags: ['State flags', 'Countdown or timer'],
   shapes: ['State outlines', '25 states by shape'],
-  skylines: ['Skylines', '20 photos of cities'],
+  skylines: ['Skylines', 'Easy or hard'],
   sights: ['State photos', '20 photos of states'],
+  parks: ['National parks', '20 of the 64'],
   cities: ['Cities', 'Easy or hard'],
   ranks: ['Biggest to smallest', 'Easy or hard'],
   airports: ['Airports', 'Easy or hard'],
@@ -39,7 +40,7 @@ const CARDS = {
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
   states: ['States', 'Map, capitals, lists', ['find', 'caps', 'mystery', 'list', 'all']],
-  photos: ['Identify', 'Flags and skylines', ['flags', 'shapes', 'skylines', 'sights']],
+  photos: ['Identify', 'Flags and skylines', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
   cities: ['Cities and roads', 'Airports and drives', ['cities', 'ranks', 'airports', 'drives', 'roads']],
   duels: ['This or that', '10 topics', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Pros and colleges', ['schools', 'teams']],
@@ -71,6 +72,7 @@ const START = (() => {
     $('score').textContent = live ? `${live}-day streak` : '';
     const a = load('account', null); who(!!a && !a.out);
     $('login').hidden = !!window.FiftyFastApp && !window.FiftyFastApp.accounts;   // the iPhone app has no accounts yet
+    welcome.draw();
   }
 
   let pressed = '', wanted = false, account = null;
@@ -89,7 +91,7 @@ const START = (() => {
   const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
   // game.js says which screen is up.
   function view(name) {
-    if (name !== 'home') { if (last === 'home' || !['ask', 'end'].includes(name)) from = root.dataset.group || ''; close(); }
+    if (name !== 'home') { welcome.left(); if (last === 'home' || !['ask', 'end'].includes(name)) from = root.dataset.group || ''; close(); }
     last = name;
     for (const b of $('tabs').querySelectorAll('button')) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }
@@ -116,7 +118,7 @@ const START = (() => {
   }
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
-    $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}"/>`).join('');
+    $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}" data-st="${s.id}"/>`).join('');
     drawGroups(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then
       document.body.className = 'dare'; $('home').hidden = $('modes').hidden = true;

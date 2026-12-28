@@ -246,6 +246,9 @@ const PHOTOS = {
   'i395': ['Interstate 395 in Virginia', 'DiscoA340', 'CC BY-SA 4.0', 'Exit 4 on I-395.jpg'],
   'exit': ['An exit on Interstate 5 in Washington', 'Dougtone', 'CC BY-SA 2.0', 'Interstate 5 - Washington - 6071330489.jpg']
 };
+// The skylines most people have seen, which easy mode and quick questions ask. The rest are for hard mode.
+const FAMOUS = 'new-york los-angeles chicago houston philadelphia phoenix san-antonio san-diego dallas austin san-francisco seattle denver boston nashville detroit portland las-vegas baltimore atlanta miami minneapolis new-orleans cleveland cincinnati pittsburgh st-louis orlando honolulu salt-lake-city kansas-city charlotte'
+  .split(' ').map(k => 'sky-' + k);
 // The skylines to learn and to name: [photo, city, state, its spot on the map, how to tell it].
 const SKYLINES = [
   ['sky-new-york', 'New York', 'NY', 870, 216, 'Look for the Empire State Building, the stepped tower with a long needle. It was the tallest building in the world from 1931 until 1970.'],

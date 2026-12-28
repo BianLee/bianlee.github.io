@@ -5,8 +5,8 @@
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="stylesheet" href="sizes.css?v=5ad5cbad"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
-:root{color-scheme:light;--sea:#fff;--ink:#000}:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff}
-body{margin:0;background:var(--sea);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif}
+:root{color-scheme:light;--sea:#fff;--ink:#000}:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--tint:0%}
+body{margin:0;background:color-mix(in srgb,var(--ink) var(--tint,5.5%),var(--sea));color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif}
 main{max-width:62ch;margin:auto;padding:28px max(16px,3vw) 60px}
 h1{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.03em;margin:24px 0}h2{font-weight:600;font-size:var(--t-title);margin:32px 0 8px}p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;font-weight:600;text-underline-offset:4px}
 </style></head><body><main>
@@ -19,6 +19,7 @@ h1{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.03em;margin:24p
 <h2>If you sign in</h2>
 <p>We save your game progress: your streak, best scores, daily games, Learn progress, and how often and how fast you answered each question. We also save the states, cities and airports you’ve logged in Places you’ve been. You choose those yourself; the game never reads your location. It is all stored under a random account ID, and no other player can see it, apart from what is on the leaderboard.</p>
 <p>The leaderboard is optional. If you choose a name for it, anyone can see that name, your points in the daily game and how many daily games you’ve played. It never shows your email address or the places you’ve been. To take yourself off it, open Stats, then Leaderboard, then Change name, then Leave the leaderboard.</p>
+<p>We keep the names you’ve chosen, to limit how often they change. If you report a player’s name, we save who reported it and when. The player isn’t told who. Players you hide are remembered in your browser only.</p>
 <p>You make an account with an email address and a password. We use the address only to sign you in, and we don’t send you email. The password is stored scrambled, so nobody can read it. Accounts are kept by Supabase, a database service, which also records the IP address and browser of each sign-in to keep accounts secure. See <a href="https://supabase.com/privacy">Supabase’s privacy policy</a>.</p>
 <h2>Deleting your data</h2>
 <p>Sign in, choose the profile icon at the top of the start page, then Delete account. That erases your sign-in record, all your saved progress and your place on the leaderboard straight away. Any copies in backups go when those backups expire.</p>
