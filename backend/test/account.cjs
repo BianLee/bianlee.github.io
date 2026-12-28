@@ -22,11 +22,11 @@ const errs=[];
  const a=await dev(ann); assert.equal(await a.locator('#home, #modes').filter({hasText:/sign in|save your/i}).count(),0); assert(!await a.locator('#account-stats').isVisible());
  await seed(a,{stats:st({'x|y':[5,3,9,2,100,1]},{[today]:4000}),streak:{n:1,last:today},best:{quick:500}});
  await stats(a); await a.screenshot({path:'/tmp/out.png',fullPage:true});
- await a.click('#account-stats'); await a.waitForSelector('#account-box .go:has-text("Create")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
+ await a.click('#account-stats'); await a.waitForSelector('#account-box .go:has-text("Create")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('#account-box .x');
  // mistakes: a bad address, a short password, an account that doesn't exist
  await a.click('#account-stats'); await a.fill('#account-box [type=email]','nonsense'); await a.click('#account-box .go'); await a.waitForSelector('text=doesn’t look right');
  await fill(a,'short'); await a.waitForSelector('text=at least 8'); await a.click('text=I have an account'); assert.equal(await a.inputValue('#account-box [type=email]'),ann+'@example.com');
- await a.screenshot({path:'/tmp/signin.png'}); await fill(a,'not-the-password'); await a.waitForSelector('text=don’t match an account'); assert.equal(await get(a,'account'),null); await a.click('text=Not now');
+ await a.screenshot({path:'/tmp/signin.png'}); await fill(a,'not-the-password'); await a.waitForSelector('text=don’t match an account'); assert.equal(await get(a,'account'),null); await a.click('#account-box .x');
  await signin(a); await a.screenshot({path:'/tmp/in.png',fullPage:true});
  // second device, its own progress
  const c=await dev(ann); await seed(c,{stats:st({'x|y':[2,2,4,1.5,50,0]},{[today-1]:3000}),streak:{n:4,last:today-1},best:{quick:900}});
@@ -67,7 +67,7 @@ const errs=[];
  const no='00000000-0000-4000-8000-000000000001'; assert.equal((await go('progress',B,post(no,{})))[0],403); assert.equal((await go('progress',jwt({role:'authenticated',sub:no}),post(no,{})))[1].code,'23503'); assert.equal((await go('rpc/delete_account','',{method:'POST',body:'{}'}))[0],401);
  for(const t of ['users','sessions'])assert((await go(t,A))[0]>=400); console.log('rules ok');
  // delete on a, c finds out, keeps progress
- await stats(a); await a.click('#login'); await a.click('text=Delete account'); await a.waitForSelector('#account-box .go:has-text("Delete")'); await a.screenshot({path:'/tmp/del.png'}); await a.click('#account-box .go:has-text("Delete")'); await a.waitForSelector('text=Account deleted'); await a.click('#account-box button:text-is("Close")'); assert(await a.locator('#account-stats').isVisible());
+ await stats(a); await a.click('#login'); await a.click('text=Delete account'); await a.waitForSelector('#account-box .go:has-text("Delete")'); await a.screenshot({path:'/tmp/del.png'}); await a.click('#account-box .go:has-text("Delete")'); await a.waitForSelector('text=Account deleted'); await a.click('#account-box .x'); assert(await a.locator('#account-stats').isVisible());
  assert.deepEqual((await go('progress?select=player',A))[1],[]); assert.equal((await go('progress?select=player',B))[1].length,1); assert.equal((await get(a,'stats')).q['x|y'][0],8); assert.equal(await get(a,'account'),null);
  await c.reload(); await c.waitForTimeout(2500); assert.equal(await get(c,'account'),null); assert.equal((await get(c,'stats')).q['x|y'][0],8);
  await stats(c); made.delete(ann); await signin(c); assert.equal((await get(c,'stats')).q['x|y'][0],8); assert.deepEqual((await go('progress?select=player',A))[1],[]); console.log('delete ok');

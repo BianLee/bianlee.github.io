@@ -11,3 +11,4 @@
 #login{flex:none;min-height:var(--h-button);padding:var(--p-small);font-size:var(--t-note)}#login.face{width:44px;min-height:44px;padding:0;margin-right:-10px;border-color:transparent;display:grid;place-items:center}
 #login svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#login .f{fill:currentColor;stroke:none}
 body:not(.home,.topics,.places,.stats) #login{display:none}#account-box .other{width:100%}
+#account-box>div:has(>:is(a,.foot):last-child){padding-bottom:8px}#account-box form:has(+p:empty:last-child){margin-bottom:0}

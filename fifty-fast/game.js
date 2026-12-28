@@ -856,7 +856,7 @@ for (const k in CARDS) {
   card.addEventListener('click', () => ask(CARDS[k][0], levels.map((mode, i) => [['level-easy', 'level-hard'][i], ['Easy', 'Hard'][i], MODES[mode][1], () => start(mode)])));
 }
 for (const e of [...$('practice').children]) if (!e.querySelector('button')) { $('groups').querySelector(`[data-open=${e.dataset.in}]`).remove(); e.remove(); }
-$('level-close').addEventListener('click', () => $('level').close());
+START.closer($('level'), 'level-close');
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : learnPage.reading() ? learnPage.open() : home()); $('menu').addEventListener('click', home);

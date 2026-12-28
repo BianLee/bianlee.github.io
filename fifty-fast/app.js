@@ -41,9 +41,9 @@ button.id = 'install'; button.className = 'bare'; button.textContent = matchMedi
 $('modes').append(button);
 const help = document.createElement('dialog');
 help.id = 'install-help'; help.setAttribute('aria-labelledby', 'install-name');
-help.innerHTML = '<div><h3 id="install-name">Add to home screen</h3><ol><li>Tap your browser’s Share button.</li><li>Choose “Add to Home Screen”.</li></ol><p>It opens like an app and works offline. Your streak and best scores start fresh there.</p><button class="bare">Close</button></div>';
-document.body.append(help);
-help.addEventListener('click', e => { if (e.target === help || e.target.tagName === 'BUTTON') help.close(); });
+help.innerHTML = '<div><h3 id="install-name">Add to home screen</h3><ol><li>Tap your browser’s Share button.</li><li>Choose “Add to Home Screen”.</li></ol><p>It opens like an app and works offline. Your streak and best scores start fresh there.</p></div>';
+document.body.append(help); START.closer(help);
+help.addEventListener('click', e => { if (e.target === help) help.close(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; button.hidden = false; });
 addEventListener('appinstalled', () => { button.hidden = true; });
 button.addEventListener('click', async () => {

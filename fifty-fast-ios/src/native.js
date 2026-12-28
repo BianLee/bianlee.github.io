@@ -93,14 +93,14 @@ $('modes').append(button); label();
 const box = document.createElement('dialog');
 box.id = 'remind-box'; box.setAttribute('aria-labelledby', 'remind-name');
 // The cursor starts on Save, or iPhones open the time wheel over the box straight away.
-box.innerHTML = '<div><h3 id="remind-name">Daily reminder</h3><p id="remind-say"></p><label>Time <input id="remind-at" type="time" required></label><div class="row"><button id="remind-on" class="go" autofocus>Save</button><button id="remind-off">Turn off</button></div><button id="remind-close" class="bare">Cancel</button></div>';
-document.body.append(box);
+box.innerHTML = '<div><h3 id="remind-name">Daily reminder</h3><p id="remind-say"></p><label>Time <input id="remind-at" type="time" required></label><div class="row"><button id="remind-on" class="go" autofocus>Save</button><button id="remind-off">Turn off</button></div></div>';
+document.body.append(box); START.closer(box, 'remind-close');
 const tell = text => { $('remind-say').textContent = text; };
 button.addEventListener('click', () => {
   tell('One message a day, only if you haven’t played yet.');
   $('remind-at').value = wanted() || '19:00'; $('remind-off').hidden = !wanted(); box.showModal();
 });
-box.addEventListener('click', e => { if (e.target === box || e.target.id === 'remind-close') box.close(); });
+box.addEventListener('click', e => { if (e.target === box) box.close(); });
 const set = time => { localStorage.setItem(PRE + 'reminder', JSON.stringify(time)); label(); box.close(); plan(); backUp(); };
 $('remind-on').addEventListener('click', async () => {
   const time = $('remind-at').value; if (!time) return;

@@ -151,7 +151,7 @@ const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html';
 const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('key').after(offer);
 const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
 const keep = press('Save them to an account', 'bare', () => open('up')); keep.id = 'account-stats'; $('stats-note').append(keep);
-const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box);
+const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box); const x = START.closer(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 
 function draw() {
@@ -167,18 +167,17 @@ const how = () => state === 'newer' ? 'Close the game and open it again to get t
   : state === 'failed' ? 'Not saved yet. It will be saved when you’re back online.' : 'Your progress is saved to your account.';
 function fill(kind, ...parts) {
   const inner = make('div'); inner.append(...parts); inner.firstChild.id = 'account-title';
-  box.dataset.kind = kind; box.replaceChildren(inner); if (!box.open) box.showModal();
+  box.dataset.kind = kind; box.replaceChildren(inner, x); if (!box.open) box.showModal();
 }
-const close = text => press(text, 'bare', () => box.close());
 // Who is signed in, and the way out. Opened by the profile icon.
 let leaving = false;
 function account() {
   const {who} = get('account'), out = press(leaving ? 'Signing out…' : 'Sign out', 'other', async () => { leaving = true; account(); await leave(); leaving = false; box.close(); });
   const saved = make('p', how()), foot = make('div', '', 'foot'); saved.setAttribute('role', 'status'); out.disabled = leaving;
   foot.append(press('Delete account', 'bare', () => open('delete')), privacy());
-  fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, close('Close'), foot);
+  fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, foot);
 }
-const tell = (title, text) => fill('told', make('h3', title), make('p', text), close('Close'));
+const tell = (title, text) => fill('told', make('h3', title), make('p', text));
 // The box: making an account ('up'), signing in ('in'), or deleting one ('delete').
 const PROBLEMS = {
   email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
@@ -235,7 +234,7 @@ function open(kind, address = '') {
     : 'What you’ve done on this device is added to your account.'), form, say];
   if (up) parts.push(make('p', 'Everyone can see your leaderboard name and daily game points. Your email stays private.', 'small'), make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
   if (!del) parts.push(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
-  parts.push(close(del ? 'Keep it' : 'Not now')); if (up) parts.push(privacy());
+  if (up) parts.push(privacy());
   fill(kind, ...parts);
   if (!del) (address ? pass : email).focus();
 }

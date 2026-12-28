@@ -41,7 +41,7 @@ function paint({states, cities, airports, dots, flights}) {
 
 const box = document.createElement('dialog');
 box.id = 'story'; box.setAttribute('aria-labelledby', 'story-name');
-box.innerHTML = '<div><h3 id="story-name">Share your map</h3><img id="story-picture" width="1080" height="1920"><p id="story-say" role="status"></p><button id="story-go" class="go" type="button"></button><button id="story-close" class="bare" type="button">Close</button></div>';
+box.innerHTML = '<div><h3 id="story-name">Share your map</h3><img id="story-picture" width="1080" height="1920"><p id="story-say" role="status"></p><button id="story-go" class="go" type="button"></button></div>';
 document.body.append(box);
 
 let blob = null, url = '';
@@ -72,7 +72,7 @@ async function open(log) {
   if (!box.open) box.showModal();
 }
 $('story-go').addEventListener('click', send);
-$('story-close').addEventListener('click', () => box.close());
+START.closer(box, 'story-close');
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 return {open, ready: !APP || !!APP.sharePicture};
 })();

@@ -8,7 +8,7 @@ input:focus{box-shadow:none;background:var(--focus)}
 #board-join input{background:var(--sea)}
 /* In the dark look a box over the page has to stand out from it, and its buttons from the box. */
 :root[data-theme=dark] dialog{background:var(--fill);--fill:color-mix(in srgb,var(--ink) 15%,var(--sea))}
-:root[data-theme=dark] dialog :is(button:not(.go,.bare),input){background:var(--rule)}
+:root[data-theme=dark] dialog :is(button:not(.go,.bare,.x),input){background:var(--rule)}
 /* Lines inside a list or table stay, in light gray. */
 li+li,#stage li,#stats-rounds :is(th,td),#stats-board :is(th,td),#flag{border-color:var(--rule)}
 #stats-rounds thead th,#stats-board thead th{border-bottom-width:1px}

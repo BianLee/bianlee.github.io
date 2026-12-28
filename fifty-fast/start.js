@@ -128,5 +128,13 @@ const START = (() => {
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
-  return {today, button, player, draw, ready, login, who, view, reopen};
+  // The red x at the top right of every box that opens over the page. It goes last, so the box's own first button gets the focus.
+  function closer(box, id = '') {
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'x'; x.id = id; x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>';
+    x.addEventListener('click', () => box.close()); box.append(x);
+    return x;
+  }
+  return {today, button, player, draw, ready, login, who, view, reopen, closer};
 })();
