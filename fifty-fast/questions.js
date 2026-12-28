@@ -321,3 +321,5 @@ fact: [
   ['Which state shares the Delmarva Peninsula with Maryland and Virginia?','Delaware','DE','','Delmarva Peninsula']
 ]
 });
+// "Which state borders both ...?": the answer, then the two neighbors. No other state touches both, not even across water or at a corner.
+MORE.push({from: 5, both: 'GA FL NC, TN KY MS, TN AR VA, MS AL LA, NV CA OR, NM AZ TX, OK KS TX, OK MO NM, MO IL KS, MO KY NE, MO IA OK, AZ CA NM, OR CA WA, NE CO IA, NE KS SD, WY CO MT, WY ID NE, MA CT NH, MA NH RI, NY NJ VT, NY CT PA, PA NJ OH, PA NY WV, MD DE VA, AL FL MS, NC SC VA, MT ID ND, IA MN MO, IA IL SD, KY IN TN, KY IL VA, IL KY WI, IL IN IA, OH MI PA, SD MN WY, SD NE ND, CO KS UT, CO NE NM, AR LA MO, AR TN TX, AR MS OK, TX LA NM, NH ME VT, VA NC WV, VA MD TN, MN ND WI, MI OH WI, ID MT WA, ID OR WY'});
