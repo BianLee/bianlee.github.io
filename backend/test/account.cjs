@@ -22,7 +22,7 @@ const errs=[];
  const a=await dev(ann); assert.equal(await a.locator('#home, #modes').filter({hasText:/sign in|save your/i}).count(),0); assert(!await a.locator('#account-stats').isVisible());
  await seed(a,{stats:st({'x|y':[5,3,9,2,100,1]},{[today]:4000}),streak:{n:1,last:today},best:{quick:500}});
  await stats(a); await a.screenshot({path:'/tmp/out.png',fullPage:true});
- await a.click('#account-stats'); await a.waitForSelector('.go:has-text("Create")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
+ await a.click('#account-stats'); await a.waitForSelector('#account-box .go:has-text("Create")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
  // mistakes: a bad address, a short password, an account that doesn't exist
  await a.click('#account-stats'); await a.fill('#account-box [type=email]','nonsense'); await a.click('#account-box .go'); await a.waitForSelector('text=doesn’t look right');
  await fill(a,'short'); await a.waitForSelector('text=at least 8'); await a.click('text=I have an account'); assert.equal(await a.inputValue('#account-box [type=email]'),ann+'@example.com');

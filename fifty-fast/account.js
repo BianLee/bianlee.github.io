@@ -242,17 +242,14 @@ function open(kind, address = '') {
 
 // What the leaderboard (board.js) needs. Reading it takes no account, so Supabase's library loads only for players who have one.
 window.KnowMy50Account = {
-  active: () => !!active(), signUp: () => open('up'), rename,
+  who: () => active()?.uid || '', signUp: () => open('up'), rename, sync,
+  behind: () => !!active() && !Progress.same(progress(), active().base),   // something here isn't in the account yet
   async board(day, skip) {
-    if (active()) {
-      if (!Progress.same(progress(), active()?.base)) await sync();   // so a game just played counts
-      await connect(); return ask(db.rpc('leaderboard', {day, skip}));
-    }
+    if (active()) { await connect(); return ask(db.rpc('leaderboard', {day, skip})); }
     const r = await fetch(config.url + '/rest/v1/rpc/leaderboard', {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify({day, skip})});
     if (!r.ok) throw new Error('The leaderboard answered ' + r.status);
     return r.json();
-  },
-  async name() { await connect(); if (!await player()) return ''; return (await ask(db.from('players').select('name').maybeSingle()))?.name || ''; }
+  }
 };
 
 // The button at the top of the start page.
