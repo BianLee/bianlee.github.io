@@ -148,10 +148,11 @@ const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fa
 const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stringify(v)); } catch {} };
 
 /* ---------- pictures ---------- */
-// Flags and photos load from Wikimedia Commons when they are needed. pictures.js holds only their paths and credits.
-const pictureUrl = (file, width) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${file}/${width}px-${file.split('/').pop()}${file.endsWith('.svg') ? '.png' : ''}`;
-const flagUrl = id => pictureUrl(FLAGS[id], 500);
-window.flagUrls = () => FIFTY.map(s => flagUrl(s.id));   // for app.js, which saves them for offline play
+// Flags are small files in flags/. All of them load while the first screen is idle, so a flag is there as soon as it is asked.
+const flagUrl = id => `flags/${id}.webp`, ready = {};
+const preload = () => { if (!navigator.connection?.saveData) for (const s of FIFTY) if (!ready[s.id]) { const i = ready[s.id] = new Image(); i.onerror = () => { delete ready[s.id]; }; i.src = flagUrl(s.id); } };
+addEventListener('load', () => (window.requestIdleCallback || setTimeout)(preload));
+const pictureUrl = (file, width) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${file}/${width}px-${file.split('/').pop()}`;
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
