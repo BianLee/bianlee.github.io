@@ -77,7 +77,7 @@ const START = (() => {
   const reopen = () => { if (from && phone.matches) open(from); };
   function drawPhone() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} rounds</small></span></button>`).join('');
-    const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp`; };   // wider screens don't need them
+    const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp?color`; };   // wider screens don't need them
     photos();
     $('tabs').innerHTML = Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.open); });

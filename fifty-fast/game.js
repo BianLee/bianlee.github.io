@@ -271,7 +271,7 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 
 /* ---------- pictures ---------- */
 const flagUrl = id => `flags/${id}.webp`;
-const photoUrl = key => `photos/${key}.webp`;
+const photoUrl = key => `photos/${key}.webp?color`;   // browsers keep a photo they have seen, and the ones without ?color were black and white
 const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
 // Loads pictures in the background, two at a time and the latest asked for first, and holds on to them so they show at once.
 const held = {}; let queue = [], busy = 0;
@@ -806,7 +806,7 @@ $('decks').innerHTML = Object.entries(DECKS).map(([k, d]) => {
   const {photo, flags} = coverOf(d), urls = photo ? [photoUrl(photo)] : ids(flags).slice(0, 4).map(flagUrl);
   return `<button id="deck-${k}"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${d.name}<small><span class="about">${d.about}. </span><span class="count"></span></small></span></button>`;
 }).join('');
-$('covers').replaceChildren('Photos on this page: ', ...Object.values(DECKS).map(d => coverOf(d).photo).filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped and turned black and white.');
+$('covers').replaceChildren('Photos on this page: ', ...Object.values(DECKS).map(d => coverOf(d).photo).filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped.');
 for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
 $('learn').addEventListener('click', topics);
 $('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));

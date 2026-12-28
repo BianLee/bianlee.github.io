@@ -3,7 +3,7 @@
 // The page itself always comes from the network first, so players get each new version the next time they open the game.
 // The saved copy is used only when the network fails or takes longer than WAIT. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
-const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 300, WAIT = 3000;
+const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 400, WAIT = 3000;
 const HOME = self.registration.scope;
 const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
 
@@ -14,7 +14,13 @@ self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(fresh(HOME).then(save));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropGray()])));
+
+// Photos were black and white until December 2026. Those copies are never asked for again.
+async function dropGray() {
+  const box = await caches.open(PICTURES);
+  for (const r of await box.keys()) if (r.url.startsWith(HOME + 'photos/') && !r.url.includes('?color')) await box.delete(r);
+}
 
 self.addEventListener('fetch', e => {
   const {request} = e, url = new URL(request.url);

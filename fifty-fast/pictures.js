@@ -4,7 +4,7 @@
 // Flags with the state's name in big letters, which are too easy for the quick questions.
 const NAMED_FLAGS = 'AR CA ID IL IN IA KS KY MT NV ND NH OK OR SD WI WV'.split(' ');
 // Photos for the Learn cards, in photos/ as <key>.webp: [what it shows, who made it, licence, file name on Wikimedia Commons].
-// Each was cropped, shrunk and turned black and white. The credit has to stay on the page wherever a photo is shown.
+// Each was cropped and shrunk, and keeps its original color. The credit has to stay on the page wherever a photo is shown.
 const PHOTOS = {
   'missouri': ['The Missouri in Montana', 'Lankyrider', 'CC BY-SA 4.0', 'Scene by the Missouri River, Montana, 1991.jpg'],
   'mississippi': ['Where the Mississippi begins, at Lake Itasca', 'Crown Star Images', 'CC BY 2.0', 'Mississippi Headwaters, Lake Itasca.jpg'],
