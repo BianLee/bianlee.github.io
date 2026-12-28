@@ -80,7 +80,8 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
   const lower = conic(29.5, 45.5, 96, -.6, 38.7, 1300, 487.5, 305), AT = {AK: conic(55, 65, 154, -2, 58.5, 455, 88.4, 566.3), HI: conic(8, 18, 157, -3, 19.9, 1300, 221, 580.6)};
   const spot = c => (AT[c.st] || lower)(c.lon, c.lat);
 
-  const make = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; fx.append(e); return e; };
+  let to = fx;   // where make() puts what it draws
+  const make = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; to.append(e); return e; };
   let u = 1;   // map units per screen pixel
   function scale(box) { u = Math.max(box[2] / (svg.clientWidth || 1), box[3] / (svg.clientHeight || 1)); fx.style.setProperty('--px', u); }
   // The box, made a little bigger where a place would touch its edge. Key West is south of everything map.js draws.
@@ -111,6 +112,20 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
       }));
       if (!fits) e.remove();
     }
+  }
+  // The cities of the questions answered so far, dots for all and names for those in named, on whatever map is showing.
+  // They stay in one group, drawn again when the map changes size. Each is {at: [x, y], name}.
+  let cities = null;
+  function showCities(all, named = all) {
+    cities?.group.remove();
+    const group = document.createElementNS(NS, 'g'); fx.append(group); cities = {group, all, named};
+    if (!svg.clientWidth || !all.length) return;   // a photo has taken the place of the map
+    scale(whole); to = group;
+    const r = 5, low = whole[1] + whole[3] - (r + 1) * u;   // Key West sits on the bottom edge
+    const pin = ({at: [x, y], name}) => [[x, Math.min(y, low)], name, r], key = c => c.at + c.name, last = new Set(named.map(key));
+    for (const c of all) if (!last.has(key(c))) { const [[cx, cy]] = pin(c); make('circle', {cx, cy, r: r * u, class: 'town'}); }
+    pins([...new Map(named.map(c => [key(c), pin(c)])).values()], whole);
+    to = fx;
   }
   const line = (d, cls = '') => { make('path', {d, class: 'way case ' + cls, pathLength: 1}); return make('path', {d, class: 'way ' + cls, pathLength: 1}); };
   // Both ends of a drive, and the part of the country around them.
@@ -211,9 +226,9 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
     for (const c of all) for (const x of c.rank ? RANK.get(c.a) : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
   }
   // The space for the map changes when a phone's keyboard opens.
-  new ResizeObserver(() => { if (now && document.body.classList.contains('play')) draw(); }).observe(svg);
+  new ResizeObserver(() => { if (cities && fx.contains(cities.group)) showCities(cities.all, cities.named); if (now && document.body.classList.contains('play')) draw(); }).observe(svg);
 
   const wrong = c => c.miles ? null : DRIVE.get(c.q)?.wrong;
   const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get rank() { return [...Q.rank(), ...Q.rankHard()]; }};
-  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong};
+  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities};
 }

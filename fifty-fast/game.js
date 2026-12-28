@@ -328,7 +328,7 @@ function preload() {
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
 const idle = () => whenIdle(preload);
 // The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
-function prepare(jobs = [() => DUELS.all, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
+function prepare(jobs = [loadSpots, () => DUELS.all, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
   if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
 }
 const opened = () => { idle(); prepare(); };
@@ -382,6 +382,39 @@ function burst(id) {
 function repaint() {   // everything answered so far
   wipe();
   G.done.forEach((r, i) => G.set[i].st.forEach(id => { if (!r.got || r.got.includes(id)) paint(id, r.tier); else paint(id, 'miss'); }));
+}
+
+// Where the city in a question is, as [{at: [x, y], name, st}], for a dot on the map once it is answered. Most questions have one
+// city and This or That has two; those about something else have none. The spots come from places.txt, which the page fetches
+// anyway for Places you've been. Until it is here there are no dots.
+let SPOTS = '';
+const loadSpots = () => { fetch($('places').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => { SPOTS = text; }); };
+const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
+function spotOf(name, st) {
+  const known = CALLED[name] || name;
+  for (const n of [known, known.replace(/^St\. /, 'Saint '), known.replace(/^Saint /, 'St. ')]) {
+    const line = `\n${n}|${st}|`, i = SPOTS.indexOf(line);
+    if (i >= 0) return [{at: SPOTS.slice(i + line.length).split('\n', 1)[0].split('|').map(Number), name, st}];
+  }
+  return [];
+}
+function citiesIn(c) {
+  if (!SPOTS || c.list || rounds.mine(c)) return [];
+  const duel = DUELS.of.get(c.q), port = AIRPORT_OF.get(c.q), sky = c.photo && SKYLINES.find(([key]) => key === c.photo);
+  if (duel) {   // counties and states have no spot, and a dot for one side only would be odd
+    const two = duel.names.flatMap(n => { const [, name, st] = n.match(/^(.+), (\w\w)$/) || []; return st ? spotOf(name, st) : []; });
+    return two.length === 2 ? two : [];
+  }
+  if (port) return spotOf(port.city, port.home);
+  if (sky) return spotOf(sky[1], sky[2]);
+  if (c.st.length !== 1) return [];
+  const [, asked] = c.q.match(/^Which state is (.+) in\?$/) || c.q.match(/^(.+) is the capital of which state\?$/) || [];
+  return asked ? spotOf(asked, c.st[0]) : /\b(city|capital)\b/i.test(c.q) ? spotOf(c.a, c.st[0]) : [];
+}
+// The name of the last answer's city stays while the next question is up, unless that one is about the same place.
+function dots(c) {
+  const all = G.done.map((r, i) => citiesIn(G.set[i])), last = all.at(-1) || [];
+  rounds.showCities(all.flat(), !c ? all.flat() : last.some(x => c.st.includes(x.st) || c.q.includes(x.name)) ? [] : last);
 }
 
 /* ---------- game ---------- */
@@ -467,6 +500,7 @@ function next() {
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
   if (c.clues) { skipped = 0; showClue(clueAt()); }
   rounds.ask(c);
+  if (!c.list && !c.lit && !c.tap && !rounds.mine(c)) dots(c);
   if (c.miles) $('guess').placeholder = 'Guess the miles';   // a phone's number pad has no Enter key, so Skip turns into Enter
   if (c.photo) credit($('maker'), c.photo, true);
   if (c.flag || c.photo) return showPicture(c);
@@ -582,6 +616,7 @@ function settle(right, share = +right) {
     if (clue && right) { r.pts = speedy() ? Math.max(50, Math.round(cluePoints(1) - 20 * Math.min(elapsed(), secs(c)))) : cluePoints(clue); r.tier = clue < 3 ? 'fast' : clue < 4 ? 'mid' : 'slow'; }
     $('fx').replaceChildren(); stage.off();
     c.st.forEach(id => paint(id, r.tier + ' pop'));
+    if (!c.tap) rounds.showCities([...G.done.flatMap((r, i) => citiesIn(G.set[i])), ...citiesIn(c)], citiesIn(c));
     if (right && c.st[0]) burst(c.st[0]);
     $('say').className = right ? 'ok' : 'bad';
     $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${fmt(r.pts)}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
@@ -645,7 +680,7 @@ function leave() {
 }
 
 function finish() {
-  stop(); show('end'); repaint(); rounds.recap(G.set.slice(0, G.done.length)); $('guess').blur();
+  stop(); show('end'); repaint(); rounds.recap(G.set.slice(0, G.done.length)); dots(); $('guess').blur();
   const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
   if (daily) {
     const s = load('streak', {n: 0, last: 0});
