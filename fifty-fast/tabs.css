@@ -7,7 +7,7 @@
 .home header,.stats header,.places header,.topics header{justify-content:flex-end}
 .inside #places-top h2{visibility:hidden}   /* Back takes its place while one state is open */
 #tabs button{border:0;border-radius:0;background:none;color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
-#tabs button[aria-current]{color:var(--ink)}
+#tabs button[aria-current]{color:var(--accent)}
 
 /* The panel, behind the map and today's game. The flag is written in here so that it is there from the first moment. */
 .home #app{display:grid}

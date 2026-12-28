@@ -23,9 +23,9 @@ h2{font-size:clamp(40px,5vw,64px);line-height:1;margin:0 0 8px}
 p{margin:0;max-width:34ch}
 b{display:inline-block;margin-top:16px;padding:10px 18px 8px;border-radius:7px;font-size:16px;line-height:1.15;font-weight:500}
 main a:hover b{opacity:.85}
-.geo{color:#000}.geo h2{font-weight:800;letter-spacing:-.03em}.geo b{background:#000;color:#fff}
+.geo{color:#000}.geo h2{font-weight:800;letter-spacing:-.03em}.geo b{background:#0a3161;color:#fff}
 .geo svg{display:block;width:100%;max-height:44vh}
-.geo path{stroke:#000;stroke-width:1.1;stroke-linejoin:round}.geo .paper{fill:#fff}.geo .inked{fill:#000;stroke:none}
+.geo path{stroke:#000;stroke-width:1.1;stroke-linejoin:round}.geo .paper{fill:#fff}.geo .inked{fill:#0a3161;stroke:none}
 .poker{background:#4a0a20;color:#fff1f3}.poker h2{font-family:Rokkitt,Rockwell,Georgia,serif;font-weight:800}.poker b{background:#35dcc4;color:#05302a}
 .cards{display:flex;justify-content:center;padding:24px 0}
 .cards span{width:clamp(76px,10vw,132px);aspect-ratio:5/7;margin-inline:-9px;padding:8px 10px;border-radius:12px;background:#fff;color:#20141a;font:800 clamp(34px,4.4vw,58px)/.95 Rokkitt,Rockwell,Georgia,serif;box-shadow:0 6px 16px #0006}
@@ -40,9 +40,9 @@ main a:hover b{opacity:.85}
 <a class="geo" href="knowmy50/"><div><h2>KnowMy50</h2><p>Type the answer before the clock runs out. A new US geography and sports game every day.</p><b>Play KnowMy50</b></div><svg id="map" viewBox="-61 11 1021 598" aria-hidden="true"></svg></a>
 <a class="poker" href="poker-trainer/"><div><h2>Poker trainer</h2><p>Learn Texas Hold'em with charts, quizzes and a practice table that has a coach.</p><b>Open the trainer</b></div><div class="cards" aria-hidden="true"><span>A<i>&#9829;&#xFE0E;</i></span><span>K<i>&#9824;&#xFE0E;</i></span><span>Q<i>&#9830;&#xFE0E;</i></span><span>J<i>&#9827;&#xFE0E;</i></span></div></a>
 </main>
-<script src="fifty-fast/map.js?v=322ce29c"></script>
+<script src="fifty-fast/map.js?v=d4fe2d92"></script>
 <script>
-const FILL = ['#fff', 'url(#p-stripe)', 'url(#p-dot)', '#000', 'url(#p-line)'];
+const FILL = ['#fff', 'url(#p-stripe)', 'url(#p-dot)', '#0a3161', 'url(#p-line)'];
 document.getElementById('map').innerHTML = PATTERNS + STATES.map(s => `<path d="${s.d}" fill="${FILL[s.k]}"/>`).join('');
 </script>
 </body>

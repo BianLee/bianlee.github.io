@@ -13,7 +13,7 @@
 #places-tiles svg{width:.9em;height:.9em;margin-right:4px;vertical-align:-.08em;fill:var(--sea);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left;background:var(--fill);box-shadow:var(--lift)}
-.chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--ink);color:var(--sea)}
+.chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--accent);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
 #places-rest h3,#places-state h3{margin:24px 0 12px}
 #places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-drop{margin-top:12px}
