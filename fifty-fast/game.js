@@ -95,7 +95,8 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
   air: AIRPORT.well.flatMap(airportQs)
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
-const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
+// Left out: schools whose own name holds the answer, such as Long Beach State, the Beach.
+const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.filter(([, school, a]) => !school.includes(a.replace('The ', ''))).map(mascot)];
 // Every city: the ones quick questions and the daily game use, the harder ones, and the ones only hard mode asks for.
 const citiesFrom = (rows, but) => { const had = new Set(but.map(c => c.q)); return cityQ(firsts(rows)).filter(c => !had.has(c.q)); };
 const HARDER_CITIES = citiesFrom([...CITY.biggest, ...CITY.well, ...CITY.harder], BANK.city), SMALL_CITIES = citiesFrom(CITY.hard, [...BANK.city, ...HARDER_CITIES]);
@@ -504,7 +505,9 @@ const best = () => G.set.reduce((n, c) => n + (c.list ? 3000 : 1000), 0);
 const fmt = n => n.toLocaleString('en-US');
 const elapsed = () => (performance.now() - t0) / 1000;
 const clockTime = (t, tenths) => { const n = Math.floor(t * 10 + 1e-6), s = Math.floor(n / 10); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 0)}${tenths ? '.' + n % 10 : ''}`; };
-const keep = () => { if (G?.mode === 'daily') save('daily', G); };
+// Today's game as saved by another tab that got further with it. That one counts, so this one must not write over it.
+const further = () => { const d = G?.mode === 'daily' && load('daily', null); return d && d.day === G.day && (d.i > G.i || d.i >= d.set.length && JSON.stringify(d.done) !== JSON.stringify(G.done)) ? d : null; };
+const keep = () => { if (G?.mode === 'daily' && !further()) save('daily', G); };
 
 // The link at the top left. Once a practice round has an answer, it leads to the result instead of back.
 function backLink(ends = false) { $('back').textContent = ends ? 'End round' : 'Back'; $('back').classList.toggle('arrow', !ends); }
@@ -756,6 +759,7 @@ function leave() {
 }
 
 function finish() {
+  const other = further(); if (other && other.i >= other.set.length) G = other;
   stop(); show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length)); dots(); $('guess').blur();
   const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
   if (daily) {
