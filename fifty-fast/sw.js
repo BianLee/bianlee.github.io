@@ -13,7 +13,7 @@ const fromSaved = new Set();                            // open pages that came 
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(fresh(HOME).then(save));
+  e.waitUntil(fresh(HOME).then(r => save(r, true)));
 });
 self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropOld()])));
 
@@ -74,15 +74,17 @@ async function current(r, url) {
 }
 
 // Saves a page with every file it uses. If a script or stylesheet is missing, the last complete copy stays.
-async function save(response) {
+// A big file that few players need is marked rel="later" in index.html: the first visit leaves it out and the next one saves it.
+async function save(response, first) {
   if (!response.ok) throw new Error('Page not available');
   const html = await response.clone().text();
   const files = [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
-    .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag)}))
+    .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag), later: /rel="later"/.test(tag)}))
     .filter(f => f.url.startsWith(HOME) && f.url !== HOME);
   const app = await caches.open(APP);
   const got = (await Promise.all(files.map(async f => {
     const old = await app.match(f.url); if (old && await current(old, f.url)) return;
+    if (first && f.later && !await app.match(f.url, {ignoreSearch: true})) return;
     const r = await fresh(f.url).catch(() => null);
     if (r?.ok) return [f.url, r];
     if (f.needed) throw new Error('Missing ' + f.url);

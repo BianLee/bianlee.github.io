@@ -175,7 +175,7 @@ const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `$
 const SKIES = SKYLINES.map(row => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo: row[0]}));
 const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
-const DRAW = {quick: quickSet, skylines: () => some(SKIES, 20), sights: () => some(SIGHTS, 20)};
+const DRAW = {quick: quickSet, skylines: () => some(SKIES, 20), sights: () => some(SIGHTS, 20), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
@@ -250,7 +250,7 @@ const MODES = {
   shapes: [...CARDS.shapes, () => some(SHAPES, 25)],
   ...rounds.modes,
   caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
-  flags: [...CARDS.flags, () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
+  flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],
   schools: ['College mascots, easy', '25 major schools', () => some(picked(BANK.school), 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => some(picked(COLLEGES), 25)],
   teams: [...CARDS.teams, () => some(picked(BANK.team), 25)],
@@ -292,7 +292,7 @@ for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'flags', 'all'].flatMap(k => MODES[k][2]()), ...FACT_DECKS.flatMap(cardQs)];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs)];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -335,13 +335,13 @@ function pump() {
     i.onload = () => { busy--; pump(); }; i.onerror = () => { delete held[u]; busy--; pump(); }; i.src = u;
   }
 }
-// While the start page is open: the first photo of each round, then the flags, which are small, then a few more photos
-// for each round and the one each Learn topic opens on.
+// While the start page is open: the pictures in Quick questions, and the first ones of the other rounds, which load the rest
+// themselves. From the second visit on, when sw.js looks after the page, also what rounds need to work offline: every flag and
+// a few more photos. Someone who only looks in downloads much less this way.
 function preload() {
   if (navigator.connection?.saveData) return;
-  const at = load('learn', {}), photos = ['skylines', 'sights', 'quick'].map(k => upcoming(k).filter(c => c.photo).slice(0, 3));
-  ahead([...photos.flatMap(p => p.slice(0, 1)), ...FIFTY.map(s => ({flag: s.id})), ...photos.flatMap(p => p.slice(1)),
-    ...Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[at[k] || 0] || d.cards[0]))]);
+  const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
+  ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => ({flag: s.id})), ...firsts(3), ...learnPage.firsts()] : [])]);
   learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
@@ -406,10 +406,10 @@ function repaint() {   // everything answered so far
 }
 
 // Where the city in a question is, as [{at: [x, y], name, st}], for a dot on the map once it is answered. Most questions have one
-// city and This or That has two; those about something else have none. The spots come from places.txt, which the page fetches
-// anyway for Places you've been. Until it is here there are no dots.
+// city and This or That has two; those about something else have none. The spots come from spots.txt, the part of
+// places.txt that the questions need (version.mjs makes it). Until it is here there are no dots.
 let SPOTS = '';
-const loadSpots = () => { fetch($('places').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => { SPOTS = text; }); };
+const loadSpots = () => { fetch($('spots').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => { SPOTS = text; }); };
 const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
 function spotOf(name, st) {
   const known = CALLED[name] || name;

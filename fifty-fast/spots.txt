@@ -1,0 +1,1596 @@
+# Made from places.txt by version.mjs: where the cities in questions are on the map. From GeoNames (geonames.org), CC BY 4.0.
+New York|NY|870|216
+Los Angeles|CA|87|363
+Chicago|IL|638|227
+Brooklyn|NY|871|217
+Houston|TX|511|509
+Queens|NY|873|216
+Philadelphia|PA|854|237
+Phoenix|AZ|197|400
+Manhattan|NY|870|214
+San Antonio|TX|449|516
+San Diego|CA|100|397
+The Bronx|NY|871|212
+Dallas|TX|483|440
+San Jose|CA|41|274
+Austin|TX|464|497
+Jacksonville|FL|777|475
+San Francisco|CA|35|261
+Columbus|OH|721|261
+Fort Worth|TX|473|442
+Indianapolis|IN|668|272
+Charlotte|NC|775|362
+Seattle|WA|98|46
+Denver|CO|343|274
+El Paso|TX|297|453
+Detroit|MI|713|207
+Boston|MA|909|167
+Memphis|TN|607|383
+Portland|OR|79|90
+Oklahoma City|OK|470|379
+Las Vegas|NV|153|328
+Baltimore|MD|833|257
+Washington|DC|827|268
+Milwaukee|WI|631|200
+Albuquerque|NM|302|377
+Tucson|AZ|214|431
+Nashville|TN|665|355
+Fresno|CA|74|297
+Sacramento|CA|56|248
+Kansas City|MO|523|296
+Long Beach|CA|86|370
+Mesa|AZ|202|401
+Staten Island|NY|868|220
+Atlanta|GA|715|405
+Colorado Springs|CO|344|295
+Virginia Beach|VA|855|310
+Raleigh|NC|813|343
+Omaha|NE|499|247
+Miami|FL|823|572
+Oakland|CA|38|262
+Minneapolis|MN|542|161
+Tulsa|OK|498|363
+Wichita|KS|474|328
+New Orleans|LA|614|501
+Arlington|TX|477|441
+Cleveland|OH|738|223
+Bakersfield|CA|80|330
+Honolulu|HI|267|549
+Tampa|FL|770|531
+Aurora|CO|346|274
+Anaheim|CA|92|369
+Santa Ana|CA|92|372
+Corpus Christi|TX|470|553
+Riverside|CA|102|369
+St. Louis|MO|600|304
+Stockton|CA|55|263
+Pittsburgh|PA|771|242
+Anchorage|AK|112|544
+Cincinnati|OH|698|283
+Henderson|NV|155|332
+Greensboro|NC|791|340
+St. Paul|MN|545|162
+Plano|TX|485|435
+Newark|NJ|867|216
+Toledo|OH|707|223
+Lincoln|NE|487|257
+Orlando|FL|789|515
+Chula Vista|CA|101|399
+Jersey City|NJ|868|216
+Chandler|AZ|201|404
+Fort Wayne|IN|682|239
+Buffalo|NY|779|184
+Durham|NC|807|339
+St. Petersburg|FL|766|536
+Irvine|CA|92|373
+Laredo|TX|427|559
+Lubbock|TX|388|419
+Madison|WI|607|201
+Gilbert|AZ|202|403
+Norfolk|VA|850|311
+Louisville|KY|678|306
+Reno|NV|89|235
+Winston-Salem|NC|783|341
+Glendale|AZ|196|397
+Hialeah|FL|821|571
+Garland|TX|486|437
+Scottsdale|AZ|201|399
+Irving|TX|480|440
+Chesapeake|VA|850|311
+North Las Vegas|NV|154|328
+Fremont|CA|41|269
+Baton Rouge|LA|592|491
+Lexington|KY|702|309
+Richmond|VA|826|299
+San Bernardino|CA|104|366
+Spokane|WA|171|64
+Birmingham|AL|671|415
+Modesto|CA|58|271
+Des Moines|IA|538|238
+Rochester|NY|799|174
+Tacoma|WA|94|54
+Fontana|CA|102|366
+Oxnard|CA|71|356
+Moreno Valley|CA|105|370
+Fayetteville|NC|812|360
+Huntington Beach|CA|89|373
+Yonkers|NY|870|210
+Montgomery|AL|683|441
+Columbus|GA|707|436
+Amarillo|TX|391|381
+Little Rock|AR|567|394
+Akron|OH|743|232
+Shreveport|LA|541|446
+Grand Rapids|MI|668|198
+Mobile|AL|653|482
+Salt Lake City|UT|228|235
+Huntsville|AL|672|387
+Tallahassee|FL|726|480
+Grand Prairie|TX|479|441
+Overland Park|KS|521|298
+Knoxville|TN|717|354
+Worcester|MA|897|172
+Brownsville|TX|467|596
+Newport News|VA|846|306
+Santa Clarita|CA|83|354
+Providence|RI|906|180
+Fort Lauderdale|FL|822|564
+Chattanooga|TN|694|378
+Tempe|AZ|200|401
+Oceanside|CA|98|386
+Garden Grove|CA|91|371
+Rancho Cucamonga|CA|99|365
+Cape Coral|FL|784|560
+Santa Rosa|CA|34|245
+Vancouver|WA|80|88
+Sioux Falls|SD|487|194
+Peoria|AZ|195|396
+Ontario|CA|98|365
+Jackson|MS|609|448
+Elk Grove|CA|57|252
+Springfield|MO|546|338
+Pembroke Pines|FL|821|567
+Port St. Lucie|FL|814|539
+Salem|OR|70|101
+Corona|CA|98|370
+Eugene|OR|64|120
+McKinney|TX|486|431
+Fort Collins|CO|343|254
+Lancaster|CA|92|349
+Cary|NC|810|343
+Palmdale|CA|92|352
+Hayward|CA|40|265
+Salinas|CA|41|289
+Frisco|TX|482|432
+Springfield|MA|885|179
+Pasadena|TX|514|511
+Alexandria|VA|828|270
+Pomona|CA|96|365
+Sunnyvale|CA|39|272
+Escondido|CA|103|389
+Kansas City|KS|522|295
+Hollywood|FL|823|567
+Clarksville|TN|654|348
+Torrance|CA|84|368
+Rockford|IL|613|219
+Joliet|IL|631|235
+Paterson|NJ|866|212
+Bridgeport|CT|881|202
+Naperville|IL|630|229
+Boise|ID|170|158
+Savannah|GA|782|434
+Mesquite|TX|487|441
+Syracuse|NY|823|172
+Orange|CA|93|371
+Fullerton|CA|92|369
+Killeen|TX|465|478
+Dayton|OH|702|268
+McAllen|TX|452|589
+Bellevue|WA|100|47
+Metairie|LA|613|501
+Hampton|VA|848|307
+West Valley City|UT|226|237
+Olathe|KS|519|301
+Warren|MI|713|204
+Columbia|SC|776|391
+Thornton|CO|343|271
+Carrollton|TX|481|436
+Midland|TX|382|455
+Charleston|SC|801|415
+Waco|TX|476|468
+Sterling Heights|MI|713|202
+Denton|TX|477|430
+Cedar Rapids|IA|571|228
+New Haven|CT|884|198
+Roseville|CA|60|245
+Gainesville|FL|767|492
+Visalia|CA|80|308
+Thousand Oaks|CA|77|358
+Elizabeth|NJ|867|218
+Stamford|CT|876|206
+Concord|CA|43|259
+Surprise|AZ|193|395
+Lafayette|LA|576|497
+Topeka|KS|504|297
+Simi Valley|CA|78|356
+Santa Clara|CA|40|273
+Murfreesboro|TN|673|362
+Hartford|CT|886|187
+Abilene|TX|427|447
+Vallejo|CA|40|255
+Berkeley|CA|38|260
+Norman|OK|472|384
+Allentown|PA|846|224
+Evansville|IN|647|315
+Columbia|MO|562|298
+Odessa|TX|376|458
+Fargo|ND|486|119
+Beaumont|TX|535|502
+Independence|MO|526|296
+Ann Arbor|MI|702|210
+Athens|GA|733|398
+Springfield|IL|608|276
+Round Rock|TX|465|492
+Wilmington|NC|832|376
+Arvada|CO|341|272
+Provo|UT|230|248
+Peoria|IL|607|256
+Lansing|MI|687|201
+Westminster|CO|342|272
+Clearwater|FL|763|532
+Elgin|IL|627|223
+Temecula|CA|104|380
+West Jordan|UT|227|239
+Inglewood|CA|84|365
+Lowell|MA|903|162
+Gresham|OR|83|92
+Cambridge|MA|908|167
+High Point|NC|788|343
+Billings|MT|301|130
+Manchester|NH|899|155
+Richmond|CA|37|258
+Pueblo|CO|346|308
+Waterbury|CT|881|193
+North Charleston|SC|800|413
+Everett|WA|102|39
+College Station|TX|492|490
+Boulder|CO|339|267
+West Palm Beach|FL|822|551
+Broken Arrow|OK|502|366
+Daly City|CA|34|263
+Sandy Springs|GA|715|401
+Burbank|CA|86|360
+Green Bay|WI|627|167
+Wichita Falls|TX|451|414
+Lakeland|FL|779|527
+Tyler|TX|511|450
+San Mateo|CA|35|267
+Davenport|IA|589|238
+Edison|NJ|864|222
+Hillsboro|OR|75|89
+Las Cruces|NM|293|440
+South Bend|IN|662|228
+Greeley|CO|349|259
+San Angelo|TX|413|469
+Renton|WA|99|49
+Roanoke|VA|784|314
+Kenosha|WI|634|210
+Columbia|MD|829|259
+Erie|PA|763|204
+Albany|NY|864|172
+Compton|CA|86|367
+Tuscaloosa|AL|657|424
+Flint|MI|701|193
+Ventura|CA|69|353
+Lawton|OK|454|398
+Beaverton|OR|77|90
+Sparks|NV|91|235
+Brockton|MA|911|173
+Dearborn|MI|711|208
+Lee’s Summit|MO|526|300
+New Bedford|MA|915|183
+Spokane Valley|WA|174|64
+Roswell|GA|715|399
+Orem|UT|230|246
+Yuma|AZ|147|407
+Lawrence|KS|511|299
+The Woodlands|TX|508|500
+Yakima|WA|119|76
+Quincy|MA|910|169
+Boca Raton|FL|823|559
+Santa Monica|CA|82|363
+Lynn|MA|910|164
+Miami Beach|FL|824|572
+Longmont|CO|342|264
+Santa Barbara|CA|63|348
+Redding|CA|53|200
+Macon|GA|732|424
+Chico|CA|57|221
+Edmond|OK|471|375
+Nampa|ID|164|158
+Newton|MA|906|168
+Toms River|NJ|870|233
+Fall River|MA|911|182
+Carmel|IN|668|267
+Asheville|NC|743|359
+Norwalk|CT|877|204
+Waukegan|IL|634|215
+Fort Smith|AR|527|381
+Suffolk|VA|845|315
+Sugar Land|TX|505|512
+Nashua|NH|900|160
+Reading|PA|840|231
+Concord|NC|779|358
+Indio|CA|122|379
+Rio Rancho|NM|303|373
+Sandy|UT|228|239
+Kirkland|WA|100|45
+Newport Beach|CA|90|374
+Bend|OR|92|128
+Duluth|MN|559|119
+Champaign|IL|631|267
+Ogden|UT|229|225
+Bellingham|WA|102|21
+Hoover|AL|671|418
+Danbury|CT|875|198
+Trenton|NJ|860|230
+Santa Fe|NM|317|365
+Bloomington|IN|663|286
+Cicero|IL|636|227
+Johns Creek|GA|718|398
+Troy|MI|711|201
+Sioux City|IA|491|218
+Merced|CA|65|281
+Longview|TX|522|447
+Bryan|TX|491|488
+Warwick|RI|907|183
+Mount Pleasant|SC|803|414
+Cranston|RI|906|182
+Avondale|AZ|192|399
+Mountain View|CA|38|272
+Napa|CA|40|251
+Somerville|MA|908|167
+Melbourne|FL|806|522
+Parma|OH|738|225
+New Rochelle|NY|872|210
+Lynchburg|VA|797|308
+Medford|OR|56|159
+Kennewick|WA|138|90
+Springdale|AR|532|362
+Racine|WI|634|207
+Hammond|IN|641|233
+Gary|IN|644|232
+Scranton|PA|839|206
+Fishers|IN|670|267
+Saint Joseph|MO|518|280
+Camden|NJ|855|238
+Lake Charles|LA|553|498
+Kalamazoo|MI|671|213
+Wyoming|MI|668|199
+Loveland|CO|343|259
+Bethlehem|PA|847|223
+Albany|GA|725|454
+Schaumburg|IL|630|223
+Gastonia|NC|769|363
+Iowa City|IA|573|235
+Layton|UT|228|228
+Appleton|WI|621|173
+Fort Myers|FL|786|559
+Jonesboro|AR|594|368
+Rapid City|SD|381|178
+Warner Robins|GA|732|429
+Decatur|IL|620|274
+Saint George|UT|185|313
+New Britain|CT|885|190
+Franklin|TN|664|361
+Temple|TX|472|479
+Waukesha|WI|626|201
+Wilmington|DE|849|243
+Canton|OH|746|238
+Gulfport|MS|633|491
+Pawtucket|RI|906|179
+Rock Hill|SC|773|370
+Silver Spring|MD|827|265
+Bismarck|ND|423|118
+Missoula|MT|219|92
+New Braunfels|TX|456|510
+Cherry Hill|NJ|857|237
+Flagstaff|AZ|212|362
+Muncie|IN|680|261
+Frederick|MD|819|257
+Pasco|WA|138|89
+Union City|NJ|869|214
+Kissimmee|FL|789|520
+Mount Vernon|NY|871|211
+Dothan|AL|703|465
+Waterloo|IA|559|217
+Framingham|MA|903|170
+Bossier City|LA|541|446
+Eau Claire|WI|570|164
+Davis|CA|51|248
+Victoria|TX|478|531
+Gaithersburg|MD|824|263
+Jacksonville|NC|839|362
+Kenner|LA|611|501
+Rockville|MD|825|264
+Jackson|TN|629|371
+Portland|ME|914|135
+Palo Alto|CA|37|270
+Oshkosh|WI|619|179
+Bayonne|NJ|868|217
+Johnson City|TN|744|342
+Saint Cloud|MN|527|148
+Saint Charles|MO|595|300
+Schenectady|NY|860|169
+Broomfield|CO|342|270
+Ames|IA|538|228
+Shawnee|KS|520|297
+Conway|AR|563|387
+East Orange|NJ|866|215
+Skokie|IL|636|223
+Daytona Beach|FL|794|498
+Youngstown|OH|757|229
+Greenville|SC|748|375
+Santa Cruz|CA|37|281
+Janesville|WI|614|210
+West Des Moines|IA|537|239
+Alpharetta|GA|716|398
+Lorain|OH|730|225
+Bowling Green|KY|669|336
+Eden Prairie|MN|539|164
+Cheyenne|WY|349|242
+West Hartford|CT|885|187
+Rogers|AR|532|359
+Jupiter|FL|820|546
+Council Bluffs|IA|500|246
+Hamilton|OH|696|277
+Utica|NY|837|167
+Springfield|OR|65|121
+Bethesda|MD|826|266
+Terre Haute|IN|647|281
+Vineland|NJ|859|247
+San Marcos|TX|460|506
+West Allis|WI|630|201
+Redmond|WA|101|46
+Cupertino|CA|39|273
+Bristol|CT|882|190
+Moore|OK|471|382
+Petaluma|CA|34|250
+Grand Junction|CO|280|282
+Casper|WY|328|200
+Coney Island|NY|871|219
+Pontiac|MI|708|201
+Springfield|OH|708|264
+Great Falls|MT|263|86
+Chapel Hill|NC|805|341
+Idaho Falls|ID|236|174
+Owensboro|KY|656|319
+Royal Oak|MI|711|204
+Dubuque|IA|587|216
+Brookline|MA|908|168
+Lehi|UT|228|244
+White Plains|NY|872|208
+Reston|VA|822|267
+Ocala|FL|772|502
+Kokomo|IN|666|255
+New Brunswick|NJ|863|223
+Grand Forks|ND|482|95
+Ankeny|IA|538|235
+Rocky Mount|NC|827|337
+Corvallis|OR|64|108
+Valdosta|GA|744|468
+Castle Rock|CO|344|282
+Hempstead|NY|876|214
+Port Arthur|TX|538|506
+Anderson|IN|675|263
+Towson|MD|833|255
+Sarasota|FL|770|545
+Jackson|NJ|860|240
+Carson City|NV|88|243
+Pocatello|ID|227|186
+Bradenton|FL|769|541
+Richland|WA|136|87
+Elyria|OH|732|227
+Hoboken|NJ|869|215
+Lake Havasu City|AZ|160|369
+Pensacola|FL|669|486
+Kingsport|TN|740|337
+Southaven|MS|608|387
+Harrisonburg|VA|798|284
+Burlington|NC|797|339
+Elkhart|IN|666|228
+La Crosse|WI|576|186
+Oak Park|IL|636|226
+Albany|OR|67|108
+Levittown|NY|878|214
+Joplin|MO|525|342
+Enid|OK|464|357
+Caldwell|ID|163|155
+Battle Creek|MI|678|212
+Casa Grande|AZ|201|414
+The Villages|FL|776|507
+Grand Island|NE|458|254
+Grapevine|TX|478|437
+Plainfield|NJ|863|219
+Leesburg|VA|817|264
+Coral Gables|FL|821|574
+Logan|UT|233|213
+Olympia|WA|86|56
+Galveston|TX|522|520
+Edina|MN|541|163
+Charleston|WV|750|294
+Monroe|LA|572|445
+Minot|ND|417|86
+Saginaw|MI|695|185
+Cuyahoga Falls|OH|743|231
+Coeur d'Alene|ID|181|66
+Harrisburg|PA|824|236
+Stillwater|OK|479|364
+Niagara Falls|NY|776|180
+Summerville|SC|796|410
+Sheboygan|WI|633|184
+Huntington|WV|736|294
+Roswell|NM|338|419
+East Lansing|MI|688|201
+Mishawaka|IN|663|229
+Salina|KS|470|302
+Pearl City|HI|264|547
+Twin Falls|ID|193|187
+East Providence|RI|907|180
+Palm Springs|CA|117|375
+San Luis Obispo|CA|50|325
+Madison|AL|669|388
+Mansfield|OH|727|242
+Hattiesburg|MS|627|469
+Columbus|IN|673|284
+Charlottesville|VA|806|292
+Lincoln|CA|61|242
+Littleton|CO|342|277
+Kannapolis|NC|778|356
+Binghamton|NY|831|192
+Biloxi|MS|637|490
+West Lafayette|IN|653|258
+Altoona|PA|797|236
+Dublin|OH|719|258
+Hackensack|NJ|868|212
+Pine Bluff|AR|572|406
+Bentonville|AR|530|358
+Fort Pierce|FL|814|536
+Blacksburg|VA|776|316
+York|PA|828|243
+Cleveland|TN|702|374
+Augusta|GA|761|405
+Bozeman|MT|261|127
+Sierra Vista|AZ|224|448
+Pittsfield|MA|873|174
+Hilo|HI|326|585
+DeKalb|IL|619|226
+Jefferson City|MO|565|307
+Fond du Lac|WI|621|184
+Farmington|NM|279|336
+Salem|MA|910|163
+Moline|IL|590|238
+Concord|NH|896|150
+Burlington|VT|862|129
+Urbana|IL|632|267
+State College|PA|805|228
+Danville|VA|796|327
+Moorhead|MN|486|119
+Prescott|AZ|194|374
+Manassas|VA|821|272
+Hutchinson|KS|464|319
+Woonsocket|RI|903|177
+Cedar Falls|IA|557|216
+Findlay|OH|707|238
+Mankato|MN|530|180
+Covington|KY|698|284
+Sumter|SC|789|390
+Quincy|IL|577|275
+Wilkes-Barre|PA|836|211
+Hilton Head Island|SC|788|431
+Hagerstown|MD|812|253
+Hickory|NC|765|352
+Norwich|CT|897|190
+Amherst|MA|885|173
+Montclair|NJ|866|214
+Meridian|MS|637|445
+Bremerton|WA|93|46
+Clovis|NM|364|398
+Annapolis|MD|836|264
+Cape Girardeau|MO|614|333
+Bullhead City|AZ|159|353
+Atlantic City|NJ|870|247
+Wausau|WI|600|159
+Kailua|HI|269|547
+Rock Island|IL|589|238
+Muskogee|OK|510|373
+Hobbs|NM|363|437
+Muskegon|MI|658|193
+Panama City|FL|700|489
+Florence|SC|799|382
+Waipahu|HI|264|547
+Delaware|OH|719|253
+Lima|OH|700|246
+Spartanburg|SC|756|372
+Phenix City|AL|707|435
+Dover|DE|852|256
+Grants Pass|OR|50|155
+Beloit|WI|614|214
+Columbia|TN|662|368
+Bartlesville|OK|498|350
+Pahrump|NV|138|324
+Lufkin|TX|523|473
+Rome|GA|699|395
+Lewiston|ME|912|125
+Del Rio|TX|401|516
+Gadsden|AL|684|403
+Leavenworth|KS|517|291
+Richmond|IN|689|268
+Tupelo|MS|634|402
+Hot Springs|AR|553|400
+Coventry|RI|902|184
+Peachtree City|GA|712|414
+Hot Springs National Park|AR|552|400
+Torrington|CT|878|188
+Beverly Hills|CA|84|362
+Kaneohe|HI|268|547
+Houma|LA|602|510
+Butte|MT|238|116
+Mount Vernon|WA|103|29
+Bay City|MI|696|181
+Nacogdoches|TX|524|467
+McMinnville|OR|69|95
+Bridgeport|IL|638|227
+Dalton|GA|701|383
+Holland|MI|661|203
+Wenatchee|WA|127|59
+West Fargo|ND|484|119
+Richmond|KY|705|314
+Jackson|MI|691|212
+Kearney|NE|445|258
+Manitowoc|WI|633|176
+Goshen|IN|669|230
+Salisbury|MD|855|274
+Pullman|WA|170|85
+Juneau|AK|177|556
+Gillette|WY|344|170
+Valparaiso|IN|649|234
+Petersburg|VA|829|306
+Bangor|ME|930|103
+Fairbanks|AK|118|515
+College Park|MD|829|265
+Walla Walla|WA|149|96
+Hopkinsville|KY|651|340
+Laramie|WY|336|237
+Cookeville|TN|688|353
+Michigan City|IN|651|229
+Shawnee|OK|481|382
+Galesburg|IL|594|251
+Des Moines|WA|96|51
+Myrtle Beach|SC|817|391
+Parkersburg|WV|748|273
+Long Branch|NJ|872|225
+Dover|NH|907|148
+Ithaca|NY|820|186
+New Iberia|LA|580|502
+Alamogordo|NM|310|428
+Statesboro|GA|768|428
+Morgantown|WV|774|260
+Aiken|SC|765|403
+Helena|MT|248|104
+Manchester|CT|888|186
+Springfield|VA|825|270
+Post Falls|ID|178|64
+Poughkeepsie|NY|866|193
+Lebanon|TN|674|353
+Cedar City|UT|196|301
+New Bern|NC|845|353
+Kent|OH|745|230
+Gloucester|MA|914|160
+Elizabethtown|KY|678|318
+Princeton|NJ|861|226
+Salem|NH|904|158
+Opelika|AL|699|432
+Port Huron|MI|721|191
+Oak Ridge|TN|711|354
+Williamsport|PA|817|215
+Duluth|GA|719|399
+Russellville|AR|551|383
+Carlsbad|NM|341|442
+Kingman|AZ|168|354
+Eagle Pass|TX|408|531
+Jacksonville|AR|570|391
+Northampton|MA|883|174
+Lansing|IL|640|233
+Monterey|CA|37|290
+Newburgh|NY|865|198
+Elmira|NY|817|195
+Fredericksburg|VA|823|282
+Aberdeen|SD|458|150
+Slidell|LA|620|494
+Dodge City|KS|427|325
+Frankfort|KY|694|305
+Saratoga Springs|NY|861|162
+Rexburg|ID|242|167
+Wheeling|WV|760|253
+Marshalltown|IA|550|228
+Mason City|IA|544|202
+Winchester|VA|807|265
+New London|CT|898|194
+Winona|MN|569|181
+Eureka|CA|25|186
+East Saint Louis|IL|601|304
+Garden City|KS|412|320
+Alton|IL|600|298
+Williston|ND|382|85
+Easton|PA|850|221
+Wooster|OH|737|239
+Kankakee|IL|636|244
+Stevens Point|WI|602|168
+Superior|WI|559|121
+Carbondale|IL|618|323
+Westport|CT|878|204
+Kahului|HI|296|559
+Madison|MS|610|444
+Key West|FL|794|604
+Lebanon|PA|831|233
+Zanesville|OH|738|259
+Salem|VA|782|313
+Burlington|IA|581|255
+Starkville|MS|633|420
+Sandusky|OH|722|226
+Ardmore|OK|477|409
+Moscow|ID|173|86
+West Memphis|AR|605|383
+Hastings|NE|457|261
+Paducah|KY|631|337
+Hazleton|PA|836|218
+Paris|TX|506|420
+Ponca City|OK|478|351
+Emporia|KS|495|312
+Fort Dodge|IA|528|218
+Ottumwa|IA|559|251
+Junction City|KS|484|297
+Austin|MN|547|191
+Burlington|MA|906|164
+Staunton|VA|796|291
+Washington|UT|186|312
+Newport|RI|910|187
+North Platte|NE|417|248
+Fairfax|VA|823|270
+Muscatine|IA|582|240
+Rock Springs|WY|276|224
+Dickinson|ND|392|115
+Barstow|CA|113|349
+Brookings|SD|485|177
+Faribault|MN|542|177
+Laguna Beach|CA|93|376
+Springfield|PA|852|238
+Keene|NH|886|160
+Gallup|NM|266|362
+Columbus|MS|640|419
+Kerrville|TX|436|502
+Vicksburg|MS|596|448
+Columbus|NE|475|242
+Hudson|OH|743|228
+Anniston|AL|688|410
+Ruston|LA|562|445
+Wilmington|MA|906|163
+Oxford|MS|618|400
+Pascagoula|MS|643|490
+Roseburg|OR|54|137
+Moses Lake|WA|140|69
+Watertown|SD|480|163
+Kalispell|MT|220|62
+Derry|NH|901|157
+Chillicothe|OH|724|275
+South Lake Tahoe|CA|83|247
+Lincoln|RI|905|178
+Portsmouth|NH|909|150
+Sedalia|MO|547|304
+Naples|FL|789|569
+Klamath Falls|OR|73|166
+Mandan|ND|422|118
+Marquette|MI|633|120
+Biddeford|ME|912|140
+Charleston|IL|634|281
+Hays|KS|440|300
+Ferguson|MO|598|301
+Kīhei|HI|297|561
+Ashland|OR|58|163
+Birmingham|MI|710|203
+Liberal|KS|410|341
+Chambersburg|PA|812|246
+Lebanon|OH|702|275
+Pittsburg|KS|521|334
+Louisville|CO|341|268
+Golden|CO|339|273
+Elko|NV|164|221
+Nogales|AZ|211|451
+Cumberland|MD|795|256
+Oregon|OH|708|224
+Rolla|MO|573|321
+Johnstown|PA|789|242
+Ypsilanti|MI|704|211
+King of Prussia|PA|850|235
+Marblehead|MA|911|163
+Plattsburgh|NY|858|125
+New Canaan|CT|876|204
+Albany|CA|38|260
+Madisonville|KY|650|330
+Selma|AL|669|441
+Montgomery|IL|627|230
+Port Angeles|WA|85|31
+Central Falls|RI|906|179
+Altus|OK|436|397
+Weirton|WV|761|244
+Carlisle|PA|819|239
+Jacksonville|IL|598|278
+Madison|CT|890|197
+Montrose|CO|290|297
+Ellensburg|WA|121|67
+Claremore|OK|505|360
+Murray|KY|637|347
+Milledgeville|GA|738|417
+Laurel|MS|630|461
+South Burlington|VT|863|129
+Thomasville|GA|731|470
+Fairmont|WV|772|264
+Fairhope|AL|656|485
+Islip|NY|883|212
+Frankfort|IL|635|235
+Morristown|NJ|861|216
+Augusta|ME|917|119
+Trenton|MI|712|212
+Natchitoches|LA|554|463
+Dover|NJ|860|214
+McAlester|OK|502|391
+Helena|AL|670|420
+Manchester|MO|594|305
+Steubenville|OH|760|246
+Boone|NC|757|342
+Vincennes|IN|646|299
+Durango|CO|286|324
+Elizabeth City|NC|853|323
+Westerly|RI|902|192
+Sheridan|WY|322|156
+Hannibal|MO|578|280
+Takoma Park|MD|828|266
+Martinsburg|WV|809|258
+Ocean Springs|MS|638|489
+Kirksville|MO|557|270
+Durant|OK|491|413
+Poplar Bluff|MO|599|347
+Beckley|WV|760|306
+Pendleton|OR|140|103
+Clarksdale|MS|599|405
+Concord|MA|903|166
+Springfield|TN|662|347
+Mount Vernon|OH|729|250
+Washington|IL|610|255
+Tahlequah|OK|517|369
+Sevierville|TN|724|355
+Red Wing|MN|554|170
+Sikeston|MO|613|343
+Concord|MO|597|306
+Cañon City|CO|336|303
+Vero Beach|FL|812|532
+Lebanon|OR|70|111
+Truckee|CA|82|237
+Waterville|ME|918|113
+Laconia|NH|895|143
+Hibbing|MN|545|105
+Coos Bay|OR|42|130
+Brunswick|GA|778|456
+Clarksburg|WV|769|269
+Madison|NJ|863|216
+Portland|TX|471|552
+Siloam Springs|AR|524|362
+Frankfort|IN|661|261
+Americus|GA|723|443
+Buffalo|MN|532|157
+Burlington|KY|694|286
+Lebanon|IN|662|266
+Narragansett|RI|908|189
+Rutland|VT|871|147
+Asbury Park|NJ|872|227
+Pinehurst|NC|800|359
+Great Bend|KS|449|312
+Talladega|AL|684|416
+New Haven|IN|684|240
+Mitchell|SD|465|190
+Boulder City|NV|158|334
+Clemson|SC|741|380
+Jamestown|ND|456|117
+Cullman|AL|668|400
+Storrs|CT|893|184
+The Dalles|OR|103|95
+Wailuku|HI|296|559
+Dallas|OR|66|100
+Traverse City|MI|665|157
+Kapolei|HI|263|549
+Natchez|MS|586|466
+Mount Vernon|IL|623|309
+Front Royal|VA|808|271
+Williamsburg|VA|841|303
+Hudson|MA|900|169
+Jacksonville|TX|512|459
+Berea|KY|706|318
+Jackson|MO|611|331
+Corinth|MS|636|386
+Scottsbluff|NE|370|227
+Scottsboro|AL|682|388
+Lebanon|MO|557|327
+Bemidji|MN|515|105
+Bloomsburg|PA|828|218
+Thibodaux|LA|600|506
+Yankton|SD|475|209
+Harrisburg|NC|778|360
+Deming|NM|274|438
+Springfield|NJ|865|217
+Hartford|WI|623|194
+Glens Falls|NY|862|157
+Hershey|PA|828|235
+Fort Payne|AL|688|392
+Hyannis|MA|925|179
+Indiana|PA|784|236
+Waycross|GA|761|457
+Washington|MO|586|306
+Mount Washington|KY|683|310
+Pierre|SD|428|174
+Lincoln|IL|612|268
+Marietta|OH|750|269
+Oneonta|NY|843|181
+Sault Ste. Marie|MI|680|116
+Pottsville|PA|833|224
+Muscle Shoals|AL|652|389
+Miami|OK|518|347
+Lebanon|NH|882|144
+Hudson|WI|550|161
+Southern Pines|NC|802|359
+Destin|FL|683|486
+Washington|PA|767|249
+Orangeburg|SC|781|402
+Las Vegas|NM|330|368
+Brainerd|MN|526|130
+New Ulm|MN|523|177
+Huron|SD|462|175
+Beaufort|SC|789|425
+Monticello|MN|533|154
+McPherson|KS|469|312
+Bardstown|KY|685|315
+Santa Fe|TX|516|518
+Claremont|NH|882|150
+Saint Augustine|FL|785|484
+Malibu|CA|77|361
+Greenwich|CT|874|207
+Dover|OH|745|244
+Dallas|GA|706|402
+Panama City Beach|FL|697|489
+Eufaula|AL|706|449
+Green River|WY|272|224
+Wilmington|OH|709|274
+Steamboat Springs|CO|313|254
+Mount Vernon|VA|827|272
+Beatrice|NE|485|269
+Mountain Home|AR|563|358
+Cleveland|MS|597|416
+Portland|TN|669|345
+Trenton|OH|698|275
+Jacksonville|AL|689|407
+Hudson|FL|764|522
+Baraboo|WI|600|193
+Richmond|TX|503|513
+Evanston|WY|246|226
+Washington|IN|653|299
+Madison|IN|684|294
+Artesia|NM|339|432
+Los Alamos|NM|311|359
+Salem|OH|754|234
+Portales|NM|362|403
+Kailua-Kona|HI|307|587
+California|MD|839|279
+Morgan City|LA|592|508
+Lansing|KS|517|292
+Blackfoot|ID|230|179
+Lahaina|HI|292|559
+Cocoa Beach|FL|805|517
+Somerset|KY|702|330
+Branson|MO|548|351
+Salem|WI|629|211
+Smyrna|DE|850|253
+Spearfish|SD|371|167
+Yazoo City|MS|604|436
+Vernal|UT|267|248
+Gulf Shores|AL|660|491
+Grand Rapids|MN|536|110
+Corning|NY|812|195
+Riverton|WY|294|193
+Arkadelphia|AR|553|409
+Vermillion|SD|483|212
+Middlesboro|KY|719|339
+Kapa’a|HI|236|532
+Vidalia|GA|757|435
+Picayune|MS|621|488
+Burlington|WI|626|209
+Massena|NY|834|125
+Jackson|WY|257|177
+Manchester|TN|679|369
+Montgomery|OH|700|281
+Sebring|FL|791|538
+Key Largo|FL|820|588
+Columbia|PA|831|240
+Sedona|AZ|208|369
+Pella|IA|550|242
+Bluefield|WV|761|317
+Columbia|IL|600|308
+Alpena|MI|699|146
+Fort Knox|KY|676|314
+Essex Junction|VT|864|128
+Oregon|WI|607|205
+Silver City|NM|266|426
+Cape Canaveral|FL|805|515
+Glenwood Springs|CO|302|274
+Havre|MT|291|66
+Monticello|AR|577|419
+Alamosa|CO|322|324
+Burlington|NJ|859|233
+Cody|WY|288|157
+Washington|NC|842|343
+Hartford|VT|881|144
+Astoria|OR|66|71
+Winslow|AZ|228|368
+Orono|ME|931|101
+Springfield|FL|701|489
+Anaconda|MT|233|112
+Berlin|NH|894|121
+DuPont|WA|90|56
+Port Townsend|WA|94|33
+Augusta|KS|481|328
+Wasilla|AK|114|541
+Bay Saint Louis|MS|628|492
+Exeter|NH|907|153
+Groton|CT|898|194
+Presque Isle|ME|929|59
+East Rutherford|NJ|868|213
+Grinnell|IA|553|234
+Louisville|OH|748|237
+Bennington|VT|871|164
+Georgetown|SC|811|399
+Charlotte|MI|683|206
+Rawlins|WY|310|223
+Sturgeon Bay|WI|636|159
+Harrisburg|IL|630|322
+Sitka|AK|176|567
+Concord|NY|869|218
+Tuskegee|AL|694|438
+Miles City|MT|344|121
+Incline Village|NV|85|240
+Marathon|FL|808|599
+Barre|VT|875|133
+Socorro|NM|295|400
+Moundsville|WV|760|256
+Hanover|NH|881|143
+Burlington|WA|103|28
+Palm Beach|FL|822|551
+Virginia|MN|551|103
+Alliance|NE|383|223
+Jefferson City|TN|724|349
+Mount Rainier|MD|829|266
+Fallon|NV|107|240
+Wyoming|OH|698|281
+Breaux Bridge|LA|578|496
+Price|UT|243|264
+Bridgeport|WV|771|269
+Oberlin|OH|730|229
+Nevada|MO|527|325
+Lincoln|MA|904|167
+Ketchikan|AK|196|575
+Trinidad|CO|346|333
+Park City|UT|235|239
+Ludington|MI|653|177
+Boston|NY|783|189
+Houghton|MI|613|109
+Mammoth Lakes|CA|93|280
+Decorah|IA|567|198
+Winnemucca|NV|132|211
+Cleveland|TX|516|496
+Memphis|FL|769|540
+Fort Scott|KS|521|325
+Sandpoint|ID|187|53
+Quincy|FL|720|477
+Caribou|ME|928|55
+Wyoming|MN|546|153
+Lake Geneva|WI|623|211
+Ruidoso|NM|316|419
+Lander|WY|288|196
+Kenai|AK|107|550
+Hood River|OR|98|91
+Gettysburg|PA|820|247
+Montpelier|VT|874|131
+Seaford|DE|853|268
+McCook|NE|419|269
+St Johnsbury|VT|882|126
+Rhinelander|WI|602|143
+Iron Mountain|MI|623|137
+Plymouth|MA|917|174
+Saint Louis|MI|684|186
+Salem|UT|229|252
+Nantucket|MA|931|187
+Brattleboro|VT|882|163
+Washington|IA|571|244
+Roanoke|TX|475|435
+Philadelphia|MS|628|436
+Corbin|KY|711|332
+Quincy|WA|132|64
+Devils Lake|ND|454|90
+Hudson|NH|900|160
+Laughlin|NV|159|353
+Livingston|MT|268|128
+Salem|IL|622|302
+Madison|SD|480|184
+Knoxville|IA|547|244
+Rockland|ME|929|120
+Sanibel|FL|783|563
+Elkins|WV|779|276
+Mount Vernon|IN|671|251
+Winooski|VT|863|129
+Sausalito|CA|34|259
+Providence|UT|233|214
+Whitefish|MT|221|57
+Ocean City|MD|864|273
+Savannah|TN|640|379
+Pikeville|KY|738|316
+Bridgeport|MI|696|186
+Saint Albans|VT|863|121
+Aspen|CO|310|283
+Jackson|WI|627|194
+Nevada|IA|541|228
+Palmer|AK|115|541
+West Point|NY|867|200
+Sturgis|SD|377|170
+Belfast|ME|928|113
+Valley City|ND|467|117
+California|PA|774|250
+Middlebury|VT|866|139
+Seaside|OR|64|74
+Douglas|WY|343|204
+Lincoln|AL|683|412
+Monticello|NY|854|197
+Washington|NJ|853|218
+Powell|WY|293|153
+Lihue|HI|235|534
+Bethel|AK|67|546
+Hudson|NY|865|181
+Dahlonega|GA|720|386
+Bridgeport|TX|465|430
+Garrett|IN|681|234
+Louisville|MS|629|428
+Estes Park|CO|335|258
+Kodiak|AK|103|572
+Jackson|OH|730|281
+Columbia|MS|617|472
+Salem|IN|672|298
+Portland|IN|686|254
+Pigeon Forge|TN|724|357
+International Falls|MN|537|79
+Rockford|MI|670|194
+Stone Mountain|GA|719|403
+Monticello|KY|700|309
+Truth or Consequences|NM|286|420
+Roanoke|AL|698|421
+Trenton|MO|539|273
+Lewistown|MT|290|100
+Richmond|MI|716|196
+Portland|CT|888|191
+Punxsutawney|PA|786|228
+Charleston|MO|617|342
+Chadron|NE|382|206
+Solvang|CA|56|343
+Taos|NM|325|349
+Petoskey|MI|674|142
+Wilmington|IL|631|240
+Lebanon|KY|689|320
+Atlanta|TX|533|433
+Richmond|MO|533|291
+Helena|AR|598|398
+Homer|AK|106|557
+Monticello|IL|626|270
+Harrisburg|SD|487|197
+Glendive|MT|363|107
+Salida|CO|323|300
+Vail|CO|319|274
+Nashville|NC|824|336
+Lebanon|ME|906|143
+Stroudsburg|PA|849|214
+Manchester|WA|94|47
+Hazard|KY|726|323
+Calistoga|CA|37|243
+Monticello|IN|655|251
+Moab|UT|261|291
+Bisbee|AZ|230|451
+Bangor|PA|849|217
+Springfield|MI|677|212
+Monticello|LA|595|490
+Wildwood|NJ|865|257
+New Haven|MI|693|192
+Savannah|MO|518|276
+Manchester|IA|574|217
+Frankenmuth|MI|699|186
+Tucumcari|NM|356|380
+Holbrook|AZ|238|373
+Tillamook|OR|61|86
+Columbus|WI|613|195
+Salem|MO|577|327
+Jackson|GA|724|414
+Jackson|AL|654|463
+Breckenridge|CO|324|278
+Salem|NJ|851|247
+Nashville|GA|744|460
+Hudson|TX|522|474
+Manchester|MD|827|250
+Providence|TX|480|430
+Polson|MT|220|74
+Portland|NY|772|197
+Jackson|CA|66|257
+Columbia|KY|689|331
+Buffalo|WY|325|166
+Dallas|NC|769|361
+Montgomery|NY|862|198
+Ogallala|NE|401|247
+Bridgeport|PA|850|234
+Kittery|ME|909|150
+Phoenix|OR|57|161
+Soldotna|AK|108|550
+Mount Vernon|MO|537|341
+Montgomery|GA|782|437
+Mount Vernon|IA|575|229
+Nashville|AR|538|413
+Lebanon|IL|607|304
+Millinocket|ME|925|84
+Goodland|KS|399|287
+Osage Beach|MO|557|317
+California|MO|558|306
+Kanab|UT|203|317
+Utqiagvik|AK|89|465
+San Diego|TX|453|554
+Rockford|MN|534|159
+Stowe|VT|871|127
+Austin|IN|676|294
+Dillon|MT|234|133
+Mystic|CT|900|193
+Gatlinburg|TN|725|358
+Salem|CT|894|191
+Trenton|TN|626|363
+Ely|NV|171|260
+Manchester|GA|713|426
+Louisville|TN|715|357
+Madison|GA|733|406
+Columbus|MN|545|154
+Montpelier|OH|689|228
+Akron|PA|836|236
+Washington|GA|746|401
+Springfield|VT|880|152
+Lewisburg|WV|773|303
+Portland|MI|681|199
+Carmel-by-the-Sea|CA|36|291
+Denver|PA|837|234
+Valdez|AK|126|544
+Madison|IL|600|302
+Charlotte|VT|863|133
+Monticello|IA|578|222
+Nome|AK|58|515
+Falmouth|MA|921|183
+Yellow Springs|OH|707|266
+Jackson|LA|591|482
+Cleveland|GA|724|384
+Forks|WA|70|30
+Hudson|NC|761|350
+Burlington|CO|389|288
+Harrisburg|OR|64|115
+Dover|FL|774|529
+Lansing|NY|820|185
+Lincoln|ID|238|173
+Columbus|TX|487|510
+Oregon|IL|610|225
+Houston|MS|629|410
+Lincoln|ND|425|119
+Cape May|NJ|864|259
+Toledo|OR|54|104
+Providence|KY|687|297
+Washington|CT|876|193
+Richmond|WI|618|209
+Kitty Hawk|NC|864|326
+Glasgow|MT|336|80
+Austin|AR|572|388
+Lebanon|VA|747|328
+Montauk|NY|902|200
+Savannah|TX|481|430
+Galena|IL|591|217
+Louisiana|MO|584|286
+Reno|TX|508|420
+Kotzebue|AK|70|498
+Southampton|NY|896|205
+Jackson|MN|515|192
+Iowa|LA|556|498
+Cleveland|OK|490|360
+Madison|OH|748|215
+Columbus|KS|519|340
+Nashville|IL|615|309
+McCall|ID|178|129
+Tybee Island|GA|787|435
+Springfield|KY|689|317
+Wyoming|PA|836|209
+Buffalo|MO|550|328
+Hartford|SD|483|192
+Lewes|DE|861|263
+Cleveland|FL|782|552
+Thermopolis|WY|299|179
+Baltimore|OH|729|263
+Madison|WV|748|301
+Montgomery|MN|537|173
+Chincoteague|VA|861|283
+Nags Head|NC|866|328
+Florida|NY|861|203
+Seaside Heights|NJ|873|233
+Springfield|GA|777|428
+South Padre Island|TX|474|592
+Lincoln|ME|930|90
+Helena|GA|748|439
+Jacksonville|OR|55|159
+Madison|FL|743|477
+Rugby|ND|437|84
+Akron|NY|785|180
+Knoxville|IL|595|252
+Valentine|NE|423|208
+El Paso|IL|617|254
+Seward|AK|115|553
+Dallas|PA|834|209
+Mount Vernon|TX|513|431
+Manchester|PA|828|240
+Hartford|KY|660|326
+Kemmerer|WY|255|216
+Ketchum|ID|200|162
+Juneau|WI|618|193
+Burlington|OH|734|295
+Rio Grande|NJ|864|257
+Trenton|IL|609|304
+Hartford|AL|697|468
+Albany|MN|521|147
+Leadville|CO|319|283
+Provincetown|MA|925|170
+Madison|ME|913|108
+Hartford|MI|662|216
+Monticello|GA|729|414
+Burlington|KS|503|317
+Salem|AR|562|397
+Mount Vernon|KY|701|308
+Richmond|UT|234|209
+Manchester|ME|916|119
+Bar Harbor|ME|941|110
+Montpelier|ID|244|202
+Frankfort|NY|840|168
+Charleston|AR|534|383
+Tonopah|NV|126|278
+Morgantown|KY|664|331
+Cairo|IL|620|339
+Lake Placid|NY|851|136
+Bridgeport|WA|139|48
+Lincoln|AR|527|368
+Anchorage|KY|682|305
+Monticello|FL|734|476
+Telluride|CO|289|310
+Hudson|IA|557|219
+Madison|NE|474|233
+Maine|WI|599|157
+Louisville|GA|754|417
+Jackson|KY|695|314
+Bridgeport|AL|687|381
+North Conway|NH|898|130
+Friday Harbor|WA|93|23
+Phoenix|NY|820|168
+Denver|NC|771|356
+Big Sky|MT|254|135
+Harrisburg|AR|595|374
+Columbia|CA|71|265
+Saint Paul|NE|456|247
+White River Junction|VT|881|144
+Apalachicola|FL|714|497
+Mount Vernon|GA|753|436
+Dover|MA|906|171
+Hudson|MI|693|221
+Hartford|NY|866|154
+Trenton|GA|691|382
+Red Lodge|MT|287|142
+Salem|NC|758|354
+Houston|AK|112|541
+Toledo|IA|555|229
+Madison|NC|787|334
+Princeville|HI|233|528
+Manchester|MI|697|214
+Cherokee|NC|730|363
+Memphis|TX|414|394
+Albany|IN|682|258
+Madison|NH|898|134
+New Haven|MO|582|305
+Woodstock|NY|861|187
+Eureka Springs|AR|539|357
+Houston|MO|570|335
+Roanoke|IL|614|253
+Concord|WI|620|200
+Monticello|UT|262|307
+Springfield|MN|515|178
+Trenton|FL|757|495
+Augusta|AR|583|381
+Charleston|MS|609|409
+Manchester|OH|742|235
+Columbus|MT|288|132
+Augusta|NY|834|171
+Albany|TX|435|441
+Albany|KY|693|340
+Minneapolis|KS|468|295
+Dover|PA|826|242
+Phoenix|IL|639|232
+Springfield|SD|467|210
+Custer|SD|374|184
+Pinedale|WY|270|193
+Richmond|IL|626|213
+Buffalo|TX|497|471
+Bangor|MI|663|214
+Hudson|IL|618|257
+Concord|AL|666|417
+Denver|IA|559|213
+Saint Paul|MO|590|299
+Memphis|MO|564|263
+Alabama|NY|787|178
+Charlotte|TX|444|529
+French Lick|IN|663|300
+Bridgeport|OH|759|253
+Cooperstown|NY|844|175
+Albany|MO|531|293
+Miami|AZ|219|405
+Jackson|SC|765|408
+Richmond|ME|918|124
+Appomattox|VA|803|308
+Montpelier|IN|681|252
+Marfa|TX|341|490
+Quincy|CA|73|221
+Akron|CO|374|267
+Bluff City|TN|745|338
+Haines|AK|171|550
+Cannon Beach|OR|62|76
+Roanoke|IN|678|243
+Appalachia|VA|735|330
+Lebanon|NJ|856|221
+Manchester|NY|806|177
+Atlanta|IL|614|265
+Quincy|MI|684|220
+Harlan|KY|725|332
+Nashville|MI|679|205
+Richmond|MA|871|176
+Columbus|NM|275|449
+Nashua|IA|555|207
+Montgomery|WV|756|297
+Niagara|WI|625|138
+Mount Vernon|ME|913|115
+Springfield|NE|496|250
+Hudson|CO|350|267
+Charleston|NY|867|221
+Montgomery|PA|820|216
+Salem|WV|765|270
+Monticello|MS|611|465
+New Haven|WV|742|280
+Augusta|WI|577|166
+Bridgeport|NE|379|233
+Mount Vernon|AL|653|473
+Virginia|IL|598|273
+Charlotte|TN|655|356
+Chesapeake|WV|752|297
+Bismarck|MO|593|324
+Bangor|WI|580|184
+Bridgeport|NY|825|169
+Freeport|ME|915|130
+Cleveland|WI|632|180
+Wyoming|DE|852|257
+Madison|MN|495|161
+Rehoboth Beach|DE|862|264
+Concord|VA|801|309
+Dover|TN|645|349
+Charleston|ME|924|98
+Akron|IA|489|211
+Hudson|ME|927|100
+Hudson|PA|837|210
+Dover|VT|877|161
+Richmond|MN|522|151
+Raleigh|MS|622|453
+Helena|OK|457|354
+Trenton|ME|938|109
+Sun Valley|ID|200|162
+Garrett|WA|148|96
+Morgantown|MS|588|466
+Manchester|KY|717|326
+Dover|AR|551|380
+Washington|ME|924|118
+Springfield|CO|380|331
+Hartford|IL|601|299
+Wyoming|IL|604|247
+West Yellowstone|MT|256|150
+Salem|SD|475|190
+Boston|GA|735|471
+Cleveland|AL|674|404
+Springfield|NY|845|172
+Tombstone|AZ|229|445
+Buffalo|OK|433|347
+San Antonio|FL|772|522
+Cedar Point|NC|846|362
+Buffalo|IA|587|239
+Reno|OH|751|270
+Frankfort|MI|655|161
+Cooperstown|WI|631|171
+Ogunquit|ME|911|146
+Lincoln|KS|461|297
+Galveston|IN|665|253
+Lincoln|VT|868|136
+Buffalo|SC|762|376
+Eastport|ME|956|93
+Houston|PA|768|247
+Deadwood|SD|373|170
+Buffalo|WV|743|289
+Kennebunkport|ME|912|143
+Hana|HI|307|562
+Monticello|WI|604|209
+Philadelphia|NY|825|145
+Toledo|IL|633|286
+Little Rock|MN|512|96
+Topeka|IN|674|230
+Montgomery|VT|869|118
+Battle Creek|NE|471|229
+Helena|MS|644|487
+Memphis|MI|716|194
+Burlington|ND|415|85
+Washington|WV|746|273
+Louisville|NE|495|252
+Lincoln|MO|545|311
+Bethany Beach|DE|863|268
+Gettysburg|SD|435|160
+Augusta|KY|708|290
+Richmond|NH|887|163
+Taos Pueblo|NM|326|348
+Akron|IN|667|243
+Louisville|IL|629|298
+Worcester|NY|848|177
+Rockford|OH|691|248
+Albany|LA|604|489
+Carson City|MI|681|192
+Washington|KS|480|279
+Billings|MO|542|342
+Frankfort|ME|929|108
+Nashville|IN|667|285
+Saint Paul|TX|488|435
+Frankfort|OH|720|274
+Portland|WI|582|187
+Lincoln|PA|774|244
+Concord|MI|687|214
+Nashville|WI|609|145
+Washington|VT|877|134
+Saint Paul|IN|678|279
+Saint Michaels|MD|842|267
+Mesa Verde|CA|149|387
+Manchester|WI|611|187
+Albany|WI|607|210
+Lincoln|MT|240|94
+Nevada|TX|491|435
+Springfield|NH|887|146
+Hartford|ME|908|120
+Columbus|NC|751|366
+Cooperstown|ND|465|105
+Virginia City|NV|91|240
+Columbia|NC|855|332
+Atlanta|MI|687|149
+Cheyenne|OK|431|374
+Oregon|MO|513|275
+Woonsocket|SD|461|182
+Miami|TX|413|372
+Bridgeport|CA|92|265
+Trenton|NE|412|269
+Jackson Hole|WY||

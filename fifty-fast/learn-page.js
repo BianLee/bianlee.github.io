@@ -33,8 +33,10 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       b.querySelector('.count').textContent = !on ? `${n} cards` : on >= n ? 'Finished' : `Card ${on + 1} of ${n}`;
       b.style.setProperty('--done', Math.min(1, on / n));
     }
-    covers();
+    covers(); ahead(firsts());
   }
+  // The card each topic opens on, so that its photo is there when the topic is.
+  const firsts = () => Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[load('learn', {})[k] || 0] || d.cards[0]));
   // The picture on each topic: the deck's cover photo or four flags, or what its first card shows.
   const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.flags || d.cards[0].flags});
   const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
@@ -176,5 +178,5 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   addEventListener('resize', () => { if ($('map').classList.contains('zoomed') && innerWidth === wide) return; wide = innerWidth; if (open()) drawCard(open(), true); });
   // The player has zoomed the map: the names are placed again to suit what is now on show.
   function zoomed(box) { if (open()) { $('fx').replaceChildren(); annotate(open(), box); } }
-  return {open: topics, coversAhead, reading: () => !!L, close: () => { L = null; }, card: learn, zoomed};
+  return {open: topics, coversAhead, firsts, reading: () => !!L, close: () => { L = null; }, card: learn, zoomed};
 }
