@@ -370,7 +370,7 @@ function preload() {
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
 const idle = () => whenIdle(preload);
 // The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
-function prepare(jobs = [loadSpots, () => DUELS.all, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
+function prepare(jobs = [loadSpots, ...DUELS.parts, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
   if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
 }
 const opened = () => { idle(); prepare(); };

@@ -79,30 +79,27 @@ const Versus = (() => {
     return out;
   }
 
-  // Gives {all: every question, of: question's text -> what its screen shows, rounds: {topic: {name, run, easy(), hard()}}}.
+  // Gives {parts: functions that each make one topic's questions, for making them bit by bit, all: every question, of: question's text -> what its screen shows, rounds: {topic: {name, run, easy(), hard()}}}.
   // There are thousands of questions, so they are made the first time any of them is needed, not while the game opens.
   // code(p) is the state's two letters for a place, to mark it on the map.
   function build(files, {seeded, shuffle, fresh, code}) {
-    if (!Object.values(files).some(list => list.length)) return {all: [], of: new Map(), rounds: {}};
+    if (!Object.values(files).some(list => list.length)) return {parts: [], all: [], of: new Map(), rounds: {}};
     const list = Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list, k)])))), rounds = {};
     const known = new Set(list.flatMap(([, t]) => t.asks.map(ask => ask.q)));   // tells at once that a question is from another round
-    let made;
-    const make = () => {
-      const of = new Map(), all = [], levels = {};
-      for (const [id, t] of list) {
-        levels[id] = {};
-        for (const level of ['easy', 'hard']) levels[id][level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
-          // Listed in either order, by a coin toss that always lands the same way for the same pair.
-          const two = seeded(ask.q + win.name + lose.name, 1)() < .5 ? [win, lose] : [lose, win];
-          const c = {q: `${ask.q}: ${two[0].name} or ${two[1].name}?`, a: win.name, st: [code(win)], pick: 1};
-          of.set(c.q, {ask: `${ask.q}?`, source: ask.source, names: two.map(p => p.name), get two() { return two.map(p => [p.name, ask.show(p)]); }});
-          return c;
-        }));
-        all.push(...levels[id].easy.flat(), ...levels[id].hard.flat());
-      }
-      return {all, of, levels};
+    const of = new Map(), all = [], levels = {}, left = [...list];
+    const makeOne = () => {   // the questions of the next topic
+      const [id, t] = left.shift();
+      levels[id] = {};
+      for (const level of ['easy', 'hard']) levels[id][level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
+        // Listed in either order, by a coin toss that always lands the same way for the same pair.
+        const two = seeded(ask.q + win.name + lose.name, 1)() < .5 ? [win, lose] : [lose, win];
+        const c = {q: `${ask.q}: ${two[0].name} or ${two[1].name}?`, a: win.name, st: [code(win)], pick: 1};
+        of.set(c.q, {ask: `${ask.q}?`, source: ask.source, names: two.map(p => p.name), get two() { return two.map(p => [p.name, ask.show(p)]); }});
+        return c;
+      }));
+      all.push(...levels[id].easy.flat(), ...levels[id].hard.flat());
     };
-    const get = () => made ??= make();
+    const made = {all, of, levels}, get = () => { while (left.length) makeOne(); return made; };
     for (const [id, t] of list) {
       const round = level => () => { const {levels, of} = get(); return deal(levels[id][level], of, shuffle, fresh); };
       rounds[id] = {name: t.name, run: t.run, easy: round('easy'), hard: round('hard')};
@@ -110,7 +107,7 @@ const Versus = (() => {
     const mixed = level => () => shuffle(Object.values(rounds).filter(r => r !== rounds.mix).flatMap(r => r[level]().slice(0, 3)), Math.random).slice(0, LONG);
     rounds.mix = {name: 'A bit of everything', run: 'question', easy: mixed('easy'), hard: mixed('hard')};
     const find = q => known.has(q.split(': ')[0]) ? get().of.get(q) : undefined;
-    return {get all() { return get().all; }, of: {get: find, has: q => !!find(q)}, rounds};
+    return {parts: list.map(() => () => { if (left.length) makeOne(); }), get all() { return get().all; }, of: {get: find, has: q => !!find(q)}, rounds};
   }
 
   // A round: as many from each way of asking, with no place coming up more than it has to.
