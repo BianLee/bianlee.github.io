@@ -226,12 +226,15 @@ const HARD = {airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));
+const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k));   // the topics with a question on each card
+// Every question a topic's cards can ask. A question with no state is about a place outside the 50.
+const cardQs = k => DECKS[k].cards.map(({ask: [q, a, st, also]}) => ({q, a, st: ids(st || idOf(a)), also: also?.split(',')}));
 for (const [k, d] of Object.entries(DECKS)) {
   if (k !== 'routes') RUNS['test-' + k] = 'question';
   MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...shuffle(BANK.nick, Math.random).slice(0, 5), ...shuffle(BANK.cap, Math.random).slice(0, 5)], Math.random)
     : k === 'routes' ? (pick => [listQ(EVERY_LIST.find(l => l[0] === pick))])(shuffle(d.cards, Math.random)[0].list)
     : k === 'skylines' ? shuffle(SKIES, Math.random).slice(0, 20)
-    : shuffle(d.cards, Math.random).map(({ask: [q, a, st, also]}) => ({q, a, st: (st || idOf(a)).split(' '), also: also?.split(',')}))];
+    : shuffle(cardQs(k), Math.random).slice(0, 15)];
 }
 
 // This or That has one button too, which opens a list of its topics.
@@ -242,7 +245,7 @@ for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'flags', 'all'].flatMap(k => MODES[k][2]()), ...FACT_DECKS.flatMap(cardQs)];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -706,7 +709,7 @@ function learn(k, i = load('learn', {})[k] || 0) {
   $('step').textContent = ''; $('score').textContent = L.i < n ? `${L.i + 1} of ${n}` : '';
   const c = d.cards[L.i], done = !c;
   $('fact').textContent = done ? `That’s all ${n} cards` : c.h;
-  $('why').textContent = done ? `Next, see how much of it stuck. ${d.test ? d.test + ',' : 'One question per card,'} against the clock.` : c.t || '';
+  $('why').textContent = done ? `Next, see how much of it stuck. ${d.test ? d.test + ',' : `${n > 15 ? 'Fifteen questions' : 'One question per card'},`} against the clock.` : c.t || '';
   $('why').hidden = !$('why').textContent;
   $('rows').replaceChildren(...(c?.rows || []).flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; return e; })));
   const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
@@ -776,7 +779,13 @@ function annotate(c, view) {
     label('Alaska at its true size', [[480, 230, 'middle']], 'pin');
   }
   if (c.line) { add('path', {d: LINES[c.line], class: 'case'}); add('path', {d: LINES[c.line], class: 'river'}); }
-  if (vw < WHOLE[2] * .8) {   // a small map of the whole country shows where this is
+  if (c.away) {   // an arrow towards a place too far off to be on the map
+    const [text, [x1, y1], [x2, y2]] = c.away, t = Math.atan2(y2 - y1, x2 - x1), tip = a => `${x2 - 11 * u * Math.cos(t + a)} ${y2 - 11 * u * Math.sin(t + a)}`;
+    add('path', {d: `M${x1} ${y1}L${x2} ${y2}M${tip(.5)}L${x2} ${y2}L${tip(-.5)}`, class: 'river'});
+    for (let i = 0; i <= 4; i++) taken.push({x: x1 + (x2 - x1) * i / 4 - 6 * u, y: y1 + (y2 - y1) * i / 4 - 6 * u, width: 12 * u, height: 12 * u});
+    label(text, [[x2 + 14 * u, y2 + 5 * u, 'start'], [x2, y2 + 24 * u, 'middle'], [x2 - 14 * u, y2 + 5 * u, 'end'], [x2, y2 - 30 * u, 'middle']], 'pin');
+  }
+  if (vw < WHOLE[2] * .8 && !c.away) {   // a small map of the whole country shows where this is
     const w = vw * .24, h = w * WHOLE[3] / WHOLE[2], lit = [...ids(c.on), ...ids(c.part)], m = 8 * u;
     // In the corner that covers the least of what the card is about.
     const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length; };
@@ -792,7 +801,7 @@ function annotate(c, view) {
     add('circle', {cx: x, cy: y, r: 6 * u, class: 'spot'});
     label(t, [[x + 11 * u, y + 5 * u, 'start'], [x - 11 * u, y + 5 * u, 'end'], [x, y - 13 * u, 'middle'], [x, y + 23 * u, 'middle'], [x + 9 * u, y - 11 * u, 'start'], [x - 9 * u, y - 11 * u, 'end'], [x + 9 * u, y + 21 * u, 'start'], [x - 9 * u, y + 21 * u, 'end']], 'pin');
   }
-  const names = c.state ? S[c.state].nb.filter(id => id !== 'DC') : [...new Set([...ids(c.on), ...ids(c.part)])];
+  const names = c.state ? S[c.state].nb.filter(id => id !== 'DC') : [...new Set([...ids(c.on), ...ids(c.part), ...ids(c.away && c.see)])];
   for (const id of names.sort((a, b) => S[b].a - S[a].a)) {
     const spots = middle(id, view, u).map(([x, y]) => [x, y + 5 * u, 'middle']);
     label(S[id].n, spots, 'name') || label(id, spots, 'name');
@@ -880,7 +889,7 @@ document.addEventListener('progress-changed', e => {
   if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k)).flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});
 dare() || home();
