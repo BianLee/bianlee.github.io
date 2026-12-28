@@ -2,6 +2,7 @@
 # From a name that holds the city's name the game asks for the code. From one that doesn't, such as O'Hare, it also asks for the city.
 # After one more bar, "in KY" means the airport is in another state than its city, and "near" names cities close enough
 # that they would be unfair as wrong choices.
+# "was PBI until August 2026;" before those is a note on an old code, shown once the question is answered.
 # Codes, cities and states checked against github.com/davidmegginson/ourairports-data, December 2026.
 # Adding one reorders which airports the daily game picks, that day's included.
 
@@ -61,7 +62,7 @@ BUF | Buffalo Niagara | Buffalo, NY
 
 [Harder]
 RSW | Southwest Florida | Fort Myers, FL
-DJT | Donald J. Trump | West Palm Beach, FL | near Miami, Fort Lauderdale
+DJT | Donald J. Trump | West Palm Beach, FL | was PBI until August 2026; near Miami, Fort Lauderdale
 SNA | John Wayne | Santa Ana, CA | near Los Angeles, Long Beach, Burbank, Ontario
 ONT | Ontario | Ontario, CA | near Los Angeles, Santa Ana, Long Beach, Burbank
 BUR | Bob Hope | Burbank, CA | near Los Angeles, Santa Ana, Long Beach, Ontario

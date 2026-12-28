@@ -173,7 +173,7 @@ CA|the University of California, Berkeley|Golden Bears|Bears,Oski
 SC|Clemson University|Tigers
 NC|Duke University|Blue Devils
 FL|Florida State University|Seminoles|Noles
-GA|Georgia Tech|Yellow Jackets|Buzz
+GA|Georgia Tech|Yellow Jackets|Jackets,Buzz
 KY|the University of Louisville|Cardinals|Cards
 FL|the University of Miami|Hurricanes|Canes,Sebastian the Ibis,Ibis
 NC|North Carolina State University|Wolfpack|Wolf Pack
@@ -289,7 +289,7 @@ AZ|Arizona|Diamondbacks|Dbacks,D-backs
 CO|Colorado|Rockies
 CA|San Diego|Padres
 CA|San Francisco|Giants
-CA|former Oakland|Athletics`,
+CA|former Oakland|Athletics|A's`,
   NHL: `
 NC|Carolina|Hurricanes|Canes
 OH|Columbus|Blue Jackets
@@ -302,7 +302,7 @@ MA|Boston|Bruins
 NY|Buffalo|Sabres|Sabers
 MI|Detroit|Red Wings
 FL|Miami area|Panthers|Florida Panthers
-FL|Tampa Bay|Lightning
+FL|Tampa Bay|Lightning|Bolts
 IL|Chicago|Blackhawks
 CO|Colorado|Avalanche|Avs
 TX|Dallas|Stars

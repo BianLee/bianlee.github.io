@@ -18,13 +18,13 @@ const read = (id, add) => fetch($(id).href).then(r => r.ok ? r.text() : '').catc
 const CITY = {biggest: [], well: [], harder: []};   // [city, state, states with a place of the same name]
 const CLUES = {};                                   // {state: {1: [clue, clue], 2: [clue, clue]}}, see mystery.js
 const DRIVES = {drives: [], well: [], harder: []};   // for rounds.js
-const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by}
+const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by, was: an old code players may still know}
 const FIGURES = {populations: [], states: [], counties: [], weather: []};   // rows for This or That, see versus.js
 await Promise.all([
   read('cities', (group, row) => { const [, city, st, not] = row.match(/^(.+), (\w\w)(?: \| (.+))?$/); CITY[group].push([city, st, not ? not.split(' ') : []]); }),
   read('airports', (group, row) => {
     const [code, name, place, more = ''] = row.split(' | '), [, city, home] = place.match(/^(.+), (\w\w)$/);
-    AIRPORT[group].push({code, name, city, home, st: more.match(/\bin (\w\w)/)?.[1] || home, near: more.match(/\bnear (.+)/)?.[1].split(', ') || []});
+    AIRPORT[group].push({code, name, city, home, st: more.match(/\bin (\w\w)/)?.[1] || home, near: more.match(/\bnear (.+)/)?.[1].split(', ') || [], was: more.match(/\bwas ([^;]+)/)?.[1]});
   }),
   read('mystery', (group, row) => { const [level, clue] = row.split(' | '); ((CLUES[group.toUpperCase()] ??= {})[level] ??= []).push(clue); }),
   read('drives', (group, row) => {
@@ -34,7 +34,8 @@ await Promise.all([
   ...Object.entries(FIGURES).map(([id, list]) => read(id, (group, row) => { list.push([group, row]); }))
 ]);
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
-const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
+// Each name with its singular, except for ones as short as A’s, which would leave a single letter.
+const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => n.length > 3 ? [n, n.replace(/ies$/, 'y').replace(/s$/, '')] : [n]);
 const mascot = ([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a: a.replace('/', ' or '), st: [st], lit: 1, also: a.split('/').flatMap(n => forms(n, also))});
 const flagQ = id => ({q: 'Which state has this flag?', a: S[id].n, st: [id], flag: id});
 const fact = ([q, a, st, also]) => ({q, a, st: st ? st.split(' ') : [], also: also && [also].flat().flatMap(x => x.split(','))});
@@ -226,7 +227,7 @@ const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k)
 for (const [k, d] of Object.entries(DECKS)) {
   if (k !== 'routes') RUNS['test-' + k] = 'question';
   MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...shuffle(BANK.nick, Math.random).slice(0, 5), ...shuffle(BANK.cap, Math.random).slice(0, 5)], Math.random)
-    : k === 'routes' ? (pick => [listQ(LISTS.find(l => l[0] === pick))])(shuffle(d.cards, Math.random)[0].list)
+    : k === 'routes' ? (pick => [listQ(EVERY_LIST.find(l => l[0] === pick))])(shuffle(d.cards, Math.random)[0].list)
     : k === 'skylines' ? shuffle(SKIES, Math.random).slice(0, 20)
     : shuffle(d.cards, Math.random).map(({ask: [q, a, st, also]}) => ({q, a, st: (st || idOf(a)).split(' '), also: also?.split(',')}))];
 }
@@ -502,6 +503,8 @@ function settle(right, share = +right) {
   }
   if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (b.value === c.a) b.className = 'right';
+  const port = AIRPORT_OF.get(c.q);
+  if (port?.was) { r.note = `${c.a}. ${port.code} was ${port.was}`; $('say').textContent += `. ${port.code} was ${port.was}`; }
   const duel = DUELS.of.get(c.q);
   if (duel) { $('source').className = 'seen'; $('picks').classList.add('seen'); r.note = `${duel.ask} ${duel.two.map(two => two.join(': ')).join('. ')}`; }
   rounds.done(c, r, right);
