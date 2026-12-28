@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.bianlee.fiftyfast",
+  "appName": "Fifty Fast",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "Keyboard": { "resize": "native" },
+    "LocalNotifications": { "presentationOptions": [] }
+  }
+}

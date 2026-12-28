@@ -5,6 +5,9 @@ const FIFTY = STATES.filter(s => s.id !== 'DC');
 const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
 const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 
+// The iPhone app (../fifty-fast-ios) sets FiftyFastApp, so links still point at the website and results open the share sheet.
+const APP = window.FiftyFastApp, SITE = APP ? APP.site : location.origin + location.pathname;
+
 /* ---------- questions ---------- */
 // cities.txt as {group: [[city, state, states with a place of the same name]]}
 const CITY = {biggest: [], well: [], harder: []};
@@ -402,7 +405,7 @@ function finish() {
     if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
     return el;
   }));
-  $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Copy result';
+  $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = APP ? 'Share result' : 'Copy result';
   $('challenge').hidden = !challengeLink(); $('challenge').textContent = G.vs ? 'Challenge back' : 'Challenge a friend';
   const left = Stats.missed().length;
   if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions.';
@@ -414,7 +417,7 @@ function shareText() {
   const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.pts).length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
   const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
-  lines.push(location.origin + location.pathname);
+  lines.push(SITE);
   return lines.join('\n');
 }
 
@@ -430,7 +433,7 @@ const things = set => {
 function challengeLink() {
   const known = new Set(everyQuestion().map(Challenge.code));
   if (!G.set.every(c => known.has(Challenge.code(c)))) return '';   // a kind of question that links can't carry yet
-  return location.origin + location.pathname + Challenge.write(G.set, G.done.map(r => r.pts), G.mode === 'daily' ? G.day : 0);
+  return SITE + Challenge.write(G.set, G.done.map(r => r.pts), G.mode === 'daily' ? G.day : 0);
 }
 const challengeText = () => `I scored ${fmt(total())} on Fifty Fast. You get the same ${things(G.set)}. Beat me: ${challengeLink()}`;
 // Opens the challenge in the address, if there is one.
@@ -630,6 +633,7 @@ $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : 
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
 $('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
+  if (APP) return APP.share(text);
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
   catch { $('share').hidden = false; $('share').value = text; $('share').focus(); $('share').select(); }
 }

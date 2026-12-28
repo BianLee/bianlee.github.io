@@ -1,0 +1,46 @@
+name: Fifty Fast iPhone app
+on:
+  push:
+    paths: ['fifty-fast-ios/**', '.github/workflows/fifty-fast-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: fifty-fast-ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run sync
+      - name: Build
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40; exit ${PIPESTATUS[0]}
+      - name: Start a simulated iPhone
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Play a game in it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAESTRO_CLI_NO_ANALYTICS: 1
+        run: |
+          gh release download --repo mobile-dev-inc/maestro --pattern maestro.zip --dir "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          mkdir -p shots && cd shots
+          "$RUNNER_TEMP/maestro/bin/maestro" test ../test/app.yaml --debug-output debug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: fifty-fast-ios/shots

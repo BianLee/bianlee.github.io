@@ -1,0 +1,28 @@
+# Plays a daily game in the built app on a simulated iPhone, with Maestro.
+appId: io.github.bianlee.fiftyfast
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: {visible: "Play today.s game", timeout: 60000}
+- takeScreenshot: 1-home
+- scrollUntilVisible: {element: "Set a daily reminder"}
+- tapOn: "Set a daily reminder"
+- takeScreenshot: 2-reminder
+- tapOn: "Save"
+- tapOn: {text: "Allow", optional: true}
+- extendedWaitUntil: {visible: "Daily reminder: .*", timeout: 10000}
+- takeScreenshot: 3-reminder-on
+- scrollUntilVisible: {element: "Play today.s game", direction: UP}
+- tapOn: "Play today.s game"
+- extendedWaitUntil: {visible: "1 of 8", timeout: 10000}
+- takeScreenshot: 4-question
+- repeat:
+    while: {notVisible: "Share result"}
+    times: 40
+    commands:
+      - tapOn: {text: "Skip|Next|Give up", optional: true}
+- extendedWaitUntil: {visible: "Share result", timeout: 10000}
+- takeScreenshot: 5-result
+- tapOn: "Share result"
+- waitForAnimationToEnd
+- takeScreenshot: 6-share
