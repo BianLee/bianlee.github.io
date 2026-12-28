@@ -3,7 +3,7 @@ appId: io.github.bianlee.knowmy50
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil: {visible: "Play today.s game", timeout: 60000}
+- extendedWaitUntil: {visible: "Set a daily reminder|KnowMy50", timeout: 60000}
 - takeScreenshot: 1-home
 - scrollUntilVisible: {element: "Set a daily reminder"}
 - tapOn: "Set a daily reminder"

@@ -769,7 +769,7 @@ function finish() {
     if (s.last < G.day) save('streak', {n: s.last === G.day - 1 ? s.n + 1 : 1, last: G.day});
     Stats.finished(G.day, total());
   }
-  const top = load('best', {}); let record = false;
+  const top = load('best', {}); let record = daily && Stats.topped(G.day);
   const mine = G.mode + '+';   // bests from before speed counted for this much stay saved under the plain name
   if (!daily && G.mode !== 'list' && G.mode !== 'missed' && G.mode !== 'challenge' && !G.timer && total() > (top[mine] || 0)) { record = !!top[mine]; top[mine] = total(); save('best', top); }
   $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
