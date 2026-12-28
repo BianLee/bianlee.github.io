@@ -1,5 +1,4 @@
-/* Photos to name (body class "shown"), and the pictures on Learn cards. The photo takes the place of the map. */
-#banner{display:block;height:96px;width:auto;max-width:100%;border:1px solid var(--ink);margin-bottom:16px}
+/* Photos to name (body class "shown"). The photo takes the place of the map. */
 #shot{margin:14px 0 0}
 #view{display:block;width:100%;aspect-ratio:3/2;height:auto;max-height:max(120px,calc(var(--seen,100dvh) - 420px));object-fit:cover;border:2px solid var(--ink);border-radius:14px;background:var(--sea)}
 #maker{min-height:2.6em;line-height:1.3}

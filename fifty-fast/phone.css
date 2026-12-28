@@ -6,7 +6,6 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #install-help ol{border:0;border-radius:0;margin:12px 0;overflow:visible;counter-reset:n}
 #install-help li{display:block;border:0;padding:4px 0 4px 30px;position:relative;counter-increment:n}
 #install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:700}
-@media(max-width:899px){#turn{padding-bottom:calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}}
 
 /* A question fills exactly the part of the screen that the keyboard leaves free. */
 .play{overscroll-behavior:none}

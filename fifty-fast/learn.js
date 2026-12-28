@@ -19,12 +19,13 @@ SD Black Elk Peak 7244|TN Kuwohi 6643|TX Guadalupe Peak 8751|UT Kings Peak 13534
 
 const listed = name => [...LISTS, ...MORE.flatMap(b => b.lists || [])].find(l => l[0] === name)[1];
 
-// A card: photo a key in PHOTOS (pictures.js), h headline, t text, on states filled solid, part states striped, line a key in LINES, pins [key in SPOTS, label],
+// A topic: cover its photo on the Learn page, if not its first card's.
+// A card: photo a key in PHOTOS (pictures.js) or flags 'NM TX' in its place, h headline, t text, on states filled solid, part states striped, line a key in LINES, pins [key in SPOTS, label],
 // see the states to zoom to, solid/striped what each fill means, ask [question, answer, other accepted answers].
 const DECKS = {
-  states: {name: 'Meet the 50 states', about: 'In the order they joined', test: 'Capitals and nicknames'},
-  skylines: {name: 'City skylines', about: 'How to tell them apart', test: 'Twenty skylines to name'},   // cards made from SKYLINES in pictures.js
-  water: {name: 'Rivers and lakes', about: 'Where the big ones run', cards: [
+  states: {name: 'Meet the 50 states', cover: 'state-UT', about: 'In the order they joined', test: 'Capitals and nicknames'},
+  skylines: {name: 'City skylines', cover: 'sky-new-york', about: 'How to tell them apart', test: 'Twenty skylines to name'},   // cards made from SKYLINES in pictures.js
+  water: {name: 'Rivers and lakes', cover: 'horseshoe-bend', about: 'Where the big ones run', cards: [
     {photo: 'missouri', h: 'The Missouri is the longest river in the US', t: 'It runs about 2,540 miles from the mountains of Montana to the Mississippi River just above St. Louis, passing seven states.', part: 'MT ND SD NE IA KS MO', line: 'missouri', pins: [['threeforks', 'Three Forks'], ['stlouis', 'St. Louis']], ask: ['What is the longest river in the US?', 'Missouri River', 'MT ND SD NE IA KS MO']},
     {photo: 'mississippi', h: 'The Mississippi touches ten states', t: 'It starts at Lake Itasca in Minnesota, only 20 to 30 feet wide, and reaches the Gulf in Louisiana about 2,340 miles later.', part: listed('states the Mississippi River touches'), line: 'mississippi', pins: [['itasca', 'Lake Itasca'], ['delta', 'Gulf']], ask: ['Which state does the Mississippi River start in?', 'Minnesota']},
     {photo: 'pittsburgh', h: 'The Ohio River starts in Pittsburgh', t: 'Two rivers, the Allegheny and the Monongahela, meet there to form it. It then follows the edges of five more states and joins the Mississippi at Cairo, Illinois.', part: 'PA OH WV KY IN IL', line: 'ohio', pins: [['pittsburgh', 'Pittsburgh'], ['cairo', 'Cairo']], see: 'PA OH WV KY IN IL', ask: ['Which city does the Ohio River start in?', 'Pittsburgh', 'PA']},
@@ -50,7 +51,7 @@ const DECKS = {
     {h: 'The middle of the lower 48 is in Kansas', t: 'It is near the small town of Lebanon. Count Alaska and Hawaii as well, and the middle moves to South Dakota, near Belle Fourche.', part: 'KS SD', pins: [['lebanon', 'Middle of the 48'], ['belle', 'Middle of all 50']], see: 'KS SD NE', ask: ['Which state is the middle of the lower 48 in?', 'Kansas']},
     {photo: 'santa-fe', h: 'Santa Fe is the highest state capital', t: 'It sits about 7,000 feet up in New Mexico, well above mile-high Denver.', part: 'NM', pins: [['santafe', 'Santa Fe']], see: 'NM CO', ask: ['What is the highest state capital?', 'Santa Fe', 'NM']}
   ]},
-  parks: {name: 'National parks', about: 'Ten to know, and where they are', cards: [
+  parks: {name: 'National parks', cover: 'yosemite', about: 'Ten to know, and where they are', cards: [
     {photo: 'yellowstone', h: 'Yellowstone was the first national park in the world', t: 'President Grant signed it into law on March 1, 1872. It is mostly in Wyoming, with strips in Montana and Idaho.', part: 'WY MT ID', pins: [['yellowstone', 'Yellowstone']], see: 'WY MT ID', ask: ['What was the first national park?', 'Yellowstone', 'WY']},
     {photo: 'smokies', h: 'The Great Smoky Mountains get the most visitors', t: 'About 11.5 million visits in 2025, more than twice any other national park. It lies across the line between Tennessee and North Carolina.', part: 'TN NC', pins: [['smoky', 'Great Smoky Mtns']], see: 'TN NC', ask: ['What is the most visited national park?', 'Great Smoky Mountains', 'TN NC', 'Smoky Mountains,Great Smokies,Smokies']},
     {photo: 'grand-canyon', h: 'The Grand Canyon follows the river for 277 miles', t: 'It is in northern Arizona, carved by the Colorado River. The park had about 4.4 million visits in 2025.', part: 'AZ', pins: [['canyon', 'Grand Canyon']], see: 'AZ UT', ask: ['Which state is the Grand Canyon in?', 'Arizona']},
@@ -75,7 +76,7 @@ const DECKS = {
     {h: '1912: the lower 48 is complete', t: 'New Mexico joined in January and Arizona on Valentine’s Day.', on: 'NM AZ', ask: ['Which of the lower 48 states joined last?', 'Arizona']},
     {photo: 'diamond-head', h: '1959: Alaska and Hawaii make 50', t: 'Alaska joined on January 3 and Hawaii on August 21. No state has joined since.', on: 'AK HI', ask: ['Which state was the last to join?', 'Hawaii']}
   ]},
-  routes: {name: 'Roads, trails and coasts', about: 'The sets that come up in list rounds', test: 'A list round', cards: [
+  routes: {name: 'Roads, trails and coasts', cover: 'i-90', about: 'The sets that come up in list rounds', test: 'A list round', cards: [
     {photo: 'route-66', h: 'Route 66 crosses eight states', t: 'It ran 2,448 miles from Chicago to Santa Monica, starting in 1926. Kansas has the shortest piece, just 13 miles.', part: listed('states on Route 66'), line: 'route66', pins: [['chicago', 'Chicago'], ['santamonica', 'Santa Monica']], list: 'states on Route 66'},
     {photo: 'i-90', h: 'Interstate 90 is the longest interstate', t: 'It runs 3,100 miles from Seattle to Boston, through 13 states.', part: listed('states crossed by Interstate 90'), line: 'i90', pins: [['seattle', 'Seattle'], ['boston', 'Boston']], list: 'states crossed by Interstate 90'},
     {photo: 'katahdin', h: 'The Appalachian Trail passes through 14 states', t: 'It is about 2,200 miles from Springer Mountain in Georgia to Mount Katahdin in Maine. Virginia has the most of it, and West Virginia the least.', part: listed('states on the Appalachian Trail'), pins: [['springer', 'Springer Mountain'], ['katahdin', 'Mount Katahdin']], see: listed('states on the Appalachian Trail'), list: 'states on the Appalachian Trail'},

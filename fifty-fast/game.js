@@ -289,7 +289,8 @@ function preload() {
   if (navigator.connection?.saveData) return;
   const at = load('learn', {}), photos = ['skylines', 'sights', 'quick'].map(k => coming[k].filter(c => c.photo).slice(0, 3));
   ahead([...photos.flatMap(p => p.slice(0, 1)), ...FIFTY.map(s => ({flag: s.id})), ...photos.flatMap(p => p.slice(1)),
-    ...Object.entries(DECKS).map(([k, d]) => ({photo: (d.cards[at[k] || 0] || d.cards[0]).photo}))]);
+    ...Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[at[k] || 0] || d.cards[0]))]);
+  coversAhead();
 }
 const idle = () => (window.requestIdleCallback || setTimeout)(preload);
 document.readyState === 'complete' ? idle() : addEventListener('load', idle);
@@ -671,8 +672,20 @@ function topics() {
   show('learn'); document.body.classList.add('topics'); L = null; fill();
   $('topics').hidden = false; $('card').hidden = true; $('back').textContent = 'Home'; $('step').textContent = $('score').textContent = '';
   const at = load('learn', {});
-  for (const [k, d] of Object.entries(DECKS)) $('deck-' + k).lastChild.textContent = !at[k] ? `${d.about}. ${d.cards.length} cards` : at[k] >= d.cards.length ? `Finished. ${d.cards.length} cards` : `On card ${at[k] + 1} of ${d.cards.length}`;
+  for (const [k, d] of Object.entries(DECKS)) {
+    const n = d.cards.length, on = at[k] || 0, b = $('deck-' + k);
+    b.querySelector('.count').textContent = !on ? `${n} cards` : on >= n ? 'Finished' : `Card ${on + 1} of ${n}`;
+    b.style.setProperty('--done', Math.min(1, on / n));
+  }
+  covers();
 }
+// The picture on each topic: the deck's cover, or what its first card shows.
+const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.cards[0].flags});
+const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
+const coversLeft = () => [...$('decks').querySelectorAll('img[data-src]')];
+const covers = () => coversLeft().forEach(showCover);
+// One at a time while the start page is open, so that the topics open with their photos in place.
+async function coversAhead() { for (let i; (i = coversLeft()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
 function learn(k, i = load('learn', {})[k] || 0) {
   const d = DECKS[k], n = d.cards.length;
   if (i > n) i = 0;
@@ -688,29 +701,36 @@ function learn(k, i = load('learn', {})[k] || 0) {
   const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
   $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
   $('tap').hidden = k !== 'states' || done;
-  picture(c);
-  ahead(d.cards.slice(L.i + 1, L.i + 5).map(c => ({photo: c.photo})));   // so the next photos are already here
+  picture(c || coverOf(d));
+  ahead(d.cards.slice(L.i + 1, L.i + 5).flatMap(pictures));   // so the next photos are already here
   $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
   if (done) return fill();
   drawCard(c, fresh);
 }
-// The flag on a state's card, and the photo on any card that has one.
+// What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
+const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
+// A picture that has already loaded is put in as it is, so it shows at once.
+function image(c, alt) {
+  const u = pictureOf(c), done = held[u]?.complete && held[u].naturalWidth && !held[u].isConnected, img = done ? held[u] : new Image();
+  img.alt = alt; img.decoding = 'sync'; img.hidden = false; img.onerror = () => { img.hidden = true; }; if (!done) img.src = u;
+  return img;
+}
 function picture(c) {
-  const id = c?.state, has = PHOTOS[c?.photo];
-  $('banner').hidden = !id; if (id) { $('banner').alt = `Flag of ${c.h}`; $('banner').src = flagUrl(id); }
-  $('figure').hidden = !has; $('photo').removeAttribute('src'); if (!has) return;
-  $('photo').alt = has[0]; $('photo').src = photoUrl(c.photo); credit($('credit'), c.photo);
+  const has = PHOTOS[c.photo], list = ids(c.flags || c.state), img = has ? image({photo: c.photo}, has[0]) : new Image(), old = $('photo');
+  old.removeAttribute('id'); img.id = 'photo'; img.hidden = !has; old.replaceWith(img);
+  $('flags').hidden = !list.length; $('flags').className = c.state ? 'one' : 'n' + list.length;
+  $('flags').replaceChildren(...list.map(id => image({flag: id}, `Flag of ${S[id].n}`)));
+  $('credit').hidden = !has; if (has) credit($('credit'), c.photo);
 }
-// The credit that has to go with a photo. While the photo is a question, it leaves out what it shows and the link that would tell.
-function credit(to, key, secret) {
+// The credit that has to go with a photo. While the photo is a question, how is 'secret': it leaves out what it shows and the link that would tell.
+// 'short' is for the list under the topics.
+function credit(to, key, how) {
   const [shows, by, licence, file] = PHOTOS[key], link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; if (to.id === 'maker') a.target = '_blank'; return a; };
-  const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [];
-  to.replaceChildren(secret ? 'Photo: ' : `${shows}. `, by ? by + ', ' : '',
-    kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : by && licence !== 'CC0' ? licence.toLowerCase() : licence, ', ',
-    secret ? 'Wikimedia Commons' : link('Wikimedia Commons', 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))));
+  const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [], page = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'));
+  const terms = kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : by && licence !== 'CC0' ? licence.toLowerCase() : licence;
+  if (how === 'short') return to.replaceChildren(link(shows, page), ', ', by ? by + ', ' : '', terms);
+  to.replaceChildren(how ? 'Photo: ' : `${shows}. `, by ? by + ', ' : '', terms, ', ', how ? 'Wikimedia Commons' : link('Wikimedia Commons', page));
 }
-$('photo').addEventListener('error', () => { $('figure').hidden = true; });
-$('banner').addEventListener('error', () => { $('banner').hidden = true; });
 // The part of the map to show: the states asked for, with room around them, in the map's own shape.
 function around(list) {
   if (!list.length) return WHOLE;
@@ -778,7 +798,11 @@ function middle(id, [x, y, w, h], u) {
   const c = S[id].c, near = c[0] > x + 40 * u && c[0] < x + w - 40 * u && c[1] > y + 12 * u && c[1] < y + h - 12 * u;
   return [...(near ? [c] : []), ...pts.map(p => [p, room(p)]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(p => p[0])];
 }
-$('decks').innerHTML = Object.entries(DECKS).map(([k, d]) => `<button id="deck-${k}">${d.name}<small></small></button>`).join('');
+$('decks').innerHTML = Object.entries(DECKS).map(([k, d]) => {
+  const {photo, flags} = coverOf(d), urls = photo ? [photoUrl(photo)] : ids(flags).slice(0, 4).map(flagUrl);
+  return `<button id="deck-${k}"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${d.name}<small><span class="about">${d.about}. </span><span class="count"></span></small></span></button>`;
+}).join('');
+$('covers').replaceChildren('Photos on this page: ', ...Object.values(DECKS).map(d => coverOf(d).photo).filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped and turned black and white.');
 for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
 $('learn').addEventListener('click', topics);
 $('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));

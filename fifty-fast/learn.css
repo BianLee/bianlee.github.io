@@ -1,0 +1,64 @@
+/* Learn the facts: the topics as photo cards, and a topic's cards, which carry their headline on the photo.
+   Words on a photo are white on a dark fade in both the light and the dark look. */
+#topics>p{font-size:19px;margin:14px 0 24px;text-wrap:pretty}
+#topics>#covers{font-size:13px;line-height:1.5;margin:20px 0 0;max-width:100ch}#covers a{color:inherit}
+.topics #map{display:none}
+
+/* Topics, four to a row. The first ones are wider when that is what fills the last row. */
+#decks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(210px,31vh,300px);gap:14px}
+#decks button{position:relative;display:flex;align-items:flex-end;padding:0;overflow:hidden;border-radius:14px;background:#000;color:#fff;text-align:left;font-weight:600;font-size:20px}
+#decks button:first-child:nth-last-child(4n+3),#decks button:nth-last-child(4n+2):first-child,#decks button:first-child:nth-last-child(4n+2)+button,
+#decks button:first-child:nth-last-child(4n+1),#decks button:first-child:nth-last-child(4n+1)+button,#decks button:first-child:nth-last-child(4n+1)+button+button{grid-column:span 2}
+#decks .pic,#decks .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#decks .pic.flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#decks .pic.flags img{position:static}
+#decks .words{position:relative;flex:1;padding:64px 16px 12px;background:linear-gradient(transparent,rgb(0 0 0/.72) 48%,rgb(0 0 0/.88));text-wrap:balance}
+#decks small{display:block;font-weight:400;font-size:15px;line-height:1.3;margin-top:4px}
+#decks .count{white-space:nowrap}
+#decks button::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--done,0)*100%);background:#fff}   /* how far along */
+
+/* One card. Phones: photo, map, then the facts, with the buttons always in reach. */
+.learn:not(.topics) #app{min-height:100dvh}
+.learn:not(.topics) #lesson,#card{display:contents}
+.learn #map{border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:10px 0 0;order:2}
+#hero{order:1;position:relative;display:flex;align-items:flex-end;aspect-ratio:1021/598;flex:none;overflow:hidden;border:2px solid var(--ink);border-radius:14px;background:#000;color:#fff}
+#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fact{position:relative;flex:1;padding:56px 16px 11px;font-size:clamp(23px,2.6vw,32px);line-height:1.15;background:linear-gradient(transparent,rgb(0 0 0/.7) 45%,rgb(0 0 0/.88))}
+#flags.one{position:absolute;right:14px;top:14px;z-index:1}#flags.one img{display:block;height:clamp(52px,6vw,84px);width:auto;border:1px solid #fff}
+#flags:not(.one){position:absolute;inset:14px 14px 74px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;align-content:center}
+#flags:not(.one) img{max-width:calc(33% - 7px);max-height:100%;object-fit:contain;border:1px solid #fff}
+#flags:not(.one,[hidden])+#fact{background:none}   /* keep the flags' own colors */
+#flags.n1 img{max-width:100%}#flags.n2 img,#flags.n4 img{max-width:calc(50% - 5px)}#flags:is(.n4,.n5,.n6) img{max-height:calc(50% - 5px)}
+#facts{order:3;flex:1;padding:14px 0 6px}
+#why{font-size:17px;max-width:60ch;text-wrap:pretty}
+#rows{margin:0;gap:6px 14px;font-size:16px}
+#fills{margin:12px 0 0;font-size:16px}
+#credit{font-size:13px;line-height:1.4;margin-top:12px}#credit a{color:inherit}
+#turn{order:4;display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;z-index:1;background:var(--sea);padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}
+#turn button.go{flex:1;font-size:19px;padding:13px 20px 11px}
+#tap{display:none;font-size:15px}
+
+@media(max-width:899px){
+#decks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#decks button:nth-child(n){grid-column:auto}
+#decks button:first-child:nth-last-child(odd){grid-column:1/-1}
+}
+@media(max-width:600px){
+#topics>p{font-size:17px;margin:10px 0 16px}
+#decks{gap:10px;grid-auto-rows:168px}
+#decks button{font-size:17px}
+#decks .words{padding:44px 12px 9px}
+#decks small{font-size:14px}
+#decks button:not(:first-child:nth-last-child(odd)) .about{display:none}
+}
+/* Wider: the photo beside the map, the same size, and the buttons under the map so they stay in one place. */
+@media(min-width:700px){
+.learn:not(.topics) #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px}
+#hero{grid-area:2/1;align-self:start}
+.learn #map{grid-area:2/2;align-self:start;margin:0;aspect-ratio:1021/598}
+#fact{padding:72px 20px 14px}
+#facts{grid-area:3/1;padding-top:18px}
+#why{font-size:19px}#rows{font-size:17px;gap:8px 18px}
+#turn{grid-area:3/2;align-self:start;position:static;margin:0;padding:18px 0 0;align-items:center}
+#turn button{padding-block:14px 12px}#turn button.go{max-width:220px}
+#tap{display:block;flex-basis:100%}
+}
