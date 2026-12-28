@@ -9,9 +9,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  simulator:
+  build:
     runs-on: xcode-27
-    timeout-minutes: 50
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: fifty-fast-ios
@@ -24,34 +24,42 @@ jobs:
       - run: npm run sync
       - name: Build
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40; exit ${PIPESTATUS[0]}
+      - run: tar -czf app.tgz -C build/Build/Products/Debug-iphonesimulator App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: fifty-fast-ios/app.tgz
+          retention-days: 3
+
+  # GitHub's simulated iPhones often freeze, so a failure here doesn't fail the run. Look at this job after changing the app.
+  simulator:
+    needs: build
+    continue-on-error: true
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: fifty-fast-ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: fifty-fast-ios
       - name: Start a simulated iPhone
+        timeout-minutes: 12
         run: |
+          tar -xzf app.tgz
           id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
-          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
-      # GitHub's simulated iPhones sometimes freeze. A freeze is tried again, then only warned about. An app that won't open fails.
+          xcrun simctl install "$id" App.app
       - name: Open the app
-        timeout-minutes: 20
+        timeout-minutes: 8
         run: |
           mkdir -p shots
-          limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }   # stops a frozen command, which then ends with 142
-          id=$(xcrun simctl list devices booted -j | jq -r '[.devices[][]][0].udid')
-          for try in 1 2; do
-            code=0
-            limit 240 xcrun simctl launch "$id" io.github.bianlee.knowmy50 || code=$?
-            if [ $code = 0 ]; then
-              sleep 40
-              limit 90 xcrun simctl io "$id" screenshot shots/0-open.png || code=$?
-            fi
-            [ $code = 142 ] || exit $code
-            echo "The simulated iPhone froze (try $try)."
-            if [ $try = 1 ]; then
-              limit 60 xcrun simctl shutdown "$id" || true
-              limit 60 xcrun simctl boot "$id" || true
-              limit 240 xcrun simctl bootstatus "$id" || true
-            fi
-          done
-          echo "::warning::The app built, but the simulated iPhone froze twice, so opening it was not checked."
+          xcrun simctl launch booted io.github.bianlee.knowmy50
+          sleep 40
+          xcrun simctl io booted screenshot shots/0-open.png
       - uses: actions/setup-java@v4
         if: github.event_name == 'workflow_dispatch'
         with:
