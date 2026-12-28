@@ -1,0 +1,55 @@
+name: KnowMy50 to TestFlight
+on:
+  # Started by hand. Without the four secrets below it only builds, which is a safe way to try it.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: testflight
+jobs:
+  upload:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: fifty-fast-ios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run sync
+      # Not signed here: signing an archive needs a registered iPhone. The upload step signs it for the App Store instead.
+      - name: Build for iPhone
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/KnowMy50" CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive | tail -30
+          exit ${PIPESTATUS[0]}
+      - name: Show what was built
+        run: |
+          app="$RUNNER_TEMP/KnowMy50.xcarchive/Products/Applications/App.app"
+          for k in CFBundleIdentifier CFBundleDisplayName CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTXcode DTSDKName; do
+            echo "$k $(/usr/libexec/PlistBuddy -c "Print $k" "$app/Info.plist")"
+          done
+          lipo -archs "$app/App"
+          du -sh "$app"
+          test -f "$app/PrivacyInfo.xcprivacy" && test -f "$app/Assets.car" && test -f "$app/public/index.html"
+      - name: Sign it and send it to TestFlight
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$TEAM" ]; then
+            echo "::notice::Built, but not sent: the Apple secrets are not all set."
+            exit 0
+          fi
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key.p8"
+          cp ios/ExportOptions.plist "$RUNNER_TEMP/options.plist"
+          /usr/libexec/PlistBuddy -c "Add teamID string $TEAM" "$RUNNER_TEMP/options.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/KnowMy50.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/options.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
