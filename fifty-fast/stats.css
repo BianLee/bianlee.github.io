@@ -1,5 +1,5 @@
 /* Your stats: the main numbers, missed questions, rounds, then the map. Shares the colours, buttons and list styles in index.html. */
-#stats-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:16px 0 32px}
+#stats-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0 32px}
 #stats-tiles b{display:block;font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #stats-tiles span{font-size:var(--t-note)}
 #stats-new{margin:16px 0}#stats-first{font-size:var(--t-body);padding:var(--p-button)}

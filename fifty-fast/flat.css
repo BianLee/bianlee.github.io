@@ -1,26 +1,40 @@
-/* No borders: buttons, choices, boxes and lists have a light gray fill instead. Bian's choice, 28 December 2026. A new box
-   needs its fill here. (Without this file, everything has 1px borders again.) */
-:root{--b-line:0px;--fill:color-mix(in srgb,var(--ink) 7%,var(--sea));--focus:color-mix(in srgb,var(--ink) 13%,var(--sea));--rule:color-mix(in srgb,var(--ink) 16%,var(--sea))}
-:root[data-theme=dark]{--fill:color-mix(in srgb,var(--ink) 15%,var(--sea));--focus:color-mix(in srgb,var(--ink) 24%,var(--sea));--rule:color-mix(in srgb,var(--ink) 30%,var(--sea))}
-button,input,ol,#share,#clock,#stats-missed,#board-join:not(:empty),#picks .wrong{background:var(--fill)}
-input:focus{box-shadow:none;background:var(--focus)}
-#theme,#login.face,#install-help ol,#stats-look ol,#stage{background:none}
-#board-join input{background:var(--sea)}
-/* In the dark look a box over the page has to stand out from it, and its buttons from the box. */
-:root[data-theme=dark] dialog{background:var(--fill);--fill:color-mix(in srgb,var(--ink) 15%,var(--sea))}
-:root[data-theme=dark] dialog :is(button:not(.go,.bare,.x),input){background:var(--rule)}
-/* Lines inside a list or table stay, in light gray. */
+/* The surfaces. No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press:
+   the page is a very light gray, things to pick or type in are white on it (--fill), a screen's main button is black,
+   and the small extra buttons (Skip, Share, Sign in) are a darker gray (--quiet). A new box or button needs its level here.
+   In the dark look the page is black and the levels get lighter. */
+:root{--b-line:0px;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
+:root[data-theme=dark]{--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
+body{background:var(--page)}
+button,#clock{background:var(--quiet)}
+input,ol,#share,#stats-missed,#board-join:not(:empty),#picks button,#modes #practice button,.chip,.log-go{background:var(--fill)}
+input,ol,#stats-missed,#board-join:not(:empty),#picks button,.chip,.log-go{box-shadow:var(--lift)}
+input:focus{box-shadow:var(--lift);background:var(--focus)}
+button.go,[aria-pressed=true]:is(.chip,#places-been),#picks .right{background:var(--ink)}
+button.bare,#theme,#login.face,#install-help ol,#stats-look ol,#stage,#stage ol{background:none;box-shadow:none}
+/* A box over the page is white, so what is in it goes one level darker. */
+dialog{background:var(--fill)}
+dialog input,dialog #levels button{background:var(--page);box-shadow:none}
+#board-join input{background:var(--page);box-shadow:none}
+:root[data-theme=dark] :is(dialog,#board-join) :is(input,#levels button){background:var(--quiet)}
+/* Lines inside a list or table, in light gray. */
 li+li,#stage li,#stats-rounds :is(th,td),#stats-board :is(th,td){border-color:var(--rule)}
 #stats-rounds thead th,#stats-board thead th{border-bottom-width:1px}
 #account-box .foot{border-top:1px solid var(--rule)}
 #practice section>div{background:var(--rule)}
 /* The small pattern squares keep a light gray edge, or the empty one would not show. */
 i.fast,i.mid,i.slow,i.miss,i.part,#stats-key i.none{border:1px solid var(--rule)}
-/* Flags have no outline. On a white page a soft shadow keeps the white ones (Alabama, Florida, Illinois) from vanishing. */
+/* Flags have no outline. A soft shadow keeps the white ones (Alabama, Florida, Illinois) from vanishing. */
 #flag{filter:drop-shadow(0 1px 3px rgb(0 0 0/.35))}
 :root[data-theme=dark] #flag{filter:none;clip-path:inset(1px)}
-.rank #picks i{background:var(--sea);color:var(--ink)}
-/* Maps in a frame sit on the gray, so the frame still shows. */
-.learn:not(.topics) #map,.drive.play #map,.tap #close,:is(.tap,.places,.stats) #map.zoomed{background:var(--fill)}
-#zoom rect{fill:var(--rule)}#map .frame{stroke:var(--rule)}
-@media(max-width:600px){#tabs{background:var(--fill)}}
+#picks .wrong{background:var(--fill)}
+.rank #picks i{background:var(--page);color:var(--ink)}
+/* The states are white land on the gray page. In the dark look they are gray land on black. */
+:root[data-theme=dark] body:not(.home) :is(#map,#close){--sea:#242426}
+.learn:not(.topics) #map,.drive.play #map,.tap #close,:is(.tap,.places,.stats) #map.zoomed{background:var(--water)}
+#zoom rect{fill:var(--knob)}#map .frame{stroke:var(--rule)}
+#turn{background:var(--page)}
+@media(min-width:601px){#practice section{box-shadow:var(--lift)}}
+@media(max-width:600px){#practice section>div{box-shadow:var(--lift)}#tabs{background:var(--fill);box-shadow:0 -1px 0 var(--rule)}}
+/* On a phone held upright, a question's map sits in the middle of the room that is left. */
+@media(max-width:600px) and (orientation:portrait){:root:not([data-tight]) .play:not(.tap) #map{flex:0 1 auto;aspect-ratio:1021/598;margin-block:auto}}
+#stats-key i.none{background:var(--sea)}

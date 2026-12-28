@@ -7,7 +7,7 @@
 <meta property="og:url" content="https://bianlee.github.io/knowmy50/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='16' text-anchor='middle' fill='white'%3E50%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f1f1f2">
 <meta name="apple-mobile-web-app-title" content="KnowMy50">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -49,6 +49,7 @@ dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-h
 dialog::backdrop{background:rgb(0 0 0/.6)}
 #map{display:block;width:100%;margin-block:24px;overflow:visible}
 .play #map{flex:1 1 0;min-height:120px;margin-block:12px 0}
+:is(.play,.end,.stats,.places) #map{--line:min(2.3px,var(--u,1.3)*1px)}   /* lines between states are about one screen pixel at any size or zoom */
 #land path,#fx path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line,1.3px);stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
 #map .paper{fill:var(--sea)}#map .inked{fill:var(--ink);stroke:none}
 #land path.fast,#land path.k1{fill:url(#p-stripe)}#land path.slow,#land path.k2{fill:url(#p-dot)}#land path.mid,#land path.k4{fill:url(#p-line)}#land path.miss{fill:url(#p-cross)}
@@ -58,9 +59,9 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #map circle.bit{fill:var(--ink);stroke:var(--sea);animation:fly .6s ease-out forwards}
 @keyframes pop{from{transform:scale(.6)}50%{transform:scale(1.14)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
-#clock{height:16px;border:var(--b-line) solid var(--ink);border-radius:var(--r-pill);overflow:hidden;margin:4px 0 24px}
+#clock{height:8px;border:var(--b-line) solid var(--ink);border-radius:var(--r-pill);overflow:hidden;margin:8px 0 24px}
 #clock i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
-#clock.low i{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,var(--sea) 6px 12px)}
+#clock.low i{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 12px)}
 form{display:flex;gap:12px;margin-top:16px}
 input{flex:1;font:400 var(--t-large)/var(--l-button) Overpass,sans-serif;color:var(--ink);background:var(--sea);border:var(--b-line) solid var(--ink);border-radius:var(--r-button);padding:8px 14px 4px;height:var(--h-input)}
 input:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -96,7 +97,7 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}
 #fx{pointer-events:none}
-@media(max-width:600px){#modes button{padding:var(--p-row)}#home p{font-size:var(--t-body);margin:12px 0 16px}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:0 0 16px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
+@media(max-width:600px){#modes button{padding:var(--p-row)}#home p{font-size:var(--t-body);margin:12px 0 16px}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 16px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
 @media(min-width:900px){
 .dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
@@ -110,22 +111,22 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
-<link rel="stylesheet" href="stats.css?v=b95ece8e">
+<link rel="stylesheet" href="stats.css?v=e07d1320">
 <link rel="stylesheet" href="board.css?v=1f0f42bf">
-<link rel="stylesheet" href="phone.css?v=7a758c41">
-<link rel="stylesheet" href="maptap.css?v=0d30f1c6">
-<link rel="stylesheet" href="picks.css?v=6cfb2c00">
-<link rel="stylesheet" href="versus.css?v=596d2a0f">
+<link rel="stylesheet" href="phone.css?v=915c5a7e">
+<link rel="stylesheet" href="maptap.css?v=6b7668d5">
+<link rel="stylesheet" href="picks.css?v=6b75fe0c">
+<link rel="stylesheet" href="versus.css?v=db6a5ba7">
 <link rel="stylesheet" href="rounds.css?v=63f54df6">
-<link rel="stylesheet" href="mystery.css?v=bcad59f3">
-<link rel="stylesheet" href="places.css?v=dfbea39e">
+<link rel="stylesheet" href="mystery.css?v=a11c4cbc">
+<link rel="stylesheet" href="places.css?v=879c4f76">
 <link rel="stylesheet" href="photos.css?v=06ca6dac">
-<link rel="stylesheet" href="zoom.css?v=2864bc09">
+<link rel="stylesheet" href="zoom.css?v=73f5772c">
 <link rel="stylesheet" href="learn.css?v=5d7fc97b">
 <link rel="stylesheet" href="account.css?v=2982325c">
 <link rel="stylesheet" href="tabs.css?v=6fedeef8">
 <link rel="stylesheet" href="welcome.css?v=aadd1e1c">
-<link rel="stylesheet" href="flat.css?v=b1a4f52a">
+<link rel="stylesheet" href="flat.css?v=e370189c">
 <link rel="stylesheet" href="hover.css?v=880522eb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=3beaa10f">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
@@ -193,7 +194,7 @@ header{grid-column:1/-1}
 <script src="learn-page.js?v=3ede3656"></script>
 <script src="game.js?v=4c40f71b"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
-<script src="app.js?v=c261d904"></script>
+<script src="app.js?v=5cb291bc"></script>
 <script src="progress.js?v=8d34d080"></script>
 <script src="cloud-config.js?v=e56e9f8e"></script>
 <script src="account.js?v=d53cb308"></script>
