@@ -232,7 +232,7 @@ const PHOTOS = {
   'cheesesteak': ['Geno’s Steaks in Philadelphia', 'J.reed.', 'CC BY-SA 2.5', 'Genos Steaks.JPG'],
   'walmart': ['Downtown Bentonville, Arkansas', 'Alfredo Carrillo', 'CC BY 2.0', 'Central Avenue at night.jpg'],
   'lobster': ['A lobster boat loaded with traps, Northeast Harbor, Maine', 'USDA', 'Public domain', 'Opioid Misuse in Maine- Partnerships in Action (20180710-RD-LSC-0158).jpg'],
-  'pizza': ['Stuffed pizza in Chicago', 'TNVWBOY', 'CC BY 2.0', 'Chicago-style-pizza-01.jpg'],
+  'deep-dish': ['Deep-dish pizza at Pizzeria Due, Chicago', '4pf3154f7', 'CC BY-SA 3.0', 'Chicago-style Pizza Slice.jpg'],
   'cranberry': ['Cranberry harvest near Buzzards Bay, Massachusetts', '-jkb-', 'CC BY 3.0', 'Harvesting cranberries 3.jpg'],
   'crab': ['Blue crabs', 'Virginia State Parks', 'CC BY 2.0', 'BISP IMG 0979 (19613363786).jpg'],
   'maple': ['Making maple syrup in Roxbury, Vermont', 'Jane Cooper', 'Public domain', 'RESIDENT OF ROXBURY, VERMONT, DRAWS OFF THE FINISHED SYRUP FROM A HOMEMADE EVAPORATOR. INSTEAD OF WORKING IN A SUGAR... - NARA - 555526.jpg'],

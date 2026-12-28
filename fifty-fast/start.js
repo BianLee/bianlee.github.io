@@ -2,22 +2,23 @@
    takes over later: until then START remembers the last button pressed, and START.ready() presses it. Loaded in the head, after map.js and symbols.js. */
 // The Practice cards: {key in MODES: [title, note]}. A new one needs a card here, a place in GROUPS and a symbol in symbols.js.
 const CARDS = {
-  find: ['Find it on the map', '25 states to tap'],
-  caps: ['State capitals', 'Countdown or timer'],
-  mystery: ['Mystery state', '5 states from clues'],
+  find: ['Find it on the map', 'Tap each state'],
+  caps: ['State capitals', 'Type each capital'],
+  mystery: ['Mystery state', 'Guess it from clues'],
   list: ['Lists', 'Name all you can'],
-  all: ['All 50 states', 'Countdown or timer'],
-  flags: ['State flags', 'Countdown or timer'],
-  shapes: ['State outlines', '25 states by shape'],
-  skylines: ['Skylines', 'Easy or hard'],
-  sights: ['State photos', '20 photos of states'],
-  parks: ['National parks', '20 of the 64'],
-  cities: ['Cities', 'Easy or hard'],
-  ranks: ['Biggest to smallest', 'Easy or hard'],
-  airports: ['Airports', 'Easy or hard'],
-  drives: ['Driving distance', '10 drives to guess'],
-  roads: ['Interstates', 'Easy or hard'],
+  all: ['All 50 states', 'Type every one'],
+  flags: ['State flags', 'Whose flag is it?'],
+  shapes: ['State outlines', 'Name it by its shape'],
+  skylines: ['Skylines', 'Which city is it?'],
+  sights: ['State photos', 'Which state is it?'],
+  parks: ['National parks', 'Which state is it in?'],
+  cities: ['Cities', 'Which state is it in?'],
+  ranks: ['Biggest to smallest', 'Put cities in order'],
+  airports: ['Airports', 'Match codes to cities'],
+  drives: ['Driving distance', 'Guess the miles'],
+  roads: ['Interstates', 'Which one gets you there?'],
   // This or that: the topics in versus.js, each easy or hard.
+  'vs-mix': ['A bit of everything', 'All nine topics'],
   'vs-people': ['City population', 'Which is bigger'],
   'vs-growth': ['Growth since 2020', 'Which grew faster'],
   'vs-prices': ['Cost of living', 'Which costs more'],
@@ -27,9 +28,8 @@ const CARDS = {
   'vs-land': ['State size and age', 'Bigger or older'],
   'vs-states': ['2024 vote by state', 'More red or more blue'],
   'vs-counties': ['2024 vote by county', 'More red or more blue'],
-  'vs-mix': ['A bit of everything', 'All nine topics'],
-  schools: ['College mascots', 'Easy or hard'],
-  teams: ['Pro teams', '25 from 8 leagues'],
+  schools: ['College mascots', 'Match them to schools'],
+  teams: ['Pro teams', 'Match them to cities'],
   quick: ['Quick questions', '10 on anything'],
   trivia: ['Trivia', 'History, food, sights'],
   missed: ['Missed questions', '']
@@ -39,12 +39,12 @@ const CARDS = {
 // Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
-  states: ['States', 'Map, capitals, lists', ['find', 'caps', 'mystery', 'list', 'all']],
-  photos: ['Identify', 'Flags and skylines', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
-  cities: ['Cities and roads', 'Airports and drives', ['cities', 'ranks', 'airports', 'drives', 'roads']],
-  duels: ['This or that', '10 topics', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
-  teams: ['Sports', 'Pros and colleges', ['schools', 'teams']],
-  trivia: ['Trivia', 'A bit of everything', ['quick', 'trivia', 'missed']]
+  states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'mystery', 'list']],
+  photos: ['Identify', 'Flags, shapes, skylines, parks', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
+  cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'ranks', 'airports', 'drives', 'roads']],
+  duels: ['This or that', 'Bigger, hotter or pricier?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
+  teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],
+  trivia: ['Trivia', 'Questions on anything', ['quick', 'trivia', 'missed']]
 };
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
