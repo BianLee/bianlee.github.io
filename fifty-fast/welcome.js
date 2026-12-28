@@ -3,7 +3,7 @@
    are here, so these three are written out. Anyone with progress saved never sees it. */
 const welcome = (() => {
   const ASKS = [   // [question, state, right answer, the choices, whether the state is filled in from the start]
-    ['Which state is filled in?', 'AZ', 'Arizona', ['Nevada', 'New Mexico', 'Arizona', 'Utah'], true],
+    ['Which state is highlighted?', 'AZ', 'Arizona', ['Nevada', 'New Mexico', 'Arizona', 'Utah'], true],
     ['Which state is the Magnolia State?', 'MS', 'Mississippi', ['Georgia', 'Mississippi', 'Alabama', 'Louisiana']],
     ['What is the capital of Nevada?', 'NV', 'Carson City', ['Las Vegas', 'Reno', 'Henderson', 'Carson City']]
   ];

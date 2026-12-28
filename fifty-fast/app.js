@@ -21,9 +21,9 @@ setInterval(() => { if (START.today() !== opened && !document.hidden && document
 
 /* ---------- the browser's own way back ---------- */
 // The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. While the player is past the
-// start page there is one extra step in the browser's history. Going back uses it up, and then does what the Back on screen does.
+// start page, or has a pop-up open on it, there is one extra step in the browser's history. Going back uses it up, and then does what the Back on screen does.
 // A step is {deep: false} for the page as it was opened, or {deep: true} for the extra one.
-const atStart = () => document.body.classList.contains('home') && !root.dataset.group || document.body.classList.contains('dare');
+const atStart = () => !document.querySelector('dialog[open]') && (document.body.classList.contains('home') && !root.dataset.group || document.body.classList.contains('dare'));
 let quiet = false;   // the game itself is taking the extra step away
 function steps() {
   if (quiet) return;
@@ -44,7 +44,8 @@ addEventListener('popstate', () => {
 });
 history.scrollRestoration = 'manual';   // game.js puts the start page back where it was
 const screens = new MutationObserver(steps);
-screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group']}); steps();
+screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group']});
+new MutationObserver(steps).observe(document.body, {attributeFilter: ['open'], subtree: true}); steps();   // pop-ups. An observer watches one element in one way only
 
 /* ---------- keyboard ---------- */
 // Phones lay the keyboard over the page. --seen is the height that is still visible, and phone.css fits the question into it.
