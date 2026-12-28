@@ -745,7 +745,7 @@ $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dar
 nameTheme();
 
 /* ---------- controls ---------- */
-const button = (id, title, note) => `<button id="${id}">${title}<small>${note}</small></button>`;
+const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small></button>`;
 $('practice').innerHTML = PRACTICE.map(k => HARD[k] ? button('mode-' + k, MODES[k][0].split(',')[0], 'Easy or hard') : button('mode-' + k, ...MODES[k])).join('');
 for (const k of PRACTICE) if (!HARD[k]) $('mode-' + k).addEventListener('click', () => start(k));
 for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListener('click', () => {
@@ -764,6 +764,7 @@ for (const id of ['level', 'duels']) {
   $(id + '-close').addEventListener('click', () => $(id).close());
   $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });   // a click outside the box
 }
+for (const [id, key] of [['learn', 'learn'], ['places-open', 'places'], ['stats-open', 'stats']]) $(id).insertAdjacentHTML('afterbegin', symbol(key));
 $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', () => $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode));
