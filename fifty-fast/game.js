@@ -65,6 +65,7 @@ function quickSet() {
 }
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
+  find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIFTY, Math.random).slice(0, 25).map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}))],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
@@ -74,7 +75,7 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {caps: 'capital', schools: 'school', colleges: 'school', teams: 'team'};
+const RUNS = {find: 'state', caps: 'capital', schools: 'school', colleges: 'school', teams: 'team'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
@@ -185,7 +186,7 @@ function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur();
-  repaint();
+  repaint(); mapGame.ask(c);
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
@@ -196,6 +197,9 @@ function next() {
   $('score').textContent = fmt(total());
   t0 = performance.now() - G.el * 1000; keep(); tick();
 }
+// Questions answered on the map itself; see maptap.js.
+const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait, answer: settle,
+  lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
   cancelAnimationFrame(raf);
@@ -224,7 +228,8 @@ function settle(right) {
     c.st.forEach(id => paint(id, r.tier + ' pop'));
     if (right && c.st[0]) burst(c.st[0]);
     $('say').className = right ? 'ok' : 'bad';
-    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : `It was ${c.a}`;
+    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
+    if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = fmt(total()); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
@@ -278,7 +283,7 @@ function finish() {
     el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
     el.children[0].className = r.tier;
     el.querySelector('b').textContent = c.list ? `${r.got.length} of ${c.st.length} found` : c.a;
-    el.querySelector('small').textContent = c.q + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
+    el.querySelector('small').textContent = (r.note || c.q) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
     el.children[2].textContent = !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
     return el;
   }));
