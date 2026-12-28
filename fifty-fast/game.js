@@ -95,7 +95,8 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
   air: AIRPORT.well.flatMap(airportQs)
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
-const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
+// Left out: schools whose own name holds the answer, such as Long Beach State, the Beach.
+const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.filter(([, school, a]) => !school.includes(a.replace('The ', ''))).map(mascot)];
 // Every city: the ones quick questions and the daily game use, the harder ones, and the ones only hard mode asks for.
 const citiesFrom = (rows, but) => { const had = new Set(but.map(c => c.q)); return cityQ(firsts(rows)).filter(c => !had.has(c.q)); };
 const HARDER_CITIES = citiesFrom([...CITY.biggest, ...CITY.well, ...CITY.harder], BANK.city), SMALL_CITIES = citiesFrom(CITY.hard, [...BANK.city, ...HARDER_CITIES]);
@@ -192,7 +193,7 @@ function parkChoices(c, day) {
   const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
   return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
-const DRAW = {quick: quickSet, skylines: () => some(FAMED_SKIES, 20), sights: () => some(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0])};
+const DRAW = {quick: quickSet, skylines: () => some(FAMED_SKIES, 20), sights: () => some(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
@@ -270,7 +271,7 @@ const MODES = {
   shapes: [...CARDS.shapes, () => some(SHAPES, 25)],
   ...rounds.modes,
   caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
-  flags: [...CARDS.flags, () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
+  flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],
   schools: ['College mascots, easy', '25 major schools', () => some(picked(BANK.school), 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => some(picked(COLLEGES), 25)],
   teams: [...CARDS.teams, () => some(picked(BANK.team), 25)],
@@ -312,7 +313,7 @@ for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'flags', 'all'].flatMap(k => MODES[k][2]()), ...FACT_DECKS.flatMap(cardQs)];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs)];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -355,13 +356,13 @@ function pump() {
     i.onload = () => { busy--; pump(); }; i.onerror = () => { delete held[u]; busy--; pump(); }; i.src = u;
   }
 }
-// While the start page is open: the first photo of each round, then the flags, which are small, then a few more photos
-// for each round and the one each Learn topic opens on.
+// While the start page is open: the pictures in Quick questions, and the first ones of the other rounds, which load the rest
+// themselves. From the second visit on, when sw.js looks after the page, also what rounds need to work offline: every flag and
+// a few more photos. Someone who only looks in downloads much less this way.
 function preload() {
   if (navigator.connection?.saveData) return;
-  const at = load('learn', {}), photos = ['skylines', 'sights', 'quick', 'parks'].map(k => upcoming(k).filter(c => c.photo).slice(0, 3));
-  ahead([...photos.flatMap(p => p.slice(0, 1)), ...FIFTY.map(s => ({flag: s.id})), ...photos.flatMap(p => p.slice(1)),
-    ...Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[at[k] || 0] || d.cards[0]))]);
+  const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
+  ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => ({flag: s.id})), ...firsts(3), ...learnPage.firsts()] : [])]);
   learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
@@ -441,10 +442,10 @@ function repaint() {   // everything answered so far
 }
 
 // Where the city in a question is, as [{at: [x, y], name, st}], for a dot on the map once it is answered. Most questions have one
-// city and This or That has two; those about something else have none. The spots come from places.txt, which the page fetches
-// anyway for Places you've been. Until it is here there are no dots.
+// city and This or That has two; those about something else have none. The spots come from spots.txt, the part of
+// places.txt that the questions need (version.mjs makes it). Until it is here there are no dots.
 let SPOTS = '';
-const loadSpots = () => { fetch($('places').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => { SPOTS = text; }); };
+const loadSpots = () => { fetch($('spots').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => { SPOTS = text; }); };
 const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
 function spotOf(name, st) {
   const known = CALLED[name] || name;
@@ -504,7 +505,9 @@ const best = () => G.set.reduce((n, c) => n + (c.list ? 3000 : 1000), 0);
 const fmt = n => n.toLocaleString('en-US');
 const elapsed = () => (performance.now() - t0) / 1000;
 const clockTime = (t, tenths) => { const n = Math.floor(t * 10 + 1e-6), s = Math.floor(n / 10); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 0)}${tenths ? '.' + n % 10 : ''}`; };
-const keep = () => { if (G?.mode === 'daily') save('daily', G); };
+// Today's game as saved by another tab that got further with it. That one counts, so this one must not write over it.
+const further = () => { const d = G?.mode === 'daily' && load('daily', null); return d && d.day === G.day && (d.i > G.i || d.i >= d.set.length && JSON.stringify(d.done) !== JSON.stringify(G.done)) ? d : null; };
+const keep = () => { if (G?.mode === 'daily' && !further()) save('daily', G); };
 
 // The link at the top left. Once a practice round has an answer, it leads to the result instead of back.
 function backLink(ends = false) { $('back').textContent = ends ? 'End round' : 'Back'; $('back').classList.toggle('arrow', !ends); }
@@ -756,6 +759,7 @@ function leave() {
 }
 
 function finish() {
+  const other = further(); if (other && other.i >= other.set.length) G = other;
   stop(); show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length)); dots(); $('guess').blur();
   const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
   if (daily) {

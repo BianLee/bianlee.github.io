@@ -45,10 +45,11 @@ const inState = p => !st || p.st === st || p.site === st;
 const airportName = a => a.name.includes(a.city) ? a.name : `${a.name}, ${a.city}`;
 const label = p => p.kind === 'airports' ? `${p.id} ${airportName(p)}` : st ? p.name : p.id;
 
+const stateNames = {}, stateName = st => stateNames[st] ??= plain(g.name(st) || '');
 // Names that start with what was typed come first, then names with a later word that does. Cities are already in order of size.
 function search(text) {
   const q = plain(text); if (!q) return [];
-  const full = p => `${p.key} ${p.st.toLowerCase()}`, long = p => `${p.key} ${plain(g.name(p.st) || '')}`;
+  const full = p => p.full ??= `${p.key} ${p.st.toLowerCase()}`, long = p => p.long ??= `${p.key} ${stateName(p.st)}`;   // kept: there are 16,000 to look through at each key press
   const starts = p => full(p).startsWith(q) || long(p).startsWith(q), later = p => full(p).includes(' ' + q) || long(p).includes(' ' + q) && p.key.includes(' ' + q.split(' ')[0]);
   const code = AIRPORTS.filter(a => inState(a) && a.id.toLowerCase() === q), exact = [], first = [], rest = [];
   for (const c of CITIES) if (inState(c)) { if (c.key === q) exact.push(c); else if (starts(c)) first.push(c); else if (later(c)) rest.push(c); }

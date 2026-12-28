@@ -99,10 +99,12 @@ const START = (() => {
   let y = 0; addEventListener('click', () => { if (document.body.classList.contains('home')) y = scrollY; }, true);
   const reopen = () => { if (!phone.matches) scrollTo(0, y); else if (from) open(from); };
   const cover = ([title, note]) => `<img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${note}</small></span>`;
+  // The photos on the screen first. Those further down wait until the game is ready, so that they don't slow it down.
+  let isReady = false;
+  const photos = () => { for (const e of $(phone.matches ? 'groups' : 'practice').children) if (isReady || e.getBoundingClientRect().top < innerHeight) e.querySelector('img').src ||= `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; };
   function drawGroups() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');
     $('practice').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<section data-in="${g}"><h3>${cover(group)}</h3><div>${group[2].map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
-    const photos = () => { for (const e of $(phone.matches ? 'groups' : 'practice').children) e.querySelector('img').src ||= `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; };
     photos();
     $('tabs').innerHTML = '<b>KnowMy50</b>' + Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { at = scrollY; open(b.dataset.open); } });
@@ -127,6 +129,7 @@ const START = (() => {
     $('login').addEventListener('click', () => account ? account() : wanted = true);
   }
   function ready() {
+    isReady = true; photos();
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }

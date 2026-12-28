@@ -10,6 +10,7 @@
 .tap #close{display:block;flex:1 1 0;width:100%;min-height:120px;border:var(--b-line) solid var(--ink);border-radius:var(--r-box);--line:.5px}
 .tap #lens{display:block;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5;pointer-events:none}
 #land path.oops{fill:var(--ink)}
+#map #aim{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;pointer-events:none}   /* the state the arrow keys are on */
 #close.nudge{outline:4px solid var(--ink)}
 @media(hover:hover){.tap #land path[class=""]:hover{fill:url(#p-soft)}}
 @media(min-aspect-ratio:1/1){
