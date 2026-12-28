@@ -6,7 +6,7 @@
 //    q: {"question|answer": [times asked, times right, seconds spent on right answers, fastest, last asked, still missed]},
 //    lists: {"Name the ...": [times played, states found, states asked for, fastest full list, last played]},
 //    days: {daily game number: points}, long: longest streak}
-// Every row is keyed by what it is about and carries the time it last changed, so two devices could be merged later.
+// Every row is keyed by what it is about and carries the time it last changed, so two devices can be merged. progress.js does that, and a change to these shapes needs one there too.
 // Best scores and the streak stay where game.js has always kept them (fifty-fast-best, fifty-fast-streak).
 const Stats = (() => {
 let g, book;   // g: what game.js shares; book: every question that can be asked, by key
@@ -111,6 +111,7 @@ function open() {
   if (days.length) best.unshift(['Daily game', Math.max(...days)]);
   $('stats-best').hidden = !best.length;
   $('stats-scores').replaceChildren(...best.flatMap(([t, n]) => [make('dt', t), make('dd', n.toLocaleString('en-US'))]));
+  document.dispatchEvent(new Event('stats-open'));
 }
 
 $('stats-open').addEventListener('click', open);
@@ -120,5 +121,5 @@ $('land').addEventListener('click', e => {
   const t = states[id];
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`;
 });
-return {init, record, finished, missed, round};
+return {init, open, record, finished, missed, round};
 })();

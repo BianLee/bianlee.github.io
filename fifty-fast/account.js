@@ -1,0 +1,235 @@
+// Optional sign-in, so progress is kept in an account and shared between devices. Everything works without it.
+//
+// Progress always lives in the browser first. When signed in, sync() puts it together with the copy in the account
+// (see progress.js), after each round, when the game opens and when it is left. Supabase keeps the accounts
+// (backend/schema.sql). Its library, cloud.js, loads only for players who are signed in or signing in.
+//
+// Saved in the browser as fifty-fast-account:
+//   {uid, who: the email address, device: a random name for this browser, base: the progress this device and the account last shared,
+//    pending: {id, snap}: a save that was sent but not confirmed, out: signed out, at: last saved}
+// `pending` is why nothing counts twice: the account remembers the last save from each device, so after a lost
+// connection the next sync can tell whether that save arrived.
+(() => {
+const config = window.KnowMy50Cloud, app = window.FiftyFastApp;
+// The iPhone app has no accounts until it sets FiftyFastApp.accounts.
+if (!config || app && !app.accounts) return;
+
+const $ = id => document.getElementById(id), PRE = 'fifty-fast-', DEVICES = 20, STALE = 5 * 60e3;
+const get = k => { try { return JSON.parse(localStorage.getItem(PRE + k)); } catch { return null; } };
+const put = (k, v) => v == null ? localStorage.removeItem(PRE + k) : localStorage.setItem(PRE + k, JSON.stringify(v));   // fails loudly when storage is full
+const name = () => crypto.getRandomValues(new Uint32Array(2)).join('-');
+const progress = () => Object.fromEntries(Progress.KEYS.map(k => [k, get(k)]).filter(([, v]) => v != null));
+const playing = () => document.body.classList.contains('play');
+const active = () => { const a = get('account'); return a && !a.out ? a : null; };
+const alone = job => navigator.locks ? navigator.locks.request('fifty-fast-account', job) : job();   // one tab at a time
+
+/* ---------- Supabase ---------- */
+let loading = null, db, email = '';
+const connect = () => loading ??= import('./cloud.js').then(({createClient}) => {
+  // The sign-in is kept under a name the iPhone app doesn't back up.
+  db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: 'knowmy50-session'}});
+}).catch(e => { loading = null; throw e; });
+// Supabase answers {data, error} instead of throwing.
+const ask = async request => { const {data, error} = await request; if (error) throw Object.assign(new Error(error.message), {code: error.code, status: error.status}); return data; };
+// Who is signed in, or null once the sign-in has run out. Throws when there is no connection to check.
+async function player() {
+  const user = (await ask(db.auth.getSession())).session?.user || null;
+  email = user?.email || ''; return user;
+}
+
+/* ---------- saving ---------- */
+class Gone extends Error {}      // the account was deleted on another device
+class Newer extends Error {}     // the account was saved by a later version of the game
+const VERSION = 1;
+let state = '', timer = 0;       // state: '', 'saving', 'failed', 'newer'
+
+function write(next) {
+  for (const k of Progress.KEYS) {
+    if (k === 'daily' && playing()) continue;   // the game on screen saves itself
+    if (next[k] !== undefined) put(k, next[k]);
+  }
+}
+async function exchange(uid) {
+  let sent, result;
+  for (let tries = 0; ; tries++) {
+    if (tries > 4) throw new Error('Too many devices saving at once');
+    const row = await ask(db.from('progress').select('data,version').eq('player', uid).maybeSingle()), cloud = row?.data, a = get('account');
+    if (a?.uid !== uid) throw new Error('Another account is signed in');
+    if (!cloud && a.base) throw new Gone();
+    if (cloud?.v > VERSION) throw new Newer();
+    const base = a.pending && cloud?.saves[a.device] === a.pending.id ? a.pending.snap : a.base;
+    sent = progress(); result = Progress.merge(cloud?.progress, sent, base);
+    if (cloud && Progress.same(result, cloud.progress)) break;
+    const id = name(), {[a.device]: _, ...others} = cloud?.saves || {};
+    const saves = Object.fromEntries([...Object.entries(others).slice(1 - DEVICES), [a.device, id]]);
+    put('account', {...a, base, pending: {id, snap: sent}});
+    const data = {v: VERSION, saves, progress: result}, table = db.from('progress');
+    try {
+      const done = await ask(row ? table.update({data}).eq('player', uid).eq('version', row.version).select('version') : table.insert({player: uid, data}).select('version'));
+      if (done.length) break;   // nothing changed means another device saved first, so look again
+    } catch (e) {
+      if (e.code === '23503') throw new Gone();   // this sign-in belongs to a player who no longer exists
+      if (e.code !== '23505') throw e;            // another device made the first save
+    }
+  }
+  // Answers given while that was on its way are added on top. The base goes first: if storage fills up in between, nothing counts twice.
+  const next = Progress.merge(result, progress(), sent), {pending, ...a} = get('account');
+  put('account', {...a, base: result, at: Date.now()});
+  write(next);
+}
+async function sync() {
+  clearTimeout(timer);
+  if (!active() || playing()) return;
+  state = 'saving'; draw();
+  try {
+    await connect();
+    await alone(async () => {
+      const a = active(); if (!a) return;
+      if ((await player())?.id !== a.uid) { put('account', {...a, out: true}); return; }   // the sign-in ran out
+      const before = JSON.stringify(progress());
+      await exchange(a.uid);
+      if (JSON.stringify(progress()) !== before) refresh();
+    });
+    state = '';
+  } catch (e) {
+    state = e instanceof Newer ? 'newer' : 'failed';
+    if (e instanceof Gone) { state = ''; await forget(); note = 'That account was deleted. Your progress is still on this device.'; }
+  }
+  draw();
+}
+const forget = async () => { put('account', null); email = ''; await db.auth.signOut({scope: 'local'}).catch(() => {}); };
+const soon = (wait = 1500) => { clearTimeout(timer); timer = setTimeout(sync, wait); };
+// Shows progress that came from another device, unless the player is busy with something.
+function refresh() {
+  if (document.querySelector('dialog[open]:not(#account-box)')) return;
+  document.dispatchEvent(new CustomEvent('progress-changed'));
+}
+
+/* ---------- signing in and out ---------- */
+// Progress on this device goes into the first account used on it. If someone else signs in later,
+// the first player's progress is set aside here and comes back with them.
+// `who` stays the same if a player deletes their account and later makes a new one.
+// Answers true when this device changed hands.
+function attach(user) {
+  const uid = user.id, who = (user.email || uid).toLowerCase(), a = get('account'), mine = !a || a.who === who;
+  if (!mine) {
+    put('kept-' + a.who, {account: a, progress: progress()});
+    for (const k of Progress.KEYS) put(k, null);
+    const kept = get('kept-' + who);
+    for (const [k, v] of Object.entries(kept?.progress || {})) put(k, v);
+    put('account', kept?.account);
+  }
+  const {out, ...old} = get('account') || {};
+  put('account', old.uid === uid ? old : {uid, who, device: name()});   // a new account takes in everything on this device
+  put('kept-' + who, null);
+  return !mine;
+}
+async function welcome(user) {
+  const changed = await alone(() => attach(user));
+  document.dispatchEvent(new CustomEvent('progress-changed', {detail: {start: changed}}));
+}
+async function leave() {
+  await sync();
+  await alone(async () => { const a = get('account'); if (a) put('account', {...a, out: true}); await db?.auth.signOut({scope: 'local'}).catch(() => {}); });
+  note = ''; draw();
+}
+async function remove() {
+  await connect();
+  await alone(async () => {
+    if ((await player())?.id !== get('account').uid) { put('account', {...get('account'), out: true}); throw new Error('Signed out'); }
+    await ask(db.rpc('delete_account'));
+    await forget();
+  });
+}
+
+/* ---------- on screen ---------- */
+let note = '';
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const press = (text, cls, f) => { const b = make('button', text, cls); b.type = 'button'; b.addEventListener('click', f); return b; };
+const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html'; a.target = '_blank'; return a; };
+
+const panel = make('div'); panel.id = 'account'; $('stats-rest').prepend(panel);
+const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('menu').after(offer);
+const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
+const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box);
+box.addEventListener('click', e => { if (e.target === box) box.close(); });
+
+function draw() {
+  const a = get('account'), on = !!a && !a.out, row = make('div', '', 'row'), said = make('p', note); said.setAttribute('role', 'status');
+  // After a round this shows only for the daily game, which is where a streak is at stake.
+  offer.hidden = !!a && !a.out || !/^Game /.test($('which').textContent);
+  log.hidden = !!a && !a.out;
+  $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
+  if (on) {
+    const late = state === 'failed' ? ' It will be saved when you’re back online.' : '';
+    row.append(press('Sign out', 'bare', leave), press('Delete account', 'bare', () => open('delete')), privacy());
+    panel.replaceChildren(make('h3', 'Your account'), make('p', state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.'
+      : state === 'saving' ? 'Saving your progress…' : state === 'failed' ? `Not saved yet.${late}` : 'Your progress is saved to your account.'), ...(email ? [make('p', `Signed in as ${email}`, 'small')] : []), said, row);
+  } else {
+    row.append(press('Create an account', '', () => open('up')), press('Sign in', 'bare', () => open('in')), privacy());
+    panel.replaceChildren(make('h3', 'Save your progress'), make('p', 'Make an account to keep your streak, scores, Learn progress and places on all your devices.'), said, row);
+  }
+  said.hidden = !note;
+}
+// The box: making an account ('up'), signing in ('in'), or deleting one ('delete').
+const PROBLEMS = {
+  email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
+  user_already_exists: 'That email already has an account. Choose “I have an account” to sign in.', email_exists: 'That email already has an account. Choose “I have an account” to sign in.',
+  invalid_credentials: 'That email and password don’t match an account.', weak_password: 'That password is too easy to guess. Try a longer one.',
+  over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.', signup_disabled: 'New accounts are closed right now.'
+};
+const LEAST = 8;   // characters in a new password
+function open(kind, address = '') {
+  note = '';
+  const up = kind === 'up', del = kind === 'delete', inner = make('div'), form = make('form'), email = make('input'), pass = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
+  const title = make('h3', del ? 'Delete your account?' : up ? 'Save your progress' : 'Sign in'); title.id = 'account-title'; say.setAttribute('role', 'status');
+  Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', ariaLabel: 'Email', placeholder: 'Email', value: address});
+  Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password', ariaLabel: 'Password', placeholder: up ? `Password, ${LEAST} or more characters` : 'Password'});
+  const stop = (text, box) => { say.textContent = text; box?.focus(); };
+  form.noValidate = true;
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (go.disabled) return;
+    say.textContent = '';
+    const who = {email: email.value.trim(), password: pass.value};
+    if (!del && (!who.email || !email.checkValidity())) return stop(PROBLEMS.validation_failed, email);
+    if (!del && !who.password) return stop('Type a password.', pass);
+    if (up && who.password.length < LEAST) return stop(`Use at least ${LEAST} characters.`, pass);
+    go.disabled = true;
+    try {
+      await connect();
+      if (del) {
+        try { await remove(); note = 'Your account is deleted. Your progress is still on this device.'; }
+        catch (e) { if (active()) throw e; note = 'You were signed out. Sign in again to delete your account.'; }
+      } else {
+        const {user, session} = await ask(up ? db.auth.signUp(who) : db.auth.signInWithPassword(who));
+        if (!session) throw new Error('Supabase is waiting for the address to be confirmed');
+        await welcome(user);
+      }
+      state = ''; box.close(); draw(); if (!del) sync();
+    } catch (e) { stop(!navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'); draw(); }
+    go.disabled = false;
+  });
+  form.append(...(del ? [] : [email, pass]), go);
+  inner.append(title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
+    : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
+    : 'What you’ve done on this device is added to your account.'), form, say);
+  if (up) inner.append(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
+  if (!del) inner.append(press(up ? 'I have an account' : 'Create an account', 'bare', () => open(up ? 'in' : 'up', email.value)));
+  inner.append(press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
+  if (up) inner.append(privacy());
+  box.replaceChildren(inner); if (!box.open) box.showModal();
+  if (!del) (address ? pass : email).focus();
+}
+
+document.addEventListener('round-over', () => { draw(); soon(); });
+document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
+document.addEventListener('stats-open', () => { draw(); if (active() && !(Date.now() - active().at < STALE)) soon(); });
+document.addEventListener('visibilitychange', () => {
+  const a = active(); if (!a) return;
+  if (document.hidden ? !Progress.same(progress(), a.base) : !(Date.now() - a.at < STALE)) sync();
+});
+addEventListener('online', sync);
+addEventListener('storage', e => { if (e.key === PRE + 'account') draw(); });
+draw();
+if (active()) (window.requestIdleCallback || setTimeout)(sync);
+})();

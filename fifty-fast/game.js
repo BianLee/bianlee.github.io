@@ -533,6 +533,7 @@ function finish() {
   if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions.';
   $('retry').hidden = G.mode === 'missed' || right === quick;
   $('again').textContent = daily || G.vs ? 'Practice round' : G.mode !== 'missed' ? 'Play again' : left ? 'Keep practicing' : 'Quick questions';
+  document.dispatchEvent(new Event('round-over'));
 }
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
@@ -774,6 +775,11 @@ $('challenge').addEventListener('click', () => copyOut('challenge', challengeTex
 $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListener('click', home);
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
+// account.js brought in progress from another device. Only screens that show it are drawn again.
+document.addEventListener('progress-changed', e => {
+  const y = scrollY;
+  if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
+});
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,

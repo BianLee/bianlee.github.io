@@ -9,7 +9,7 @@
 // been is 1, or 0 once the player takes it back. changed is when, in seconds. A place taken back stays in the list as a 0,
 // so that joining the logs of two devices can't bring it back. Only what the player chose is saved: a state that counts because
 // of a city in it is worked out here. The log is read again for every drawing, so anything that arrives meanwhile shows.
-// Where someone has been is personal, so nothing here is shared or sent anywhere.
+// Where someone has been is personal, so nothing here is shared. It leaves the device only for the player's own account (account.js).
 const Places = (() => {
 let g, st = null, shown = {cities: [], airports: []}, loading = null;   // st: the state that is open, or null for all of them
 let CITIES = [], AIRPORTS = [], CITY = new Map(), AIRPORT = new Map();
@@ -17,7 +17,7 @@ const SOME = 8;   // how many to offer before the player searches
 const $ = id => document.getElementById(id);
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const read = () => ({v: 1, states: {}, cities: {}, airports: {}, ...g.load('places', {})});
-const set = (kind, id, been) => { const log = read(); log[kind] = {...log[kind], [id]: [been ? 1 : 0, Math.round(Date.now() / 1000)]}; g.save('places', log); };
+const set = (kind, id, been) => { const log = read(); log[kind] = {...log[kind], [id]: [been ? 1 : 0, Math.round(Date.now() / 1000)]}; g.save('places', log); document.dispatchEvent(new Event('places-changed')); };
 const on = list => Object.keys(list).filter(id => list[id][0]);
 const stateOf = city => city.slice(-2), nameOf = city => city.slice(0, -4);
 const byName = (a, b) => a.localeCompare(b);
@@ -150,5 +150,5 @@ function init(game) {
     open(id);
   });
 }
-return {init};
+return {init, draw};
 })();

@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild sdk.js --bundle --minify --format=esm --target=safari16 --legal-comments=none --outfile=../fifty-fast/cloud.js"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "esbuild": "0.28.2"
+  }
+}
