@@ -47,6 +47,8 @@ const cityQ = rows => rows.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7)))
 const firsts = rows => rows.filter(([c], i) => rows.findIndex(r => r[0] === c) === i);
 const TYPED_CITIES = flat(CITIES, x => `Which state is ${x} in?`);   // daily games 1 and 2 had these typed. Can go in January 2027, with CITIES
 // The questions one airport gives. The choices for each are worked out in choices().
+// Easy mode asks about the best known airports and these. The daily game keeps to the best known.
+const FAMILIAR_AIRPORTS = 'SNA OGG BDL CHS BOI OMA RIC ORF MEM OKC TUL DSM BHM TUS ELP RNO GEG EYW SAV MYR PVD ALB SYR PSP BTV ASE JAC FAI COS LIT'.split(' ');
 const AIRPORTS = [...AIRPORT.well, ...AIRPORT.harder], placeOf = p => `${p.city}, ${p.home}`;
 function airportQs(p) {
   const holds = p.name.includes(p.city), called = p.name + (/ (Field|Airfield|Sunport|Jetport)$/.test(p.name) ? '' : ' airport'), q = (q, a) => ({q, a, st: [p.st], pick: 1, from: 3});
@@ -97,6 +99,7 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 // Left out: schools whose own name holds the answer, such as Long Beach State, the Beach.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.filter(([, school, a]) => !school.includes(a.replace('The ', ''))).map(mascot)];
+const EASY_SCHOOLS = [...BANK.school, ...COLLEGES.filter(c => FAMILIAR_SCHOOLS.some(s => c.q === `What is the mascot of ${s}?`))];
 // Every city: the ones quick questions and the daily game use, the harder ones, and the ones only hard mode asks for.
 const citiesFrom = (rows, but) => { const had = new Set(but.map(c => c.q)); return cityQ(firsts(rows)).filter(c => !had.has(c.q)); };
 const HARDER_CITIES = citiesFrom([...CITY.biggest, ...CITY.well, ...CITY.harder], BANK.city), SMALL_CITIES = citiesFrom(CITY.hard, [...BANK.city, ...HARDER_CITIES]);
@@ -183,7 +186,10 @@ function weakSet(list) {
 const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
 const SKIES = SKYLINES.map(row => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo: row[0]}));
 const FAMED_SKIES = SKIES.filter(c => FAMOUS.includes(c.photo)), OTHER_SKIES = SKIES.filter(c => !FAMOUS.includes(c.photo));
-const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
+const sightQ = (s, photo) => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo});
+const SIGHTS = [...FIFTY.map(s => sightQ(s, 'state-' + s.id)), ...FIFTY.map(s => sightQ(s, SECOND[s.id] || 'also-' + s.id))].filter(c => PHOTOS[c.photo]);
+// One photo of each state, the two taking turns: a state's count in the player's history covers both.
+const sightRound = () => { const set = some(SIGHTS.slice(0, 50), 20); return set.map(c => SIGHTS.filter(x => x.a === c.a)[(past.q?.[`${c.q}|${c.a}`]?.[0] || 0) % 2]); };
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
 // National parks, from the Learn cards: which park a photo shows, or which state a park is in. The first is left out where the photo
 // could be anywhere (bears, bison, a ranger), the second where the park is in several states or none, or says its state's name.
@@ -201,7 +207,7 @@ function parkChoices(c, day) {
   const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
   return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
-const DRAW = {quick: quickSet, skylines: () => some(FAMED_SKIES, 20), sights: () => some(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
+const DRAW = {quick: quickSet, skylines: () => some(FAMED_SKIES, 20), sights: sightRound, parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
@@ -274,7 +280,7 @@ const MODES = {
   horizons: ['Skylines, hard', `20 from ${OTHER_SKIES.length} smaller cities`, () => some(OTHER_SKIES, 20)],
   sights: [...CARDS.sights, () => drawn('sights')],
   parks: [...CARDS.parks, () => drawn('parks')],
-  airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
+  airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   find: [...CARDS.find, () => some(FIND, 25)],
   mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
@@ -282,7 +288,7 @@ const MODES = {
   ...rounds.modes,
   caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],
-  schools: ['College mascots, easy', '25 major schools', () => some(picked(BANK.school), 25)],
+  schools: ['College mascots, easy', '25 well-known schools', () => some(picked(EASY_SCHOOLS), 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => some(picked(COLLEGES), 25)],
   teams: [...CARDS.teams, () => some(picked(BANK.team), 25)],
   trivia: [...CARDS.trivia, () => shuffle(['fact', 'past', 'food', 'land'].flatMap(k => some(BANK[k], 5)), Math.random)],

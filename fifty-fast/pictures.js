@@ -248,10 +248,52 @@ const PHOTOS = {
   'ewr': ['An old bag tag for Newark', 'Eddie Maloney', 'CC BY-SA 2.0', 'Carnival Air Lines-Bag Tag (3033782600).jpg'],
   'i99': ['Interstate 99 in Pennsylvania', 'Famartin', 'CC BY-SA 4.0', '2021-10-27 13 22 04 View north along Interstate 99 and U.S. Route 220 just north of Exit 41 in Antis Township, Blair County, Pennsylvania.jpg'],
   'i395': ['Interstate 395 in Virginia', 'DiscoA340', 'CC BY-SA 4.0', 'Exit 4 on I-395.jpg'],
-  'exit': ['An exit on Interstate 5 in Washington', 'Dougtone', 'CC BY-SA 2.0', 'Interstate 5 - Washington - 6071330489.jpg']
+  'exit': ['An exit on Interstate 5 in Washington', 'Dougtone', 'CC BY-SA 2.0', 'Interstate 5 - Washington - 6071330489.jpg'],
+  // A second place in each state for State photos; the states not here use a photo from Learn, see SECOND.
+  'also-AL': ['Fireworks over the USS Alabama in Mobile, Alabama', 'MacDoesWiki', 'CC BY-SA 4.0', 'USS Alabama (BB-60) during 4th of July fireworks, 2025.jpg'],
+  'also-CT': ['Harkness Tower at Yale, in New Haven, Connecticut', 'Ragesoss', 'Public domain', 'Harkness in context.jpg'],
+  'also-DE': ['Cape Henlopen, Delaware', 'Art Anderson', 'CC BY-SA 3.0', 'Cape Henlopen State Park, Lewes, Delaware - panoramio.jpg'],
+  'also-FL': ['The old Spanish fort in St. Augustine, Florida', 'NPS Photo', 'Public domain', 'A foggy evening from the gundeck. (263aff07-1dd8-b71b-0b61-d3cfb2e6559f).jpg'],
+  'also-GA': ['Tybee Island Light, near Savannah, Georgia', 'Winkelvi', 'CC BY 4.0', 'Tybee Island Light, Georgia.jpg'],
+  'also-IA': ['The house in the painting American Gothic, in Eldon, Iowa', 'Ser Amantio di Nicolao', 'CC0', 'American Gothic House - front of house.jpg'],
+  'also-ID': ['The Sawtooth Mountains in Idaho', 'Charles Knowles', 'CC BY 4.0', 'Sunrise reflection McGown with blooming water lilies - Flickr - Knowles Gallery.jpg'],
+  'also-IL': ['Abraham Lincoln’s home in Springfield, Illinois', 'Arehbein1417', 'CC BY-SA 4.0', 'Lincoln Home Right Angle Spring.jpg'],
+  'also-IN': ['The West Baden Springs Hotel, Indiana', 'Serge Melki', 'CC BY 2.0', 'West Baden Resort - mosaic floor (3425601080).jpg'],
+  'also-KS': ['The Tallgrass Prairie National Preserve, Kansas', 'NPS', 'Public domain', 'Tall grasses along the hiking trails in the fall (f11d769c-1dd8-b71b-0b50-f925ccfbcb28).jpg'],
+  'also-LA': ['Oak Alley Plantation, Louisiana', 'Pixiediamond', 'CC BY-SA 4.0', 'Strolling Down Oak Alley.jpg'],
+  'also-MA': ['Nauset Light on Cape Cod, Massachusetts', 'Jubileejourney', 'CC BY-SA 3.0', 'Nauset Beach Light.jpg'],
+  'also-MD': ['The Chesapeake Bay Bridge, Maryland', 'ezioman', 'CC BY 2.0', 'Annapolis, Maryland, Usa P1010854.jpg'],
+  'also-MI': ['Pictured Rocks on Lake Superior, Michigan', 'NPS', 'Public domain', 'Cliff-line at Pictured Rocks NL (ac2cec5d-a41d-4379-bd89-9518485099c6).JPG'],
+  'also-MN': ['Gooseberry Falls, Minnesota', 'Joe Passe', 'CC BY-SA 2.0', 'Middle Falls (Gooseberry Falls State Park).jpg'],
+  'also-MO': ['The Elephant Rocks, Missouri', 'Fredlyfish4', 'CC BY-SA 3.0', 'The Elephant Rocks.JPG'],
+  'also-MS': ['Longwood, an eight-sided mansion in Natchez, Mississippi', 'P. Hughes', 'CC BY-SA 4.0', 'Natchez - Longwood Mansion.jpg'],
+  'also-NC': ['The Biltmore House in Asheville, North Carolina', 'WillThomas', 'CC BY 4.0', 'Biltmore House front facade Asheville North Carolina - May 2026.jpg'],
+  'also-ND': ['The North Dakota State Capitol in Bismarck', 'Bobak Ha\'Eri', 'CC BY 3.0', '2009-0521-ND-StateCapitol.jpg'],
+  'also-NE': ['Scotts Bluff, a landmark on the Oregon Trail in Nebraska', 'Chris Light', 'CC BY-SA 4.0', 'Scotts Bluff (south) P7180289.jpg'],
+  'also-NH': ['A boathouse on Lake Winnipesaukee, New Hampshire', 'Accidental Nomad', 'CC BY 2.0', 'Boathouse (54048520174).jpg'],
+  'also-NJ': ['Lucy the Elephant, a building near Atlantic City, New Jersey', 'Famartin', 'CC BY-SA 4.0', '2025-04-28 12 38 54 Right and front side of Lucy the Elephant in Margate City, Atlantic County, New Jersey.jpg'],
+  'also-NM': ['Taos Pueblo, New Mexico', 'Obiwannm', 'CC BY-SA 4.0', 'Pueblo Taos.jpg'],
+  'also-NV': ['The Fourth Ward School in Virginia City, an old mining town in Nevada', 'Chris M Morris', 'CC BY 2.0', 'Fourth Ward School (10314807305).jpg'],
+  'also-OH': ['Marblehead Lighthouse on Lake Erie, Ohio', 'Jweber522', 'CC BY-SA 4.0', 'Marblehead Lighthouse 04.jpg'],
+  'also-OK': ['The Oklahoma State Capitol in Oklahoma City', 'w_lemay', 'CC BY-SA 2.0', 'Oklahoma State Capitol, Lincoln Boulevard, Oklahoma City, OK - 54009978882.jpg'],
+  'also-SC': ['The Ravenel Bridge in Charleston, South Carolina', 'Bohao Zhao', 'CC BY 3.0', 'Cooper River Bridge - panoramio.jpg'],
+  'also-TN': ['A full-size copy of the Parthenon in Nashville, Tennessee', 'Michael Rivera', 'CC BY-SA 4.0', 'Centennial Park, Parthenon back.JPG'],
+  'also-VA': ['Natural Bridge, Virginia', 'Famartin', 'CC BY-SA 4.0', '2017-06-13 18 08 11 View northwest towards the Natural Bridge from the downstream (southeast) side along Cedar Creek in Natural Bridge, Rockbridge County, Virginia.jpg'],
+  'also-WA': ['Mount St. Helens, Washington, before it erupted in 1980', 'U.S. Forest Service', 'Public domain', '136 Pre-eruption Spirit Lake, Mt St Helens (35816031660).jpg'],
+  'also-WI': ['The Wisconsin Dells', 'atramos', 'CC BY 2.0', 'Wisconsin Dells, Memorial Day Weekend 2014.jpg'],
+  'sky-albany': ['The Empire State Plaza in Albany', 'Ron Cogswell', 'CC BY 2.0', 'Empire State Plaza Albany (NY) July 2015 (20514201112).jpg'],
+  'sky-baton-rouge': ['The Louisiana State Capitol in Baton Rouge', 'Farragutful', 'CC BY-SA 3.0', '2014 Louisiana State Capitol.JPG'],
+  'sky-duluth': ['The Aerial Lift Bridge in Duluth', 'McGhiever', 'CC BY-SA 4.0', 'Aerial Lift Bridge centered.jpg'],
+  'sky-el-paso': ['El Paso at night', 'BenjaminMonroy', 'CC BY-SA 4.0', 'El Paso, Texas in 2021.jpg'],
+  'sky-lexington': ['Downtown Lexington', 'Madgeek1450', 'Public domain', 'LexingtonDowntown.JPG'],
+  'sky-long-beach': ['Long Beach at dusk', 'Nandaro', 'CC BY-SA 3.0', 'Downtown, Long Beach from Queen Mary (Dusk).JPG'],
+  'sky-norfolk': ['Norfolk from the Elizabeth River', 'Bruce Emmerling', 'CC BY-SA 4.0', 'Downtown Norfolk during the day.jpg'],
+  'sky-rochester': ['Rochester and the Genesee River', 'Evilarry', 'CC BY-SA 3.0', 'Skyline Rochester, NY.jpg'],
+  'sky-tucson': ['Tucson and the Santa Catalina Mountains', '', 'Public domain', 'CatalinasAndTucsonAZ.jpg'],
+  'sky-winston-salem': ['Downtown Winston-Salem', 'Paul Sableman', 'CC BY 2.0', 'Downtown Winston-Salem (31594130401).jpg']
 };
 // The skylines most people have seen, which easy mode and quick questions ask. The rest are for hard mode.
-const FAMOUS = 'new-york los-angeles chicago houston philadelphia phoenix san-antonio san-diego dallas austin san-francisco seattle denver boston nashville detroit portland las-vegas baltimore atlanta miami minneapolis new-orleans cleveland cincinnati pittsburgh st-louis orlando honolulu salt-lake-city kansas-city charlotte'
+const FAMOUS = 'new-york los-angeles chicago houston philadelphia phoenix san-antonio san-diego dallas austin san-francisco seattle denver boston nashville detroit portland las-vegas baltimore atlanta miami minneapolis new-orleans cleveland cincinnati pittsburgh st-louis orlando honolulu salt-lake-city kansas-city charlotte indianapolis memphis tampa milwaukee sacramento anchorage oklahoma-city charleston-sc'
   .split(' ').map(k => 'sky-' + k);
 // The skylines to learn and to name: [photo, city, state, its spot on the map, how to tell it].
 const SKYLINES = [
@@ -330,5 +372,18 @@ const SKYLINES = [
   ['sky-fargo', 'Fargo', 'ND', 485.7, 118.5, 'A small downtown on some of the flattest land in the country. The Red River separates it from Minnesota.'],
   ['sky-sioux-falls', 'Sioux Falls', 'SD', 486.1, 194.1, 'Look for the waterfalls. The Big Sioux River drops over pink rock at Falls Park, right beside downtown.'],
   ['sky-burlington', 'Burlington', 'VT', 862.5, 129, 'A white church closes off the end of Church Street, which is only for people on foot. Lake Champlain is a few blocks away.'],
-  ['sky-cheyenne', 'Cheyenne', 'WY', 348.7, 242.2, 'A small city with low buildings on open plains, about 6,000 feet up. It is the capital of Wyoming.']
+  ['sky-cheyenne', 'Cheyenne', 'WY', 348.7, 242.2, 'A small city with low buildings on open plains, about 6,000 feet up. It is the capital of Wyoming.'],
+  ['sky-tucson', 'Tucson', 'AZ', 214, 431, 'The Santa Catalina Mountains rise behind the city. Tucson is about 60 miles from the Mexican border.'],
+  ['sky-el-paso', 'El Paso', 'TX', 297, 453, 'Look for the Franklin Mountains, which split the city in two. Juárez, Mexico, is just across the Rio Grande.'],
+  ['sky-rochester', 'Rochester', 'NY', 799, 174, 'Look for the arch bridge over the Genesee River, named after Frederick Douglass and Susan B. Anthony. The dark tower was built for Xerox.'],
+  ['sky-albany', 'Albany', 'NY', 864, 172, 'Look for the Egg, a theater shaped like half an eggshell. The building with red roofs is New York’s capitol.'],
+  ['sky-lexington', 'Lexington', 'KY', 702, 309, 'The tall blue glass tower is known as Big Blue, like the University of Kentucky’s fans. Horse farms surround the city.'],
+  ['sky-norfolk', 'Norfolk', 'VA', 850, 311, 'Towers stand behind a marina on the Elizabeth River. The largest naval base in the world is nearby.'],
+  ['sky-baton-rouge', 'Baton Rouge', 'LA', 592, 491, 'Look for Louisiana’s capitol, a tower of 34 floors. It is the tallest state capitol.'],
+  ['sky-long-beach', 'Long Beach', 'CA', 86, 370, 'This is the view from the Queen Mary, an old ocean liner that has been docked here since 1967.'],
+  ['sky-winston-salem', 'Winston-Salem', 'NC', 783, 341, 'The city grew up around tobacco. Two cigarette brands, Winston and Salem, are named after it.'],
+  ['sky-duluth', 'Duluth', 'MN', 559, 119, 'Look for the Aerial Lift Bridge. Its roadway goes up to let ships from Lake Superior into the harbor.']
 ];
+// The second photo of each state in State photos, where it is not photos/also-<state>.webp.
+const SECOND = {AK: 'denali', AZ: 'horseshoe-bend', AR: 'hot-springs', CA: 'pacific', CO: 'mesa-verde', HI: 'diamond-head', KY: 'mammoth-cave', ME: 'portland-head', MT: 'montana-capitol', NY: 'canada', OR: 'crater-lake',
+  PA: 'independence-hall', RI: 'newport', SD: 'badlands', TX: 'alamo', UT: 'bryce', VT: 'new-england', WV: 'harpers-ferry', WY: 'teton'};

@@ -238,6 +238,7 @@ Peoria|IL|607|256
 Lansing|MI|687|201
 Westminster|CO|342|272
 Clearwater|FL|763|532
+Rochester|MN|555|182
 Elgin|IL|627|223
 Temecula|CA|104|380
 West Jordan|UT|227|239
@@ -645,6 +646,7 @@ Dalton|GA|701|383
 Holland|MI|661|203
 Wenatchee|WA|127|59
 West Fargo|ND|484|119
+Long Beach|NY|876|217
 Richmond|KY|705|314
 Jackson|MI|691|212
 Kearney|NE|445|258
@@ -664,6 +666,7 @@ Hopkinsville|KY|651|340
 Laramie|WY|336|237
 Cookeville|TN|688|353
 Michigan City|IN|651|229
+Lexington|MA|905|166
 Shawnee|OK|481|382
 Galesburg|IL|594|251
 Des Moines|WA|96|51
@@ -685,6 +688,7 @@ Poughkeepsie|NY|866|193
 Lebanon|TN|674|353
 Cedar City|UT|196|301
 New Bern|NC|845|353
+Rochester|NH|904|146
 Kent|OH|745|230
 Gloucester|MA|914|160
 Elizabethtown|KY|678|318
@@ -754,6 +758,7 @@ Junction City|KS|484|297
 Austin|MN|547|191
 Burlington|MA|906|164
 Staunton|VA|796|291
+Norfolk|NE|474|229
 Washington|UT|186|312
 Newport|RI|910|187
 North Platte|NE|417|248
@@ -807,6 +812,7 @@ Louisville|CO|341|268
 Golden|CO|339|273
 Elko|NV|164|221
 Nogales|AZ|211|451
+Lexington|SC|773|392
 Cumberland|MD|795|256
 Oregon|OH|708|224
 Rolla|MO|573|321
@@ -821,6 +827,7 @@ Madisonville|KY|650|330
 Selma|AL|669|441
 Montgomery|IL|627|230
 Port Angeles|WA|85|31
+Lexington|NC|784|347
 Central Falls|RI|906|179
 Altus|OK|436|397
 Weirton|WV|761|244
@@ -899,6 +906,7 @@ Great Bend|KS|449|312
 Talladega|AL|684|416
 New Haven|IN|684|240
 Mitchell|SD|465|190
+Long Beach|MS|632|491
 Boulder City|NV|158|334
 Clemson|SC|741|380
 Jamestown|ND|456|117
@@ -960,6 +968,7 @@ Monticello|MN|533|154
 McPherson|KS|469|312
 Bardstown|KY|685|315
 Santa Fe|TX|516|518
+Rochester|MI|711|200
 Claremont|NH|882|150
 Saint Augustine|FL|785|484
 Malibu|CA|77|361
@@ -1021,12 +1030,14 @@ Sebring|FL|791|538
 Key Largo|FL|820|588
 Columbia|PA|831|240
 Sedona|AZ|208|369
+Norfolk|MA|906|174
 Pella|IA|550|242
 Bluefield|WV|761|317
 Columbia|IL|600|308
 Alpena|MI|699|146
 Fort Knox|KY|676|314
 Essex Junction|VT|864|128
+Lexington|NE|434|256
 Oregon|WI|607|205
 Silver City|NM|266|426
 Cape Canaveral|FL|805|515
@@ -1099,6 +1110,7 @@ Memphis|FL|769|540
 Fort Scott|KS|521|325
 Sandpoint|ID|187|53
 Quincy|FL|720|477
+Lexington|TN|637|369
 Caribou|ME|928|55
 Wyoming|MN|546|153
 Lake Geneva|WI|623|211
@@ -1128,6 +1140,7 @@ Hudson|NH|900|160
 Laughlin|NV|159|353
 Livingston|MT|268|128
 Salem|IL|622|302
+Lexington|VA|791|300
 Madison|SD|480|184
 Knoxville|IA|547|244
 Rockland|ME|929|120
@@ -1178,6 +1191,7 @@ Rockford|MI|670|194
 Stone Mountain|GA|719|403
 Monticello|KY|700|309
 Truth or Consequences|NM|286|420
+Rochester|IN|664|242
 Roanoke|AL|698|421
 Trenton|MO|539|273
 Lewistown|MT|290|100
@@ -1191,6 +1205,7 @@ Taos|NM|325|349
 Petoskey|MI|674|142
 Wilmington|IL|631|240
 Lebanon|KY|689|320
+Long Beach|NC|830|383
 Atlanta|TX|533|433
 Richmond|MO|533|291
 Helena|AR|598|398
@@ -1230,13 +1245,16 @@ Nashville|GA|744|460
 Hudson|TX|522|474
 Manchester|MD|827|250
 Providence|TX|480|430
+Lexington|OH|726|244
 Polson|MT|220|74
 Portland|NY|772|197
+Rochester|MA|916|180
 Jackson|CA|66|257
 Columbia|KY|689|331
 Buffalo|WY|325|166
 Dallas|NC|769|361
 Montgomery|NY|862|198
+Lexington|MO|535|294
 Ogallala|NE|401|247
 Bridgeport|PA|850|234
 Kittery|ME|909|150
@@ -1283,7 +1301,9 @@ Nome|AK|58|515
 Falmouth|MA|921|183
 Yellow Springs|OH|707|266
 Jackson|LA|591|482
+Rochester|IL|610|277
 Cleveland|GA|724|384
+Rochester|WI|627|207
 Forks|WA|70|30
 Hudson|NC|761|350
 Burlington|CO|389|288
@@ -1293,6 +1313,7 @@ Lansing|NY|820|185
 Lincoln|ID|238|173
 Columbus|TX|487|510
 Oregon|IL|610|225
+Rochester|PA|765|237
 Houston|MS|629|410
 Lincoln|ND|425|119
 Cape May|NJ|864|259
@@ -1380,6 +1401,7 @@ Lincoln|AR|527|368
 Anchorage|KY|682|305
 Monticello|FL|734|476
 Telluride|CO|289|310
+Rochester|WA|81|60
 Hudson|IA|557|219
 Madison|NE|474|233
 Maine|WI|599|157
@@ -1406,6 +1428,7 @@ Salem|NC|758|354
 Houston|AK|112|541
 Toledo|IA|555|229
 Madison|NC|787|334
+Lexington|OK|473|389
 Princeville|HI|233|528
 Manchester|MI|697|214
 Cherokee|NC|730|363
@@ -1421,7 +1444,9 @@ Concord|WI|620|200
 Monticello|UT|262|307
 Springfield|MN|515|178
 Trenton|FL|757|495
+Lexington|IL|621|256
 Augusta|AR|583|381
+Lexington|MN|543|157
 Charleston|MS|609|409
 Manchester|OH|742|235
 Columbus|MT|288|132
@@ -1442,6 +1467,7 @@ Concord|AL|666|417
 Denver|IA|559|213
 Saint Paul|MO|590|299
 Memphis|MO|564|263
+Long Beach|MD|839|275
 Alabama|NY|787|178
 Charlotte|TX|444|529
 French Lick|IN|663|300
@@ -1470,6 +1496,7 @@ Nashville|MI|679|205
 Richmond|MA|871|176
 Columbus|NM|275|449
 Nashua|IA|555|207
+Lexington|MS|610|429
 Montgomery|WV|756|297
 Niagara|WI|625|138
 Mount Vernon|ME|913|115
@@ -1514,7 +1541,9 @@ Washington|ME|924|118
 Springfield|CO|380|331
 Hartford|IL|601|299
 Wyoming|IL|604|247
+Long Beach|WA|64|66
 West Yellowstone|MT|256|150
+Norfolk|NY|833|128
 Salem|SD|475|190
 Boston|GA|735|471
 Cleveland|AL|674|404
@@ -1547,6 +1576,7 @@ Montgomery|VT|869|118
 Battle Creek|NE|471|229
 Helena|MS|644|487
 Memphis|MI|716|194
+Lexington|TX|478|494
 Burlington|ND|415|85
 Washington|WV|746|273
 Louisville|NE|495|252
@@ -1554,9 +1584,11 @@ Lincoln|MO|545|311
 Bethany Beach|DE|863|268
 Gettysburg|SD|435|160
 Augusta|KY|708|290
+Long Beach|IN|651|228
 Richmond|NH|887|163
 Taos Pueblo|NM|326|348
 Akron|IN|667|243
+Lexington|MI|719|185
 Louisville|IL|629|298
 Worcester|NY|848|177
 Rockford|OH|691|248

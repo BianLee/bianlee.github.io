@@ -1,4 +1,4 @@
-// The rest of the NCAA: state, school, team name, other accepted answers. Only hard mode asks these. The major schools are in data.js and questions.js.
+// The rest of the NCAA: state, school, team name, other accepted answers. Only hard mode asks most of these; the ones easy mode asks too are at the end. The major schools are in data.js and questions.js.
 // A slash separates the names of men's and women's teams. Either one counts.
 // Team names taken in December 2026 from Wikipedia's lists of NCAA Division I, II and III institutions.
 const MORE_SCHOOLS = [
@@ -987,3 +987,10 @@ WI|the University of Wisconsin-Whitewater|Warhawks
 WI|Wisconsin Lutheran College|Warriors
 WV|Bethany College|Bison`
 ].flatMap(d => d.split('\n').map(r => r.split('|')));
+// Besides the major ones, easy mode asks these: big schools and ones many people know from TV or the news. The daily game doesn't.
+const FAMILIAR_SCHOOLS = `Butler University|Creighton University|Marquette University|St. John's University|Xavier University|Providence College|San Diego State University|the University of Memphis|Tulane University
+Cornell University|Dartmouth College|the University of Pennsylvania|Brown University|Columbia University|the US Air Force Academy|Appalachian State University|the University of Nevada, Reno
+Fresno State|San Jose State University|UC Santa Barbara|UC Irvine|Pepperdine University|Santa Clara University|Colorado State University|Howard University|George Washington University|Florida A&M University|the University of South Florida|Florida Gulf Coast University
+Georgia State University|DePaul University|Loyola University Chicago|Northern Illinois University|Ball State University|Wichita State University|Western Kentucky University|Grambling State University|Boston University|Northeastern University|the College of the Holy Cross|the University of Massachusetts Amherst
+Jackson State University|the University of Idaho|Montana State University|the University of North Dakota|Seton Hall University|Fordham University|the University at Buffalo|Kent State University|Ohio University|Miami University (Ohio)|the University of Toledo|Temple University|Coastal Carolina University|The Citadel
+East Carolina University|UNC Charlotte|Davidson College|Belmont University|Rice University|Texas State University|the University of North Texas|the University of Texas at El Paso (UTEP)|Utah State University|James Madison University|George Mason University|Virginia Commonwealth University (VCU)|the University of Richmond|Marshall University|Central Michigan University`.split(/[|\n]/);
