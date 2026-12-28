@@ -20,4 +20,4 @@ workflows:
       cancel_previous_builds: true
     scripts:
       - name: Build, sign and send
-        script: ./fifty-fast-ios/send.sh $((100 + PROJECT_BUILD_NUMBER))   # above the numbers the GitHub workflow uses
+        script: ./fifty-fast-ios/send.sh

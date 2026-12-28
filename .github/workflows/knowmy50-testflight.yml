@@ -1,6 +1,6 @@
 name: KnowMy50 to TestFlight
 on:
-  # Started by hand. Without the four secrets below it only builds, which is a safe way to try it.
+  # Started by hand. Needs the four secrets below.
   workflow_dispatch:
     inputs:
       runner:
@@ -24,49 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
-      - run: npm run sync
-      # Not signed here: signing an archive needs a registered iPhone. The upload step signs it for the App Store instead.
-      - name: Build for iPhone
-        run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/KnowMy50" CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive | tail -30
-          exit ${PIPESTATUS[0]}
-      - name: Show what was built
-        run: |
-          app="$RUNNER_TEMP/KnowMy50.xcarchive/Products/Applications/App.app"
-          for k in CFBundleIdentifier CFBundleDisplayName CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTXcode DTSDKName; do
-            echo "$k $(/usr/libexec/PlistBuddy -c "Print $k" "$app/Info.plist")"
-          done
-          lipo -archs "$app/App"
-          du -sh "$app"
-          test -f "$app/PrivacyInfo.xcprivacy" && test -f "$app/Assets.car" && test -f "$app/public/index.html"
-      - name: Sign it and send it to TestFlight
+      - name: Build it, sign it and send it to TestFlight
+        run: ./send.sh
         env:
           KEY: ${{ secrets.APPLE_API_KEY }}
           KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          if [ -z "$KEY" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$TEAM" ]; then
-            echo "::notice::Built, but not sent: the Apple secrets are not all set."
-            exit 0
-          fi
-          # A pasted value often ends in a line break, which Apple's tools can't read.
-          KEY_ID=$(printf %s "$KEY_ID" | tr -d '[:space:]'); ISSUER=$(printf %s "$ISSUER" | tr -d '[:space:]'); TEAM=$(printf %s "$TEAM" | tr -d '[:space:]')
-          export KEY_ID ISSUER TEAM APP_ID=io.github.bianlee.knowmy50
-          node check-key.mjs
-          umask 077
-          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/keys"
-          mkdir -p "$API_PRIVATE_KEYS_DIR"
-          trap 'rm -rf "$API_PRIVATE_KEYS_DIR"' EXIT
-          key="$API_PRIVATE_KEYS_DIR/AuthKey_$KEY_ID.p8"
-          printf '%s\n' "$KEY" > "$key"
-          cp ios/ExportOptions.plist "$RUNNER_TEMP/options.plist"
-          /usr/libexec/PlistBuddy -c "Add teamID string $TEAM" "$RUNNER_TEMP/options.plist"
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/KnowMy50.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/options.plist" \
-            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
-            -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
-          # xcodebuild can upload too, but then it asks for an Apple account signed in on the Mac.
-          xcrun altool --upload-app -f "$RUNNER_TEMP"/export/*.ipa -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | tee "$RUNNER_TEMP/upload.log"
-          grep -qi 'UPLOAD SUCCEEDED\|No errors uploading' "$RUNNER_TEMP/upload.log"
