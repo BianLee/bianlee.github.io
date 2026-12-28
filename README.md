@@ -9,6 +9,8 @@ The site at https://bianlee.github.io/
   - `game.js` holds the rules, scoring and screens.
   - `challenge.js` reads and writes challenge links, which hold the questions and the score to beat.
   - `maptap.js` and `maptap.css` run Find it on the map, where the player taps the state asked for.
+  - `mystery.txt` holds the written clues for Mystery state, with their sources, and `mystery.js` makes the rest and runs that round and State outlines.
+  - `outlines.js` holds each state's shape on its own, from the same data as `map.js`.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `flags/` holds the state flags, `photos/` the Learn photos, and `pictures.js` their credits.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.

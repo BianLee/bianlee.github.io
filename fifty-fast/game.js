@@ -14,13 +14,15 @@ const read = (id, add) => fetch($(id).href).then(r => r.ok ? r.text() : '').catc
   }
 });
 const CITY = {biggest: [], well: [], harder: []};   // [city, state, states with a place of the same name]
+const CLUES = {};                                   // {state: {1: [clue, clue], 2: [clue, clue]}}, see mystery.js
 const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by}
 await Promise.all([
   read('cities', (group, row) => { const [, city, st, not] = row.match(/^(.+), (\w\w)(?: \| (.+))?$/); CITY[group].push([city, st, not ? not.split(' ') : []]); }),
   read('airports', (group, row) => {
     const [code, name, place, more = ''] = row.split(' | '), [, city, home] = place.match(/^(.+), (\w\w)$/);
     AIRPORT[group].push({code, name, city, home, st: more.match(/\bin (\w\w)/)?.[1] || home, near: more.match(/\bnear (.+)/)?.[1].split(', ') || []});
-  })
+  }),
+  read('mystery', (group, row) => { const [level, clue] = row.split(' | '); ((CLUES[group.toUpperCase()] ??= {})[level] ??= []).push(clue); })
 ]);
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
 const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
@@ -128,6 +130,12 @@ function quickSet() {
   return out;
 }
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
+// The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
+const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
+const SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1, also: TWINS[s.id] && [TWINS[s.id]]}));
+const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
+const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
+  landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
 // Four answers to pick from. They stay the same all day, so a friend's link offers them too.
 function choices(c, day) {
   const p = AIRPORT_OF.get(c.q);
@@ -159,6 +167,8 @@ const MODES = {
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIND, Math.random).slice(0, 25)],
+  mystery: ['Mystery state', 'Five states, clue by clue', () => shuffle(FIFTY, Math.random).slice(0, 5).map(s => shuffle(MYSTERIES.filter(c => c.st[0] === s.id), Math.random)[0])],
+  shapes: ['State outlines', '25 states by shape alone', () => shuffle(SHAPES, Math.random).slice(0, 25)],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
@@ -171,7 +181,7 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {cities: 'city', airports: 'airport', airfields: 'airport', find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
 const HARD = {airports: 'airfields', schools: 'colleges'};
@@ -189,7 +199,7 @@ for (const [k, d] of Object.entries(DECKS)) {
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...SHAPES, ...MYSTERIES, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -261,7 +271,7 @@ function repaint() {   // everything answered so far
 /* ---------- game ---------- */
 // G is plain JSON so a game survives a reload: {mode, day, set, i, el, got, done}
 let G = null, t0 = 0, raf = 0, wait = 0, saved = 0;
-const cur = () => G.set[G.i], secs = c => c.secs || QUICK_SECS;
+const cur = () => G.set[G.i], secs = c => c.clues ? CLUE_SECS * stage.count() : c.secs || QUICK_SECS;
 const total = () => G.done.reduce((n, r) => n + r.pts, 0);
 const best = () => G.set.reduce((n, c) => n + (c.list ? 3000 : 1000), 0);
 const fmt = n => n.toLocaleString('en-US');
@@ -303,16 +313,18 @@ function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur();
-  repaint(); mapGame.ask(c); offer(c); cursor();
+  repaint(); mapGame.ask(c); stage.ask(c); offer(c); cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
+  document.body.classList.toggle('clued', !!c.clues);
   $('q').textContent = c.q; $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
   $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   $('score').textContent = standing();
   $('flag').hidden = !c.flag;
+  if (c.clues) { skipped = 0; showClue(clueAt()); }
   if (c.flag) return showFlag(c);
   go();
 }
@@ -334,6 +346,22 @@ addEventListener('keydown', e => {
   if ('1234'.includes(e.key) && !wait) $('picks').children[e.key - 1].click();
   else if (e.key === 'Enter' && wait && e.target === document.body) next();
 });
+// Mystery state and State outlines; see mystery.js.
+const stage = roundStage({map: $('map'), clues: c => clueList(c.st[0], c.clues), outline: c => OUTLINES[c.st[0]]});
+let skipped = 0;   // seconds left on clues that were cut short, which are not thinking time
+const clueAt = (el = G.el) => Math.min(stage.count(), Math.floor(el / CLUE_SECS) + 1);
+function showClue(n, after = '') {
+  if (!stage.show(n)) return;
+  const last = n === stage.count();
+  $('say').className = after ? 'bad' : ''; $('say').textContent = `${after}${last ? 'Last clue' : `Clue ${n} of ${stage.count()}`}, worth ${fmt(cluePoints(n))}`;
+  $('skip').textContent = last ? 'Give up' : 'Next clue';
+}
+// Moves on to the next clue early. A wrong guess does this too. After the last clue the state is missed.
+function nextClue(after) {
+  const n = clueAt(elapsed()), jump = n * CLUE_SECS - elapsed();
+  if (n >= stage.count()) return settle(false);
+  skipped += jump; t0 -= jump * 1000; G.el = n * CLUE_SECS; $('guess').value = ''; showClue(n + 1, after);
+}
 // Questions answered on the map itself; see maptap.js.
 const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait, answer: settle,
   lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
@@ -355,9 +383,12 @@ const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
   cancelAnimationFrame(raf);
   const c = cur(), left = Math.max(0, secs(c) - elapsed());
-  $('clock').firstChild.style.transform = `scaleX(${left / secs(c)})`;
-  $('clock').className = left < secs(c) / 4 ? 'low' : '';
   G.el = elapsed();
+  // The bar runs down once per clue in a Mystery state, and once per question otherwise.
+  const bar = !c.clues ? left / secs(c) : left ? 1 - G.el % CLUE_SECS / CLUE_SECS : 0;
+  $('clock').firstChild.style.transform = `scaleX(${bar})`;
+  $('clock').className = bar < 1 / 4 ? 'low' : '';
+  if (c.clues) showClue(clueAt());
   if (performance.now() - saved > 1000) { saved = performance.now(); keep(); }
   if (left <= 0) return settle(false);
   raf = requestAnimationFrame(tick);
@@ -366,7 +397,7 @@ function stop() { waiting = false; cancelAnimationFrame(raf); clearTimeout(wait)
 
 function settle(right) {
   cancelAnimationFrame(raf);
-  const c = cur(), t = Math.min(elapsed(), secs(c)); let r;
+  const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0), clue = c.clues && clueAt(Math.min(elapsed(), secs(c))); let r;
   if (c.list) {
     const f = G.got.length / c.st.length;
     r = {pts: Math.round(3000 * f), t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
@@ -375,18 +406,25 @@ function settle(right) {
   } else {
     // Full points up to 1.5 seconds, then falling to 200 at the buzzer.
     r = right ? {pts: Math.round(1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5)), t, tier: t < 4 ? 'fast' : t < 8 ? 'mid' : 'slow'} : {pts: 0, t, tier: 'miss'};
-    $('fx').replaceChildren();
+    if (clue && right) { r.pts = cluePoints(clue); r.tier = clue < 3 ? 'fast' : clue < 4 ? 'mid' : 'slow'; }
+    $('fx').replaceChildren(); stage.off();
     c.st.forEach(id => paint(id, r.tier + ' pop'));
     if (right && c.st[0]) burst(c.st[0]);
     $('say').className = right ? 'ok' : 'bad';
     $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
+    if (clue) {
+      r.note = right ? `Clue ${clue}: ${stage.clue(clue)}` : `Not found. ${stage.clue(clue)}`;
+      if (right) $('say').textContent = `${c.a} on clue ${clue}, +${fmt(r.pts)}`;
+    }
+    if (c.shape && TWINS[c.st[0]] && right) $('say').textContent += `. ${TWINS[c.st[0]]} counts too`;
+    if ((c.clues || c.shape) && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring');
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
   if (c.pick) for (const b of $('picks').children) if (b.textContent === c.a) b.className = 'right';
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
-  keep(); wait = setTimeout(next, c.list ? 3500 : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
+  keep(); wait = setTimeout(next, c.list ? 3500 : c.clues ? 2800 : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
 }
 function check(final) {
   if (!G || wait || waiting) return;
@@ -403,6 +441,12 @@ function check(final) {
     return;
   }
   if (accepts(c).includes(g) || final && accepts(c).some(a => near(g, a, accepts(c)))) return settle(true);
+  if (final && c.clues) {
+    // Only a state costs a clue, so a slip of the keyboard is free.
+    const s = FIFTY.find(s => norm(s.n) === g) || FIFTY.find(s => near(g, norm(s.n)));
+    if (s) return nextClue(`Not ${s.n}. `);
+    $('say').className = 'bad'; $('say').textContent = 'That isn’t a state, try again'; $('guess').select(); return shake();
+  }
   if (final) { $('say').className = 'bad'; $('say').textContent = 'Not that one, try again'; $('guess').select(); shake(); }
 }
 function shake() { $('form').classList.remove('no'); void $('form').offsetWidth; $('form').classList.add('no'); }
@@ -443,6 +487,8 @@ function finish() {
     if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
     return el;
   }));
+  const key = G.set.every(c => c.clues) ? ['Clue 1 or 2', 'Clue 3', 'Clue 4 or 5'] : ['Under 4 seconds', 'Under 8 seconds', 'Slower'];
+  key.forEach((t, i) => { $('key').children[i].lastChild.textContent = t; });
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Copy result';
   $('challenge').hidden = !challengeLink(); $('challenge').textContent = G.vs ? 'Challenge back' : 'Challenge a friend';
   const left = Stats.missed().length;
@@ -671,7 +717,7 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => check(false));
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
   catch { $('share').hidden = false; $('share').value = text; $('share').focus(); $('share').select(); }
@@ -682,6 +728,6 @@ $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListene
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
 })();
