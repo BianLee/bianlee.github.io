@@ -14,6 +14,10 @@ const TOPICS = {map: 'States by shape', find: 'Finding states', shape: 'State ou
 const ROUND = 10, SHOWN = 30;
 const $ = id => document.getElementById(id);
 const key = c => `${c.q}|${c.a}`;
+// Questions shown in other words than the ones they are kept under. Players' history, saved games and challenge links know a question
+// by its first wording, so to reword one, leave it as it is and add a line here.
+const REWORDED = {'Which state is filled in solid?': 'Which state is highlighted?'};
+const words = c => REWORDED[c.q] || c.q;
 const now = () => Math.round(Date.now() / 1000);
 const read = () => ({v: 1, q: {}, lists: {}, days: {}, long: 0, ...g.load('stats', {})});
 const many = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
@@ -96,7 +100,7 @@ function open() {
   $('stats-go').textContent = left.length > ROUND ? `Practice ${ROUND} of them` : left.length === 1 ? 'Practice it' : 'Practice them';
   $('stats-qs').replaceChildren(...left.slice(0, SHOWN).map(c => {
     // The map question reads the same for every state, so only its answer tells them apart.
-    const e = make('li'); e.append(make('b', c.a), make('small', c.q)); return e;
+    const e = make('li'); e.append(make('b', c.a), make('small', words(c))); return e;
   }), ...(left.length > SHOWN ? [make('li', `And ${left.length - SHOWN} more`)] : []));
 
   const rows = Object.entries(topics).map(([k, t]) => [TOPICS[k] || g.title(k), t]).sort(([, a], [, b]) => b.right / b.n - a.right / a.n || b.n - a.n);
@@ -121,5 +125,5 @@ $('land').addEventListener('click', e => {
   const t = states[id];
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`;
 });
-return {init, open, record, finished, missed, round};
+return {words, init, open, record, finished, missed, round};
 })();

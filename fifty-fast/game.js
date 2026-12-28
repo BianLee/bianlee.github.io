@@ -57,7 +57,7 @@ function airportQs(p) {
 }
 const AIRPORT_OF = new Map(AIRPORTS.flatMap(p => airportQs(p).map(c => [c.q, p])));
 const homeTo = x => `Which state is home to ${x}?`;
-const BANK = {
+const BANK = {   // some are shown in other words, see REWORDED in stats.js
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
   nick: flat(NICKNAMES, x => `Which state is ${x}?`),
   cap: Object.entries(CAPITALS).flatMap(([id, c]) => {
@@ -369,10 +369,11 @@ function next() {
   const c = cur();
   repaint(); mapGame.ask(c); stage.ask(c); offer(c); $('guess').inputMode = c.miles ? 'numeric' : 'text'; cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
+  if (c.lit) wipe();   // the highlighted state is the only one filled in
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
   document.body.classList.toggle('clued', !!c.clues);
-  $('q').textContent = DUELS.of.get(c.q)?.ask || c.q; $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
+  $('q').textContent = DUELS.of.get(c.q)?.ask || Stats.words(c); $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
   $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
@@ -572,7 +573,7 @@ function finish() {
     el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
     el.children[0].className = r.tier;
     el.querySelector('b').textContent = c.list ? `${r.got.length} of ${c.st.length} found` : c.a;
-    el.querySelector('small').textContent = (r.note || c.q) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
+    el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
     el.children[2].textContent = !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
     if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
     return el;
