@@ -844,10 +844,10 @@ function dare() {
   if (!location.hash.startsWith('#vs=')) return false;   // before making every question, which is slow
   const d = Challenge.read(location.hash, everyQuestion());
   stop(); G = null; show('dare'); fill();
-  $('step').textContent = 'Challenge'; $('score').textContent = '';
+  $('step').textContent = 'KnowMy50'; $('score').textContent = '';   // many who open a link have never seen the game
   const ok = !!d.set?.length, n = d.set?.length + d.lost;
   dared = ok ? d : null;
-  $('dare-go').hidden = !ok; $('dare-home').textContent = ok ? 'Not now' : 'See all games'; $('dare-home').className = ok ? 'bare' : 'go';
+  $('dare-go').hidden = !ok; $('dare-home').textContent = 'See all games'; $('dare-home').className = ok ? 'bare' : 'go';
   if (!ok) {
     $('dare-title').textContent = d.broken ? 'This link is incomplete' : 'This challenge has expired';
     $('dare-text').textContent = d.broken ? 'Part of it went missing on the way. Ask your friend to copy it again.' : 'Its questions have been replaced since your friend played.';
@@ -858,7 +858,7 @@ function dare() {
   d.daily = d.day === today() && Challenge.same(d.set, mine ? mine.set : dailySet(d.day)) ? mine || {mode: 'daily', day: d.day, set: d.set, i: 0, el: 0, got: [], done: []} : null;
   const over = d.daily && d.daily.i >= d.set.length;
   $('dare-title').textContent = `A friend scored ${fmt(sum(d.points))}`;
-  $('dare-text').textContent = (over ? 'You already played this one today.' : `You get the same ${things(d.set)}${d.daily ? ', and it counts as today’s game' : ''}.`)
+  $('dare-text').textContent = (load('stats', null) ? '' : 'KnowMy50 is a quick game about the 50 states. ') + (over ? 'You already played this one today.' : `You get the same ${things(d.set)}${d.daily ? ', and it counts as today’s game' : ''}.`)
     + (d.lost ? ` ${d.lost} of the ${n} your friend played ${d.lost === 1 ? 'has' : 'have'} changed since, so ${d.lost === 1 ? 'it is' : 'they are'} left out of both scores.` : '');
   $('dare-go').textContent = over ? 'See who won' : 'Beat that score';
   return true;
