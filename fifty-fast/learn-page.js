@@ -2,6 +2,7 @@
 // game.js calls LearnPage once and hands over the parts of the game it uses: the map (path, whole, fill, look, paint), pictures (held, ahead...) and storage.
 function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, start}) {
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+  const LONG = 20;   // topics with this many cards get a list to jump from
   let L = null;   // {k: topic, i: card} while a card is open
   const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const upper = s => s[0].toUpperCase() + s.slice(1);
@@ -57,6 +58,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
     $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
     $('tap').hidden = k !== 'states' || done;
+    $('jump').hidden = n < LONG; $('jump').textContent = `All ${n}`; $('jump').setAttribute('aria-label', `Choose from all ${n} cards`);
     picture(c || coverOf(d));
     ahead(d.cards.slice(L.i + 1, L.i + 5).flatMap(pictures));   // so the next photos are already here
     $('prev').disabled = !L.i; step(done); $('restart').hidden = !done;
@@ -164,9 +166,24 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   $('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));
   $('prev').addEventListener('click', () => learn(L.k, L.i - 1));
   $('restart').addEventListener('click', () => learn(L.k, 0));
+  // Long topics can be read in any order: a box with every card by name, from A to Z.
+  const LONGER = {'Great Smoky Mtns': 'Great Smoky Mountains', 'St. John': 'Virgin Islands'};   // what the map has no room for
+  const pinned = c => c.away?.[0] || c.pins?.[0][1] || c.h, nameOf = (c, i, all) => c.state ? S[c.state].n : all.some(o => o !== c && pinned(o) === pinned(c)) ? c.h : LONGER[pinned(c)] || pinned(c);
+  let box = null;
+  $('jump').addEventListener('click', () => {
+    if (!box) {
+      box = document.createElement('dialog'); box.id = 'jump-box'; box.setAttribute('aria-labelledby', 'jump-name'); box.innerHTML = '<div><h3 id="jump-name"></h3><div class="chips"></div></div>'; document.body.append(box); START.closer(box);
+      box.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) learn(L.k, +b.value); if (b || e.target === box) box.close(); });
+    }
+    const d = DECKS[L.k]; box.querySelector('h3').textContent = d.name;
+    box.querySelector('.chips').replaceChildren(...d.cards.map((c, i, all) => [nameOf(c, i, all), i]).sort(([a], [b]) => a.localeCompare(b)).map(([name, i]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.value = i; b.textContent = name; b.setAttribute('aria-pressed', i === L.i); return b;
+    }));
+    box.showModal(); box.firstChild.scrollTop = 0;
+  });
   $('land').addEventListener('click', e => { const s = L?.k === 'states' && STATES.find(s => path[s.id] === e.target), i = s ? JOINED.findIndex(j => j[0] === s.id) : -1; if (i >= 0) learn('states', i); });
   addEventListener('keydown', e => {
-    if (!L || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!L || box?.open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight' && L.i < DECKS[L.k].cards.length) learn(L.k, L.i + 1);
     if (e.key === 'ArrowLeft' && L.i) learn(L.k, L.i - 1);
   });

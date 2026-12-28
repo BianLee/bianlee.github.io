@@ -43,6 +43,10 @@ for (const file of readdirSync(here).filter(f => f.endsWith('.js')))
     if (/\.style\.(font|margin|padding|gap|borderRadius)|font-size:\s*\d/.test(line)) wrong.push(`${file}:${i + 1}  sizes belong in the stylesheets`);
   });
 
+// Lines git leaves behind when two people changed the same place. Once published by mistake, 28 December 2026.
+for (const file of readdirSync(here).filter(f => /\.(css|html|js|mjs)$/.test(f)))
+  read(file).split('\n').forEach((line, i) => { if (/^(<{7} |={7}$|>{7} )/.test(line)) wrong.push(`${file}:${i + 1}  unfinished merge`); });
+
 console.log(wrong.length ? wrong.join('\n') + `\n${wrong.length} to fix` : `Sizes match on all screens (${seen} checked)`);
 const old = spawnSync(process.execPath, [join(here, 'version.mjs'), '--check'], {stdio: 'inherit'}).status;
 process.exitCode = wrong.length || old ? 1 : 0;
