@@ -24,10 +24,13 @@
 #photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #fact{position:relative;flex:1;padding:56px 16px 11px;font-size:var(--t-head);background:linear-gradient(transparent,rgb(0 0 0/.7) 45%,rgb(0 0 0/.88))}
 #flags.one{position:absolute;right:14px;top:14px;z-index:1}#flags.one img{display:block;height:clamp(52px,6vw,84px);width:auto;border:1px solid #fff}
-#flags:not(.one){position:absolute;inset:14px 14px 74px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;align-content:center}
-#flags:not(.one) img{max-width:calc(33% - 7px);max-height:100%;object-fit:contain;border:1px solid #fff}
-#flags:not(.one,[hidden])+#fact{background:none}   /* keep the flags' own colors */
-#flags.n1 img{max-width:100%}#flags.n2 img,#flags.n4 img{max-width:calc(50% - 5px)}#flags:is(.n4,.n5,.n6) img{max-height:calc(50% - 5px)}
+/* Flags in place of a photo: they share the room above the headline, side by side, each one whole. */
+#hero:has(>#flags:not(.one,[hidden])){flex-direction:column;align-items:stretch}
+#flags:not(.one,[hidden]){flex:1;min-height:0;display:grid;grid-auto-flow:row;grid-template-columns:repeat(var(--across,3),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;padding:16px 16px 0}
+#flags:not(.one) img{place-self:center;max-width:100%;max-height:100%;border:1px solid #fff}
+#flags:not(.one,[hidden])+#fact{flex:none;padding-top:12px;background:none}
+#flags.n1{--across:1}#flags.n2{--across:2}#flags.n4{--across:4}
+@media(max-width:899px){#flags.n5{--across:5}#flags.n6{--across:6}#flags:is(.n4,.n5,.n6){gap:8px}}   /* two rows would be too small to see */
 #facts{order:3;flex:1;padding:14px 0 6px}
 #why{max-width:60ch;text-wrap:pretty}
 #rows{margin:0}
@@ -56,7 +59,6 @@
 #hero{grid-area:2/1;align-self:start}
 .learn #map{grid-area:2/2;align-self:start;margin:0;aspect-ratio:1021/598}
 #fact{padding:72px 20px 14px}
-#flags:not(.one){bottom:calc(2.3*clamp(23px,2.6vw,32px) + 24px)}   /* clear of a headline of two lines */
 #facts{grid-area:3/1;padding-top:18px}
 #turn{grid-area:3/2;align-self:start;position:static;margin:0;padding:18px 0 0;align-items:center}
 #turn button{padding-block:14px 12px}#turn button.go{max-width:220px}
