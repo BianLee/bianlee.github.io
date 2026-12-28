@@ -1,0 +1,7 @@
+/* Sign-in on the stats page, after the daily game, and its box. */
+#account .row{margin-top:14px;gap:6px 22px}#account .small{font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+#account p[role=status]{font-weight:700;margin-top:8px}
+#account a,#account-box a{color:inherit;font-weight:700;text-underline-offset:4px;padding:10px 0}
+#account-box button{display:block}#account-box p{margin-bottom:16px;text-wrap:pretty}#account-box p:empty{display:none}
+#account-box .go{width:100%;font-size:18px;padding:14px 18px 12px;margin-bottom:12px}
+#account-box a{display:inline-block;margin-bottom:8px}
