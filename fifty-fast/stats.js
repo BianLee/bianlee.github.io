@@ -127,7 +127,7 @@ function open() {
 function fold() {
   const rows = [...$('stats-rows').children], extra = rows.length > ROWS + 1;   // one more line takes no more room than the button would
   rows.forEach((e, i) => { e.hidden = extra && !every && i >= ROWS; });
-  $('stats-more').hidden = !extra; $('stats-more').textContent = every ? 'Show fewer' : `Show all ${rows.length} rounds`; $('stats-more').setAttribute('aria-expanded', every);
+  $('stats-more').hidden = !extra; $('stats-more').textContent = every ? 'Show fewer' : `Show all ${rows.length} modes`; $('stats-more').setAttribute('aria-expanded', every);
 }
 
 $('stats-more').addEventListener('click', () => { every = !every; fold(); });
