@@ -13,6 +13,7 @@ The site at https://bianlee.github.io/
   - `maptap.js` and `maptap.css` run Find it on the map, where the player taps the state asked for.
   - `mystery.txt` holds the written clues for Mystery state, with their sources, and `mystery.js` makes the rest and runs that round and State outlines.
   - `outlines.js` holds each state's shape on its own, from the same data as `map.js`.
+  - `zoom.js` and `zoom.css` zoom the maps that players tap: pinch, drag, wheel, and the + and − buttons.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `flags/` holds the state flags, `photos/` the photos (`sky-` for city skylines, `state-` for one place in each state, the rest for Learn cards). `pictures.js` holds their credits and the list of skylines, and `photos.css` lays out the two photo rounds.
   - `story.js` draws the player's map as a picture for an Instagram story and shares or saves it.

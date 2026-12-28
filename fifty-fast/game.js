@@ -354,11 +354,11 @@ const paint = (id, cls) => { path[id].setAttribute('class', cls); if (/pop/.test
 const wipe = () => { look(); for (const s of STATES) paint(s.id, ''); $('fx').replaceChildren(); };
 const fill = () => { look(); for (const s of STATES) paint(s.id, 'k' + s.k); $('fx').replaceChildren(); };
 const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]); e.setAttribute('r', r); e.setAttribute('class', cls); $('fx').append(e); return e; };
-// look() shows the whole country; look(box) glides to part of it, then calls done.
+// look() shows the whole country, or the part the player zoomed in on; look(box) shows part of it, and glides there if done is given.
 const WHOLE = [-61, 11, 1021, 598];
-let box = WHOLE, glide = 0;
-const frame = b => { box = b; $('map').setAttribute('viewBox', b.join(' ')); const u = b[2] / ($('map').clientWidth || 1); $('map').style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`); };
-function look(to = WHOLE, done) {
+let box = WHOLE, glide = 0, part = null;   // part: the part the player zoomed in on
+const frame = b => { box = b; $('map').setAttribute('viewBox', b.join(' ')); const u = b[2] / ($('map').clientWidth || 1); $('map').style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`); zoomButtons(); };
+function look(to = part || WHOLE, done) {
   cancelAnimationFrame(glide);
   if (!done) return frame(to);
   const from = box, began = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches || from.every((v, i) => Math.abs(v - to[i]) < 1) ? 0 : 450;
@@ -369,8 +369,15 @@ function look(to = WHOLE, done) {
   };
   step(began);
 }
+// Zooming by hand, on every map with something to tap; see zoom.js.
+function zoomTo(b, slow) { part = b; $('map').classList.toggle('zoomed', !!b); look(b || WHOLE, slow && (() => learnPage.zoomed(box))); }
+const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: $('map'), whole: WHOLE, most: 12, get: () => box, set: zoomTo, zoomed: () => !!part,
+  on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), done: () => learnPage.zoomed(box)}).buttons();
+const unzoom = () => { part = null; $('map').classList.remove('zoomed'); };   // from the next drawing on
+const inView = ([x, y]) => x > box[0] && x < box[0] + box[2] && y > box[1] && y < box[1] + box[3];
 function burst(id) {
-  for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 + 'px'); e.addEventListener('animationend', () => e.remove()); }
+  const z = box[2] / WHOLE[2];   // the same size on the screen when zoomed in
+  for (let i = 0; i < 9; i++) { const e = dot(S[id].c, 6 * z, 'bit'), t = i * Math.PI / 4.5; e.style.setProperty('--x', Math.cos(t) * 75 * z + 'px'); e.style.setProperty('--y', Math.sin(t) * 75 * z + 'px'); e.addEventListener('animationend', () => e.remove()); }
 }
 function repaint() {   // everything answered so far
   wipe();
@@ -390,7 +397,7 @@ const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 // The link at the top left. Once a practice round has an answer, it leads to the result instead of back.
 function backLink(ends = false) { $('back').textContent = ends ? 'End round' : 'Back'; $('back').classList.toggle('arrow', !ends); }
 function show(view) {
-  backLink();
+  backLink(); unzoom(); closeUp(null);
   document.body.className = view === 'ask' ? 'play' : view; START.view(view);
   $('home').hidden = $('modes').hidden = view !== 'home';
   $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
@@ -428,6 +435,7 @@ function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
+  if (!c.tap) unzoom();
   repaint(); mapGame.ask(c); stage.ask(c); offer(c); $('guess').inputMode = c.miles ? 'numeric' : 'text'; cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) wipe();   // the highlighted state is the only one filled in
@@ -492,6 +500,11 @@ function nextClue(after) {
 // Questions answered on the map itself; see maptap.js.
 const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait || tooSoon(), answer: settle,
   lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
+// The close-up of the northeast zooms by itself.
+const CLOSE = $('close').getAttribute('viewBox').split(' ').map(Number);
+let closeBox = CLOSE;
+function closeUp(b) { closeBox = b || CLOSE; $('close').setAttribute('viewBox', closeBox.join(' ')); $('close').style.setProperty('--line', .8 * Math.max(.5, closeBox[2] / CLOSE[2]) + 'px'); }
+mapZoom({svg: $('close'), whole: CLOSE, most: 5, get: () => closeBox, set: closeUp, zoomed: () => closeBox !== CLOSE, on: () => document.body.classList.contains('tap'), fixed: () => true});
 const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
 // The clock waits for the flag or photo. One that won't load is dropped, not marked wrong.
 let waiting = false;
@@ -559,6 +572,7 @@ function settle(right, share = +right) {
     }
     if (c.shape && TWINS[c.st[0]] && right) $('say').textContent += `. ${TWINS[c.st[0]]} counts too`;
     if ((c.clues || c.shape) && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring');
+    if (c.tap && !right && !inView(S[c.st[0]].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
   if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away

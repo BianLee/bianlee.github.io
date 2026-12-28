@@ -97,7 +97,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; $('fx').append(e); return e; };
   const spot = ([at]) => SPOTS[at] || at;   // a pin is a key in SPOTS, or a place on the map
   function annotate(c, view) {
-    const u = view[2] / ($('map').clientWidth || 1), [vx, vy, vw, vh] = view, taken = [];
+    const u = view[2] / ($('map').clientWidth || 1), [vx, vy, vw, vh] = view, taken = c.state ? [{x: vx + vw - 48 * u, y: vy + vh - 92 * u, width: 48 * u, height: 92 * u}] : [];   // where the zoom buttons are
     const free = b => b.x > vx + 4 * u && b.y > vy + 4 * u && b.x + b.width < vx + vw - 4 * u && b.y + b.height < vy + vh - 4 * u && !taken.some(t => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height);
     const label = (text, spots, cls) => {
       const e = add('text', {class: cls, 'font-size': (cls === 'pin' ? 15 : 13) * u}, text);
@@ -120,7 +120,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       const w = vw * .24, h = w * whole[3] / whole[2], lit = [...ids(c.on), ...ids(c.part)], m = 8 * u;
       // In the corner that covers the least of what the card is about.
       const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length; };
-      const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [[R, B], [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
+      const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [...(c.state ? [] : [[R, B]]), [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
       add('rect', {x: x - 5 * u, y: y - 5 * u, width: w + 10 * u, height: h + 10 * u, class: 'frame'});
       const s = add('svg', {x, y, width: w, height: h, viewBox: whole.join(' '), style: `--part:var(--ink);--line:${whole[2] * u / w * .5}px`}), use = document.createElementNS(NS, 'use'); use.setAttribute('href', '#land'); s.append(use);
       if (c.state && S[c.state].a < 1500) { const o = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({cx: S[c.state].c[0], cy: S[c.state].c[1], r: 42, class: 'here'})) o.setAttribute(k, v); s.append(o); }
@@ -165,6 +165,11 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     if (e.key === 'ArrowRight' && L.i < DECKS[L.k].cards.length) learn(L.k, L.i + 1);
     if (e.key === 'ArrowLeft' && L.i) learn(L.k, L.i - 1);
   });
-  addEventListener('resize', () => { const c = L && DECKS[L.k].cards[L.i]; if (c) drawCard(c, true); });
-  return {open: topics, coversAhead, reading: () => !!L, close: () => { L = null; }, card: learn};
+  const open = () => L && DECKS[L.k].cards[L.i];
+  // An iPhone's address bar also resizes the page, and that must not undo a zoom.
+  let wide = innerWidth;
+  addEventListener('resize', () => { if ($('map').classList.contains('zoomed') && innerWidth === wide) return; wide = innerWidth; if (open()) drawCard(open(), true); });
+  // The player has zoomed the map: the names are placed again to suit what is now on show.
+  function zoomed(box) { if (open()) { $('fx').replaceChildren(); annotate(open(), box); } }
+  return {open: topics, coversAhead, reading: () => !!L, close: () => { L = null; }, card: learn, zoomed};
 }
