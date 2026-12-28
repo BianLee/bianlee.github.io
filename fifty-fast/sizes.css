@@ -1,4 +1,4 @@
-/* Every text size, line height, corner and button padding in the game. Screens use these names and never their own numbers, so that they all match.
+/* Every text size, line height, corner, border and button padding in the game. Screens use these names and never their own numbers, so that they all match.
    To add or change a size, change it here. check-style.mjs lists anything that doesn't follow this file: node fifty-fast/check-style.mjs
    Overpass sits high in its line, which is why buttons have more space above the text than below. */
 :root{
@@ -14,10 +14,11 @@
 --l-note:1.2;     /* the lines on a card or in a list */
 --l-button:1.15;
 --l-head:1.1;     /* questions, headings, big numbers */
---r-box:14px;      /* panels, cards, photos, lists */
---r-button:10px;   /* buttons and boxes to type in */
---r-mark:5px;      /* small squares */
+--r-box:10px;      /* panels, cards, photos, lists */
+--r-button:7px;    /* buttons and boxes to type in */
+--r-mark:4px;      /* small squares */
 --r-pill:99px;     /* bars */
+--b-line:1px;       /* the line around buttons, boxes, cards and photos. A half pixel would look different from screen to screen */
 --p-button:8px 14px 6px;
 --p-main:10px 18px 8px;
 --p-small:7px 12px 5px;

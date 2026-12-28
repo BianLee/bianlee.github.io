@@ -18,6 +18,7 @@ const RULES = [
   [/^font-weight$/, v => v === 'inherit' || WEIGHTS.includes(v), 'weight: ' + WEIGHTS.slice(0, 4).join(', ')],
   [/^line-height$/, v => v === '1' || v === '48px' || own(v, 'l'), 'line height: 1 or an --l- name'],
   [/^border(-\w+)*-radius$/, v => v === '0' || v === '50%' || own(v, 'r'), 'corner: use an --r- name'],
+  [/^border(-top|-right|-bottom|-left)?(-width)?$/, v => !/(?<![\d.])(?!1px|1\.8px)[\d.]+px/.test(v), 'border: use --b-line, or 1px'],
   [/^(margin(-[\w-]+)?|gap|row-gap|column-gap)$/, spaced, 'space: ' + STEPS.slice(2).join(', ') + 'px']
 ];
 
@@ -33,7 +34,7 @@ for (const file of readdirSync(here).filter(f => /\.(css|html)$/.test(f) && f !=
       seen++;
       if (!rule[1](v)) wrong.push(`${file}:${i + 1}  ${name}:${v}  (${rule[2]})`);
     }
-    for (const [, name] of line.matchAll(/var\((--[trplh]-[\w-]+)\)/g)) if (!names.has(name)) wrong.push(`${file}:${i + 1}  ${name} is not in sizes.css`);
+    for (const [, name] of line.matchAll(/var\((--[trplhb]-[\w-]+)\)/g)) if (!names.has(name)) wrong.push(`${file}:${i + 1}  ${name} is not in sizes.css`);
   });
 }
 for (const file of readdirSync(here).filter(f => f.endsWith('.js')))

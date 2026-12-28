@@ -3,7 +3,7 @@
 #account-box a{color:inherit;text-underline-offset:4px;line-height:var(--l-button);padding:13px 0 11px}
 #account-box .who{font-weight:500;margin-bottom:4px;overflow-wrap:anywhere}#account-stats{display:block}
 /* Deleting an account stays possible, but well away from the buttons people come here for. */
-#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:2px solid var(--ink);margin-top:12px;padding-top:4px;font-size:var(--t-note)}#account-box .foot>*{font-size:inherit;margin:0}
+#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:var(--b-line) solid var(--ink);margin-top:12px;padding-top:4px;font-size:var(--t-note)}#account-box .foot>*{font-size:inherit;margin:0}
 #account-box button{display:block}#account-box p{margin-bottom:16px;text-wrap:pretty}#account-box p:empty{display:none}
 #account-box .go{width:100%;font-size:var(--t-body);padding:var(--p-button);margin-bottom:12px}
 #account-box a{display:inline-block;margin-bottom:8px}
