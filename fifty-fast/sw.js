@@ -1,7 +1,7 @@
 // Keeps KnowMy50 playable with no connection. It only looks after /fifty-fast/, not the rest of the site.
 //
-// The network always comes first, so players get each new version the next time they open the game.
-// The saved copy is used only when the network fails or takes longer than WAIT.
+// The page itself always comes from the network first, so players get each new version the next time they open the game.
+// The saved copy is used only when the network fails or takes longer than WAIT. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
 const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 300, WAIT = 3000;
 const HOME = self.registration.scope;
@@ -53,6 +53,9 @@ async function file(e) {
   const app = await caches.open(APP), saved = () => app.match(e.request);
   // A saved page gets the files saved with it, never a mix of two versions.
   if (fromSaved.has(e.clientId)) { const copy = await saved(); if (copy) return copy; }
+  // A new version of a file has a new ?v=, so one already saved is used at once and the page opens without a wait. save() still refreshes it.
+  const url = new URL(e.request.url);
+  if (url.searchParams.has('v') || url.pathname.includes('/fonts/')) { const copy = await saved(); if (copy) return copy; }
   return networkFirst(fresh(e.request.url), saved);
 }
 
@@ -61,7 +64,7 @@ async function save(response) {
   if (!response.ok) throw new Error('Page not available');
   const html = await response.clone().text();
   const files = [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
-    .map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag)}))
+    .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag)}))
     .filter(f => f.url.startsWith(HOME) && f.url !== HOME);
   const got = (await Promise.all(files.map(async f => {
     const r = await fresh(f.url).catch(() => null);

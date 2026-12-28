@@ -51,7 +51,7 @@ function Rounds({drives, people, state, shuffle, seeded, look, whole, say, settl
   const ready = Q.drive.length && Q.road.length, sized = Q.rank.length && Q.rankHard.length;
   const modes = {
     ...ready && {
-      drives: ['Driving distance', '10 drives, closer scores more', tenDrives],
+      drives: [...CARDS.drives, tenDrives],
       roads: ['Interstates, easy', '15 between big cities', () => some(Q.road, 15)],
       highways: ['Interstates, hard', `15 from all ${Q.road.length + Q.roadHard.length} drives`, () => some([...Q.road, ...Q.roadHard, ...Q.roadHard], 40).filter((c, i, all) => all.indexOf(c) === i).slice(0, 15)]
     },
