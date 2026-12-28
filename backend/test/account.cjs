@@ -34,8 +34,8 @@ const errs=[];
  assert.deepEqual((await get(c,'stats')).q['x|y'],[7,5,13,1.5,100,1]); assert.deepEqual(await get(c,'streak'),{n:5,last:today}); assert.equal((await get(c,'best')).quick,900);
  await a.reload(); await a.waitForFunction(()=>JSON.parse(localStorage['fifty-fast-streak']).n===5); assert.match(await a.textContent('#score'),/5-day/); console.log('two devices ok');
  // places: logged on one device, shown on another, taken back there, gone from both
- if(await a.locator('#back').isVisible())await home(a); await a.click('[data-tab=places]'); assert(!await a.locator('#account-places').isVisible()); await a.click('#places-states .chip:has-text("Nevada")'); await a.waitForTimeout(6500);
- await c.reload(); await c.click('[data-tab=places]'); await c.waitForSelector('#places-states .chip[aria-pressed=true]:has-text("Nevada")'); await c.waitForTimeout(1200);
+ if(await a.locator('#back').isVisible())await home(a); await a.click('[data-tab=places]'); assert(!await a.locator('#account-places').isVisible()); await a.click('#places-list summary'); await a.click('#places-states .chip:has-text("Nevada")'); await a.waitForTimeout(6500);
+ await c.reload(); await c.click('[data-tab=places]'); await c.click('#places-list summary'); await c.waitForSelector('#places-states .chip[aria-pressed=true]:has-text("Nevada")'); await c.waitForTimeout(1200);
  await c.click('#places-states .chip:has-text("Nevada")'); await c.waitForTimeout(6500);
  await a.evaluate(()=>dispatchEvent(new Event('online'))); await a.waitForSelector('#places-states .chip[aria-pressed=false]:has-text("Nevada")'); assert.match(await a.textContent('#places-note'),/saved to your account/); await home(a); await home(c); console.log('places ok');
  // lost acknowledgement

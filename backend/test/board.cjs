@@ -6,25 +6,43 @@ const sql=q=>execFileSync('psql',['-qXAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1
 const as=id=>jwt({role:'authenticated',aud:'authenticated',sub:id});
 const go=async(path,t,body,method=body?'POST':'GET')=>{const r=await fetch(C+'/rest/v1/'+path,{method,body:body&&JSON.stringify(body),headers:{apikey:ANON,authorization:'Bearer '+(t||ANON),'content-type':'application/json'}});return [r.status,await r.json().catch(()=>null)]};
 const board=(t,o={})=>go('rpc/leaderboard',t,o).then(r=>r[1]),name=(t,n)=>go('rpc/set_name',t,{name:n}).then(r=>r[1]);
-const save=(id,t,days)=>go('progress',t,{player:id,data:{v:1,progress:{stats:{days},places:{secret:1}}}});
+// A finished daily game: seven answers in t seconds for pts each, then a list with n of its 10 names.
+const game=(day,o={})=>{const {pts=900,t=3,n=10,lt=30,lp=300*n}=o;return {mode:'daily',day,i:8,set:[...Array(7).fill({q:'x',a:'Ohio',st:['OH']}),{list:1,secs:45,st:[...'abcdefghij']}],done:[...Array(7).fill({pts,t,tier:'fast'}),{pts:lp,t:lt,got:[...'abcdefghij'].slice(0,n)}]}};
+const save=(id,t,daily,days={})=>go('progress?on_conflict=player',t,{player:id,data:{v:1,progress:{stats:{days},daily,places:{secret:1}}}}).then(r=>r[0]===409?patch(id,t,daily,days):r);
+const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress:{stats:{days},daily}}},'PATCH');
 (async()=>{
  const today=+sql("select (now() at time zone 'utc')::date - date '2026-12-26'"),ids=[1,2,3].map(n=>`10000000-0000-4000-8000-00000000000${n}`),[A,B,D]=ids.map(as);
  sql(`insert into auth.users(id,email) values ${ids.map((i,n)=>`('${i}','secret${n}@example.com')`)}`);
  // points: impossible days and scores are dropped, and nothing odd stops a save
- assert.equal((await save(ids[0],A,{1:9000,[today]:5000,[today+1]:100,[today+2]:9000,'-3':5,x:7,99999999999:1,2.5:4}))[0],201);
- assert.equal((await save(ids[1],B,{1:10001,[today]:-5,3:'9',4:null,2:1e300}))[0],201); assert.equal((await save(ids[2],D,[1,2]))[0],201);
- assert.equal(sql(`select string_agg(day||':'||points,',' order by day) from public.scores where player='${ids[0]}'`),`1:9000,${today}:5000,${today+1}:100`); assert.equal(sql(`select count(*) from public.scores where player in ('${ids[1]}','${ids[2]}')`),'0');
+ const day=today+1,has=id=>sql(`select string_agg(day||':'||points,',' order by day) from public.scores where player='${id}'`);
+ sql(`insert into public.scores values ('${ids[0]}',1,9000)`);   // from before the checks
+ assert.equal((await save(ids[0],A,game(day),{1:10000,2:10000,x:7}))[0],201); assert.equal(has(ids[0]),`1:9000,${day}:9300`);
+ assert.equal((await save(ids[0],A,game(day,{pts:1000})))[0],204); assert.equal(has(ids[0]),`1:9000,${day}:9300`);   // the first result stays
+ const bad=[game(day+1),game(-3),game('x'),game(1e9),game(day,{t:.1}),game(day,{t:-1}),game(day,{t:1e9}),game(day,{pts:'NaN'}),game(day,{pts:-1}),game(day,{lt:.5}),{...game(day),set:[]},{...game(day),done:[]},{...game(day),done:7},{...game(day),done:Array(8).fill(null)},{day},7,'x',[1,2],null,
+  (g=>{g.done[7]={...g.done[7],got:Array(10).fill('a')};return g})(game(day)),(g=>{g.done[7]={...g.done[7],got:{}};return g})(game(day))];
+ for(const g of bad){assert([201,204].includes((await save(ids[1],B,g,{1:9000,[day]:9000}))[0]),JSON.stringify(g));assert.equal(has(ids[1]),'',JSON.stringify(g))}
+ // no answer is worth more than its time allows: 7 of 10 seconds late at 250, and a list with 4 of 10 names
+ assert.equal((await save(ids[2],D,game(day,{pts:1000,t:10,n:4,lp:3000})))[0],201); assert.equal(has(ids[2]),`${day}:${Math.round(7*251+1201)}`); sql(`delete from public.scores where player='${ids[2]}'`);
  // names
  assert.deepEqual(await board(''),[]);
  assert.equal(await name(A,'  Ann   Lee '),'ok'); assert.equal(await name(B,'ann lee'),'taken'); assert.equal(await name(B,'José'),'ok');
  for(const n of ['a','x'.repeat(21),'a@b.com','<b>hi</b>','--','a\u202eb','😀😀'])assert.equal(await name(D,n),'invalid',n); for(const n of ['sh1t head','KnowMy50','F u c k'])assert.equal(await name(D,n),'refused',n);
- for(const n of ['Dickinson','Cockburn','Scunthorper'.slice(0,3)+'x'])assert.equal(await name(D,n),'ok',n); assert.equal(await name(D,''),'ok');
+ for(const n of ['Dickinson','Cockburn','Scunthorper'.slice(0,3)+'x']){assert.equal(await name(D,n),'ok',n);assert.equal(await name(D,n),'ok')} assert.equal(await name(D,'Fourth'),'wait'); assert.equal(await name(D,'Coxx'),'wait'); assert.equal(await name(D,''),'ok'); assert.equal(await name(D,'Scux'),'ok'); assert.equal(await name(D,''),'ok');
  // what others see
- const all=await board(''); assert.deepEqual(all.map(r=>[r.place,r.name,r.points,r.games,r.you]),[[1,'Ann Lee',14100,3,false],[2,'José',0,0,false]]); assert.deepEqual(Object.keys(all[0]).sort(),['games','line','name','place','points','you']);
- assert.deepEqual((await board(A,{day:today})).map(r=>[r.name,r.points,r.you]),[['Ann Lee',5000,true]]);
- for(const [t,who] of [['','nobody'],[B,'another player']]){for(const p of ['scores','progress?player=eq.'+ids[0],'players?player=eq.'+ids[0]]){const [s,j]=await go(p,t);assert(s>=400||j.length===0,who+' read '+p)}}
+ const all=await board(''); assert.deepEqual(all.map(r=>[r.place,r.name,r.points,r.games,r.you]),[[1,'Ann Lee',18300,2,false],[2,'José',0,0,false]]); assert.deepEqual(Object.keys(all[0]).sort(),['games','line','masked','name','place','points','tag','you']);
+ assert.deepEqual((await board(A,{day})).map(r=>[r.name,r.points,r.you]),[['Ann Lee',9300,true]]);
+ for(const [t,who] of [['','nobody'],[B,'another player']]){for(const p of ['scores','tags','names_used','reports','refused_names','progress?player=eq.'+ids[0],'players?player=eq.'+ids[0]]){const [s,j]=await go(p,t);assert(s>=400||j.length===0,who+' read '+p)}}
  assert.equal((await go('scores',A,{player:ids[0],day:2,points:1}))[0],403); assert.equal((await go('players',D,{player:ids[2],name:'Sneaky'}))[0],403); assert.equal((await go('players?player=eq.'+ids[0],A,{name:'x'},'PATCH'))[0],403); assert.equal((await go('rpc/set_name','',{name:'Nobody'}))[0],401);
  assert.deepEqual((await go('players',A))[1].map(r=>r.name),['Ann Lee']); console.log('names, points and privacy ok');
+ // reports: one each, three from people who play hide a name, and the player keeps the points and can pick another
+ const tag=all[0].tag,rep=(t,g=tag,seen='Ann Lee')=>go('rpc/report_name',t,{tag:g,seen}).then(r=>r[1]),R=[4,5,6,7].map(n=>`10000000-0000-4000-8000-00000000000${n}`);
+ sql(`insert into auth.users(id,email) values ${R.map((i,n)=>`('${i}','rep${n}@example.com')`)}`); sql(`insert into public.scores select id,2,1 from auth.users where email in ('rep0@example.com','rep1@example.com','rep2@example.com')`);
+ assert.equal((await go('rpc/report_name','',{tag,seen:'Ann Lee'}))[0],401); assert.equal(await rep(A),'invalid'); assert.equal(await rep(B,tag,'Old name'),'changed'); assert.equal(await rep(B,ids[0]),'changed');
+ const seenName=async t=>(await board(t)).find(r=>r.tag===tag).name;
+ for(const i of [0,0,3,1]){assert.equal(await rep(as(R[i])),'ok');assert.equal(await seenName(''),'Ann Lee')} assert.equal(await rep(as(R[2])),'ok');
+ assert.equal(await seenName(''),'Name hidden'); const own=(await board(A)).find(r=>r.you); assert.deepEqual([own.name,own.masked,own.points],['Ann Lee',true,18300]);
+ assert.equal(await name(B,'ANN LEE'),'refused'); assert.equal(await name(A,'Ann Two'),'ok'); assert.equal(await seenName(''),'Ann Two'); sql(`delete from public.refused_names; delete from public.names_used where player='${ids[0]}'`); assert.equal(await name(A,'Ann Lee'),'ok');
+ sql(`insert into public.reports(reporter,player,name) select '${ids[1]}','${ids[0]}','n'||n from generate_series(1,20) n`); assert.equal(await rep(B),'limit'); sql('delete from public.reports'); console.log('reports ok');
  // in the browser: 130 players, two of them equal
  sql(`with u as (insert into auth.users(id,email) select gen_random_uuid(),'bot'||n||'@example.com' from generate_series(1,130) n returning id,email), p as (insert into public.players select id,'Player '||substr(email,4,length(email)-15) from u) insert into public.scores select id,1,least(9999,10000-substr(email,4,length(email)-15)::int/2*2) from u`);
  const b=await chromium.launch(),errs=[],CFG=`window.KnowMy50Cloud={url:'${C}',key:'${ANON}'};`;
@@ -36,12 +54,15 @@ const save=(id,t,days)=>go('progress',t,{player:id,data:{v:1,progress:{stats:{da
   await p.click('#board-more'); await p.waitForFunction(()=>document.querySelectorAll('#board-rows tr').length===132); assert(!await p.locator('#board-more').isVisible());
   await p.click('[data-show=you]'); assert(await p.locator('#stats-first').isVisible()&&!await p.locator('#stats-board').isVisible()); await flat(p,w+'-you'); await p.click('[data-show=board]');
   // a name chosen while signing up, that someone else has
-  const mail=`w${w}@example.com`; await p.evaluate(d=>localStorage.setItem('fifty-fast-stats',JSON.stringify({v:1,q:{'x|y':[2,2,4,2,1,0]},lists:{},days:{[d]:4321},long:1})),today); await p.click('#board-join .go');
+  const mail=`w${w}@example.com`; await p.evaluate(([d,g])=>{localStorage.setItem('fifty-fast-daily',JSON.stringify(g));localStorage.setItem('fifty-fast-stats',JSON.stringify({v:1,q:{'x|y':[2,2,4,2,1,0]},lists:{},days:{[d]:4321},long:1}))},[today,game(today,{pts:500,n:4,lp:821})]); await p.click('#board-join .go');
   await p.fill('#account-box [type=email]',mail); await p.fill('#account-box [type=password]','pass-word-1'); await p.fill('#account-box [name=nickname]','ANN LEE'); await flat(p,w+'-signup'); await p.click('#account-box .go'); await p.waitForSelector('text=already has that name'); await flat(p,w+'-taken'); await p.click('#account-box .x');
   await p.waitForSelector('#board-join input'); await flat(p,w+'-join'); await p.fill('#board-join input','q'); await p.click('#board-join .go'); await p.waitForSelector('text=Use 2 to 20'); await p.fill('#board-join input','Width '+w); await p.click('#board-join .go');
   await p.waitForSelector('#board-rows .you'); assert.match(await p.textContent('#board-rows .you'),new RegExp(`Width ${w} \\(you\\)14,321`)); assert.equal(await lines(p),101); await p.locator('#board-rows .you').scrollIntoViewIfNeeded(); await flat(p,w+'-in');
   await p.click('[data-span=today]'); await p.waitForFunction(()=>document.querySelectorAll('#board-rows tr').length<10); await flat(p,w+'-today');
-  await p.click('text=Change name'); await p.fill('#board-me input','New '+w); await p.click('#board-me .go'); await p.waitForSelector(`#board-rows .you:has-text("New ${w}")`); await p.click('text=Change name'); await flat(p,w+'-change'); await p.click('text=Cancel'); assert(await p.locator('text=Change name').isVisible());
+  // hide a player, bring them back, report one
+  await p.click('[data-span=all]'); await p.waitForFunction(()=>document.querySelectorAll('#board-rows tr').length===101); await p.click('#board-rows button:text-is("Ann Lee")'); await flat(p,w+'-about'); await p.click('text=Hide this player'); assert.equal(await p.locator('#board-rows button:text-is("Ann Lee")').count(),0); assert.equal(await lines(p),100);
+  await p.reload({waitUntil:'networkidle'}); await show(p); assert.equal(await p.locator('#board-rows button:text-is("Ann Lee")').count(),0); await p.click('text=Show the player you hid'); await p.click('#board-rows button:text-is("Ann Lee")'); await p.click('text=Report this name'); await p.waitForSelector('text=Thanks for telling us'); await flat(p,w+'-told'); await p.click('#board-box .x');
+  await p.click('[data-span=today]'); await p.click('text=Change name'); await p.fill('#board-me input','New '+w); await p.click('#board-me .go'); await p.waitForSelector(`#board-rows .you:has-text("New ${w}")`); await p.click('text=Change name'); await flat(p,w+'-change'); await p.click('text=Cancel'); assert(await p.locator('text=Change name').isVisible());
   // reopening keeps the leaderboard, and leaving takes the name off
   await p.click('[data-tab=home]'); await p.click('[data-tab=stats]'); await p.waitForSelector('#board-rows .you'); await p.click('text=Change name'); await p.click('text=Leave the leaderboard'); await p.waitForSelector('#board-join input'); assert.equal(await p.locator('#board-rows .you').count(),0);
   await p.context().setOffline(true); await p.click('[data-span=all]'); await p.waitForFunction(()=>document.querySelectorAll('#board-rows tr').length===100);
@@ -56,7 +77,15 @@ const save=(id,t,days)=>go('progress',t,{player:id,data:{v:1,progress:{stats:{da
   await q.evaluate(()=>localStorage.removeItem('fifty-fast-board')); await q.goto('about:blank'); await q.goto(url,{waitUntil:'networkidle'}); t['signed in, first time']=await open(q,1000);
   await q.goto('about:blank'); await q.goto(url,{waitUntil:'commit'}); t['signed in, straight away']=await open(q,0);
   // a game just played shows up by itself
-  await q.waitForTimeout(3000); await q.evaluate(()=>{const s=JSON.parse(localStorage['fifty-fast-stats']||'{"v":1,"q":{},"lists":{},"days":{},"long":0}');s.days[1]=(s.days[1]||0)+77;localStorage['fifty-fast-stats']=JSON.stringify(s)}); await q.click('[data-tab=home]'); await q.click('[data-tab=stats]'); await q.waitForSelector('#board-rows .you:has-text("77")'); await slow(0);
+  await q.waitForTimeout(3000); await q.evaluate(g=>{localStorage['fifty-fast-daily']=JSON.stringify(g)},game(today,{pts:1,n:0})); await q.click('[data-tab=home]'); await q.click('[data-tab=stats]'); await q.waitForSelector('#board-rows .you:has-text("7")'); await slow(0);
+ }
+ // a real game, played through: the server has to come to the same points as the page
+ for(const [from,url] of Object.entries({now:U,...(process.env.OLD&&{before:process.env.OLD})})){
+  const q=await dev(393,760,false,url); await q.click('#login'); await q.click('#account-box .other'); await q.fill('#account-box [type=email]',from+'-real@example.com'); await q.fill('#account-box [type=password]','pass-word-1'); await q.fill('#account-box [name=nickname]','Real '+from); await q.click('#account-box .go'); await q.waitForFunction(()=>!document.querySelector('#account-box').open);
+  await q.click('#daily'); const saved=()=>q.evaluate(()=>JSON.parse(localStorage['fifty-fast-daily']));
+  for(let i=0;i<7;i++){await q.waitForFunction(i=>document.querySelector('#step').textContent.startsWith(i+1+' of'),i); await q.waitForTimeout([400,900,3000,500,7000,600,800][i]); if(i===3){await q.click('#skip');continue} await q.fill('#guess',(await saved()).set[i].a); if(await q.locator('#say.ok,#say.bad').count()===0)await q.press('#guess','Enter')}
+  await q.waitForFunction(()=>document.querySelector('#step').textContent.startsWith('8 of')); const names=await q.evaluate(()=>JSON.parse(localStorage['fifty-fast-daily']).set[7].st.map(id=>STATES.find(s=>s.id===id).n)); for(const n of names){await q.waitForTimeout(350);await q.fill('#guess',n)}
+  await q.waitForSelector('#total:visible'); const pts=+(await q.textContent('#total')).replace(/\D/g,''); let got='';for(let i=0;i<30&&!got;i++){await q.waitForTimeout(200);got=sql(`select points from public.scores s join public.players p using(player) where p.name='Real ${from}'`)} assert(pts>3000); assert.equal(+got,pts,from); console.log('a real game',from,pts);
  }
  console.log(times); for(const [k,ms] of Object.entries(times.now))assert(ms<100,k+' took '+ms);
  sql(`delete from auth.users where id='${ids[0]}'`); assert(!(await board('')).some(r=>r.name==='Ann Lee')); console.log('leaderboard page ok; errors',errs); await b.close(); process.exit(errs.length?1:0);
