@@ -11,6 +11,7 @@ const CARDS = {
   shapes: ['State outlines', '25 states by shape'],
   skylines: ['Skylines', '20 photos of cities'],
   sights: ['State photos', '20 photos of states'],
+  parks: ['National parks', '20 of the 64'],
   cities: ['Cities', 'Easy or hard'],
   ranks: ['Biggest to smallest', 'Easy or hard'],
   airports: ['Airports', 'Easy or hard'],
@@ -39,7 +40,7 @@ const CARDS = {
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
   states: ['States', 'Map, capitals, lists', ['find', 'caps', 'mystery', 'list', 'all']],
-  photos: ['Identify', 'Flags and skylines', ['flags', 'shapes', 'skylines', 'sights']],
+  photos: ['Identify', 'Flags and skylines', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
   cities: ['Cities and roads', 'Airports and drives', ['cities', 'ranks', 'airports', 'drives', 'roads']],
   duels: ['This or that', '10 topics', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Pros and colleges', ['schools', 'teams']],
