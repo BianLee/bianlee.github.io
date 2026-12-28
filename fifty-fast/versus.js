@@ -69,8 +69,10 @@ const Versus = (() => {
       let met = 0;
       for (const b of shuffle(places.filter(p => p.batch <= i), rand)) {
         if (met === PARTNERS) break;
-        const [win, lose] = ask.by(a) > ask.by(b) ? [a, b] : [b, a], g = gap(ask.by(win), ask.by(lose)), key = [win.name, lose.name].join('|');
-        if (a === b || !(g >= least && g <= most) || seen.has(key) || ask.not?.(win, lose)) continue;
+        const [win, lose] = ask.by(a) > ask.by(b) ? [a, b] : [b, a], g = gap(ask.by(win), ask.by(lose));
+        if (a === b || !(g >= least && g <= most)) continue;
+        const key = `${win.name}|${lose.name}`;
+        if (seen.has(key) || ask.not?.(win, lose)) continue;
         seen.add(key); met++; out.push([win, lose]);
       }
     }

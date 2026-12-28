@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const S = Object.fromEntries(STATES.map(s => [s.id, s]));
 const FIFTY = STATES.filter(s => s.id !== 'DC');
+const once = make => { let made; return () => made ??= make(); };   // for lists that are slow to build and not always needed
 const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
 
 // The iPhone app (../fifty-fast-ios) sets FiftyFastApp, so links still point at the website and results open the share sheet.
@@ -100,13 +101,14 @@ const ALL_CITIES = [...BANK.city, ...cityQ(firsts([...CITY.biggest, ...CITY.well
 // The choice is a field, so a friend's link knows which way a question was asked.
 const picked = list => list.map(c => ({...c, pick: 1}));
 // For each sports question: the names that are right, the state, where the team is, and the questions to take wrong names from.
-const SQUADS = new Map();
-{
-  const add = (c, pool, place) => SQUADS.set(c.q, {names: c.a.split(' or '), right: [c.a.split(' or '), c.also].flat(), st: c.st[0], pool, place});
+const SQUADS = once(() => {
+  const all = new Map();
+  const add = (c, pool, place) => all.set(c.q, {names: c.a.split(' or '), right: [c.a.split(' or '), c.also].flat(), st: c.st[0], pool, place});
   for (const c of COLLEGES) add(c, BANK.school.includes(c) ? BANK.school : COLLEGES);
   let i = 0; for (const rows of Object.values(TEAMS)) { const league = BANK.team.slice(i, i += rows.length); league.forEach((c, j) => add(c, league, rows[j][1])); }
-}
-const isRight = (c, text) => text === c.a || !!SQUADS.get(c.q)?.names.includes(text);
+  return all;
+});
+const isRight = (c, text) => text === c.a || !!SQUADS().get(c.q)?.names.includes(text);
 const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');   // the daily game has no flags, so it never waits on a picture
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -173,7 +175,7 @@ const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES
 const DUELS = Versus.build(FIGURES, {seeded, shuffle, code: p => p.st || idOf(p.name)});
 // Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
 function choices(c, day) {
-  if (SQUADS.has(c.q)) return squadChoices(c, day);
+  if (SQUADS().has(c.q)) return squadChoices(c, day);
   const roads = rounds.wrong(c);
   if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
@@ -195,8 +197,8 @@ function airportChoices(p, a, rand) {
 const plain = name => name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/ies$/, 'y').replace(/s$/, '');
 const alike = (a, b) => { const last = x => plain(x.split(' ').at(-1)), [p, q] = [plain(a), plain(b)]; return p.includes(q) || q.includes(p) || last(a) === last(b); };
 function squadChoices(c, day) {
-  const me = SQUADS.get(c.q), rand = seeded(c.q, day), at = id => S[id].c, far = o => Math.hypot(at(o.st)[0] - at(me.st)[0], at(o.st)[1] - at(me.st)[1]);
-  const others = me.pool.map(o => SQUADS.get(o.q)).filter(o => o !== me && !(me.place && o.place === me.place) && !o.names.some(n => me.right.some(a => alike(n, a))));
+  const me = SQUADS().get(c.q), rand = seeded(c.q, day), at = id => S[id].c, far = o => Math.hypot(at(o.st)[0] - at(me.st)[0], at(o.st)[1] - at(me.st)[1]);
+  const others = me.pool.map(o => SQUADS().get(o.q)).filter(o => o !== me && !(me.place && o.place === me.place) && !o.names.some(n => me.right.some(a => alike(n, a))));
   // A name that says where the team is, such as New York City FC, is offered only when it is the one right name.
   const tells = o => n => o.place && n.includes(o.place.split(' ')[0]), near = [], out = [shuffle(me.names, rand).sort((a, b) => tells(me)(a) - tells(me)(b))[0]];
   for (const o of shuffle(others, rand).sort((a, b) => far(a) - far(b))) { const n = o.names[0]; if (near.length < 9 && !tells(o)(n) && !near.some(x => alike(x, n))) near.push(n); }
@@ -276,7 +278,6 @@ const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS,
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
   .replace(/^the /, '').replace(/^(lake|mount|mt) /, '').replace(/ (river|lake)$/, '').replace(/^st /, 'saint ');
 const answers = list => list.flatMap(c => [c.a, ...(c.also || [])]).map(norm);
-const once = make => { let made; return () => made ??= make(); };   // for lists that are slow to build and not always needed
 const KNOWN = once(() => new Set([...answers(Object.values(BANK).flat().filter(c => !c.pick)), ...STATES.map(s => norm(s.n)), ...Object.values(CAPITALS).map(norm)]));
 const EVERY = once(() => new Set([...KNOWN(), ...answers(COLLEGES)]));
 function dist(a, b) {
@@ -663,8 +664,8 @@ function challengeLink() {
 }
 // Opens the challenge in the address, if there is one.
 function dare() {
+  if (!location.hash.startsWith('#vs=')) return false;   // before making every question, which is slow
   const d = Challenge.read(location.hash, everyQuestion());
-  if (!d) return false;
   stop(); G = null; show('dare'); fill();
   $('step').textContent = 'Challenge'; $('score').textContent = '';
   const ok = !!d.set?.length, n = d.set?.length + d.lost;
