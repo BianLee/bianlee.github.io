@@ -1,7 +1,7 @@
 // Three practice rounds: driving distances, interstates, and cities in order of size.
 // Drives and interstates come from drives.txt, city sizes from populations.txt. game.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
-function Rounds({drives, people, state, shuffle, seeded, look, whole, say, settle, waiting}) {
+function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole, say, settle, waiting}) {
   const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';
   const fmt = n => n.toLocaleString('en-US'), sum = list => list.reduce((a, b) => a + b, 0);
 
@@ -13,12 +13,17 @@ function Rounds({drives, people, state, shuffle, seeded, look, whole, say, settl
 
   // Sets of four cities. Each city starts a few sets, and the other three follow from the names alone, so adding a city
   // to the file leaves most sets, and the friend links that hold them, as they were.
+  // The order is the one that sorting by seeded(`${city} ${st} ${other} ${other's st}`, i)() gives. Working out each half of that
+  // text's hash once, and looking only as far as the first three that fit, makes it many times faster.
   function sets(cities, each, fits) {
-    const found = new Map();
+    const found = new Map(), tails = cities.map(o => { const text = `${o.city} ${o.st}`; let by = 1; for (const _ of text) by = Math.imul(by, 31); return [hash(text, 0), by]; });
     for (const c of cities) for (let i = 0; i < each; i++) {
-      const four = [c], score = new Map(cities.map(o => [o, seeded(`${c.city} ${c.st} ${o.city} ${o.st}`, i)()]));
-      for (const o of [...cities].sort((a, b) => score.get(a) - score.get(b))) {
-        if (four.length < 4 && four.every(x => x.city !== o.city && fits(Math.max(x.now, o.now) / Math.min(x.now, o.now)))) four.push(o);
+      const four = [c], head = hash(`${c.city} ${c.st} `, i), score = tails.map(([tail, by]) => rng(Math.imul(head, by) + tail | 0)());
+      while (four.length < 4) {
+        let next = -1;
+        cities.forEach((o, k) => { if ((next < 0 || score[k] < score[next]) && four.every(x => x.city !== o.city && fits(Math.max(x.now, o.now) / Math.min(x.now, o.now)))) next = k; });
+        if (next < 0) break;
+        four.push(cities[next]);
       }
       if (four.length < 4) continue;
       four.sort((a, b) => b.now - a.now);

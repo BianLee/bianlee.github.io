@@ -100,7 +100,8 @@ const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.fil
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const seeded = (text, day) => rng([...text].reduce((n, x) => Math.imul(n, 31) + x.charCodeAt() | 0, day));
+const hash = (text, n) => { for (let i = 0; i < text.length; i++) n = Math.imul(n, 31) + text.charCodeAt(i) | 0; return n; };
+const seeded = (text, day) => rng(hash(text, day));
 const idOf = name => STATES.find(s => s.n === name)?.id;
 const today = START.today;   // the number of today's daily game
 // Every list, each ending with the daily game it starts in.
@@ -194,7 +195,7 @@ for (const [group, row] of FIGURES.populations) {
   const [place, now, , lat, lon] = row.split(' | '), [city, st] = place.split(', ');
   PEOPLE[group].push({city, st, now: +now, lat: +lat, lon: +lon});
 }
-const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, seeded, look: b => look(b), whole: [-61, 11, 1021, 598],
+const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, seeded, rng, hash, look: b => look(b), whole: [-61, 11, 1021, 598],
   say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait});
 const MODES = {
   quick: [...CARDS.quick, () => drawn('quick')],
@@ -251,8 +252,9 @@ const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS,
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
   .replace(/^the /, '').replace(/^(lake|mount|mt) /, '').replace(/ (river|lake)$/, '').replace(/^st /, 'saint ');
 const answers = list => list.flatMap(c => [c.a, ...(c.also || [])]).map(norm);
-const KNOWN = new Set([...answers(Object.values(BANK).flat().filter(c => !c.pick)), ...STATES.map(s => norm(s.n)), ...Object.values(CAPITALS).map(norm)]);
-const EVERY = new Set([...KNOWN, ...answers(COLLEGES)]);
+const once = make => { let made; return () => made ??= make(); };   // for lists that are slow to build and not always needed
+const KNOWN = once(() => new Set([...answers(Object.values(BANK).flat().filter(c => !c.pick)), ...STATES.map(s => norm(s.n)), ...Object.values(CAPITALS).map(norm)]));
+const EVERY = once(() => new Set([...KNOWN(), ...answers(COLLEGES)]));
 function dist(a, b) {
   let p = [...Array(b.length + 1).keys()];
   for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; }
@@ -262,8 +264,8 @@ function dist(a, b) {
 // Small colleges are left out of the second check, or their odd names would block ordinary typos.
 function near(guess, target, own = [target]) {
   const d = dist(guess, target), allow = target.length > 8 ? 2 : target.length > 4 ? 1 : 0;
-  if (d > allow || EVERY.has(guess)) return false;
-  for (const k of KNOWN) if (!own.includes(k) && dist(guess, k) <= d) return false;
+  if (d > allow || EVERY().has(guess)) return false;
+  for (const k of KNOWN()) if (!own.includes(k) && dist(guess, k) <= d) return false;
   return true;
 }
 const accepts = c => [c.a, ...(c.also || [])].map(norm);
@@ -369,6 +371,8 @@ function start(mode) {
   run();
 }
 function run() {
+  // outlines.js is big and only one round needs it, so it comes after everything else on the page.
+  if (typeof OUTLINES === 'undefined' && document.readyState === 'loading' && G.set.some(c => c.shape)) return addEventListener('DOMContentLoaded', run, {once: true});
   if (G.i >= G.set.length) return finish();
   show('ask'); next();
 }
@@ -847,7 +851,7 @@ nameTheme();
 /* ---------- controls ---------- */
 // The cards are drawn by start.js. A round whose file didn't load loses its card.
 const button = START.button;
-for (const k in CARDS) if (k === 'duels' ? !DUELS.all.length : !MODES[k]) $('mode-' + k).remove();
+for (const k in CARDS) if (k === 'duels' ? !DUELS.rounds.mix : !MODES[k]) $('mode-' + k).remove();
 for (const k of PRACTICE) if (!HARD[k]) $('mode-' + k).addEventListener('click', () => start(k));
 for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListener('click', () => {
   $('level-name').textContent = MODES[easy][0].split(',')[0];
@@ -855,7 +859,7 @@ for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListe
   for (const [id, k] of [['level-easy', easy], ['level-hard', hard]]) $(id).addEventListener('click', () => { $('level').close(); start(k); });
   $('level').showModal();
 });
-if (DUELS.all.length) {
+if (DUELS.rounds.mix) {
   $('mode-duels').addEventListener('click', () => $('duels').showModal());
   $('duel-topics').innerHTML = Object.entries(DUELS.rounds).map(([k, r]) => `<h4>${r.name}</h4>${['easy', 'hard'].map(level => `<button id="vs-${k}-${level}" aria-label="${r.name}, ${level}">${level === 'easy' ? 'Easy' : 'Hard'}</button>`).join('')}`).join('');
   for (const b of $('duel-topics').querySelectorAll('button')) b.addEventListener('click', () => { $('duels').close(); start(b.id); });

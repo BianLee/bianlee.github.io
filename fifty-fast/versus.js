@@ -78,34 +78,45 @@ const Versus = (() => {
   }
 
   // Gives {all: every question, of: question's text -> what its screen shows, rounds: {topic: {name, run, easy(), hard()}}}.
+  // There are thousands of questions, so they are made the first time any of them is needed, not while the game opens.
   // code(p) is the state's two letters for a place, to mark it on the map.
   function build(files, {seeded, shuffle, code}) {
-    const of = new Map(), all = [], rounds = {};
-    for (const [id, t] of Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list, k)]))))) {
-      const levels = {};
-      for (const level of ['easy', 'hard']) levels[level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
-        // Listed in either order, by a coin toss that always lands the same way for the same pair.
-        const two = seeded(ask.q + win.name + lose.name, 1)() < .5 ? [win, lose] : [lose, win];
-        const c = {q: `${ask.q}: ${two[0].name} or ${two[1].name}?`, a: win.name, st: [code(win)], pick: 1};
-        of.set(c.q, {ask: `${ask.q}?`, source: ask.source, two: two.map(p => [p.name, ask.show(p)])});
-        return c;
-      }));
-      all.push(...levels.easy.flat(), ...levels.hard.flat());
-      rounds[id] = {name: t.name, run: t.run, ...Object.fromEntries(Object.entries(levels).map(([level, asks]) => [level, () => deal(asks, of, shuffle)]))};
+    if (!Object.values(files).some(list => list.length)) return {all: [], of: new Map(), rounds: {}};
+    const list = Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list, k)])))), rounds = {};
+    let made;
+    const make = () => {
+      const of = new Map(), all = [], levels = {};
+      for (const [id, t] of list) {
+        levels[id] = {};
+        for (const level of ['easy', 'hard']) levels[id][level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
+          // Listed in either order, by a coin toss that always lands the same way for the same pair.
+          const two = seeded(ask.q + win.name + lose.name, 1)() < .5 ? [win, lose] : [lose, win];
+          const c = {q: `${ask.q}: ${two[0].name} or ${two[1].name}?`, a: win.name, st: [code(win)], pick: 1};
+          of.set(c.q, {ask: `${ask.q}?`, source: ask.source, names: two.map(p => p.name), get two() { return two.map(p => [p.name, ask.show(p)]); }});
+          return c;
+        }));
+        all.push(...levels[id].easy.flat(), ...levels[id].hard.flat());
+      }
+      return {all, of, levels};
+    };
+    const get = () => made ??= make();
+    for (const [id, t] of list) {
+      const round = level => () => { const {levels, of} = get(); return deal(levels[id][level], of, shuffle); };
+      rounds[id] = {name: t.name, run: t.run, easy: round('easy'), hard: round('hard')};
     }
     const mixed = level => () => shuffle(Object.values(rounds).filter(r => r !== rounds.mix).flatMap(r => r[level]().slice(0, 3)), Math.random).slice(0, LONG);
-    if (all.length) rounds.mix = {name: 'A bit of everything', run: 'question', easy: mixed('easy'), hard: mixed('hard')};
-    return {all, of, rounds};
+    rounds.mix = {name: 'A bit of everything', run: 'question', easy: mixed('easy'), hard: mixed('hard')};
+    return {get all() { return get().all; }, get of() { return get().of; }, rounds};
   }
 
   // A round: as many from each way of asking, with no place coming up more than it has to.
   function deal(asks, of, shuffle) {
-    const used = {}, out = [], left = asks.map(list => shuffle(list, Math.random)), times = c => Math.max(...of.get(c.q).two.map(([name]) => used[name] || 0));
+    const used = {}, out = [], left = asks.map(list => shuffle(list, Math.random)), both = c => of.get(c.q).names, times = c => Math.max(...both(c).map(name => used[name] || 0));
     for (let i = 0; out.length < LONG && left.some(l => l.length); i++) {
       const list = left[i % left.length]; if (!list.length) continue;
       const c = list.reduce((best, c) => times(c) < times(best) ? c : best);
       list.splice(list.indexOf(c), 1); out.push(c);
-      for (const [name] of of.get(c.q).two) used[name] = (used[name] || 0) + 1;
+      for (const name of both(c)) used[name] = (used[name] || 0) + 1;
     }
     return shuffle(out, Math.random);
   }
