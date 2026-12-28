@@ -5,15 +5,14 @@
 // (backend/schema.sql). Its library, cloud.js, loads only for players who are signed in or signing in.
 //
 // Saved in the browser as fifty-fast-account:
-//   {uid, who, device: a random name for this browser, base: the progress this device and the account last shared,
+//   {uid, who: the email address, device: a random name for this browser, base: the progress this device and the account last shared,
 //    pending: {id, snap}: a save that was sent but not confirmed, out: signed out, at: last saved}
 // `pending` is why nothing counts twice: the account remembers the last save from each device, so after a lost
 // connection the next sync can tell whether that save arrived.
 (() => {
 const config = window.KnowMy50Cloud, app = window.FiftyFastApp;
-// The iPhone app needs its own way to sign in, because Google refuses to work inside an app's web page.
-// FiftyFastApp.signIn answers {provider: 'google' or 'apple', idToken, nonce}.
-if (!config || app && !app.signIn) return;
+// The iPhone app has no accounts until it sets FiftyFastApp.accounts.
+if (!config || app && !app.accounts) return;
 
 const $ = id => document.getElementById(id), PRE = 'fifty-fast-', DEVICES = 20, STALE = 5 * 60e3;
 const get = k => { try { return JSON.parse(localStorage.getItem(PRE + k)); } catch { return null; } };
@@ -28,7 +27,7 @@ const alone = job => navigator.locks ? navigator.locks.request('fifty-fast-accou
 let loading = null, db, email = '';
 const connect = () => loading ??= import('./cloud.js').then(({createClient}) => {
   // The sign-in is kept under a name the iPhone app doesn't back up.
-  db = createClient(config.url, config.key, {auth: {flowType: 'pkce', detectSessionInUrl: false, storageKey: 'knowmy50-session'}});
+  db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: 'knowmy50-session'}});
 }).catch(e => { loading = null; throw e; });
 // Supabase answers {data, error} instead of throwing.
 const ask = async request => { const {data, error} = await request; if (error) throw Object.assign(new Error(error.message), {code: error.code, status: error.status}); return data; };
@@ -109,10 +108,10 @@ function refresh() {
 /* ---------- signing in and out ---------- */
 // Progress on this device goes into the first account used on it. If someone else signs in later,
 // the first player's progress is set aside here and comes back with them.
-// `who` is the player's Google id, which stays the same if they delete their account and later make a new one.
+// `who` stays the same if a player deletes their account and later makes a new one.
 // Answers true when this device changed hands.
 function attach(user) {
-  const uid = user.id, who = user.user_metadata?.provider_id || uid, a = get('account'), mine = !a || a.who === who;
+  const uid = user.id, who = (user.email || uid).toLowerCase(), a = get('account'), mine = !a || a.who === who;
   if (!mine) {
     put('kept-' + a.who, {account: a, progress: progress()});
     for (const k of Progress.KEYS) put(k, null);
@@ -125,31 +124,9 @@ function attach(user) {
   put('kept-' + who, null);
   return !mine;
 }
-// On the web, Google opens in this tab and comes back to the game with a code in the address.
-async function signIn() {
-  await connect();
-  if (app) {
-    const {provider, idToken, nonce} = await app.signIn();
-    return welcome((await ask(db.auth.signInWithIdToken({provider, token: idToken, nonce}))).user);
-  }
-  put('signing', $('places-top').hidden ? 'stats-open' : 'places-open');
-  await ask(db.auth.signInWithOAuth({provider: config.provider || 'google', options: {redirectTo: location.origin + location.pathname}}));
-  return new Promise(() => {});   // the page is on its way to Google
-}
 async function welcome(user) {
   const changed = await alone(() => attach(user));
   document.dispatchEvent(new CustomEvent('progress-changed', {detail: {start: changed}}));
-}
-async function comeBack() {
-  const from = get('signing'), found = new URLSearchParams(location.search), code = found.get('code'); put('signing', null);
-  if (!from || !code && !found.has('error')) return;
-  history.replaceState(null, '', location.pathname);
-  try {
-    if (code) { await connect(); await welcome((await ask(db.auth.exchangeCodeForSession(code))).user); }
-    else if (found.get('error') !== 'access_denied') throw new Error(found.get('error'));   // access_denied: the player chose Cancel
-  } catch { note = 'Sign-in didn’t work. Please try again.'; }
-  $(from).click();   // back to where the player was, also when the answer after # looked like a challenge link
-  draw(); await sync();
 }
 async function leave() {
   await sync();
@@ -194,27 +171,51 @@ function draw() {
   }
   said.hidden = !note;
 }
-function open(kind) {
+// The box: an email address, then the code sent to it. Or, for deleting, one button.
+const PROBLEMS = {
+  otp_expired: 'That code is wrong or too old. Check it, or send a new one.',
+  email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
+  over_email_send_rate_limit: 'Too many codes were asked for just now. Please try again later.', over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.'
+};
+function open(kind, address = '') {
   note = '';
-  const del = kind === 'delete', inner = make('div'), say = make('p'), title = make('h3', del ? 'Delete your account?' : 'Save your progress'); title.id = 'account-title'; say.setAttribute('role', 'status');
-  const go = press(del ? 'Delete account' : 'Continue with Google', 'go', async () => {
-    go.disabled = true; say.textContent = '';
-    try {
-      if (del) { await remove(); note = 'Your account is deleted. Your progress is still on this device.'; } else await signIn();
-      state = ''; box.close(); draw(); if (!del) await sync();
-    } catch (e) {
-      if (!active() && del) { box.close(); note = 'You were signed out. Sign in again to delete your account.'; }
-      else if (e.code !== 'cancelled') say.textContent = !navigator.onLine ? 'No connection. Check your internet and try again.' : del ? 'That didn’t finish. Please try again.' : 'Sign-in didn’t work. Please try again.';
-      draw();
-    }
+  const code = kind === 'code', del = kind === 'delete', inner = make('div'), form = make('form'), input = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : code ? 'Sign in' : 'Email me a code', 'go');
+  const title = make('h3', del ? 'Delete your account?' : code ? 'Check your email' : 'Save your progress'); title.id = 'account-title'; say.setAttribute('role', 'status');
+  Object.assign(input, code ? {inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 12, ariaLabel: 'Code from the email', placeholder: 'Code'}
+    : {type: 'email', autocomplete: 'email', required: true, ariaLabel: 'Email address', placeholder: 'Email', value: address});
+  // One thing at a time, with the button resting while it happens.
+  const work = async job => {
+    if (go.disabled) return; go.disabled = true; say.textContent = '';
+    try { await connect(); await job(); }
+    catch (e) { say.textContent = !navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'; draw(); }
     go.disabled = false;
-  });
+  };
+  const send = to => ask(db.auth.signInWithOtp({email: to}));
+  form.noValidate = true;
+  form.addEventListener('submit', e => { e.preventDefault(); work(async () => {
+    if (del) {
+      try { await remove(); note = 'Your account is deleted. Your progress is still on this device.'; }
+      catch (e) { if (active()) throw e; note = 'You were signed out. Sign in again to delete your account.'; }
+      state = ''; box.close(); draw();
+    } else if (code) {
+      const token = input.value.replace(/\D/g, ''); if (!token) return input.focus();
+      const {user} = await ask(db.auth.verifyOtp({email: address, token, type: 'email'}));
+      await welcome(user); state = ''; box.close(); draw(); sync();
+    } else {
+      const to = input.value.trim(); if (!to || !input.checkValidity()) { say.textContent = PROBLEMS.validation_failed; return input.focus(); }
+      await send(to); open('code', to);
+    }
+  }); });
+  form.append(...(del ? [] : [input]), go);
   inner.append(title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
-    : 'Your streak, scores, Learn progress and places will be the same on every device where you sign in. What you’ve done here is included.'), go, say, press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
-  if (!del) inner.append(privacy());
-  box.replaceChildren(inner); box.showModal();
+    : code ? `We sent a code to ${address}. It can take a minute, and may land in spam.`
+    : 'Your streak, scores, Learn progress and places will be the same on every device where you sign in. What you’ve done here is included. There’s no password: we email you a code.'), form, say);
+  if (code) inner.append(press('Send a new code', 'bare', () => work(async () => { await send(address); say.textContent = 'A new code is on its way.'; })), press('Use another email', 'bare', () => open('in', address)));
+  inner.append(press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
+  if (kind === 'in') inner.append(privacy());
+  box.replaceChildren(inner); if (!box.open) box.showModal();
+  if (!del) input.focus();
 }
-addEventListener('pageshow', e => { if (e.persisted) { put('signing', null); box.close(); } });   // back from Google without choosing
 
 document.addEventListener('round-over', () => { draw(); soon(); });
 document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
@@ -225,6 +226,6 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('online', sync);
 addEventListener('storage', e => { if (e.key === PRE + 'account') draw(); });
-draw(); comeBack();
+draw();
 if (active()) (window.requestIdleCallback || setTimeout)(sync);
 })();

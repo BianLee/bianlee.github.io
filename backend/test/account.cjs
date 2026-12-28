@@ -1,17 +1,17 @@
 const {chromium}=require(process.argv[2]),assert=require('assert');const U='http://localhost:8123/fifty-fast/';
 const S=process.argv[3],{createHmac}=require('crypto'),b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt=o=>{const h=b64({alg:'HS256',typ:'JWT'})+'.'+b64({exp:Math.floor(Date.now()/1000)+3000,...o});return h+'.'+createHmac('sha256',S).update(h).digest('base64url')};
-const ANON=jwt({role:'anon'}),C='http://localhost:54321',CFG=`window.KnowMy50Cloud={url:'${C}',key:'${ANON}',provider:'keycloak'};`;
+const ANON=jwt({role:'anon'}),C='http://localhost:54321',CFG=`window.KnowMy50Cloud={url:'${C}',key:'${ANON}'};`;
 const errs=[];
 (async()=>{
  const b=await chromium.launch();;
- const dev=async(who,o={})=>{const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',...o});await c.addCookies([{name:'who',value:who,url:C}]);
-  await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto(U);return p};
+ const dev=async(who,o={})=>{const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',...o});  await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));const p=await c.newPage();p.who=who;p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto(U);return p};
  const get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem('fifty-fast-'+k)),k);
  const seed=(p,o)=>p.evaluate(o=>{for(const k in o)localStorage.setItem('fifty-fast-'+k,JSON.stringify(o[k]))},o);
  const stats=async p=>{if(await p.locator('#back').isVisible())await p.click('#back');await p.click('#stats-open')};
- const signin=async p=>{await p.click('#account button:has-text("Sign in to save")');await p.click('#account-box .go');await saved(p)};
- const as=(p,w)=>p.context().addCookies([{name:'who',value:w,url:C}]);
+ const code=async(who,old)=>{for(let i=0;i<40;i++){const t=await (await fetch(C+'/mail?to='+who+'@example.com')).text();if(t&&t!==old)return t;await new Promise(r=>setTimeout(r,150))}throw new Error('no email for '+who)};
+ const enter=async p=>{const old=await (await fetch(C+'/mail?to='+p.who+'@example.com')).text();await p.fill('#account-box input',p.who+'@example.com');await p.click('#account-box .go');await p.waitForSelector('text=Check your email');await p.fill('#account-box input',await code(p.who,old));await p.click('#account-box .go')};
+ const signin=async p=>{await p.click('#account button:has-text("Sign in to save")');await enter(p);await saved(p)};
  const saved=p=>p.waitForSelector('text=Your progress is saved');
  const id=Date.now(),ann='ann'+id,bob='bob'+id;
  const today=await (await dev(ann)).evaluate(()=>+document.querySelector('#step').textContent.replace(/\D/g,''));
@@ -21,8 +21,12 @@ const errs=[];
  await seed(a,{stats:st({'x|y':[5,3,9,2,100,1]},{[today]:4000}),streak:{n:1,last:today},best:{quick:500}});
  await stats(a); await a.screenshot({path:'/tmp/out.png',fullPage:true});
  await a.click('#account button'); await a.waitForSelector('.go:has-text("Continue")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
- await as(a,'cancel'); await a.click('#account button'); await Promise.all([a.waitForEvent('load'),a.click('#account-box .go')]); await a.waitForTimeout(800); assert(await a.locator('#stats-top').isVisible(),'back on stats '+a.url()); assert.equal(await get(a,'account'),null); await as(a,ann);
- await signin(a); assert(!/code=/.test(a.url())); await a.screenshot({path:'/tmp/in.png',fullPage:true});
+ // a bad address, then a wrong code
+ await a.click('#account button'); await a.fill('#account-box input','nonsense'); await a.click('#account-box .go'); await a.waitForSelector('text=doesn’t look right');
+ await a.fill('#account-box input',ann+'@example.com'); await a.click('#account-box .go'); await a.waitForSelector('text=Check your email'); await a.screenshot({path:'/tmp/code.png'});
+ await a.fill('#account-box input','000000'); await a.click('#account-box .go'); await a.waitForSelector('text=wrong or too old'); assert.equal(await get(a,'account'),null);
+ const first=await code(ann); await a.waitForTimeout(1200); await a.click('text=Send a new code'); await a.waitForSelector('text=on its way'); await code(ann,first); await a.click('text=Use another email'); assert.equal(await a.inputValue('#account-box input'),ann+'@example.com'); await a.click('text=Not now'); await a.waitForTimeout(1200);
+ await signin(a); await a.screenshot({path:'/tmp/in.png',fullPage:true});
  // second device, its own progress
  const c=await dev(ann); await seed(c,{stats:st({'x|y':[2,2,4,1.5,50,0]},{[today-1]:3000}),streak:{n:4,last:today-1},best:{quick:900}});
  await stats(c); await signin(c);
@@ -46,13 +50,13 @@ const errs=[];
  const n=Object.keys((await get(c,'stats')).q).length; assert(n>1); await c.waitForTimeout(2500); await c.context().setOffline(false); await c.waitForTimeout(3000);
  await a.reload(); await a.waitForTimeout(2000); assert.equal(Object.keys((await get(a,'stats')).q).length,n); console.log('offline ok',n);
  // someone else on the same computer
- await stats(a); await a.click('text=Sign out'); await a.waitForSelector('text=Sign in to save'); await as(a,bob); await signin2(a);
- async function signin2(p){await p.click('#account button:has-text("Sign in to save")');await p.click('#account-box .go');await saved(p);await p.waitForTimeout(500)}
+ await stats(a); await a.click('text=Sign out'); await a.waitForSelector('text=Sign in to save'); a.who=bob; await signin2(a);
+ async function signin2(p){await signin(p);await p.waitForTimeout(500)}
  assert.equal((await get(a,'stats'))?.q?.['x|y'],undefined); assert(await a.locator('#stats-top').isVisible());
- await stats(a); await a.click('text=Sign out'); await a.waitForSelector('text=Sign in to save'); await as(a,ann); await signin2(a);
+ await stats(a); await a.click('text=Sign out'); await a.waitForSelector('text=Sign in to save'); a.who=ann;await a.waitForTimeout(1200); await signin2(a);
  assert.equal((await get(a,'stats')).q['x|y'][0],8); console.log('two people ok');
  // rules: nobody else's progress can be read, changed or added to
- const uid=(await get(a,'account')).uid,A=jwt({role:'authenticated',aud:'authenticated',sub:uid}),bobId=(await get(a,'kept-google-'+bob)).account.uid,B=jwt({role:'authenticated',aud:'authenticated',sub:bobId});
+ const uid=(await get(a,'account')).uid,A=jwt({role:'authenticated',aud:'authenticated',sub:uid}),bobId=(await get(a,'kept-'+bob+'@example.com')).account.uid,B=jwt({role:'authenticated',aud:'authenticated',sub:bobId});
  const go=async(path,t,o={})=>{const r=await fetch(C+'/rest/v1/'+path,{...o,headers:{apikey:ANON,authorization:'Bearer '+(t||ANON),'content-type':'application/json',prefer:'return=representation'}});let j=null;try{j=await r.json()}catch{}return [r.status,j]};
  const post=(player,data)=>({method:'POST',body:JSON.stringify({player,data})}),patch=o=>({method:'PATCH',body:JSON.stringify(o)});
  assert.equal((await go('progress?select=player',A))[1].length,1); assert.deepEqual((await go('progress?select=player',B))[1].map(r=>r.player),[bobId]);

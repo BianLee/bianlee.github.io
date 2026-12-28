@@ -5,3 +5,4 @@
 #account-box button{display:block}#account-box p{margin-bottom:16px;text-wrap:pretty}#account-box p:empty{display:none}
 #account-box .go{width:100%;font-size:18px;padding:14px 18px 12px;margin-bottom:12px}
 #account-box a{display:inline-block;margin-bottom:8px}
+#account-box form{display:grid;gap:12px;margin:0 0 12px}#account-box form .go{margin:0}#account-box input{width:100%;font-size:19px;height:54px}

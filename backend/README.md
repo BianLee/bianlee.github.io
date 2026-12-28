@@ -4,6 +4,7 @@ Accounts and saved progress are kept in [Supabase](https://supabase.com).
 
 - `schema.sql` is the database: one row of progress for each player, which only they can read or change, and `delete_account()`. Run it once in a new project's SQL editor. Later changes go in new files, since this one has already run.
 - `sdk.js` is Supabase's library. After changing it: `npm ci && npm run build`, which writes `fifty-fast/cloud.js`.
+- `email.html` is the sign-in email. It goes into two templates in Supabase, Magic link and Confirm sign up.
 - `fifty-fast/cloud-config.js` turns sign-in on. While it is null, nothing about accounts shows.
 
 ## Tests
@@ -14,4 +15,4 @@ Accounts and saved progress are kept in [Supabase](https://supabase.com).
 
     test/account.sh "$(npm root -g)/playwright"
 
-Google itself is replaced by a stand-in, so a real Google sign-in has to be tried by hand.
+It catches the emails itself, so delivery to a real inbox has to be tried by hand.
