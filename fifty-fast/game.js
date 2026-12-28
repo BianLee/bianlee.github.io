@@ -70,11 +70,12 @@ const MODES = {
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
   teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
   list: ['List round', '45 seconds to name them', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
-  all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]]
+  all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
+  missed: ['Missed questions', '', () => shuffle(Stats.round(), Math.random)]   // see stats.js
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {caps: 'capital', schools: 'school', colleges: 'school', teams: 'team'};
+const RUNS = {caps: 'capital', schools: 'school', colleges: 'school', teams: 'team', missed: 'question'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
@@ -163,9 +164,10 @@ const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 function show(view) {
   document.body.className = view === 'ask' ? 'play' : view;
   $('home').hidden = $('modes').hidden = view !== 'home';
-  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && view !== 'learn';
+  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && view !== 'learn' && view !== 'stats';
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
+  $('stats-top').hidden = $('stats-key').hidden = $('stats-rest').hidden = view !== 'stats';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
   if (view !== 'ask') scrollTo(0, 0);
 }
@@ -175,6 +177,8 @@ function home() {
   const d = load('daily', null), mine = d?.day === today();
   $('daily').textContent = !mine ? 'Play today’s game' : d.i >= d.set.length ? 'See today’s result' : 'Finish today’s game';
   const s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
+  const left = Stats.missed().length;
+  $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry right now'; $('mode-missed').disabled = !left;
   $('step').textContent = `Game ${today()}`;
   $('score').textContent = live ? `${live}-day streak` : '';
 }
@@ -233,6 +237,7 @@ function settle(right) {
     $('say').className = right ? 'ok' : 'bad';
     $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : `It was ${c.a}`;
   }
+  Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
   keep(); wait = setTimeout(next, c.list ? 3500 : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
@@ -268,9 +273,10 @@ function finish() {
   if (daily) {
     const s = load('streak', {n: 0, last: 0});
     if (s.last < G.day) save('streak', {n: s.last === G.day - 1 ? s.n + 1 : 1, last: G.day});
+    Stats.finished(G.day, total());
   }
   const top = load('best', {}); let record = false;
-  if (!daily && G.mode !== 'list' && G.mode !== 'challenge' && total() > (top[G.mode] || 0)) { record = !!top[G.mode]; top[G.mode] = total(); save('best', top); }
+  if (!daily && G.mode !== 'list' && G.mode !== 'missed' && G.mode !== 'challenge' && total() > (top[G.mode] || 0)) { record = !!top[G.mode]; top[G.mode] = total(); save('best', top); }
   $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0];
   const run = RUNS[G.mode];
@@ -293,7 +299,10 @@ function finish() {
   }));
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Copy result';
   $('challenge').hidden = !challengeLink(); $('challenge').textContent = G.vs ? 'Challenge back' : 'Challenge a friend';
-  $('again').textContent = daily || G.vs ? 'Practice round' : 'Play again';
+  const left = Stats.missed().length;
+  if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions.';
+  $('retry').hidden = G.mode === 'missed' || right === quick;
+  $('again').textContent = daily || G.vs ? 'Practice round' : G.mode !== 'missed' ? 'Play again' : left ? 'Keep practicing' : 'Quick questions';
 }
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
@@ -496,7 +505,8 @@ $('level-close').addEventListener('click', () => $('level').close());
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', () => $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
-$('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs ? 'quick' : G.mode));
+$('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode));
+$('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => check(false));
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
@@ -510,5 +520,7 @@ $('challenge').addEventListener('click', () => copyOut('challenge', challengeTex
 $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListener('click', home);
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
+Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
+  questions: () => ({...BANK, school: COLLEGES, fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
 }
