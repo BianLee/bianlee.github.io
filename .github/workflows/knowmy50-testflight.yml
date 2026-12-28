@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: macos-26 is usually free sooner, but has Xcode 26. Apple needs xcode-27 from April 2027.
+        description: macos-26 and macos-26-intel have Xcode 26, xcode-27 is needed from April 2027. Busy Macs differ, so try another if one waits.
         type: choice
-        options: [macos-26, xcode-27]
+        options: [macos-26, macos-26-intel, xcode-27]
 permissions:
   contents: read
 concurrency: testflight-${{ inputs.runner }}
