@@ -41,9 +41,10 @@ jobs:
           gh release download --repo mobile-dev-inc/maestro --pattern maestro.zip --dir "$RUNNER_TEMP"
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           mkdir -p shots && cd shots
-          "$RUNNER_TEMP/maestro/bin/maestro" test ../test/app.yaml --debug-output debug
+          "$RUNNER_TEMP/maestro/bin/maestro" test ../test --debug-output debug
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screenshots
           path: fifty-fast-ios/shots
+          include-hidden-files: true

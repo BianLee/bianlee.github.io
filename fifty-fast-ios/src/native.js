@@ -79,7 +79,8 @@ const label = () => { button.textContent = wanted() ? `Daily reminder: ${clockTi
 $('modes').append(button); label();
 const box = document.createElement('dialog');
 box.id = 'remind-box'; box.setAttribute('aria-labelledby', 'remind-name');
-box.innerHTML = '<div><h3 id="remind-name">Daily reminder</h3><p id="remind-say"></p><label>Time <input id="remind-at" type="time" required></label><div class="row"><button id="remind-on" class="go">Save</button><button id="remind-off">Turn off</button></div><button id="remind-close" class="bare">Cancel</button></div>';
+// The cursor starts on Save, or iPhones open the time wheel over the box straight away.
+box.innerHTML = '<div><h3 id="remind-name">Daily reminder</h3><p id="remind-say"></p><label>Time <input id="remind-at" type="time" required></label><div class="row"><button id="remind-on" class="go" autofocus>Save</button><button id="remind-off">Turn off</button></div><button id="remind-close" class="bare">Cancel</button></div>';
 document.body.append(box);
 const tell = text => { $('remind-say').textContent = text; };
 button.addEventListener('click', () => {
