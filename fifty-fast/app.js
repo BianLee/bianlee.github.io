@@ -21,7 +21,7 @@ const view = window.visualViewport;
 function fit() {
   if (!view || view.scale > 1.01) return;   // leave the page alone while someone has zoomed in
   root.style.setProperty('--seen', view.height + 'px');
-  root.toggleAttribute('data-tight', view.height < 520);
+  view.height < 520 ? root.setAttribute('data-tight', view.height < 280 ? 'least' : '') : root.removeAttribute('data-tight');
   if (document.body.classList.contains('play') && (scrollY || view.offsetTop)) scrollTo(0, 0);   // iPhones scroll the page to reach the answer box
 }
 if (view) { view.addEventListener('resize', fit); view.addEventListener('scroll', fit); fit(); }

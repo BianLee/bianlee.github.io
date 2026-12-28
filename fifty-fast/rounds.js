@@ -83,22 +83,32 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
   const make = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; fx.append(e); return e; };
   let u = 1;   // map units per screen pixel
   function scale(box) { u = Math.max(box[2] / (svg.clientWidth || 1), box[3] / (svg.clientHeight || 1)); fx.style.setProperty('--px', u); }
-  // Pins with their names, each name on the first side with room for it, clear of the road.
+  // The box, made a little bigger where a place would touch its edge. Key West is south of everything map.js draws.
+  function around(box, places) {
+    scale(box);
+    const gap = 14 * u, xs = places.map(p => p[0]), ys = places.map(p => p[1]);
+    const x = Math.min(box[0], ...xs.map(v => v - gap)), y = Math.min(box[1], ...ys.map(v => v - gap));
+    const all = [x, y, Math.max(box[0] + box[2], ...xs.map(v => v + gap)) - x, Math.max(box[1] + box[3], ...ys.map(v => v + gap)) - y];
+    look(all); scale(all); return all;
+  }
+  // Pins with their names, each name in the first spot with room for it, clear of the road. If every spot is on the road, the name covers a little of it.
   function pins(list, box, road = []) {
-    const taken = [...road.map(([x, y]) => ({x: x - 3 * u, y: y - 3 * u, width: 6 * u, height: 6 * u})), ...list.map(([[x, y], , r = 6]) => ({x: x - r * u, y: y - r * u, width: 2 * r * u, height: 2 * r * u}))];
+    const way = road.map(([x, y]) => ({x: x - 3 * u, y: y - 3 * u, width: 6 * u, height: 6 * u}));
+    const taken = [...list.map(([[x, y], , r = 6]) => ({x: x - r * u, y: y - r * u, width: 2 * r * u, height: 2 * r * u}))];
     const hits = (b, t) => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height;
     // The box is what must be seen; the screen may show more on either side of it.
     const wide = Math.max(box[2], u * svg.clientWidth), left = box[0] - (wide - box[2]) / 2;
     for (const [[x, y], , r = 6] of list) make('circle', {cx: x, cy: y, r: r * u, class: 'town'});
     for (const [[x, y], name, r = 6] of list) {
       const e = make('text', {class: 'town-name', 'font-size': 13 * u}, name), d = (r + 5) * u;
-      const spots = [[x + d, y + 5 * u, 'start'], [x - d, y + 5 * u, 'end'], [x, y - d, 'middle'], [x, y + d + 10 * u, 'middle']];
-      const fits = spots.some(([x, y, side]) => {
+      const half = e.getComputedTextLength() / 2 + u, mid = Math.min(Math.max(x, left + half), left + wide - half), up = y - d, down = y + d + 10 * u;
+      const spots = [[x + d, y + 5 * u, 'start'], [x - d, y + 5 * u, 'end'], [mid, up, 'middle'], [mid, down, 'middle'], [x, up, 'start'], [x, up, 'end'], [x, down, 'start'], [x, down, 'end']];
+      const fits = [way, []].some(way => spots.some(([x, y, side]) => {
         e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', side);
         const b = e.getBBox();
-        if (b.x < left || b.x + b.width > left + wide || b.y < box[1] || b.y + b.height > box[1] + box[3] || taken.some(t => hits(b, t))) return false;
+        if (b.x < left || b.x + b.width > left + wide || b.y < box[1] || b.y + b.height > box[1] + box[3] || [...taken, ...way].some(t => hits(b, t))) return false;
         taken.push(b); return true;
-      });
+      }));
       if (!fits) e.remove();
     }
   }
@@ -113,15 +123,16 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
   }
   const town = name => name.split(',')[0];
   function drawDrive(d, answered) {
-    const {at, road, box} = ends(d);
-    look(box); scale(box); fx.replaceChildren();
+    const {at, road, box: near} = ends(d), box = around(near, at);
+    fx.replaceChildren();
     if (answered) line(d.path, 'drawn');
     pins([[at[0], town(d.from)], [at[1], town(d.to)]], box, road);
   }
   function drawCities(four, answered) {
-    look(whole); scale(whole); fx.replaceChildren();
+    const places = four.map(spot), box = around(whole, places);
+    fx.replaceChildren();
     const top = Math.sqrt(four[0].now);
-    pins(four.map(c => [spot(c), c.city, answered ? Math.max(4, 22 * Math.sqrt(c.now) / top) : 5]), whole);
+    pins(four.map((c, i) => [places[i], c.city, answered ? Math.max(4, 22 * Math.sqrt(c.now) / top) : 5]), box);
   }
 
   /* ---------- playing ---------- */

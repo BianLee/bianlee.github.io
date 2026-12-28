@@ -14,12 +14,15 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play header{min-height:44px}
 [data-tight] .play #back{padding-block:8px;min-height:44px}
 [data-tight] .play #clock{height:12px;margin:0 0 8px;flex:none}
-[data-tight] .play #q{font-size:var(--t-title);line-height:1.1;min-height:0}
+[data-tight] .play #q{min-height:0}
 [data-tight] .play #form{margin-top:8px}
-[data-tight] .play #guess{height:48px;font-size:var(--t-title);padding:9px 12px 5px}
+[data-tight] .play #guess{height:48px;padding:9px 12px 5px}
 [data-tight] .play #skip{padding:var(--p-small)}
 [data-tight] .play #say{font-size:var(--t-note);min-height:24px;padding-top:4px;line-height:1.3}
 [data-tight] .play #map{min-height:60px;margin-top:4px}
+/* The question keeps its size when the keyboard comes up. Only the smallest phones, with under 280px left, need it smaller. */
+[data-tight=least] .play #q,[data-tight=least] .play #guess{font-size:var(--t-title)}
+[data-tight=least] .play #map{min-height:0}
 /* With the keyboard up there is room for the flag or the map, not both. */
 [data-tight] .play #flag{margin-block:4px 0;height:clamp(56px,calc(var(--seen) - 200px),150px);max-height:none;width:auto}
 [data-tight] .play #ask:has(#flag:not([hidden]))~#map{display:none}
