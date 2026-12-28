@@ -1,6 +1,6 @@
 /* Photos to name (body class "shown"). The photo takes the place of the map. */
 #shot{margin:16px 0 0}
-#view{display:block;width:100%;aspect-ratio:3/2;height:auto;max-height:max(120px,calc(var(--seen,100dvh) - 420px));object-fit:cover;border:var(--b-line) solid var(--ink);border-radius:var(--r-box);background:var(--sea)}
+#view{display:block;width:100%;aspect-ratio:3/2;height:auto;max-height:max(120px,calc(var(--seen,100dvh) - 420px));object-fit:cover;border-radius:var(--r-box);background:var(--sea)}
 #maker{min-height:2.6em;line-height:var(--l-note)}
 .shown.play #map{display:none}
 @media(min-width:900px){

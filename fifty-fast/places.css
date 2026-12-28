@@ -38,6 +38,6 @@
 #places-rows{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 }
 /* The story picture, seen before it is shared; see story.js. */
-#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border:var(--b-line) solid var(--ink);border-radius:var(--r-box)}
+#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border-radius:var(--r-box)}
 #story-say{margin:12px 0;font-size:var(--t-note)}
 #story-go{width:100%}

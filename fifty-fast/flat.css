@@ -2,7 +2,7 @@
    the page is a very light gray, things to pick or type in are white on it (--fill), a screen's main button is black,
    and the small extra buttons (Skip, Share, Sign in) are a darker gray (--quiet). A new box or button needs its level here.
    In the dark look the page is black and the levels get lighter. */
-:root{--b-line:0px;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
+:root{--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
 :root[data-theme=dark]{--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
 body{background:var(--page)}
 button,#clock{background:var(--quiet)}
