@@ -17,7 +17,7 @@ NM Wheeler Peak 13167|NY Mount Marcy 5343|NC Mount Mitchell 6684|ND White Butte 
 SD Black Elk Peak 7244|TN Kuwohi 6643|TX Guadalupe Peak 8751|UT Kings Peak 13534|VT Mount Mansfield 4395|VA Mount Rogers 5711|WA Mount Rainier 14400|WV Spruce Knob 4862|WI Timms Hill 1951|WY Gannett Peak 13809`
   .split(/[|\n]/).map(r => { const [, id, name, ft] = r.match(/^(..) (.+) (\d+)$/); return [id, `${name}, ${(+ft).toLocaleString('en-US')} feet`]; }));
 
-const listed = name => LISTS.find(l => l[0] === name)[1];
+const listed = name => [...LISTS, ...MORE.flatMap(b => b.lists || [])].find(l => l[0] === name)[1];
 
 // A card: photo a key in PHOTOS (pictures.js), h headline, t text, on states filled solid, part states striped, line a key in LINES, pins [key in SPOTS, label],
 // see the states to zoom to, solid/striped what each fill means, ask [question, answer, other accepted answers].
@@ -82,6 +82,14 @@ const DECKS = {
     {h: 'Fourteen states have an Atlantic coast', t: 'Vermont is the only New England state without one. Pennsylvania just misses too.', on: listed('states on the Atlantic coast'), part: 'VT PA', solid: 'On the Atlantic', striped: 'Just miss it', see: listed('states on the Atlantic coast'), list: 'states on the Atlantic coast'},
     {h: 'Ten state names have two words', t: 'Four start with New, two with North, two with South. The other two are Rhode Island and West Virginia.', on: listed('states with two-word names'), list: 'states with two-word names'},
     {h: 'Eight states start with M', t: 'Two are in New England, two are on the Great Lakes and two are on the lower Mississippi. Maryland and Montana complete the set.', on: listed('states that start with M'), list: 'states that start with M'},
-    {h: 'Eight states start with N', t: 'The four that start with New, the two that start with North, and then Nebraska and Nevada.', on: listed('states that start with N'), list: 'states that start with N'}
+    {h: 'Eight states start with N', t: 'The four that start with New, the two that start with North, and then Nebraska and Nevada.', on: listed('states that start with N'), list: 'states that start with N'},
+    {h: 'Interstate 95 crosses more states than any other', t: 'It runs about 1,900 miles up the East Coast, from Miami to the Canadian border in Maine. It passes through 15 states and clips Washington, D.C.', part: listed('states crossed by Interstate 95'), line: 'i95', pins: [['miami', 'Miami'], ['houlton', 'Canada']], see: listed('states crossed by Interstate 95'), list: 'states crossed by Interstate 95'},
+    {h: 'Interstate 80 runs from San Francisco to New Jersey', t: 'It is about 2,900 miles long, second only to Interstate 90. It crosses 11 states and ends just short of New York City.', part: listed('states crossed by Interstate 80'), line: 'i80', pins: [['sanfrancisco', 'San Francisco'], ['teaneck', 'Teaneck']], list: 'states crossed by Interstate 80'},
+    {h: 'Interstate 10 crosses the country along the south', t: 'It runs about 2,460 miles from Santa Monica to Jacksonville, through eight states. More than a third of it is in Texas.', part: listed('states crossed by Interstate 10'), line: 'i10', pins: [['santamonica', 'Santa Monica'], ['jacksonville', 'Jacksonville']], list: 'states crossed by Interstate 10'},
+    {h: 'Interstate 40 follows much of old Route 66', t: 'It runs about 2,560 miles from Barstow, California, to Wilmington, North Carolina, through eight states. Tennessee has more of it than any other state.', part: listed('states crossed by Interstate 40'), line: 'i40', pins: [['barstow', 'Barstow'], ['wilmington', 'Wilmington']], list: 'states crossed by Interstate 40'},
+    {h: 'Six states make up New England', t: 'Maine, New Hampshire, Vermont, Massachusetts, Rhode Island and Connecticut. New York is next door but not part of it.', on: listed('New England states'), see: listed('New England states'), list: 'New England states'},
+    {h: 'Five states are on the Gulf Coast', t: 'From west to east they are Texas, Louisiana, Mississippi, Alabama and Florida. Alabama and Mississippi have only short stretches.', on: listed('states on the Gulf Coast'), see: listed('states on the Gulf Coast'), list: 'states on the Gulf Coast'},
+    {h: 'Five states are on the Pacific', t: 'California, Oregon and Washington are on the mainland coast. Alaska and Hawaii are the two that are easy to forget.', on: listed('states on the Pacific Ocean'), list: 'states on the Pacific Ocean'},
+    {h: 'Thirteen states border Canada', t: 'Alaska has the longest stretch. Pennsylvania and Ohio count too, but only out in the water of Lake Erie.', on: listed('states that border Canada, by land or water'), list: 'states that border Canada, by land or water'}
   ]}
 };
