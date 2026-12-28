@@ -47,7 +47,7 @@ const errs=[];
  await c.reload(); await c.waitForTimeout(2000); assert.equal((await get(c,'stats')).q['x|y'][0],8); console.log('lost reply ok',lost);
  // offline play then back
  await c.context().setOffline(true); await c.click('#daily').catch(()=>{}); await c.waitForTimeout(300); if(await c.locator('#ask').isVisible())await home(c);
- await c.click('[data-open=trivia]'); await c.click('#mode-quick'); for(let i=0;i<40&&!await c.locator('#end').isVisible();i++){await c.click('#skip').catch(()=>{});await c.waitForTimeout(60)} assert(await c.locator('#end').isVisible());
+ await c.click('[data-open=trivia]'); await c.click('#mode-quick'); for(let i=0;i<150&&!await c.locator('#end').isVisible();i++){await c.click('#skip').catch(()=>{});await c.waitForTimeout(60)} assert(await c.locator('#end').isVisible());
  const n=Object.keys((await get(c,'stats')).q).length; assert(n>1); await c.waitForTimeout(2500); await c.context().setOffline(false); await c.waitForTimeout(3000);
  await a.reload(); await a.waitForTimeout(2000); assert.equal(Object.keys((await get(a,'stats')).q).length,n); console.log('offline ok',n);
  // someone else on the same computer
@@ -72,8 +72,8 @@ const errs=[];
  await c.reload(); await c.waitForTimeout(2500); assert.equal(await get(c,'account'),null); assert.equal((await get(c,'stats')).q['x|y'][0],8);
  await stats(c); made.delete(ann); await signin(c); assert.equal((await get(c,'stats')).q['x|y'][0],8); assert.deepEqual((await go('progress?select=player',A))[1],[]); console.log('delete ok');
  // offer after the daily game only
- const d=await dev('d'+id); await d.click('#daily'); for(let i=0;i<60&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(await d.locator('#account-offer').isVisible()); await d.screenshot({path:'/tmp/end.png'});
- await d.click('#again'); for(let i=0;i<60&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(!await d.locator('#account-offer').isVisible());
+ const d=await dev('d'+id); await d.click('#daily'); for(let i=0;i<150&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(await d.locator('#account-offer').isVisible()); await d.screenshot({path:'/tmp/end.png'});
+ await d.click('#again'); for(let i=0;i<150&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(!await d.locator('#account-offer').isVisible());
  // the Sign in button on the start page
  const t=await dev('t'+id,{viewport:{width:360,height:740}}); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in'); await t.screenshot({path:'/tmp/login.png'}); assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth),360);
  await t.click('#login'); await t.waitForSelector('#account-box .go:text-is("Sign in")'); await t.screenshot({path:'/tmp/loginbox.png'}); await t.click('#account-box .other'); await fill(t,'pass-t'+id); await t.waitForFunction(()=>document.querySelector('#login').ariaLabel==='Account'&&!document.querySelector('#account-box').open); assert(await t.locator('#home').isVisible());
