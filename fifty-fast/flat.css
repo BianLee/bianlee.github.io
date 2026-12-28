@@ -6,8 +6,8 @@
 :root[data-theme=dark]{--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
 body{background:var(--page)}
 button,#clock{background:var(--quiet)}
-input,ol,#share,#stats-missed,#stats-empty,#board-join:not(:empty),#picks button,#modes #practice button,.chip,.log-go{background:var(--fill)}
-input,ol,#stats-missed,#stats-empty,#board-join:not(:empty),#picks button,.chip,.log-go{box-shadow:var(--lift)}
+input,ol,#share,#stats-missed,#stats-empty,#stats-tiles>*,:is(#stats-rounds,#stats-board) table,#board-join:not(:empty),#picks button,#modes #practice button,.chip,.log-go{background:var(--fill)}
+input,ol,#stats-missed,#stats-empty,#stats-tiles>*,:is(#stats-rounds,#stats-board) table,#board-join:not(:empty),#picks button,.chip,.log-go{box-shadow:var(--lift)}
 input:focus{box-shadow:var(--lift);background:var(--focus)}
 button.go,[aria-pressed=true]:is(.chip,#places-been),#picks .right{background:var(--ink)}
 button.bare,#theme,#login.face,#install-help ol,#stats-look ol,#stage,#stage ol{background:none;box-shadow:none}
