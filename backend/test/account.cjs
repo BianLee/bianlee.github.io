@@ -72,5 +72,12 @@ const errs=[];
  // offer after the daily game only
  const d=await dev('d'+id); await d.click('#daily'); for(let i=0;i<60&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(await d.locator('#account-offer').isVisible()); await d.screenshot({path:'/tmp/end.png'});
  await d.click('#again'); for(let i=0;i<60&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(!await d.locator('#account-offer').isVisible());
+ // the Sign in button on the start page
+ const t=await dev('t'+id,{viewport:{width:360,height:740}}); assert.equal(await t.textContent('#login'),'Sign in'); await t.screenshot({path:'/tmp/login.png'}); assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth),360);
+ await t.click('#login'); await t.waitForSelector('#account-box .go:text-is("Sign in")'); await t.screenshot({path:'/tmp/loginbox.png'}); await t.click('#account-box .other'); await fill(t,'pass-t'+id); await t.waitForFunction(()=>document.querySelector('#login').textContent==='Account'&&!document.querySelector('#account-box').open); assert(await t.locator('#home').isVisible());
+ await t.reload(); assert.equal(await t.textContent('#login'),'Account'); await t.click('#login'); await saved(t); assert(await t.locator('#account').isVisible()); assert(!await t.locator('#login').isVisible());
+ await t.click('#account button:text-is("Sign out")'); await t.click('#back'); assert.equal(await t.textContent('#login'),'Sign in');
+ // pressed before account.js has arrived
+ await t.route('**/account.js*',async r=>{await new Promise(k=>setTimeout(k,1500));await r.continue()}); await t.reload({waitUntil:'commit'}); await t.click('#login'); assert(!await t.locator('#account-box').count()); await t.waitForSelector('#account-box .go:text-is("Sign in")'); console.log('start page button ok');
  console.log('errors',[...new Set(errs)]); await b.close();
 })().catch(e=>{console.error(e,errs);process.exit(1)});

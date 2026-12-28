@@ -12,7 +12,7 @@
 (() => {
 const config = window.KnowMy50Cloud, app = window.FiftyFastApp;
 // The iPhone app has no accounts until it sets FiftyFastApp.accounts.
-if (!config || app && !app.accounts) return;
+if (!config || app && !app.accounts) { document.getElementById('login').hidden = true; return; }
 
 const $ = id => document.getElementById(id), PRE = 'fifty-fast-', DEVICES = 20, STALE = 5 * 60e3;
 const get = k => { try { return JSON.parse(localStorage.getItem(PRE + k)); } catch { return null; } };
@@ -158,7 +158,7 @@ function draw() {
   const a = get('account'), on = !!a && !a.out, row = make('div', '', 'row'), said = make('p', note); said.setAttribute('role', 'status');
   // After a round this shows only for the daily game, which is where a streak is at stake.
   offer.hidden = !!a && !a.out || !/^Game /.test($('which').textContent);
-  log.hidden = !!a && !a.out;
+  log.hidden = !!a && !a.out; $('login').textContent = on ? 'Account' : 'Sign in';
   $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
   if (on) {
     const late = state === 'failed' ? ' It will be saved when you’re back online.' : '';
@@ -214,13 +214,18 @@ function open(kind, address = '') {
     : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
     : 'What you’ve done on this device is added to your account.'), form, say);
   if (up) inner.append(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
-  if (!del) inner.append(press(up ? 'I have an account' : 'Create an account', 'bare', () => open(up ? 'in' : 'up', email.value)));
+  if (!del) inner.append(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
   inner.append(press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
   if (up) inner.append(privacy());
   box.replaceChildren(inner); if (!box.open) box.showModal();
   if (!del) (address ? pass : email).focus();
 }
 
+// The button at the top of the start page.
+START.login(() => {
+  if (!active()) return open('in');
+  $('stats-open').click(); panel.scrollIntoView({block: 'center'});
+});
 document.addEventListener('round-over', () => { draw(); soon(); });
 document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
 document.addEventListener('stats-open', () => { draw(); if (active() && !(Date.now() - active().at < STALE)) soon(); });

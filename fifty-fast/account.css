@@ -7,3 +7,4 @@
 #account-box a{display:inline-block;margin-bottom:8px}
 #account-box form{display:grid;gap:12px;margin:0 0 12px}#account-box form .go{margin:0}#account-box input{width:100%;font-size:19px;height:54px}
 #account-box .small{font-size:15px}
+#login{flex:none;min-height:44px;padding:9px 14px 7px;font-size:16px}body:not(.home) #login{display:none}#account-box .other{width:100%}

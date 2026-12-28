@@ -36,10 +36,14 @@ const START = (() => {
     $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry right now'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
+    const a = load('account', null); $('login').textContent = a && !a.out ? 'Account' : 'Sign in';
+    $('login').hidden = !!window.FiftyFastApp && !window.FiftyFastApp.accounts;   // the iPhone app has no accounts yet
   }
 
-  let pressed = '';
-  const press = e => { const b = e.target.closest('button'); if (b?.id) pressed = b.id; };
+  let pressed = '', wanted = false, account = null;
+  const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login') pressed = b.id; };
+  // account.js loads last and says here what the Sign in button does. A press before that is kept for it.
+  const login = f => { account = f; if (wanted) f(); };
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}"/>`).join('');
@@ -52,10 +56,11 @@ const START = (() => {
       $('step').textContent = 'Challenge'; $('score').textContent = '';
     }
     addEventListener('click', press);
+    $('login').addEventListener('click', () => account ? account() : wanted = true);
   }
   function ready() {
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
-  return {today, button, player, draw, ready};
+  return {today, button, player, draw, ready, login};
 })();
