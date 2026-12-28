@@ -9,6 +9,7 @@ const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
 const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
 const mascot = ([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a: a.replace('/', ' or '), st: [st], lit: 1, also: a.split('/').flatMap(n => forms(n, also))});
+const flagQ = id => ({q: 'Which state has this flag?', a: S[id].n, st: [id], flag: id});
 const BANK = {
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
   nick: flat(NICKNAMES, x => `Which state is ${x}?`),
@@ -33,11 +34,13 @@ const BANK = {
     const two = names.includes('/');
     return {q: two ? `Name ${'AEIOFHLMNRSX'.includes(league[0]) ? 'an' : 'a'} ${place} ${league} team` : `What is the ${place} ${league} team called?`,
       a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
-  }))
+  })),
+  // Flags with the state's name written across them stay in the flag round, where everything is asked.
+  flag: FIFTY.filter(s => !NAMED_FLAGS.includes(s.id)).map(s => flagQ(s.id))   // kept last, since the daily game's order depends on each kind's place here
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
-const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k));
+const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');   // the daily game has no flags, so it never waits on a picture
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -66,6 +69,7 @@ function quickSet() {
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
+  flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
   teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
@@ -75,7 +79,7 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {caps: 'capital', schools: 'school', colleges: 'school', teams: 'team', missed: 'question'};
+const RUNS = {caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', missed: 'question'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
@@ -90,7 +94,7 @@ for (const [k, d] of Object.entries(DECKS)) {
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...COLLEGES, ...LISTS.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...COLLEGES, ...LISTS.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -116,6 +120,11 @@ const accepts = c => [c.a, ...(c.also || [])].map(norm);
 /* ---------- storage ---------- */
 const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fast-' + k)) ?? or; } catch { return or; } };
 const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stringify(v)); } catch {} };
+
+/* ---------- pictures ---------- */
+// Flags and photos load from Wikimedia Commons when they are needed. pictures.js holds only their paths and credits.
+const pictureUrl = (file, width) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${file}/${width}px-${file.split('/').pop()}${file.endsWith('.svg') ? '.png' : ''}`;
+const flagUrl = id => pictureUrl(FLAGS[id], 500);
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
@@ -205,8 +214,24 @@ function next() {
   $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   $('score').textContent = standing();
-  t0 = performance.now() - G.el * 1000; keep(); tick();
+  $('flag').hidden = !c.flag;
+  if (c.flag) return showFlag(c);
+  go();
 }
+const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
+// The clock waits for the flag. One that won't load is dropped, not marked wrong.
+let waiting = false;
+function showFlag(c) {
+  cancelAnimationFrame(raf); waiting = true;
+  const img = $('flag'), here = () => waiting && G && cur() === c;
+  $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
+  img.style.visibility = 'hidden';
+  img.onload = () => { if (!here()) return; waiting = false; img.style.visibility = ''; go(); const n = G.set[G.i + 1]; if (n?.flag) new Image().src = flagUrl(n.flag); };
+  img.onerror = () => { if (here()) { $('say').className = 'bad'; $('say').textContent = 'This flag didn’t load. Check your connection'; $('skip').textContent = 'Next'; } };
+  img.removeAttribute('src'); img.src = flagUrl(c.flag);
+  setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
+}
+function dropFlag() { waiting = false; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
   cancelAnimationFrame(raf);
@@ -218,7 +243,7 @@ function tick() {
   if (left <= 0) return settle(false);
   raf = requestAnimationFrame(tick);
 }
-function stop() { cancelAnimationFrame(raf); clearTimeout(wait); wait = 0; if (G && G.i < G.set.length) keep(); }
+function stop() { waiting = false; cancelAnimationFrame(raf); clearTimeout(wait); wait = 0; if (G && G.i < G.set.length) keep(); }
 
 function settle(right) {
   cancelAnimationFrame(raf);
@@ -243,7 +268,7 @@ function settle(right) {
   keep(); wait = setTimeout(next, c.list ? 3500 : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
 }
 function check(final) {
-  if (!G || wait) return;
+  if (!G || wait || waiting) return;
   const c = cur(), g = norm($('guess').value); if (!g) return;
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
@@ -400,10 +425,22 @@ function learn(k, i = load('learn', {})[k] || 0) {
   const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
   $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
   $('tap').hidden = k !== 'states' || done;
+  picture(c);
   $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
   if (done) return fill();
   drawCard(c, fresh);
 }
+// The flag on a state's card, or the photo on any other, with its credit.
+function picture(c) {
+  const [file, by] = PHOTOS[c?.h] || [], img = $('photo');
+  $('figure').hidden = !file && !c?.state; $('figure').className = c?.state ? 'flag' : ''; $('credit').textContent = '';
+  img.removeAttribute('src'); if ($('figure').hidden) return;
+  if (c.state) { img.alt = `Flag of ${c.h}`; img.src = flagUrl(c.state); return; }
+  const a = document.createElement('a'), name = decodeURIComponent(file.split('/').pop());
+  img.alt = name.replace(/\.\w+$/, '').replaceAll('_', ' '); img.src = pictureUrl(file, 960);
+  a.href = 'https://commons.wikimedia.org/wiki/File:' + file.split('/').pop(); a.textContent = 'Wikimedia Commons'; $('credit').append(`Photo: ${by}, `, a);
+}
+$('photo').addEventListener('error', () => { $('figure').hidden = true; });
 // The part of the map to show: the states asked for, with room around them, in the map's own shape.
 function around(list) {
   if (!list.length) return WHOLE;
@@ -485,13 +522,12 @@ addEventListener('keydown', e => {
 addEventListener('resize', () => { const c = L && DECKS[L.k].cards[L.i]; if (c) drawCard(c, true); });
 
 /* ---------- light and dark ---------- */
-// Follows the device until the player picks one.
-const prefersDark = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (document.documentElement.dataset.theme || (prefersDark.matches ? 'dark' : 'light')) === 'dark';
+// White unless the player picks black, whatever the device is set to.
+const isDark = () => document.documentElement.dataset.theme === 'dark';
 const nameTheme = () => { $('theme').title = isDark() ? 'Switch to light mode' : 'Switch to dark mode'; $('theme').setAttribute('aria-label', $('theme').title); };
 $('theme').addEventListener('pointerdown', e => e.preventDefault());   // keeps the cursor in the answer box
 $('theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; save('theme', t); nameTheme(); });
-prefersDark.addEventListener('change', nameTheme); nameTheme();
+nameTheme();
 
 /* ---------- controls ---------- */
 const button = (id, title, note) => `<button id="${id}">${title}<small>${note}</small></button>`;
@@ -510,7 +546,7 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => check(false));
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { wait ? next() : settle(false); if (!$('ask').hidden) $('guess').focus(); });
+$('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) $('guess').focus(); });
 async function copyOut(btn, text) {
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
   catch { $('share').hidden = false; $('share').value = text; $('share').focus(); $('share').select(); }
@@ -521,6 +557,6 @@ $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListene
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, school: COLLEGES, fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
 }
