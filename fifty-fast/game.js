@@ -162,7 +162,7 @@ function dailySet(day) {
   return [...shuffle(picks, rng(day * 7919)), listQ(lists[n % lists.length])];
 }
 function quickSet() {
-  const used = new Set(), out = [], bank = {...BANK, sky: SKIES, sight: SIGHTS}, kinds = Object.keys(bank).filter(k => bank[k].length);
+  const used = new Set(), out = [], bank = {...BANK, sky: FAMED_SKIES, sight: SIGHTS}, kinds = Object.keys(bank).filter(k => bank[k].length);
   for (const k of shuffle([...kinds, ...kinds], Math.random)) {
     if (out.length === 10) break;
     const c = fresh(bank[k]).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
@@ -173,6 +173,7 @@ function quickSet() {
 // Two cities can share a name. The one added later goes by its state too, and the two are never offered together.
 const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
 const SKIES = SKYLINES.map(row => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo: row[0]}));
+const FAMED_SKIES = SKIES.filter(c => FAMOUS.includes(c.photo)), OTHER_SKIES = SKIES.filter(c => !FAMOUS.includes(c.photo));
 const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
 // National parks, from the Learn cards: which park a photo shows, or which state a park is in. The first is left out where the photo
@@ -191,7 +192,7 @@ function parkChoices(c, day) {
   const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
   return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
-const DRAW = {quick: quickSet, skylines: () => some(SKIES, 20), sights: () => some(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0])};
+const DRAW = {quick: quickSet, skylines: () => some(FAMED_SKIES, 20), sights: () => some(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0])};
 const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
@@ -211,7 +212,7 @@ function choices(c, day) {
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
   if (c.q === PARK) return parkChoices(c, day);
   const sky = SKYLINES.find(([key]) => key === c.photo);
-  if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1]), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
+  if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1] && (FAMOUS.includes(o[0]) || !FAMOUS.includes(sky[0]))), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
   const p = AIRPORT_OF.get(c.q);
   return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
 }
@@ -258,7 +259,8 @@ const MODES = {
   quick: [...CARDS.quick, () => drawn('quick')],
   cities: ['Cities, easy', '15 well known, 5 less so', () => [...some(BANK.city, 15), ...some(HARDER_CITIES, 5)]],
   towns: ['Cities, hard', `20 from ${SMALL_CITIES.length} smaller ones`, () => some(SMALL_CITIES, 20)],
-  skylines: [...CARDS.skylines, () => drawn('skylines')],
+  skylines: ['Skylines, easy', '20 famous ones', () => drawn('skylines')],
+  horizons: ['Skylines, hard', `20 from ${OTHER_SKIES.length} smaller cities`, () => some(OTHER_SKIES, 20)],
   sights: [...CARDS.sights, () => drawn('sights')],
   parks: [...CARDS.parks, () => drawn('parks')],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
@@ -283,10 +285,10 @@ const MODES = {
 const TIMED = {all: 'Three minutes', list: `${LIST_SECS} seconds`, caps: `${QUICK_SECS} seconds each`, flags: `${QUICK_SECS} seconds each`};
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', sights: 'photo', parks: 'park', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'skyline', sights: 'photo', parks: 'park', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
-const HARD = {cities: 'towns', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
+const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));

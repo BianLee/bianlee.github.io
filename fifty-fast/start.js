@@ -9,7 +9,7 @@ const CARDS = {
   all: ['All 50 states', 'Countdown or timer'],
   flags: ['State flags', 'Countdown or timer'],
   shapes: ['State outlines', '25 states by shape'],
-  skylines: ['Skylines', '20 photos of cities'],
+  skylines: ['Skylines', 'Easy or hard'],
   sights: ['State photos', '20 photos of states'],
   parks: ['National parks', '20 of the 64'],
   cities: ['Cities', 'Easy or hard'],
