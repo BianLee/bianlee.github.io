@@ -253,6 +253,7 @@ const HARD = {airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));
+const ids = s => s ? s.split(' ') : [];
 const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k));   // the topics with a question on each card
 // Every question a topic's cards can ask. A question with no state is about a place outside the 50.
 const cardQs = k => DECKS[k].cards.map(({ask: [q, a, st, also]}) => ({q, a, st: ids(st || idOf(a)), also: also?.split(',')}));
@@ -322,7 +323,7 @@ function preload() {
   const at = load('learn', {}), photos = ['skylines', 'sights', 'quick'].map(k => coming[k].filter(c => c.photo).slice(0, 3));
   ahead([...photos.flatMap(p => p.slice(0, 1)), ...FIFTY.map(s => ({flag: s.id})), ...photos.flatMap(p => p.slice(1)),
     ...Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[at[k] || 0] || d.cards[0]))]);
-  coversAhead();
+  learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
 const idle = () => whenIdle(preload);
@@ -332,6 +333,18 @@ function prepare(jobs = [() => DUELS.all, () => rounds.all, KNOWN, EVERY, Stats.
 }
 const opened = () => { idle(); prepare(); };
 document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load', opened);
+
+// What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
+const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
+// The credit that has to go with a photo. While the photo is a question, how is 'secret': it leaves out what it shows and the link that would tell.
+// 'short' is for the list under the topics.
+function credit(to, key, how) {
+  const [shows, by, licence, file] = PHOTOS[key], link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; if (to.id === 'maker') a.target = '_blank'; return a; };
+  const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [], page = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'));
+  const terms = kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : by && licence !== 'CC0' ? licence.toLowerCase() : licence;
+  if (how === 'short') return to.replaceChildren(link(shows, page), ', ', by ? by + ', ' : '', terms);
+  to.replaceChildren(how ? 'Photo: ' : `${shows}. `, by ? by + ', ' : '', terms, ', ', how ? 'Wikimedia Commons' : link('Wikimedia Commons', page));
+}
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
@@ -385,7 +398,7 @@ function show(view) {
   $('dare').hidden = view !== 'dare';
   for (const id of ['top', 'rest', 'states', 'key', 'note']) $('stats-' + id).hidden = view !== 'stats';
   $('places-top').hidden = $('places-rest').hidden = view !== 'places';
-  $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
+  $('lesson').hidden = view !== 'learn'; if (view !== 'learn') learnPage.close();
   if (view !== 'ask') scrollTo(0, 0);
 }
 let warm = false;   // the slow lists are made
@@ -698,182 +711,7 @@ function verdict() {
 const standing = () => G.vs ? `${fmt(total())} vs ${fmt(sum(G.vs.slice(0, G.done.length)))}` : fmt(total());
 
 /* ---------- learn ---------- */
-let L = null;   // {k: topic, i: card} while a card is open
-const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const upper = s => s[0].toUpperCase() + s.slice(1);
-const ids = s => s ? s.split(' ') : [];
-
-// People and size of each state with where it ranks, from states.txt. Size counts water.
-const [PEOPLE_IN, SIZE_OF] = [7, 5].map(col => {
-  const all = FIGURES.states.map(([, row]) => row.split('|').map(x => x.trim())).map(v => [idOf(v[0]), +v[col]]).filter(([id]) => JOINED.some(j => j[0] === id)).sort((a, b) => b[1] - a[1]);
-  return Object.fromEntries(all.map(([id, n], i) => [id, {n, rank: `${ordinal(i + 1)} of ${all.length}`}]));
-});
-const inMillions = n => n < 1e6 ? fmt(Math.round(n / 1000) * 1000) : `${(n / 1e6).toFixed(1)} million`;
-function stateCard([id, date], i) {
-  const schools = [...SCHOOLS, ...MORE.flatMap(b => b.school || []), ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
-  const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => `${r[1]} ${n}`)), more = teams.length - 4;
-  return {h: `${S[id].n} (${id})`, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, rows: [
-    ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],
-    ['Population', `${inMillions(PEOPLE_IN[id].n)}, ${PEOPLE_IN[id].rank}`], ['Size', `${fmt(SIZE_OF[id].n)} square miles, ${SIZE_OF[id].rank}`],
-    ['Highest point', HIGHEST[id]], ['College teams', schools.join(', ')], ['Pro teams', teams.slice(0, 4).join(', ') + (more > 0 ? ` and ${more} more` : '')]
-  ].filter(r => r[1])};
-}
-DECKS.states.cards = JOINED.map(stateCard);
-DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y, t]) => ({photo, h: `${city}, ${S[st].n}`, t, part: st, see: st, pins: [[[x, y], city]]}));
-
-function topics() {
-  show('learn'); document.body.classList.add('topics'); L = null; fill();
-  $('topics').hidden = false; $('card').hidden = true; $('step').textContent = $('score').textContent = '';
-  const at = load('learn', {});
-  for (const [k, d] of Object.entries(DECKS)) {
-    const n = d.cards.length, on = at[k] || 0, b = $('deck-' + k);
-    b.querySelector('.count').textContent = !on ? `${n} cards` : on >= n ? 'Finished' : `Card ${on + 1} of ${n}`;
-    b.style.setProperty('--done', Math.min(1, on / n));
-  }
-  covers();
-}
-// The picture on each topic: the deck's cover photo or four flags, or what its first card shows.
-const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.flags || d.cards[0].flags});
-const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
-const coversLeft = () => [...$('decks').querySelectorAll('img[data-src]')];
-const covers = () => coversLeft().forEach(showCover);
-// One at a time while the start page is open, so that the topics open with their photos in place.
-async function coversAhead() { for (let i; (i = coversLeft()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
-function learn(k, i = load('learn', {})[k] || 0) {
-  const d = DECKS[k], n = d.cards.length;
-  if (i > n) i = 0;
-  const fresh = !L; show('learn'); L = {k, i: Math.max(0, i)}; save('learn', {...load('learn', {}), [k]: L.i});
-  document.body.classList.toggle('states', k === 'states');
-  $('topics').hidden = true; $('card').hidden = false;
-  $('step').textContent = ''; $('score').textContent = L.i < n ? `${L.i + 1} of ${n}` : '';
-  const c = d.cards[L.i], done = !c;
-  $('fact').textContent = done ? `That’s all ${n} cards` : c.h;
-  $('why').textContent = done ? `Next, see how much of it stuck. ${d.test ? d.test + ',' : `${n > 15 ? 'Fifteen questions' : 'One question per card'},`} against the clock.` : c.t || '';
-  $('why').hidden = !$('why').textContent;
-  $('rows').replaceChildren(...(c?.rows || []).flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; return e; })));
-  const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
-  $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
-  $('tap').hidden = k !== 'states' || done;
-  picture(c || coverOf(d));
-  ahead(d.cards.slice(L.i + 1, L.i + 5).flatMap(pictures));   // so the next photos are already here
-  $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
-  if (done) return fill();
-  drawCard(c, fresh);
-}
-// What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
-const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
-// A picture that has already loaded is put in as it is, so it shows at once.
-function image(c, alt) {
-  const u = pictureOf(c), done = held[u]?.complete && held[u].naturalWidth && !held[u].isConnected, img = done ? held[u] : new Image();
-  img.alt = alt; img.decoding = 'sync'; img.hidden = false; img.onerror = () => { img.hidden = true; }; if (!done) img.src = u;
-  return img;
-}
-function picture(c) {
-  const has = PHOTOS[c.photo], list = ids(c.flags || c.state), img = has ? image({photo: c.photo}, has[0]) : new Image(), old = $('photo');
-  old.removeAttribute('id'); img.id = 'photo'; img.hidden = !has; old.replaceWith(img);
-  $('flags').hidden = !list.length; $('flags').className = c.state ? 'one' : 'n' + list.length;
-  $('flags').replaceChildren(...list.map(id => image({flag: id}, `Flag of ${S[id].n}`)));
-  $('credit').hidden = !has; if (has) credit($('credit'), c.photo);
-}
-// The credit that has to go with a photo. While the photo is a question, how is 'secret': it leaves out what it shows and the link that would tell.
-// 'short' is for the list under the topics.
-function credit(to, key, how) {
-  const [shows, by, licence, file] = PHOTOS[key], link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; if (to.id === 'maker') a.target = '_blank'; return a; };
-  const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [], page = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'));
-  const terms = kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : by && licence !== 'CC0' ? licence.toLowerCase() : licence;
-  if (how === 'short') return to.replaceChildren(link(shows, page), ', ', by ? by + ', ' : '', terms);
-  to.replaceChildren(how ? 'Photo: ' : `${shows}. `, by ? by + ', ' : '', terms, ', ', how ? 'Wikimedia Commons' : link('Wikimedia Commons', page));
-}
-// The part of the map to show: the states asked for, with room around them, in the map's own shape.
-function around(list) {
-  if (!list.length) return WHOLE;
-  const b = list.map(id => path[id].getBBox()), x0 = Math.min(...b.map(b => b.x)), y0 = Math.min(...b.map(b => b.y)), x1 = Math.max(...b.map(b => b.x + b.width)), y1 = Math.max(...b.map(b => b.y + b.height));
-  const w = Math.max((x1 - x0) * 1.5, (y1 - y0) * 1.5 * WHOLE[2] / WHOLE[3], 150);
-  if (w >= WHOLE[2]) return WHOLE;
-  const hgt = w * WHOLE[3] / WHOLE[2];
-  return [(x0 + x1 - w) / 2, (y0 + y1 - hgt) / 2, w, hgt];
-}
-function drawCard(c, still) {
-  for (const s of STATES) paint(s.id, '');
-  $('fx').replaceChildren(); ids(c.part).forEach(id => paint(id, 'part')); ids(c.on).forEach(id => paint(id, 'got'));
-  // Solid states go last so their outlines stay whole.
-  ids(c.on).forEach(id => $('land').append(path[id]));
-  const to = around(ids(c.see));
-  if (still) look(to);
-  look(to, () => annotate(c, to));
-}
-const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; $('fx').append(e); return e; };
-const spot = ([at]) => SPOTS[at] || at;   // a pin is a key in SPOTS, or a place on the map
-function annotate(c, view) {
-  const u = view[2] / ($('map').clientWidth || 1), [vx, vy, vw, vh] = view, taken = [];
-  const free = b => b.x > vx + 4 * u && b.y > vy + 4 * u && b.x + b.width < vx + vw - 4 * u && b.y + b.height < vy + vh - 4 * u && !taken.some(t => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height);
-  const label = (text, spots, cls) => {
-    const e = add('text', {class: cls, 'font-size': (cls === 'pin' ? 15 : 13) * u}, text);
-    for (const [x, y, anchor] of spots) { e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', anchor); const b = e.getBBox(); if (free(b)) { taken.push(b); return true; } }
-    e.remove(); return false;
-  };
-  if (c.overlay) {   // the usual inset is drawn at 35% of the scale of the lower 48
-    const b = path.AK.getBBox();
-    for (const cls of ['real case', 'real']) add('path', {d: S.AK.d, class: cls, transform: `translate(440 300) scale(${1 / .35}) translate(${-b.x - b.width / 2} ${-b.y - b.height / 2})`});
-    label('Alaska at its true size', [[480, 230, 'middle']], 'pin');
-  }
-  if (c.line) { add('path', {d: LINES[c.line], class: 'case'}); add('path', {d: LINES[c.line], class: 'river'}); }
-  if (c.away) {   // an arrow towards a place too far off to be on the map
-    const [text, [x1, y1], [x2, y2]] = c.away, t = Math.atan2(y2 - y1, x2 - x1), tip = a => `${x2 - 11 * u * Math.cos(t + a)} ${y2 - 11 * u * Math.sin(t + a)}`;
-    add('path', {d: `M${x1} ${y1}L${x2} ${y2}M${tip(.5)}L${x2} ${y2}L${tip(-.5)}`, class: 'river'});
-    for (let i = 0; i <= 4; i++) taken.push({x: x1 + (x2 - x1) * i / 4 - 6 * u, y: y1 + (y2 - y1) * i / 4 - 6 * u, width: 12 * u, height: 12 * u});
-    label(text, [[x2 + 14 * u, y2 + 5 * u, 'start'], [x2, y2 + 24 * u, 'middle'], [x2 - 14 * u, y2 + 5 * u, 'end'], [x2, y2 - 30 * u, 'middle']], 'pin');
-  }
-  if (vw < WHOLE[2] * .8 && !c.away) {   // a small map of the whole country shows where this is
-    const w = vw * .24, h = w * WHOLE[3] / WHOLE[2], lit = [...ids(c.on), ...ids(c.part)], m = 8 * u;
-    // In the corner that covers the least of what the card is about.
-    const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length; };
-    const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [[R, B], [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
-    add('rect', {x: x - 5 * u, y: y - 5 * u, width: w + 10 * u, height: h + 10 * u, class: 'frame'});
-    const s = add('svg', {x, y, width: w, height: h, viewBox: WHOLE.join(' '), style: `--part:var(--ink);--line:${WHOLE[2] * u / w * .5}px`}), use = document.createElementNS(NS, 'use'); use.setAttribute('href', '#land'); s.append(use);
-    if (c.state && S[c.state].a < 1500) { const o = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({cx: S[c.state].c[0], cy: S[c.state].c[1], r: 42, class: 'here'})) o.setAttribute(k, v); s.append(o); }
-    taken.push({x: x - 9 * u, y: y - 9 * u, width: w + 18 * u, height: h + 18 * u});
-  }
-  const pins = [...(c.pins || []).map(p => [spot(p), p[1]]), ...(c.state ? [[CAPITAL_AT[c.state], CAPITALS[c.state]]] : [])];
-  for (const [[x, y]] of pins) taken.push({x: x - 7 * u, y: y - 7 * u, width: 14 * u, height: 14 * u});
-  for (const [[x, y], t] of pins) {
-    add('circle', {cx: x, cy: y, r: 6 * u, class: 'spot'});
-    label(t, [[x + 11 * u, y + 5 * u, 'start'], [x - 11 * u, y + 5 * u, 'end'], [x, y - 13 * u, 'middle'], [x, y + 23 * u, 'middle'], [x + 9 * u, y - 11 * u, 'start'], [x - 9 * u, y - 11 * u, 'end'], [x + 9 * u, y + 21 * u, 'start'], [x - 9 * u, y + 21 * u, 'end']], 'pin');
-  }
-  const names = c.state ? S[c.state].nb.filter(id => id !== 'DC') : [...new Set([...ids(c.on), ...ids(c.part), ...ids(c.away && c.see)])];
-  for (const id of names.sort((a, b) => S[b].a - S[a].a)) {
-    const spots = middle(id, view, u).map(([x, y]) => [x, y + 5 * u, 'middle']);
-    label(S[id].n, spots, 'name') || label(id, spots, 'name');
-  }
-}
-// Places inside the visible part of a state for its name, roomiest first.
-function middle(id, [x, y, w, h], u) {
-  const pts = [], out = [];
-  for (let i = 1; i < 28; i++) for (let j = 1; j < 17; j++) {
-    const p = new DOMPoint(x + w * i / 28, y + h * j / 17);
-    (path[id].isPointInFill(p) ? pts : out).push([p.x, p.y]);
-  }
-  const room = p => Math.min(...out.map(o => Math.hypot(p[0] - o[0], (p[1] - o[1]) * 1.6)), (p[0] - x) * .7, (x + w - p[0]) * .7, p[1] - y, y + h - p[1]);
-  const c = S[id].c, near = c[0] > x + 40 * u && c[0] < x + w - 40 * u && c[1] > y + 12 * u && c[1] < y + h - 12 * u;
-  return [...(near ? [c] : []), ...pts.map(p => [p, room(p)]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(p => p[0])];
-}
-$('decks').innerHTML = Object.entries(DECKS).map(([k, d]) => {
-  const {photo, flags} = coverOf(d), urls = photo ? [photoUrl(photo)] : ids(flags).slice(0, 4).map(flagUrl);
-  return `<button id="deck-${k}"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${d.name}<small><span class="about">${d.about}. </span><span class="count"></span></small></span></button>`;
-}).join('');
-$('covers').replaceChildren('Photos on this page: ', ...Object.values(DECKS).map(d => coverOf(d).photo).filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped.');
-for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
-$('learn').addEventListener('click', topics);
-$('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));
-$('prev').addEventListener('click', () => learn(L.k, L.i - 1));
-$('restart').addEventListener('click', () => learn(L.k, 0));
-$('land').addEventListener('click', e => { const s = L?.k === 'states' && STATES.find(s => path[s.id] === e.target), i = s ? JOINED.findIndex(j => j[0] === s.id) : -1; if (i >= 0) learn('states', i); });
-addEventListener('keydown', e => {
-  if (!L || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === 'ArrowRight' && L.i < DECKS[L.k].cards.length) learn(L.k, L.i + 1);
-  if (e.key === 'ArrowLeft' && L.i) learn(L.k, L.i - 1);
-});
-addEventListener('resize', () => { const c = L && DECKS[L.k].cards[L.i]; if (c) drawCard(c, true); });
+const learnPage = LearnPage({S, path, figures: FIGURES.states, whole: WHOLE, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, start});
 
 /* ---------- light and dark ---------- */
 // White unless the player picks black, whatever the device is set to.
@@ -904,7 +742,7 @@ for (const id of ['level', 'duels']) {
   $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); });   // a click outside the box
 }
 $('daily').addEventListener('click', () => start('daily'));
-$('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
+$('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : learnPage.reading() ? learnPage.open() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode));
 $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
