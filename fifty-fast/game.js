@@ -14,6 +14,7 @@ const read = (id, add) => fetch($(id).href).then(r => r.ok ? r.text() : '').catc
   }
 });
 const CITY = {biggest: [], well: [], harder: []};   // [city, state, states with a place of the same name]
+const DRIVES = {drives: [], well: [], harder: []};   // for rounds.js
 const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by}
 const FIGURES = {populations: [], states: [], counties: [], weather: []};   // rows for This or That, see versus.js
 await Promise.all([
@@ -21,6 +22,10 @@ await Promise.all([
   read('airports', (group, row) => {
     const [code, name, place, more = ''] = row.split(' | '), [, city, home] = place.match(/^(.+), (\w\w)$/);
     AIRPORT[group].push({code, name, city, home, st: more.match(/\bin (\w\w)/)?.[1] || home, near: more.match(/\bnear (.+)/)?.[1].split(', ') || []});
+  }),
+  read('drives', (group, row) => {
+    const [ends, miles, road, wrong, path] = row.split('|').map(x => x.trim()), [from, to] = ends.split(' to ');
+    DRIVES[group].push({from, to, miles: +miles, road, wrong: wrong.split(' '), path});
   }),
   ...Object.entries(FIGURES).map(([id, list]) => read(id, (group, row) => { list.push([group, row]); }))
 ]);
@@ -136,6 +141,8 @@ const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));  
 const DUELS = Versus.build(FIGURES, {seeded, shuffle, code: p => p.st || idOf(p.name)});
 // Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
 function choices(c, day) {
+  const roads = rounds.wrong(c);
+  if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
   const p = AIRPORT_OF.get(c.q);
   return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
@@ -159,12 +166,21 @@ function stateChoices(c, day) {
 }
 // One question from each of 20 airports.
 const airportRound = list => shuffle(list, Math.random).slice(0, 20).map(p => shuffle(airportQs(p), Math.random)[0]);
+// Driving distances, interstates, and cities in order of size; see rounds.js.
+const PEOPLE = {well: [], harder: []};
+for (const [group, row] of FIGURES.populations) {
+  const [place, now, , lat, lon] = row.split(' | '), [city, st] = place.split(', ');
+  PEOPLE[group].push({city, st, now: +now, lat: +lat, lon: +lon});
+}
+const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, seeded, look: b => look(b), whole: [-61, 11, 1021, 598],
+  say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait});
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   cities: ['Cities', 'Pick the state, 20 cities', () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIND, Math.random).slice(0, 25)],
+  ...rounds.modes,
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
@@ -177,10 +193,10 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {cities: 'city', airports: 'airport', airfields: 'airport', find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', airports: 'airport', airfields: 'airport', find: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
-const HARD = {airports: 'airfields', schools: 'colleges'};
+const HARD = {airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));
@@ -199,7 +215,7 @@ for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...DUELS.all, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...DUELS.all, ...rounds.all, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -313,7 +329,7 @@ function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur();
-  repaint(); mapGame.ask(c); offer(c); cursor();
+  repaint(); mapGame.ask(c); offer(c); $('guess').inputMode = c.miles ? 'numeric' : 'text'; cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
@@ -323,6 +339,8 @@ function next() {
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   $('score').textContent = standing();
   $('flag').hidden = !c.flag;
+  rounds.ask(c);
+  if (c.miles) $('guess').placeholder = 'Miles, your best guess';   // a phone's number pad has no Enter key, so Skip turns into Enter
   if (c.flag) return showFlag(c);
   go();
 }
@@ -336,6 +354,7 @@ function offer(c) {
   $('source').hidden = !duel; $('source').className = ''; $('source').textContent = duel?.source || '';
   if (!c.pick) return;
   $('picks').className = '';
+  if (c.rank) return $('picks').replaceChildren(...rounds.cityButtons(c, G.day, next));
   $('picks').replaceChildren(...choices(c, G.day).map(text => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = b.value = text;
     if (duel) {   // the figure is out of sight until it is answered
@@ -381,7 +400,8 @@ function tick() {
 }
 function stop() { waiting = false; cancelAnimationFrame(raf); clearTimeout(wait); wait = 0; if (G && G.i < G.set.length) keep(); }
 
-function settle(right) {
+// share is the part of the points earned, for answers that can be close.
+function settle(right, share = +right) {
   cancelAnimationFrame(raf);
   const c = cur(), t = Math.min(elapsed(), secs(c)); let r;
   if (c.list) {
@@ -391,7 +411,8 @@ function settle(right) {
     c.st.forEach(id => { if (!G.got.includes(id)) paint(id, 'miss'); });
   } else {
     // Full points up to 1.5 seconds, then falling to 200 at the buzzer.
-    r = right ? {pts: Math.round(1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5)), t, tier: t < 4 ? 'fast' : t < 8 ? 'mid' : 'slow'} : {pts: 0, t, tier: 'miss'};
+    const pts = Math.round((1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5)) * share);
+    r = right ? {pts, t, tier: t < 4 ? 'fast' : t < 8 ? 'mid' : 'slow'} : {pts, t, tier: 'miss'};
     $('fx').replaceChildren();
     c.st.forEach(id => paint(id, r.tier + ' pop'));
     if (right && c.st[0]) burst(c.st[0]);
@@ -402,14 +423,16 @@ function settle(right) {
   if (c.pick) for (const b of $('picks').children) if (b.value === c.a) b.className = 'right';
   const duel = DUELS.of.get(c.q);
   if (duel) { $('source').className = 'seen'; $('picks').classList.add('seen'); r.note = `${duel.ask} ${duel.two.map(two => two.join(': ')).join('. ')}`; }
+  rounds.done(c, r, right);
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
-  keep(); wait = setTimeout(next, c.list ? 3500 : duel ? (right ? 2400 : 3500) : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
+  keep(); wait = setTimeout(next, c.list ? 3500 : duel || rounds.mine(c) ? (right ? 2400 : 3500) : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
 }
 function check(final) {
   if (!G || wait || waiting) return;
   const c = cur(), g = norm($('guess').value); if (!g) return;
+  if (c.miles) return final ? rounds.miles(c, $('guess').value) : undefined;
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
     if (id && !G.got.includes(id)) {
@@ -433,8 +456,8 @@ function leave() {
 }
 
 function finish() {
-  stop(); show('end'); repaint(); $('guess').blur();
-  const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.pts).length, quick = G.set.filter(c => !c.list).length;
+  stop(); show('end'); repaint(); rounds.recap(G.set.slice(0, G.done.length)); $('guess').blur();
+  const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
   if (daily) {
     const s = load('streak', {n: 0, last: 0});
     if (s.last < G.day) save('streak', {n: s.last === G.day - 1 ? s.n + 1 : 1, last: G.day});
@@ -471,7 +494,7 @@ function finish() {
 }
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
-  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.pts).length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
+  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.tier !== 'miss').length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
   const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
   lines.push(location.origin + location.pathname);
@@ -695,10 +718,10 @@ $('daily').addEventListener('click', () => start('daily'));
 $('back').addEventListener('click', () => $('lesson').hidden ? leave() : L ? topics() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode));
 $('retry').addEventListener('click', () => start('missed'));
-$('guess').addEventListener('input', () => check(false));
+$('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => { wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
   catch { $('share').hidden = false; $('share').value = text; $('share').focus(); $('share').select(); }
@@ -709,6 +732,6 @@ $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListene
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), duel: DUELS.all, find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), duel: DUELS.all, ...rounds.topics, find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
 })();
