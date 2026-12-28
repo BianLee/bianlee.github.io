@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Made by "npm run sync". A link to a folder that is not in the repository stops GitHub Pages from publishing the site.
+App/CapApp-SPM/symlinks
