@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     continue-on-error: true
-    runs-on: xcode-27
+    runs-on: macos-26-intel   # these have their own, shorter line
     timeout-minutes: 20
     defaults:
       run:
@@ -40,7 +40,7 @@ jobs:
   simulator:
     needs: build
     continue-on-error: true
-    runs-on: xcode-27
+    runs-on: macos-26-intel   # these have their own, shorter line
     timeout-minutes: 60
     defaults:
       run:
@@ -51,20 +51,20 @@ jobs:
         with:
           name: app
           path: fifty-fast-ios
-      - name: Start a simulated iPhone
-        timeout-minutes: 12
+      - name: Open the app on a simulated iPad, then an iPhone
+        timeout-minutes: 25
         run: |
           tar -xzf app.tgz
-          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
-          xcrun simctl install "$id" App.app
-      - name: Open the app
-        timeout-minutes: 8
-        run: |
           mkdir -p shots
-          xcrun simctl launch booted io.github.bianlee.knowmy50
-          sleep 40
-          xcrun simctl io booted screenshot shots/0-open.png
+          for kind in "iPad Pro 13" iPhone; do
+            xcrun simctl shutdown all
+            id=$(xcrun simctl list devices available -j | jq -r --arg k "$kind" '[.devices[][] | select(.name | startswith($k))][0].udid')
+            xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+            xcrun simctl install "$id" App.app
+            xcrun simctl launch "$id" io.github.bianlee.knowmy50
+            sleep 40
+            xcrun simctl io "$id" screenshot "shots/0-open-${kind%% *}.png"
+          done
       - uses: actions/setup-java@v4
         if: inputs.play
         with:
