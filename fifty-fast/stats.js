@@ -3,7 +3,7 @@
 //
 // Saved in the browser as fifty-fast-stats:
 //   {v: 1,
-//    q: {"question|answer": [times asked, times right, seconds spent on right answers, fastest, last asked, still missed]},
+//    q: {"question|answer": [times asked, times right, seconds spent on right answers, fastest, last asked, still missed]},   still missed: 1 yes, 2 right since, so it is asked once more on a later day, 0 no
 //    lists: {"Name the ...": [times played, states found, states asked for, fastest full list, last played]},
 //    days: {daily game number: points}, long: longest streak}
 // Every row is keyed by what it is about and carries the time it last changed, so two devices can be merged. progress.js does that, and a change to these shapes needs one there too.
@@ -53,8 +53,8 @@ function record(c, r) {
     const [n, found, asked, fast] = s.lists[c.q] || [0, 0, 0, 0], all = r.got.length === c.st.length;
     s.lists[c.q] = [n + 1, found + r.got.length, asked + c.st.length, all ? Math.min(fast || Infinity, tidy(r.t)) : fast, now()];
   } else {
-    const [n, right, time, fast] = s.q[key(c)] || [0, 0, 0, 0], ok = r.tier !== 'miss';
-    s.q[key(c)] = [n + 1, right + ok, tidy(time + (ok ? r.t : 0)), ok ? Math.min(fast || Infinity, tidy(r.t)) : fast, now(), ok ? 0 : 1];
+    const [n, right, time, fast, last, left = 0] = s.q[key(c)] || [0, 0, 0, 0], ok = r.tier !== 'miss';
+    s.q[key(c)] = [n + 1, right + ok, tidy(time + (ok ? r.t : 0)), ok ? Math.min(fast || Infinity, tidy(r.t)) : fast, now(), !ok ? 1 : left === 1 || left === 2 && !rested(last) ? 2 : 0];
   }
   g.save('stats', s);
 }
@@ -68,9 +68,15 @@ function finished(day, pts) {
 // Whether a daily game beat every one before it. The first two days were scored by easier rules, so they don't count.
 const topped = day => { const d = read().days, past = Object.keys(d).filter(k => k > 2 && k < day); return day > 2 && past.length > 0 && past.every(k => d[k] < d[day]); };
 
-// Questions whose latest answer was wrong, newest first. One that has since left the game is dropped.
-const missed = () => Object.entries(read().q).filter(([k, r]) => r[5] && book().has(k)).sort((a, b) => b[1][4] - a[1][4]).map(([k]) => book().get(k).c);
-const round = () => missed().slice(0, ROUND);
+// Questions to retry, newest first: those whose latest answer was wrong, and those that were right once since, after a night's rest.
+// A right answer just after seeing it proves little, so it takes two on different days. One that has since left the game is dropped.
+const rested = last => now() - last > 18 * 3600;
+const missed = () => Object.entries(read().q).filter(([k, r]) => (r[5] === 1 || r[5] === 2 && rested(r[4])) && book().has(k)).sort((a, b) => b[1][4] - a[1][4]).map(([k]) => book().get(k).c);
+// Mostly the newest, which are still fresh, and some that have waited longest, or a long list would never reach them.
+const round = () => { const all = missed(); return all.length > ROUND ? [...all.slice(0, ROUND - 4), ...all.slice(-4)] : all; };
+// The states to practice, weakest first. make turns them into questions.
+let weakest = [];
+const drill = make => make(weakest);
 
 /* ---------- the page ---------- */
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -108,11 +114,11 @@ function open() {
 
   const left = missed();
   $('stats-missed').hidden = !left.length; $('stats-look').open = false;
-  $('stats-left').replaceChildren(make('b', many(left.length, 'missed question')), make('small', left.length === 1 ? 'It leaves this list once you get it right.' : 'Each leaves this list once you get it right.'));
+  $('stats-left').replaceChildren(make('b', many(left.length, 'missed question')), make('small', left.length === 1 ? 'It leaves this list after right answers on two days.' : 'Each leaves this list after right answers on two days.'));
   $('stats-go').textContent = left.length > ROUND ? `Practice ${ROUND}` : 'Practice';
   $('stats-qs').replaceChildren(...left.slice(0, SHOWN).map(c => {
     // The map question reads the same for every state, so only its answer tells them apart.
-    const e = make('li'); e.append(make('b', c.a), make('small', words(c))); return e;
+    const e = make('li'), b = make('b'); b.append(g.answerLink(c, () => { open(); $('stats-look').open = true; })); e.append(b, make('small', words(c))); return e;
   }), ...(left.length > SHOWN ? [make('li', `And ${left.length - SHOWN} more`)] : []));
 
   week(s.days);
@@ -131,11 +137,12 @@ function open() {
   fold();
 
   // Two answers at least, so one lucky guess doesn't put a state on top.
-  const rank = Object.entries(states).filter(([, t]) => t.n > 1).sort(([, a], [, b]) => (b.right + 1) / (b.n + 2) - (a.right + 1) / (a.n + 2) || a.time / a.right - b.time / b.right).map(([id]) => id);
-  const strong = rank.filter(id => states[id].right > states[id].n / 2).slice(0, 3), weak = rank.filter(id => states[id].right < states[id].n && !strong.includes(id)).slice(-3).reverse();
-  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ids.map(id => g.name(id)).join(', ')); return e; };
+  const rank = Object.entries(states).filter(([, t]) => t.n > 1).sort(([, a], [, b]) => (b.right + 1) / (b.n + 2) - (a.right + 1) / (a.n + 2) || (a.time / a.right || 0) - (b.time / b.right || 0)).map(([id]) => id);
+  const strong = rank.filter(id => states[id].right > states[id].n / 2).slice(0, 3); weakest = rank.filter(id => states[id].right < states[id].n && !strong.includes(id)).slice(-5).reverse();
+  const weak = weakest.slice(0, 3);
+  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ids.map(id => `${g.name(id)} ${states[id].right}/${states[id].n}`).join(', ')); return e; };
   $('stats-say').replaceChildren(...[strong.length && line('Strongest', strong), weak.length && line('Weakest', weak)].filter(Boolean));
-  $('stats-say').hidden = !strong.length && !weak.length;
+  $('stats-say').hidden = !strong.length && !weak.length; $('stats-weak').hidden = weakest.length < 3;
   $('stats-tap').textContent = 'Tap a state for your record there.';
   document.dispatchEvent(new Event('stats-open'));
 }
@@ -166,10 +173,13 @@ $('stats-first').addEventListener('click', () => g.start('daily'));
 $('stats-empty').insertAdjacentHTML('afterbegin', symbol('stats'));
 $('stats-open').addEventListener('click', open);
 $('stats-go').addEventListener('click', () => g.start('missed'));
+$('stats-weak').addEventListener('click', () => g.start('weak'));
 $('land').addEventListener('click', e => {
   const id = document.body.classList.contains('stats') && g.stateAt(e.target); if (!id) return;
   const t = states[id];
-  $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`;
+  const more = make('button', 'See its card', 'bare'); more.type = 'button';
+  more.addEventListener('click', () => { const y = scrollY; g.stateCard(id, () => { open(); scrollTo(0, y); }); });
+  $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`; $('stats-tap').append(more);
 });
-return {words, init, prepare: book, open, record, finished, topped, missed, round};
+return {words, init, prepare: book, open, record, finished, topped, missed, round, drill};
 })();

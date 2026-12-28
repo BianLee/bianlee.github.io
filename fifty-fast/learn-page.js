@@ -45,10 +45,11 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const covers = () => coversLeft().forEach(showCover);
   // One at a time while the start page is open, so that the topics open with their photos in place.
   async function coversAhead() { for (let i; (i = coversLeft()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
-  function learn(k, i = load('learn', {})[k] || 0) {
+  // back: where Back goes when the card was opened from an answer. The player's place in the topic is then left as it was.
+  function learn(k, i = load('learn', {})[k] || 0, back = L?.back) {
     const d = DECKS[k], n = d.cards.length;
     if (i > n) i = 0;
-    const fresh = !L; show('learn'); L = {k, i: Math.max(0, i)}; save('learn', {...load('learn', {}), [k]: L.i});
+    const fresh = !L; show('learn'); L = {k, i: Math.max(0, i), back}; if (!back) save('learn', {...load('learn', {}), [k]: L.i});
     document.body.classList.toggle('states', k === 'states');
     $('topics').hidden = true; $('card').hidden = false;
     $('step').textContent = ''; $('score').textContent = L.i < n ? `${L.i + 1} of ${n}` : '';
@@ -195,5 +196,5 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   addEventListener('resize', () => { if ($('map').classList.contains('zoomed') && innerWidth === wide) return; wide = innerWidth; if (open()) drawCard(open(), true); });
   // The player has zoomed the map: the names are placed again to suit what is now on show.
   function zoomed(box) { if (open()) { $('fx').replaceChildren(); annotate(open(), box); } }
-  return {open: topics, coversAhead, firsts, reading: () => !!L, close: () => { L = null; }, card: learn, zoomed};
+  return {open: topics, coversAhead, firsts, reading: () => !!L, back: () => L.back ? L.back() : topics(), close: () => { L = null; }, card: learn, zoomed};
 }

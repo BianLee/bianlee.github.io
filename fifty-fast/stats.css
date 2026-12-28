@@ -24,7 +24,9 @@
 #stats-rounds thead th{font-size:var(--t-note)}
 #stats-rounds th:nth-child(2),#stats-rounds td:nth-child(2){width:72px}#stats-rounds th:nth-child(3),#stats-rounds td:nth-child(3){width:120px}
 #stats-say{display:grid;gap:4px;margin-bottom:12px}#stats-say span{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline}#stats-say small{font-size:var(--t-note)}
-#stats-tap{min-height:25px}
+#stats-weak{margin-bottom:12px}#stats-tap{min-height:25px}#stats-tap .bare{margin-left:8px}
+/* An answer that opens its Learn card sits in the text like any other word. */
+:is(li b,#stats-tap)>.bare{min-height:0;padding:0;font-weight:inherit;line-height:inherit;text-align:left}
 .stats #map{margin-block:12px 16px}.stats #land path{cursor:pointer}.mapless #map{display:none}
 #stats-key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:var(--t-note)}#stats-key span{display:flex;align-items:center;gap:8px}
 #stats-key i.none{width:22px;height:22px;border-radius:var(--r-mark);border:1px solid var(--rule);background:var(--sea)}

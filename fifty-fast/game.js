@@ -171,6 +171,13 @@ function quickSet() {
   }
   return out;
 }
+// Ten questions about these states, taking turns, each time of another kind.
+function weakSet(list) {
+  const kinds = PLACES.filter(k => !['air', 'fact'].includes(k)), out = [];
+  const piles = list.map(id => shuffle(kinds, Math.random).map(k => fresh(BANK[k].filter(c => c.st.length === 1 && c.st[0] === id))[0]).filter(Boolean));
+  for (let i = 0; out.length < 10 && piles.some(p => p[i]); i++) for (const p of shuffle(piles, Math.random)) if (p[i] && out.length < 10) out.push(p[i]);
+  return out;
+}
 // Photos to name, listed in pictures.js. Not in the daily game, so it never waits on a picture.
 // Two cities can share a name. The one added later goes by its state too, and the two are never offered together.
 const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
@@ -308,11 +315,37 @@ for (const [k, d] of Object.entries(DECKS)) {
     : some(cardQs(k), 15)];
 }
 
+// The Learn card about a question, as [topic, card], if there is one. The first match counts, so a topic's own card comes before
+// the general card of the state.
+const CARD_OF = once(() => {
+  const all = new Map(), put = (list, k, i) => { for (const c of [list].flat()) { const key = `${c.q}|${c.a}`; if (c && i >= 0 && !all.has(key)) all.set(key, [k, i]); } };
+  const cards = k => DECKS[k].cards;
+  for (const k of FACT_DECKS) cardQs(k).forEach((c, i) => put(c, k, i));
+  SKIES.forEach((c, i) => put(c, 'skylines', i));
+  PARKS.forEach((p, i) => { put(p.qs, 'parks', i); put(BANK.land.filter(c => c.q === homeTo(`${p.name} National Park`)), 'parks', i); });
+  for (const p of AIRPORTS) put(airportQs(p), 'codes', cards('codes').findIndex(c => c.pins.some(x => x[1] === p.code)));
+  const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
+  for (const c of caps) put(c, 'capitals', cards('capitals').findIndex(x => x.ask[2] === c.st[0]));
+  for (const s of FIFTY) put(flagQ(s.id), 'flags', cards('flags').findIndex(x => ids(x.flags).includes(s.id)));
+  for (const c of [...caps, ...BANK.map, ...BANK.nick, ...BANK.edge, ...FIND, ...SHAPES, ...MYSTERIES, ...FIFTY.map(s => flagQ(s.id))]) put(c, 'states', JOINED.findIndex(j => j[0] === c.st[0]));
+  return all;
+});
+// The answer to a question, as a link to its Learn card where there is one. back shows the screen it is on again.
+function answerLink(c, back) {
+  const at = CARD_OF().get(`${c.q}|${c.a}`); if (!at) return c.a;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'bare'; b.textContent = c.a; b.title = 'See its Learn card';
+  b.addEventListener('click', () => { const y = scrollY; learnPage.card(...at, () => { back(); scrollTo(0, y); }); });
+  return b;
+}
+const stateCard = (id, back) => learnPage.card('states', JOINED.findIndex(j => j[0] === id), back);
+
 // This or That has one button too, which opens a list of its topics.
 for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 'hard']) {
   MODES[`vs-${k}-${level}`] = [`${r.name}, ${level}`, level === 'easy' ? '20 clear ones' : '20 close calls', r[level]]; RUNS[`vs-${k}-${level}`] = r.run;
 }
 
+// Questions about the states a player gets wrong most, started from Stats.
+MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]; RUNS.weak = 'question';
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
@@ -761,9 +794,11 @@ function leave() {
   G.set.length = G.i = G.done.length; finish();
 }
 
+// The result screen with its map. finish() fills in the rest, which stays there while a Learn card is open.
+function result() { show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length)); dots(); }
 function finish() {
   const other = further(); if (other && other.i >= other.set.length) G = other;
-  stop(); show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length)); dots(); $('guess').blur();
+  stop(); result(); $('guess').blur();
   const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
   if (daily) {
     const s = load('streak', {n: 0, last: 0});
@@ -772,8 +807,8 @@ function finish() {
   }
   const top = load('best', {}); let record = daily && Stats.topped(G.day);
   const mine = G.mode + '+';   // bests from before speed counted for this much stay saved under the plain name
-  if (!daily && G.mode !== 'list' && G.mode !== 'missed' && G.mode !== 'challenge' && !G.timer && total() > (top[mine] || 0)) { record = !!top[mine]; top[mine] = total(); save('best', top); }
-  $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
+  if (!daily && !['list', 'missed', 'weak', 'challenge'].includes(G.mode) && !G.timer && total() > (top[mine] || 0)) { record = !!top[mine]; top[mine] = total(); save('best', top); }
+  $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : ''; const said = $('score').textContent;
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0] + (G.timer ? ', timer' : '');
   const run = RUNS[G.mode];
   const write = run ? n => `${n} of ${quick}` : fmt, reached = run ? right : total();
@@ -799,7 +834,7 @@ function finish() {
     const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
     el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
     el.children[0].className = r.tier;
-    el.querySelector('b').textContent = c.list ? `${r.got.length} of ${c.st.length} found` : c.a;
+    el.querySelector('b').append(c.list ? `${r.got.length} of ${c.st.length} found` : r.tier === 'miss' ? answerLink(c, () => { result(); $('step').textContent = ''; $('score').textContent = said; }) : c.a);
     el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
     el.children[2].textContent = G.timer ? c.list ? clockTime(r.t, true) : `${r.t.toFixed(1)} s` : !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
     if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
@@ -810,7 +845,7 @@ function finish() {
   key.forEach((t, i) => { $('key').children[i].lastChild.textContent = t; });
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Share';
   const left = Stats.missed().length;
-  if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions.';
+  if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions for now.';
   $('retry').hidden = G.mode === 'missed' || right === quick && !G.back?.length;
   $('again').textContent = daily || G.vs || G.mode === 'missed' && !left ? 'Play a quick round' : G.mode === 'missed' ? 'Keep practicing' : 'Play again';
   document.dispatchEvent(new Event('round-over'));
@@ -937,7 +972,7 @@ for (const e of [...$('practice').children]) if (!e.querySelector('button')) { $
 START.closer($('level'), 'level-close');
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
-$('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : learnPage.reading() ? learnPage.open() : home()); $('menu').addEventListener('click', home);
+$('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : learnPage.reading() ? learnPage.back() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode, !!G.timer));
 $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
@@ -960,7 +995,7 @@ document.addEventListener('progress-changed', e => {
   const y = scrollY;
   if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
-Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
+Stats.init({answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: picked(COLLEGES), team: picked(BANK.team), flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
