@@ -94,7 +94,7 @@ const START = (() => {
       if (k === 'home' && document.body.classList.contains('home')) { close(); pressed = ''; scrollTo(0, 0); } else $(TABS[k][2]).click();
     });
     $('group-back').addEventListener('click', () => { close(); scrollTo(0, 0); });
-    phone.addEventListener('change', () => { close(); photos(); player(load('missed-left', 0)); });   // a phone turned on its side has room for every card
+    phone.addEventListener('change', () => { close(); photos(); if (document.body.classList.contains('home')) player(load('missed-left', 0)); });   // a phone turned on its side has room for every card
     view('home');
   }
   function draw() {

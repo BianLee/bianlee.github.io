@@ -1,11 +1,13 @@
-/* Sign-in on the stats page, after the daily game, and its box. */
-#account .row{margin-top:16px;gap:8px 24px}#account .small,#account-box .small{font-size:var(--t-note);overflow-wrap:anywhere}#account .small{margin-top:4px}
-#account p[role=status]{font-weight:500;margin-top:8px}
-#account a,#account-box a{color:inherit;font-weight:500;text-underline-offset:4px;line-height:1.2;padding:13px 0 11px}
+/* The Sign in button or profile icon, and the box it opens. */
+#account-box .small{font-size:var(--t-note);overflow-wrap:anywhere}
+#account-box a{color:inherit;font-weight:500;text-underline-offset:4px;line-height:1.2;padding:13px 0 11px}
+#account-box .who{font-weight:500;margin-bottom:4px;overflow-wrap:anywhere}#account-stats{display:block}
+/* Deleting an account stays possible, but well away from the buttons people come here for. */
+#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:2px solid var(--ink);margin-top:12px;padding-top:4px;font-size:var(--t-note)}#account-box .foot>*{font-size:inherit;margin:0}
 #account-box button{display:block}#account-box p{margin-bottom:16px;text-wrap:pretty}#account-box p:empty{display:none}
 #account-box .go{width:100%;font-size:var(--t-body);padding:var(--p-button);margin-bottom:12px}
 #account-box a{display:inline-block;margin-bottom:8px}
 #account-box form{display:grid;gap:12px;margin:0 0 12px}#account-box form .go{margin:0}#account-box input{width:100%;font-size:var(--t-title);height:54px}
 #login{flex:none;min-height:44px;padding:var(--p-small);font-size:var(--t-note)}#login.face{width:44px;min-height:44px;padding:0;margin-right:-10px;border-color:transparent;display:grid;place-items:center}
 #login svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#login .f{fill:currentColor;stroke:none}
-body:not(.home) #login{display:none}#account-box .other{width:100%}
+body:not(.home,.stats) #login{display:none}#account-box .other{width:100%}

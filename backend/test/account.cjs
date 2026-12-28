@@ -13,18 +13,18 @@ const errs=[];
  const stats=async p=>{if(!await p.locator('#tabs').isVisible())await home(p);await p.click('[data-tab=stats]')};
  const made=new Set();   // the first time someone signs in, they sign up
  const fill=async(p,pass)=>{await p.fill('#account-box [type=email]',p.who+'@example.com');await p.fill('#account-box [type=password]',pass);await p.click('#account-box .go')};
- const signin=async p=>{const up=!made.has(p.who);made.add(p.who);await p.click(`#account button:text-is("${up?'Create an account':'Sign in'}")`);await fill(p,'pass-'+p.who);await saved(p)};
- const saved=p=>p.waitForSelector('text=Your progress is saved');
+ const signin=async p=>{const up=!made.has(p.who);made.add(p.who);await p.click(up?'#account-stats':'#login');await fill(p,'pass-'+p.who);await saved(p)};
+ const saved=p=>p.waitForSelector('p:visible:has-text("Your progress is saved")');
  const id=Date.now(),ann='ann'+id,bob='bob'+id;
  const today=await (await dev(ann)).evaluate(()=>+document.querySelector('#step').textContent.replace(/\D/g,''));
  const st=(q,days={})=>({v:1,q,lists:{},days,long:0});
  // landing has no sign-in
- const a=await dev(ann); assert.equal(await a.locator('#home, #modes').filter({hasText:/sign in|save your/i}).count(),0); assert(!await a.locator('#account').isVisible());
+ const a=await dev(ann); assert.equal(await a.locator('#home, #modes').filter({hasText:/sign in|save your/i}).count(),0); assert(!await a.locator('#account-stats').isVisible());
  await seed(a,{stats:st({'x|y':[5,3,9,2,100,1]},{[today]:4000}),streak:{n:1,last:today},best:{quick:500}});
  await stats(a); await a.screenshot({path:'/tmp/out.png',fullPage:true});
- await a.click('#account button'); await a.waitForSelector('.go:has-text("Create")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
+ await a.click('#account-stats'); await a.waitForSelector('.go:has-text("Create")'); await a.screenshot({path:'/tmp/box.png'}); await a.click('text=Not now');
  // mistakes: a bad address, a short password, an account that doesn't exist
- await a.click('text=Create an account'); await a.fill('#account-box [type=email]','nonsense'); await a.click('#account-box .go'); await a.waitForSelector('text=doesn’t look right');
+ await a.click('#account-stats'); await a.fill('#account-box [type=email]','nonsense'); await a.click('#account-box .go'); await a.waitForSelector('text=doesn’t look right');
  await fill(a,'short'); await a.waitForSelector('text=at least 8'); await a.click('text=I have an account'); assert.equal(await a.inputValue('#account-box [type=email]'),ann+'@example.com');
  await a.screenshot({path:'/tmp/signin.png'}); await fill(a,'not-the-password'); await a.waitForSelector('text=don’t match an account'); assert.equal(await get(a,'account'),null); await a.click('text=Not now');
  await signin(a); await a.screenshot({path:'/tmp/in.png',fullPage:true});
@@ -51,10 +51,10 @@ const errs=[];
  const n=Object.keys((await get(c,'stats')).q).length; assert(n>1); await c.waitForTimeout(2500); await c.context().setOffline(false); await c.waitForTimeout(3000);
  await a.reload(); await a.waitForTimeout(2000); assert.equal(Object.keys((await get(a,'stats')).q).length,n); console.log('offline ok',n);
  // someone else on the same computer
- await stats(a); await a.click('text=Sign out'); await a.waitForSelector('text=Create an account'); a.who=bob; await signin2(a);
+ await stats(a); await a.click('#login'); await a.click('text=Sign out'); await a.waitForSelector('#account-stats'); a.who=bob; await signin2(a);
  async function signin2(p){await signin(p);await p.waitForTimeout(500)}
  assert.equal((await get(a,'stats'))?.q?.['x|y'],undefined); assert(await a.locator('#stats-top').isVisible());
- await stats(a); await a.click('text=Sign out'); await a.waitForSelector('text=Create an account'); a.who=ann;await a.waitForTimeout(1200); await signin2(a);
+ await stats(a); await a.click('#login'); await a.click('text=Sign out'); await a.waitForSelector('#account-stats'); a.who=ann;await a.waitForTimeout(1200); await signin2(a);
  assert.equal((await get(a,'stats')).q['x|y'][0],8); console.log('two people ok');
  // rules: nobody else's progress can be read, changed or added to
  const uid=(await get(a,'account')).uid,A=jwt({role:'authenticated',aud:'authenticated',sub:uid}),bobId=(await get(a,'kept-'+bob+'@example.com')).account.uid,B=jwt({role:'authenticated',aud:'authenticated',sub:bobId});
@@ -67,7 +67,7 @@ const errs=[];
  const no='00000000-0000-4000-8000-000000000001'; assert.equal((await go('progress',B,post(no,{})))[0],403); assert.equal((await go('progress',jwt({role:'authenticated',sub:no}),post(no,{})))[1].code,'23503'); assert.equal((await go('rpc/delete_account','',{method:'POST',body:'{}'}))[0],401);
  for(const t of ['users','sessions'])assert((await go(t,A))[0]>=400); console.log('rules ok');
  // delete on a, c finds out, keeps progress
- await stats(a); await a.click('text=Delete account'); await a.waitForSelector('#account-box .go:has-text("Delete")'); await a.screenshot({path:'/tmp/del.png'}); await a.click('#account-box .go:has-text("Delete")'); await a.waitForSelector('text=Your account is deleted');
+ await stats(a); await a.click('#login'); await a.click('text=Delete account'); await a.waitForSelector('#account-box .go:has-text("Delete")'); await a.screenshot({path:'/tmp/del.png'}); await a.click('#account-box .go:has-text("Delete")'); await a.waitForSelector('text=Account deleted'); await a.click('#account-box button:text-is("Close")'); assert(await a.locator('#account-stats').isVisible());
  assert.deepEqual((await go('progress?select=player',A))[1],[]); assert.equal((await go('progress?select=player',B))[1].length,1); assert.equal((await get(a,'stats')).q['x|y'][0],8); assert.equal(await get(a,'account'),null);
  await c.reload(); await c.waitForTimeout(2500); assert.equal(await get(c,'account'),null); assert.equal((await get(c,'stats')).q['x|y'][0],8);
  await stats(c); made.delete(ann); await signin(c); assert.equal((await get(c,'stats')).q['x|y'][0],8); assert.deepEqual((await go('progress?select=player',A))[1],[]); console.log('delete ok');
@@ -77,8 +77,8 @@ const errs=[];
  // the Sign in button on the start page
  const t=await dev('t'+id,{viewport:{width:360,height:740}}); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in'); await t.screenshot({path:'/tmp/login.png'}); assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth),360);
  await t.click('#login'); await t.waitForSelector('#account-box .go:text-is("Sign in")'); await t.screenshot({path:'/tmp/loginbox.png'}); await t.click('#account-box .other'); await fill(t,'pass-t'+id); await t.waitForFunction(()=>document.querySelector('#login').ariaLabel==='Account'&&!document.querySelector('#account-box').open); assert(await t.locator('#home').isVisible());
- await t.reload(); assert.equal(await t.getAttribute('#login','aria-label'),'Account'); await t.click('#login'); await saved(t); assert(await t.locator('#account').isVisible()); assert(!await t.locator('#login').isVisible());
- await t.click('#account button:text-is("Sign out")'); await t.click('[data-tab=home]'); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in');
+ await t.reload(); assert.equal(await t.getAttribute('#login','aria-label'),'Account'); await t.click('#login'); await saved(t); assert.match(await t.textContent('#account-box .who'),/^t\d+@/);
+ await t.click('#account-box button:text-is("Sign out")'); await t.waitForFunction(()=>!document.querySelector('#account-box').open); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in');
  // pressed before account.js has arrived
  await t.route('**/account.js*',async r=>{await new Promise(k=>setTimeout(k,1500));await r.continue()}); await t.reload({waitUntil:'commit'}); await t.click('#login'); assert(!await t.locator('#account-box').count()); await t.waitForSelector('#account-box .go:text-is("Sign in")'); console.log('start page button ok');
  console.log('errors',[...new Set(errs)]); await b.close();

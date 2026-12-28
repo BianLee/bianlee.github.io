@@ -148,29 +148,37 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
 const press = (text, cls, f) => { const b = make('button', text, cls); b.type = 'button'; b.addEventListener('click', f); return b; };
 const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html'; a.target = '_blank'; return a; };
 
-const panel = make('div'); panel.id = 'account'; $('stats-rest').prepend(panel);
 const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('key').after(offer);
 const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
+const keep = press('Save them to an account', 'bare', () => open('up')); keep.id = 'account-stats'; $('stats-note').append(keep);
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 
 function draw() {
-  const a = get('account'), on = !!a && !a.out, row = make('div', '', 'row'), said = make('p', note); said.setAttribute('role', 'status');
+  const a = get('account'), on = !!a && !a.out;
   // After a round this shows only for the daily game, which is where a streak is at stake.
-  offer.hidden = !!a && !a.out || !/^Game /.test($('which').textContent);
-  log.hidden = !!a && !a.out; START.who(!!on);
+  offer.hidden = on || !/^Game /.test($('which').textContent);
+  log.hidden = keep.hidden = on; START.who(on);
   $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
-  if (on) {
-    const late = state === 'failed' ? ' It will be saved when you’re back online.' : '';
-    row.append(press('Sign out', 'bare', leave), press('Delete account', 'bare', () => open('delete')), privacy());
-    panel.replaceChildren(make('h3', 'Your account'), make('p', state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.'
-      : state === 'saving' ? 'Saving your progress…' : state === 'failed' ? `Not saved yet.${late}` : 'Your progress is saved to your account.'), ...(email ? [make('p', `Signed in as ${email}`, 'small')] : []), said, row);
-  } else {
-    row.append(press('Create an account', '', () => open('up')), press('Sign in', 'bare', () => open('in')), privacy());
-    panel.replaceChildren(make('h3', 'Save your progress'), make('p', 'Make an account to keep your streak, scores, Learn progress and places on all your devices.'), said, row);
-  }
-  said.hidden = !note;
+  $('stats-where').textContent = note || (on ? how() : 'Your stats are saved on this device only.');
+  if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
 }
+const how = () => state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.' : state === 'saving' ? 'Saving your progress…'
+  : state === 'failed' ? 'Not saved yet. It will be saved when you’re back online.' : 'Your progress is saved to your account.';
+function fill(kind, ...parts) {
+  const inner = make('div'); inner.append(...parts); inner.firstChild.id = 'account-title';
+  box.dataset.kind = kind; box.replaceChildren(inner); if (!box.open) box.showModal();
+}
+const close = text => press(text, 'bare', () => box.close());
+// Who is signed in, and the way out. Opened by the profile icon.
+let leaving = false;
+function account() {
+  const {who} = get('account'), out = press(leaving ? 'Signing out…' : 'Sign out', 'other', async () => { leaving = true; account(); await leave(); leaving = false; box.close(); });
+  const saved = make('p', how()), foot = make('div', '', 'foot'); saved.setAttribute('role', 'status'); out.disabled = leaving;
+  foot.append(press('Delete account', 'bare', () => open('delete')), privacy());
+  fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, close('Close'), foot);
+}
+const tell = (title, text) => fill('told', make('h3', title), make('p', text), close('Close'));
 // The box: making an account ('up'), signing in ('in'), or deleting one ('delete').
 const PROBLEMS = {
   email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
@@ -181,8 +189,8 @@ const PROBLEMS = {
 const LEAST = 8;   // characters in a new password
 function open(kind, address = '') {
   note = '';
-  const up = kind === 'up', del = kind === 'delete', inner = make('div'), form = make('form'), email = make('input'), pass = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
-  const title = make('h3', del ? 'Delete your account?' : up ? 'Save your progress' : 'Sign in'); title.id = 'account-title'; say.setAttribute('role', 'status');
+  const up = kind === 'up', del = kind === 'delete', form = make('form'), email = make('input'), pass = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
+  const title = make('h3', del ? 'Delete your account?' : up ? 'Save your progress' : 'Sign in'); say.setAttribute('role', 'status');
   Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', ariaLabel: 'Email', placeholder: 'Email', value: address});
   Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password', ariaLabel: 'Password', placeholder: up ? `Password, ${LEAST} or more characters` : 'Password'});
   const stop = (text, box) => { say.textContent = text; box?.focus(); };
@@ -198,33 +206,33 @@ function open(kind, address = '') {
     try {
       await connect();
       if (del) {
-        try { await remove(); note = 'Your account is deleted. Your progress is still on this device.'; }
-        catch (e) { if (active()) throw e; note = 'You were signed out. Sign in again to delete your account.'; }
+        let done = true;
+        try { await remove(); } catch (e) { if (active()) throw e; done = false; }
+        state = ''; draw();
+        return done ? tell('Account deleted', 'Your progress is still on this device.') : tell('You were signed out', 'Sign in again to delete your account.');
       } else {
         const {user, session} = await ask(up ? db.auth.signUp(who) : db.auth.signInWithPassword(who));
         if (!session) throw new Error('Supabase is waiting for the address to be confirmed');
         await welcome(user);
       }
-      state = ''; box.close(); draw(); if (!del) sync();
+      state = ''; box.close(); draw(); sync();
     } catch (e) { stop(!navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'); draw(); }
     go.disabled = false;
   });
   form.append(...(del ? [] : [email, pass]), go);
-  inner.append(title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
+  const parts = [title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
     : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
-    : 'What you’ve done on this device is added to your account.'), form, say);
-  if (up) inner.append(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
-  if (!del) inner.append(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
-  inner.append(press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
-  if (up) inner.append(privacy());
-  box.replaceChildren(inner); if (!box.open) box.showModal();
+    : 'What you’ve done on this device is added to your account.'), form, say];
+  if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
+  if (!del) parts.push(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
+  parts.push(close(del ? 'Keep it' : 'Not now')); if (up) parts.push(privacy());
+  fill(kind, ...parts);
   if (!del) (address ? pass : email).focus();
 }
 
 // The button at the top of the start page.
 START.login(() => {
-  if (!active()) return open('in');
-  $('stats-open').click(); panel.scrollIntoView({block: 'center'});
+  active() ? account() : open('in');
 });
 document.addEventListener('round-over', () => { draw(); soon(); });
 document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
