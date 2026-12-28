@@ -512,13 +512,13 @@ function settle(right, share = +right) {
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
   // A right answer moves straight on: just long enough to see it turn black, or for the last letters of a typed answer to land.
-  // A guessed distance stays a little longer, since the true one is news. A wrong answer stays long enough to read the right one.
-  const pause = right ? (c.miles ? 1200 : c.pick || c.tap ? 250 : 400) : c.list || duel || rounds.mine(c) ? 3500 : c.photo ? 3000 : c.clues ? 2800 : 2400;
-  keep(); wait = setTimeout(() => { next(); if (right) moved = performance.now(); }, pause);
+  // A wrong answer or a guessed distance stays long enough to read the right one, and longer where there are several things to read.
+  const pause = right && !c.miles ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank ? 1800 : 1200;
+  keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
 }
 // A second tap meant for the last question, or for its Next button, must not answer or skip the new one.
 let moved = -1e9;
-const tooSoon = () => performance.now() - moved < 350;
+const tooSoon = () => performance.now() - moved < 250;
 function check(final) {
   if (!G || wait || waiting) return;
   const c = cur(), g = norm($('guess').value); if (!g) return;
@@ -827,7 +827,7 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { if (tooSoon()) return; wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => { if (!wait && tooSoon()) return; wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
   if (APP) return APP.share(text);
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
