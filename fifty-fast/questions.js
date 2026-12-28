@@ -1,23 +1,12 @@
-// Questions and lists added since launch, in batches. The first ones are in data.js.
-// Checked in December 2026: birthplaces and landmarks against Wikidata, the rest against the page named at the end of each row
+// Lists of facts added since launch, in batches. Most questions are made from these by game.js; the ones written out in full
+// are those that don't follow a pattern. Cities are in cities.txt. The first ones are in data.js.
+// Checked in December 2026: landmarks against Wikidata, the rest against the page named at the end of each row
 // (an article on English Wikipedia, unless it is a web address).
 //
 // `from` is the first daily game a batch can turn up in, so adding one never changes a game people may already be playing.
 // To add more, push a new batch that starts at least two games from today, and leave the earlier batches as they are.
 const MORE = [];
 MORE.push({from: 3,
-// Which state was ... born in?
-born: {
-  MS:['Elvis Presley','Oprah Winfrey'], KY:['Abraham Lincoln','Muhammad Ali','Jennifer Lawrence'], VA:['George Washington','Thomas Jefferson'],
-  MA:['John F. Kennedy','Benjamin Franklin','Dr. Seuss'], HI:['Barack Obama','Bruno Mars'], IN:['Michael Jackson','Larry Bird'], MN:['Prince','Bob Dylan'],
-  PA:['Taylor Swift','Kobe Bryant','Will Smith'], TX:['Beyoncé','Willie Nelson','Selena Gomez'], TN:['Dolly Parton','Aretha Franklin'], AR:['Johnny Cash','Bill Clinton'],
-  MO:['Mark Twain','Harry Truman'], IL:['Walt Disney','Ronald Reagan','Ernest Hemingway'], GA:['Martin Luther King Jr.','Jimmy Carter','Jackie Robinson'],
-  AL:['Rosa Parks','Helen Keller','Hank Aaron'], OH:['LeBron James','Neil Armstrong','Thomas Edison'], KS:['Amelia Earhart'], MD:['Babe Ruth','Harriet Tubman'],
-  ME:['Stephen King'], OK:['Brad Pitt','Carrie Underwood'], CA:['Marilyn Monroe','Tom Hanks','Tiger Woods'], WA:['Kurt Cobain','Jimi Hendrix','Bill Gates'],
-  NY:['Lady Gaga','Michael Jordan','Franklin D. Roosevelt'], NJ:['Bruce Springsteen','Frank Sinatra','Whitney Houston'], LA:['Louis Armstrong','Lil Wayne'],
-  NE:['Warren Buffett'], IA:['John Wayne'], WI:['Laura Ingalls Wilder'], NC:['Dale Earnhardt'], SC:['Chadwick Boseman'], CT:['George W. Bush'], MI:['Madonna']
-},
-
 // Which state is home to ...?
 land: {
   NV:['the Las Vegas Strip'], FL:['Walt Disney World','Key West','the Kennedy Space Center','Daytona Beach'], CA:['Alcatraz','the Hollywood Sign','Joshua Tree National Park','Disneyland'],
@@ -29,6 +18,50 @@ land: {
   LA:['the French Quarter'], TX:['the Johnson Space Center','the River Walk'], MI:['the Henry Ford Museum'], AK:['Kenai Fjords National Park'], MT:['the town of Big Sky']
 },
 
+// Which city is ...? [nickname, city, state, other accepted answers], checked against each city's own article
+called: [
+  ['the Big Easy','New Orleans','LA'],
+  ['the Windy City','Chicago','IL'],
+  ['the Mile High City','Denver','CO'],
+  ['the Motor City','Detroit','MI'],
+  ['the Big Apple','New York City','NY','New York,NYC'],
+  ['the City of Brotherly Love','Philadelphia','PA','Philly'],
+  ['the Emerald City','Seattle','WA'],
+  ['Sin City','Las Vegas','NV','Vegas'],
+  ['Music City','Nashville','TN'],
+  ['Beantown','Boston','MA'],
+  ['Space City','Houston','TX'],
+  ['the Steel City','Pittsburgh','PA']
+],
+// Which state ... the most ...? [verb, what, state, source]
+most: [
+  ['grows','potatoes','ID','Idaho'],
+  ['makes','maple syrup','VT','Maple syrup'],
+  ['makes','cheese','WI','Wisconsin cheese'],
+  ['grows','cranberries','WI','Cranberry'],
+  ['grows','corn','IA','Iowa'],
+  ['catches','lobster','ME','Maine'],
+  ['grows','apples','WA','Washington (state)'],
+  ['grows','peanuts','GA','https://www.georgiaencyclopedia.org/articles/business-economy/peanuts/'],
+  ['makes','wine','CA','California wine'],
+  ['grows','sweet potatoes','NC','https://carolinademography.cpc.unc.edu/2021/11/17/north-carolina-leading-sweet-potato-production-for-50-years/'],
+  ['grows','pumpkins','IL','https://www.ers.usda.gov/newsroom/trending-topics/pumpkins-background-statistics']
+],
+// Which state or city did it start in, was it invented in, or is it based in? [name, how, answer, state, other accepted answers, source]
+makers: [
+  ['Coca-Cola','invented','Georgia','GA','Atlanta','Coca-Cola'],
+  ['Pepsi','invented','North Carolina','NC','','Pepsi'],
+  ['Dr Pepper','invented','Texas','TX','Waco','Dr Pepper'],
+  ['Starbucks','start','Seattle','WA','','Starbucks'],
+  ['Walmart','start','Arkansas','AR','','Walmart'],
+  ['In-N-Out Burger','start','California','CA','','In-N-Out Burger'],
+  ['Whataburger','start','Texas','TX','','Whataburger'],
+  ['Kool-Aid','invented','Nebraska','NE','','Kool-Aid'],
+  ['Nike','based','Oregon','OR','','Nike, Inc.'],
+  ['Ford','based','Michigan','MI','','Ford Motor Company'],
+  ['Microsoft','based','Washington','WA','','Microsoft'],
+  ['FedEx','based','Memphis','TN','','FedEx']
+],
 // [question, answer, states to light up, other accepted answers, source]
 past: [
   ['Which state was first to ratify the Constitution?','Delaware','DE','','Delaware'],
@@ -76,23 +109,9 @@ past: [
   ['Which state had land runs that gave settlers its nickname?','Oklahoma','OK','','Land Rush of 1889']
 ],
 food: [
-  ['Which state grows the most potatoes?','Idaho','ID','','Idaho'],
-  ['Which state makes the most maple syrup?','Vermont','VT','','Maple syrup'],
-  ['Which state makes the most cheese?','Wisconsin','WI','','Wisconsin cheese'],
-  ['Which state grows the most cranberries?','Wisconsin','WI','','Cranberry'],
-  ['Which state grows the most corn?','Iowa','IA','','Iowa'],
-  ['Which state catches the most lobster?','Maine','ME','','Maine'],
-  ['Which state grows the most apples?','Washington','WA','','Washington (state)'],
-  ['Which state grows the most peanuts?','Georgia','GA','','https://www.georgiaencyclopedia.org/articles/business-economy/peanuts/'],
-  ['Which state makes the most wine?','California','CA','','California wine'],
-  ['Which state grows the most sweet potatoes?','North Carolina','NC','','https://carolinademography.cpc.unc.edu/2021/11/17/north-carolina-leading-sweet-potato-production-for-50-years/'],
-  ['Which state grows the most pumpkins?','Illinois','IL','','https://www.ers.usda.gov/newsroom/trending-topics/pumpkins-background-statistics'],
   ['Which state is most bourbon made in?','Kentucky','KY','','Bourbon whiskey'],
   ['Which state is Tabasco sauce made in?','Louisiana','LA','','Tabasco sauce'],
   ['Which state is Jack Daniel’s whiskey made in?','Tennessee','TN','','Jack Daniel\'s'],
-  ['Which state was Coca-Cola invented in?','Georgia','GA','Atlanta','Coca-Cola'],
-  ['Which state was Pepsi invented in?','North Carolina','NC','','Pepsi'],
-  ['Which state was Dr Pepper invented in?','Texas','TX','Waco','Dr Pepper'],
   ['Which state is the Hershey chocolate company from?','Pennsylvania','PA','','The Hershey Company'],
   ['Which state did Ben & Jerry’s ice cream start in?','Vermont','VT','','Ben & Jerry\'s'],
   ['Which city is known for deep-dish pizza?','Chicago','IL','','Chicago-style pizza'],
@@ -101,46 +120,15 @@ food: [
   ['Which state is Key lime pie from?','Florida','FL','','Key lime pie'],
   ['Which state did Buffalo wings come from?','New York','NY','','Buffalo wing'],
   ['Which state is known for blue crabs and Old Bay seasoning?','Maryland','MD','','Old Bay Seasoning'],
-  ['Which city did Starbucks start in?','Seattle','WA','','Starbucks'],
-  ['Which state did Walmart start in?','Arkansas','AR','','Walmart'],
-  ['Which state did In-N-Out Burger start in?','California','CA','','In-N-Out Burger'],
-  ['Which state did Whataburger start in?','Texas','TX','','Whataburger'],
   ['Which state is Kellogg’s cereal from?','Michigan','MI','Battle Creek','Kellogg\'s'],
-  ['Which state was Kool-Aid invented in?','Nebraska','NE','','Kool-Aid'],
   ['Which state is Spam, the canned meat, from?','Minnesota','MN','','Spam (food)'],
-  ['Which state is Nike based in?','Oregon','OR','','Nike, Inc.'],
   ['Which state is Harley-Davidson from?','Wisconsin','WI','Milwaukee','Harley-Davidson'],
   ['Which state is L.L.Bean from?','Maine','ME','','L.L.Bean'],
-  ['Which state is Ford based in?','Michigan','MI','','Ford Motor Company'],
-  ['Which state is Microsoft based in?','Washington','WA','','Microsoft'],
-  ['Which city is FedEx based in?','Memphis','TN','','FedEx'],
   ['Which state grows almost all US almonds?','California','CA','','Almonds in California'],
   ['Which state do Vidalia onions come from?','Georgia','GA','','Vidalia onion'],
   ['Which state’s official question is “Red or green?”, about chile?','New Mexico','NM','','New Mexico chile']
 ],
 fact: [
-  ['Which city is the Big Easy?','New Orleans','LA','','List of city nicknames in the United States'],
-  ['Which city is the Windy City?','Chicago','IL','','List of city nicknames in the United States'],
-  ['Which city is the Mile High City?','Denver','CO','','Denver'],
-  ['Which city is the Motor City?','Detroit','MI','','List of city nicknames in the United States'],
-  ['Which city is the Big Apple?','New York City','NY','New York,NYC','List of city nicknames in the United States'],
-  ['Which city is the City of Brotherly Love?','Philadelphia','PA','Philly','Philadelphia'],
-  ['Which city is the Emerald City?','Seattle','WA','','Seattle'],
-  ['Which city is Sin City?','Las Vegas','NV','Vegas','List of city nicknames in the United States'],
-  ['Which city is Music City?','Nashville','TN','','Nashville, Tennessee'],
-  ['Which city is Beantown?','Boston','MA','','Boston'],
-  ['Which city is Space City?','Houston','TX','','Houston'],
-  ['Which city is the Steel City?','Pittsburgh','PA','','Pittsburgh'],
-  ['What is the biggest city in Florida?','Jacksonville','FL','','List of United States cities by population'],
-  ['What is the biggest city in Alaska?','Anchorage','AK','','List of United States cities by population'],
-  ['What is the biggest city in North Carolina?','Charlotte','NC','','List of United States cities by population'],
-  ['What is the biggest city in Pennsylvania?','Philadelphia','PA','Philly','List of United States cities by population'],
-  ['What is the biggest city in Michigan?','Detroit','MI','','List of United States cities by population'],
-  ['What is the biggest city in Washington state?','Seattle','WA','','List of United States cities by population'],
-  ['What is the biggest city in Nebraska?','Omaha','NE','','List of United States cities by population'],
-  ['What is the biggest city in New Mexico?','Albuquerque','NM','','List of United States cities by population'],
-  ['What is the biggest city in Oregon?','Portland','OR','','List of United States cities by population'],
-  ['What is the biggest city in Maryland?','Baltimore','MD','','List of United States cities by population'],
   ['What is the only state named after a US president?','Washington','WA','','Washington (state)'],
   ['Which state has the most national parks?','California','CA','','List of national parks of the United States'],
   ['Which state has the most counties?','Texas','TX','','County (United States)'],
@@ -169,18 +157,6 @@ lists: [
   ['states on the Pacific Ocean','CA OR WA AK HI','West Coast of the United States'],
   ['states on the Gulf Coast','TX LA MS AL FL','Gulf Coast of the United States'],
   ['New England states','ME NH VT MA RI CT','New England'],
-  ['states that border Pennsylvania','NY NJ DE MD WV OH','Pennsylvania'],
-  ['states that border Idaho','WA OR NV UT WY MT','Idaho'],
-  ['states that border Arkansas','MO TN MS LA TX OK','Arkansas'],
-  ['states that border South Dakota','ND MN IA NE WY MT','South Dakota'],
-  ['states that border Wyoming','MT SD NE CO UT ID','Wyoming'],
-  ['states that border Iowa','MN WI IL MO NE SD','Iowa'],
-  ['states that border Nebraska','SD IA MO KS CO WY','Nebraska'],
-  ['states that border Oklahoma','KS MO AR TX NM CO','Oklahoma'],
-  ['states that border Georgia','FL AL TN NC SC','Georgia (U.S. state)'],
-  ['states that border Virginia','MD NC TN KY WV','Virginia'],
-  ['states that border Ohio','PA MI IN KY WV','Ohio'],
-  ['states that border Massachusetts','RI CT NY VT NH','Massachusetts'],
   ['states with a direction in their name','NC ND SC SD WV','List of states and territories of the United States'],
   ['states crossed by Interstate 95','ME NH MA RI CT NY NJ PA DE MD VA NC SC GA FL','Interstate 95'],
   ['states crossed by Interstate 80','CA NV UT WY NE IA IL IN OH PA NJ','Interstate 80'],

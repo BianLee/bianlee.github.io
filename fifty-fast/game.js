@@ -1,4 +1,4 @@
-{
+(async () => {
 const $ = id => document.getElementById(id);
 const S = Object.fromEntries(STATES.map(s => [s.id, s]));
 const FIFTY = STATES.filter(s => s.id !== 'DC');
@@ -6,6 +6,15 @@ const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
 const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 
 /* ---------- questions ---------- */
+// cities.txt as {group: [[city, state, states with a place of the same name]]}
+const CITY = {biggest: [], well: [], harder: []};
+await fetch($('cities').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => {
+  let group;
+  for (const row of text.split('\n').map(r => r.trim())) {
+    if (row[0] === '[') group = CITY[row.match(/\w+/)[0].toLowerCase()];
+    else if (row && row[0] !== '#') { const [, city, st, not] = row.match(/^(.+), (\w\w)(?: \| (.+))?$/); group.push([city, st, not ? not.split(' ') : []]); }
+  }
+});
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
 const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
 const mascot = ([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a: a.replace('/', ' or '), st: [st], lit: 1, also: a.split('/').flatMap(n => forms(n, also))});
@@ -13,6 +22,10 @@ const flagQ = id => ({q: 'Which state has this flag?', a: S[id].n, st: [id], fla
 const fact = ([q, a, st, also]) => ({q, a, st: st ? st.split(' ') : [], also: also && [also].flat().flatMap(x => x.split(','))});
 // Questions of one kind from the batches in questions.js, marked with the daily game they start in.
 const more = (kind, make) => MORE.flatMap(b => b[kind] ? make(b[kind]).map(c => ({...c, from: b.from})) : []);
+// A city whose name holds its state's name, such as Oklahoma City, would give itself away.
+const cityQ = rows => rows.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7))).map(([c, st]) => ({q: `Which state is ${c} in?`, a: S[st].n, st: [st], pick: 1}));
+const firsts = rows => rows.filter(([c], i) => rows.findIndex(r => r[0] === c) === i);
+const TYPED_CITIES = flat(CITIES, x => `Which state is ${x} in?`);   // daily games 1 and 2 had these typed. Can go in January 2027, with CITIES
 const homeTo = x => `Which state is home to ${x}?`;
 const BANK = {
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
@@ -23,8 +36,8 @@ const BANK = {
     return id === 'OK' || id === 'IN' ? [there] : [there, back];   // the reverse gives these two away
   }),
   land: [...flat(LANDMARKS, homeTo), ...more('land', b => flat(b, homeTo))],
-  city: flat(CITIES, x => `Which state is ${x} in?`),
-  fact: [...FACTS.map(fact), ...more('fact', b => b.map(fact))],
+  city: cityQ(firsts([...CITY.biggest, ...CITY.well])),
+  fact: [...FACTS.map(fact), ...more('fact', b => b.map(fact)), ...more('called', b => b.map(([name, a, st, also]) => fact([`Which city is ${name}?`, a, st, also])))],
   edge: FIFTY.filter(s => {
     const n = s.nb.filter(x => x !== 'DC');
     return n.length > 1 && n.length < 5 && STATES.filter(o => n.every(x => o.nb.includes(x))).length === 1;
@@ -42,19 +55,24 @@ const BANK = {
   // Flags with the state's name written across them stay in the flag round, where everything is asked.
   flag: FIFTY.filter(s => !NAMED_FLAGS.includes(s.id)).map(s => flagQ(s.id)),
   // Add new kinds at the end, since the daily game's order depends on each kind's place here.
-  born: more('born', b => flat(b, x => `Which state was ${x} born in?`)),
   past: more('past', b => b.map(fact)),
-  food: more('food', b => b.map(fact))
+  food: [...more('food', b => b.map(fact)), ...more('most', b => b.map(([does, x, st]) => ({q: `Which state ${does} the most ${x}?`, a: S[st].n, st: [st]}))),
+    ...more('makers', b => b.map(([x, how, a, st, also]) => fact([`Which ${a === S[st].n ? 'state' : 'city'} ${{start: 'did', invented: 'was', based: 'is'}[how]} ${x} ${how} in?`, a, st, also])))],
+  big: CITY.biggest.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7)) && !FACTS.some(f => f[0] === `What is the biggest city in ${S[st].n}?`))
+    .map(([c, st]) => ({q: `What is the biggest city in ${S[st].n}${st === 'WA' ? ' state' : ''}?`, a: c, st: [st], from: 3}))
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
+const ALL_CITIES = [...BANK.city, ...cityQ(firsts([...CITY.biggest, ...CITY.well, ...CITY.harder])).filter(c => !BANK.city.some(b => b.q === c.q))];
 const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');   // the daily game has no flags, so it never waits on a picture
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH + 1; };
 // Every list, each ending with the daily game it starts in.
-const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists || []).map(([p, st]) => [p, st, b.from]))];
+const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists || []).map(([p, st]) => [p, st, b.from])),
+  // Neighbors come from the map. Utah and Colorado are left out, since they touch a fourth state at the Four Corners.
+  ...FIFTY.map(s => [s, s.nb.filter(x => x !== 'DC')]).filter(([s, nb]) => nb.length > 4 && !['UT', 'CO'].includes(s.id) && !LISTS.some(l => l[0] === `states that border ${s.n}`)).map(([s, nb]) => [`states that border ${s.n}`, nb.join(' '), 3])];
 const listQ = ([p, st]) => { const ids = st.split(' '); return {list: 1, q: `Name the ${ids.length} ${p}`, st: ids, secs: LIST_SECS}; };
 
 // The order the daily game goes through a kind of question. When a batch starts, its questions are mixed in with the ones not
@@ -69,7 +87,7 @@ function deckOn(day, list, start, seed) {
 }
 function dailySet(day) {
   const used = new Set(), n = Math.max(0, day - 1), decks = {};
-  for (const k of KINDS) decks[k] = deckOn(day, BANK[k], c => c.from || 1, 1776 + KINDS.indexOf(k));
+  for (const k of KINDS) decks[k] = deckOn(day, k === 'city' && day < 3 ? TYPED_CITIES : BANK[k], c => c.from || 1, 1776 + KINDS.indexOf(k));
   // Five kinds of place question, taking turns, plus one school and one pro team.
   const places = PLACES.filter(k => decks[k].length), m = places.length;
   const kinds = [...places.filter((k, i) => ((i - 2 * n - 2) % m + m) % m < 5), ...SPORTS];
@@ -83,29 +101,39 @@ function dailySet(day) {
 }
 function quickSet() {
   const used = new Set(), out = [];
-  for (const k of shuffle([...KINDS, ...KINDS], Math.random)) {
+  for (const k of shuffle([...KINDS, ...KINDS].filter(k => BANK[k].length), Math.random)) {
     if (out.length === 10) break;
     const c = shuffle(BANK[k], Math.random).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
   }
   return out;
 }
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
+// Four states to pick from: the right one and three of those nearest to it. They stay the same all day, so a friend's link offers them too.
+function choices(c, day) {
+  const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || []];
+  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = rng([...c.q].reduce((n, x) => Math.imul(n, 31) + x.charCodeAt() | 0, day));
+  // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
+  const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
+    : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
+  return shuffle([st, ...shuffle(near, rand).slice(0, 3).map(s => s.id)], rand);
+}
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
+  cities: ['Cities', 'Pick the state, 20 cities', () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
   find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIND, Math.random).slice(0, 25)],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
   teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
-  trivia: ['Trivia', '20 on history, food, people', () => shuffle(['fact', 'born', 'past', 'food'].flatMap(k => shuffle(BANK[k], Math.random).slice(0, 5)), Math.random)],
+  trivia: ['Trivia', '20 on history, food, places', () => shuffle(['fact', 'past', 'food', 'land'].flatMap(k => shuffle(BANK[k], Math.random).slice(0, 5)), Math.random)],
   list: ['List round', '45 seconds to name them', () => [listQ(EVERY_LIST[Math.floor(Math.random() * EVERY_LIST.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
   missed: ['Missed questions', '', () => shuffle(Stats.round(), Math.random)]   // see stats.js
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
@@ -120,7 +148,7 @@ for (const [k, d] of Object.entries(DECKS)) {
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...ALL_CITIES, ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -151,7 +179,8 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 // Flags are small files in flags/. All of them load while the first screen is idle, so a flag is there as soon as it is asked.
 const flagUrl = id => `flags/${id}.webp`, ready = {};
 const preload = () => { if (!navigator.connection?.saveData) for (const s of FIFTY) if (!ready[s.id]) { const i = ready[s.id] = new Image(); i.onerror = () => { delete ready[s.id]; }; i.src = flagUrl(s.id); } };
-addEventListener('load', () => (window.requestIdleCallback || setTimeout)(preload));
+const idle = () => (window.requestIdleCallback || setTimeout)(preload);
+document.readyState === 'complete' ? idle() : addEventListener('load', idle);
 const pictureUrl = (file, width) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${file}/${width}px-${file.split('/').pop()}`;
 
 /* ---------- map ---------- */
@@ -227,13 +256,13 @@ function start(mode) {
 function run() {
   if (G.i >= G.set.length) return finish();
   $('back').textContent = RUNS[G.mode] ? 'End round' : 'Leave game';
-  show('ask'); $('guess').focus(); next();
+  show('ask'); next();
 }
 function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur();
-  repaint(); mapGame.ask(c); if (!c.tap) $('guess').focus();
+  repaint(); mapGame.ask(c); offer(c); cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
@@ -246,6 +275,24 @@ function next() {
   if (c.flag) return showFlag(c);
   go();
 }
+// Puts the cursor in the answer box, which opens a phone's keyboard, only when the question coming up is typed.
+// Phones allow that only during a tap, so this also runs as soon as a choice is tapped.
+const cursor = () => { const c = G?.set[G.i]; c && !c.tap && !c.pick ? $('guess').focus() : $('guess').blur(); };
+// Questions with choices to pick from.
+function offer(c) {
+  document.body.classList.toggle('pick', !!c.pick); $('picks').hidden = !c.pick;
+  if (!c.pick) return;
+  $('picks').replaceChildren(...choices(c, G.day).map(id => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = S[id].n; b.dataset.id = id;
+    b.addEventListener('click', () => { if (wait) return next(); if (id !== c.st[0]) b.className = 'wrong'; settle(id === c.st[0]); cursor(); });
+    return b;
+  }));
+}
+addEventListener('keydown', e => {
+  if (!document.body.classList.contains('pick') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if ('1234'.includes(e.key) && !wait) $('picks').children[e.key - 1].click();
+  else if (e.key === 'Enter' && wait && e.target === document.body) next();
+});
 // Questions answered on the map itself; see maptap.js.
 const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait, answer: settle,
   lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
@@ -294,6 +341,7 @@ function settle(right) {
     $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
+  if (c.pick) for (const b of $('picks').children) if (b.dataset.id === c.st[0]) b.className = 'right';
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
@@ -578,7 +626,7 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => check(false));
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) $('guess').focus(); });
+$('skip').addEventListener('click', () => { wait ? next() : waiting ? dropFlag() : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
   catch { $('share').hidden = false; $('share').value = text; $('share').focus(); $('share').select(); }
@@ -589,6 +637,6 @@ $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListene
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, city: ALL_CITIES, find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
-}
+})();
