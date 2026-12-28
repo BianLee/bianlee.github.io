@@ -66,7 +66,7 @@ const START = (() => {
     // "Today's game" is written beside the button, so it needs only the verb. Screen readers get both.
     const [full, short] = d?.day !== today() ? ['Play today’s game', 'Play'] : d.i >= d.set.length ? ['See today’s result', 'See result'] : ['Finish today’s game', 'Finish'];
     $('daily').textContent = short; $('daily').setAttribute('aria-label', full);
-    $('today-note').textContent = live ? `${live}-day streak` : '7 questions and a list';
+    $('today-note').textContent = [live ? `${live}-day streak` : '', short === 'See result' ? `${live ? 'n' : 'N'}ext one tomorrow` : live ? '' : '7 questions and a list'].filter(Boolean).join(', ');
     $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
