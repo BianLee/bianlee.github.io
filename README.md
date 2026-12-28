@@ -13,6 +13,7 @@ The site at https://bianlee.github.io/
   - `outlines.js` holds each state's shape on its own, from the same data as `map.js`.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `flags/` holds the state flags, `photos/` the Learn photos, and `pictures.js` their credits.
+  - `places.js` and `places.css` run Places you've been, the player's own log of states, cities and airports. `places.txt` holds the cities (from GeoNames, CC BY 4.0) and airports (from OurAirports) to choose from.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
   - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.
   - `app.js` and `phone.css` handle the home screen, the phone keyboard and small screens. `manifest.webmanifest` and `icons/` describe the installed app.

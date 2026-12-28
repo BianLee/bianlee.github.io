@@ -310,10 +310,11 @@ const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 function show(view) {
   document.body.className = view === 'ask' ? 'play' : view;
   $('home').hidden = $('modes').hidden = view !== 'home';
-  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && view !== 'learn' && view !== 'stats';
+  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && !['learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
   $('stats-top').hidden = $('stats-key').hidden = $('stats-rest').hidden = view !== 'stats';
+  $('places-top').hidden = $('places-rest').hidden = view !== 'places';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
   if (view !== 'ask') scrollTo(0, 0);
 }
@@ -783,5 +784,7 @@ addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
+  dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});
 dare() || home();
 })();

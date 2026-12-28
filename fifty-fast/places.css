@@ -1,0 +1,25 @@
+/* Places you've been. Shares the colours, buttons and list styles in index.html. */
+#places-tiles{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 10px}
+#places-tiles div{display:flex;align-items:baseline;gap:7px}
+#places-tiles b{font:900 34px/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.places #map{margin-block:14px 20px;cursor:pointer}
+#map circle.place{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:16px;padding:10px 14px 8px;min-height:44px;text-align:left}
+.chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--ink);color:var(--sea)}
+.chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
+#places-rest h3{margin:24px 0 10px}
+#places-here{margin-bottom:16px}#places-name{margin-bottom:10px}
+#places-form{margin:0 0 10px}#places-find{font-size:19px;height:52px}
+#places-find::placeholder{font-size:17px}
+#places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
+#places-log li{display:block;padding:0}
+.row-go{width:100%;border:0;border-radius:0;background:none;text-align:left;font-weight:500;padding:12px 16px 9px}
+.row-go b{text-decoration:underline;text-underline-offset:4px}
+.row-go:focus-visible{outline-offset:-5px}
+#places-note{font-size:14px;margin:28px 0 8px;max-width:60ch}
+@media(min-width:900px){
+.places #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;grid-template-rows:auto auto 1fr}
+#places-top{grid-area:2/1}.places #map{grid-area:3/1;align-self:start;position:sticky;top:24px}#places-rest{grid-area:2/2/4/3}
+}
+#places-back{margin-top:14px}
