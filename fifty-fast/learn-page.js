@@ -59,7 +59,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('tap').hidden = k !== 'states' || done;
     picture(c || coverOf(d));
     ahead(d.cards.slice(L.i + 1, L.i + 5).flatMap(pictures));   // so the next photos are already here
-    $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
+    $('prev').disabled = !L.i; step(done); $('restart').hidden = !done;
     if (done) return fill();
     drawCard(c, fresh);
   }
@@ -156,6 +156,11 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   $('covers').replaceChildren('Photos on this page: ', ...Object.values(DECKS).map(d => coverOf(d).photo).filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped.');
   for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
   $('learn').addEventListener('click', topics);
+  // Next is an arrow with its word kept for screen readers. After the last card the same button starts the test, and says so.
+  function step(done) {
+    const b = $('more'), word = done ? 'Test yourself' : 'Next';
+    b.lastChild.textContent = word; b.classList.toggle('worded', done); done ? b.removeAttribute('title') : b.title = word;
+  }
   $('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));
   $('prev').addEventListener('click', () => learn(L.k, L.i - 1));
   $('restart').addEventListener('click', () => learn(L.k, 0));
