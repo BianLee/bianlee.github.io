@@ -34,7 +34,7 @@ button.go{font-size:21px;padding:17px 28px 14px}
 button:active{transform:translateY(2px)}
 button.bare,button.bare:hover{background:none;color:var(--ink);border-color:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#back,#step{margin-right:auto}
+#back,#step{margin-right:auto}#step,#score{white-space:nowrap}
 #theme{flex:none;width:44px;min-height:44px;padding:0;margin-right:-10px;border-color:transparent;display:grid;place-items:center}
 #theme svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#theme path{fill:currentColor}
 [hidden]{display:none!important}
@@ -77,8 +77,10 @@ i.fast,i.mid,i.slow,i.miss{display:inline-block;width:22px;height:22px;border:2p
 i.fast{background:repeating-linear-gradient(135deg,var(--ink) 0 2.5px,var(--sea) 2.5px 5px)}i.mid{background:repeating-linear-gradient(var(--ink) 0 1.5px,var(--sea) 1.5px 6px)}
 i.slow{background:radial-gradient(var(--ink) 1.3px,var(--sea) 1.7px) 0 0/6px 6px}
 i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
-li span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+li>span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 #key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;margin-top:14px}#key span{display:flex;align-items:center;gap:8px}
+#versus{font-weight:900;font-size:22px;line-height:1.25;margin-bottom:8px;text-wrap:balance}
+#dare h1{font-size:clamp(40px,7vw,68px);text-wrap:balance}#dare p{max-width:36ch;margin:16px 0 0;font-size:19px;text-wrap:pretty}
 #share{width:100%;font:500 16px/1.4 Overpass,sans-serif;background:var(--sea);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:12px;margin-top:16px}
 #home .row{margin:0}#home .row button{font-size:21px;padding:17px 24px 14px}
 #topics p,#why{margin:14px 0 24px;font-size:19px;max-width:46ch;text-wrap:pretty}
@@ -99,11 +101,12 @@ li span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular
 #turn{position:sticky;bottom:0;background:var(--sea);padding:10px 0 12px;margin-bottom:-24px}#turn button.go{max-width:none}}
 @media(max-width:600px){#modes button{padding:11px 14px 9px}#home .row button{width:100%}#why,#topics p{font-size:17px;margin:10px 0 16px}#rows{margin:12px 0 14px;gap:6px 14px;font-size:16px}#home .row button:not(.go){font-size:17px;padding:13px 18px 11px}#home p{font-size:17px;margin:12px 0 18px}header{min-height:52px}#clock{margin:0 0 10px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:10px}.home #map{margin-block:22px}}
 @media(min-width:900px){
-.home #app,.end #app,.learn #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
+.home #app,.dare #app,.end #app,.learn #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px}
 header{grid-column:1/-1}
 .home #app{grid-template-rows:auto 1fr auto auto 1fr}
 #home{grid-row:3}#modes{grid-row:4;margin-top:32px}
 .home #map{grid-area:2/2/6/3;align-self:center;max-height:none;margin:0}
+.dare #app{grid-template-rows:auto 1fr}#dare,.dare #map{align-self:center}
 .learn #app{grid-template-rows:auto 1fr;min-height:0}#lesson{grid-area:2/1}.learn #map{grid-area:2/2;align-self:start;margin:4px 0 0}.learn:not(.topics) #app{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .end #app{grid-template-rows:auto auto 1fr}
 .end #map{grid-area:3/1;align-self:start;position:sticky;top:24px}
@@ -111,22 +114,25 @@ header{grid-column:1/-1}
 }
 @media(max-height:480px){#q{min-height:0}h2{font-size:24px}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-<link rel="stylesheet" href="phone.css?v=12">
-</head><body>
+</style><link rel="stylesheet" href="stats.css?v=14"><link rel="stylesheet" href="phone.css?v=14"></head><body>
 <div id="app">
 <header><button id="back" class="bare" hidden>Leave game</button><span id="step"></span><span id="score"></span><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
-<section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button></div></section>
+<section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="stats-open" class="bare">Your stats</button></div></section>
+<section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
 <section id="ask" hidden><div id="clock"><i></i></div><h2 id="q"></h2>
 <form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
 <p id="say" role="status"></p></section>
-<section id="top" hidden><h3 id="which"></h3><div id="total"></div><p id="sum"></p><div class="row"><button id="copy" class="go">Copy result</button><button id="again">Practice round</button><button id="menu" class="bare">All modes</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
+<section id="top" hidden><h3 id="which"></h3><div id="total"></div><p id="versus" hidden></p><p id="sum"></p><div class="row"><button id="copy" class="go">Copy result</button><button id="challenge">Challenge a friend</button><button id="again">Practice round</button><button id="retry">Practice missed</button><button id="menu" class="bare">All modes</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
 <section id="lesson" hidden><div id="topics"><h2>Learn the facts</h2><p>One fact at a time, each shown on the map. No clock and no score.</p><div id="decks"></div></div>
 <div id="card" hidden><div aria-live="polite"><h2 id="fact"></h2><p id="why"></p><dl id="rows"></dl><p id="fills"></p><p id="tap">Tap another state on the map to jump to it.</p></div><div id="turn"><button id="prev">Back</button><button id="more" class="go">Next</button><button id="restart" class="bare">Start over</button></div></div></section>
+<section id="stats-top" hidden><h2>Your stats</h2><div id="stats-tiles"></div><p id="stats-say"></p><p id="stats-tap" role="status"></p></section>
 <svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><g id="land"></g><g id="fx"></g></svg>
+<p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
+<section id="stats-rest" hidden><div id="stats-missed"><h3>Missed questions</h3><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
+<div id="stats-topics"><h3>By topic</h3><ol id="stats-bars"></ol></div><div id="stats-best"><h3>Best scores</h3><dl id="stats-scores"></dl></div></section>
 <section id="end" hidden><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
 <nav id="modes" aria-label="Practice"><h3>Practice</h3><div id="practice"></div></nav>
 </div>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
-<script src="map.js?v=12"></script><script src="data.js?v=12"></script><script src="colleges.js?v=12"></script><script src="learn-map.js?v=12"></script><script src="learn.js?v=12"></script><script src="game.js?v=12"></script><script src="app.js?v=12"></script>
+<script src="map.js?v=14"></script><script src="data.js?v=14"></script><script src="colleges.js?v=14"></script><script src="learn-map.js?v=14"></script><script src="learn.js?v=14"></script><script src="stats.js?v=14"></script><script src="challenge.js?v=14"></script><script src="game.js?v=14"></script><script src="app.js?v=14"></script>
 </body></html>

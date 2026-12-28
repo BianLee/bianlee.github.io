@@ -2,7 +2,7 @@
 button,#land path{touch-action:manipulation}
 body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #app{padding-left:max(16px,3vw,env(safe-area-inset-left));padding-right:max(16px,3vw,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
-#install{margin-top:20px}
+#modes #install{margin-top:14px;padding-inline:0}
 #install-help ol{border:0;border-radius:0;margin:12px 0;overflow:visible;counter-reset:n}
 #install-help li{display:block;border:0;padding:4px 0 4px 30px;position:relative;counter-increment:n}
 #install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:900}
