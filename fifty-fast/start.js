@@ -23,13 +23,15 @@ const CARDS = {
   all: ['All 50 states', 'Three minutes'],
   missed: ['Missed questions', '']
 };
-// On phones the cards sit in groups, one tap away: {key: [title, note, symbol, keys in CARDS]}. A card in no group joins the first.
+// On phones the cards sit in groups, one tap away: {key: [title, keys in CARDS]}. Each has a photo, photos/tile-<key>.webp. A card in no group joins the first.
+// The photos are cut from public domain or CC0 pictures: Seven Mile Bridge, Devils Tower, Seattle and Mount Rainier (credited in pictures.js),
+// and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
-  mixed: ['Mixed', 'Quick, trivia, this or that', 'quick', ['quick', 'duels', 'trivia', 'list', 'missed']],
-  states: ['States', 'Capitals, flags, outlines, map', 'shapes', ['find', 'mystery', 'shapes', 'caps', 'flags', 'all']],
-  cities: ['Cities and roads', 'Cities, airports, driving distance', 'cities', ['cities', 'airports', 'drives', 'roads', 'ranks']],
-  photos: ['Photos', 'Skylines, state photos', 'sights', ['skylines', 'sights']],
-  teams: ['Teams', 'College mascots, pro teams', 'teams', ['schools', 'teams']]
+  mixed: ['Mixed', ['quick', 'duels', 'trivia', 'list', 'missed']],
+  states: ['States', ['find', 'mystery', 'shapes', 'caps', 'flags', 'all']],
+  cities: ['Cities and roads', ['cities', 'airports', 'drives', 'roads', 'ranks']],
+  photos: ['Photos', ['skylines', 'sights']],
+  teams: ['Teams', ['schools', 'teams']]
 };
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
@@ -37,10 +39,14 @@ const START = (() => {
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH + 1; };
   const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small></button>`;
 
+  const root = document.documentElement, phone = matchMedia('(max-width:600px)');
   // Everything on the start page that depends on the player. left: how many missed questions there are to retry.
   function player(left) {
     const d = load('daily', null), s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
-    $('daily').textContent = d?.day !== today() ? 'Play today’s game' : d.i >= d.set.length ? 'See today’s result' : 'Finish today’s game';
+    // Phones have "Today's game" beside the button, so there it needs only the verb.
+    const [full, short] = d?.day !== today() ? ['Play today’s game', 'Play'] : d.i >= d.set.length ? ['See today’s result', 'See result'] : ['Finish today’s game', 'Finish'];
+    $('daily').textContent = phone.matches ? short : full; $('daily').setAttribute('aria-label', full);
+    $('today-note').textContent = live ? `${live}-day streak` : '7 questions and a list';
     $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
@@ -53,8 +59,7 @@ const START = (() => {
   // account.js loads last and says here what the Sign in button does. A press before that is kept for it.
   const login = f => { account = f; if (wanted) f(); };
 
-  const root = document.documentElement, phone = matchMedia('(max-width:600px)');
-  const groupOf = k => Object.keys(GROUPS).find(g => GROUPS[g][3].includes(k)) || Object.keys(GROUPS)[0];
+  const groupOf = k => Object.keys(GROUPS).find(g => GROUPS[g][1].includes(k)) || Object.keys(GROUPS)[0];
   function open(g) {
     for (const k in CARDS) $('mode-' + k)?.classList.toggle('in', groupOf(k) === g);
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
@@ -68,7 +73,9 @@ const START = (() => {
     for (const b of $('tabs').children) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }
   function drawPhone() {
-    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title, note, sym]]) => `<button data-open="${g}">${symbol(sym)}${title}<small>${note}</small></button>`).join('');
+    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} rounds</small></span></button>`).join('');
+    const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp`; };   // wider screens don't need them
+    photos();
     $('tabs').innerHTML = Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.open); });
     $('tabs').addEventListener('click', e => {
@@ -76,7 +83,7 @@ const START = (() => {
       if (k === 'home' && document.body.classList.contains('home')) { close(); pressed = ''; scrollTo(0, 0); } else $(TABS[k][2]).click();
     });
     $('group-back').addEventListener('click', () => { close(); scrollTo(0, 0); });
-    phone.addEventListener('change', close);   // a phone turned on its side has room for every card
+    phone.addEventListener('change', () => { close(); photos(); player(load('missed-left', 0)); });   // a phone turned on its side has room for every card
     view('home');
   }
   function draw() {
