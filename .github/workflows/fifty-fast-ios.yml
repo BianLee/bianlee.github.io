@@ -79,7 +79,7 @@ jobs:
           MAESTRO_CLI_NO_ANALYTICS: 1
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 480000
         run: |
-          gh release download --repo mobile-dev-inc/maestro --pattern maestro.zip --dir "$RUNNER_TEMP"
+          for i in 1 2 3 4 5; do gh release download --clobber --repo mobile-dev-inc/maestro --pattern maestro.zip --dir "$RUNNER_TEMP" && break; sleep 20; done
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           mkdir -p shots && cd shots
           "$RUNNER_TEMP/maestro/bin/maestro" test ../test --debug-output debug
