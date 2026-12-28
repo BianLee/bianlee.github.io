@@ -1,0 +1,18 @@
+/* A light, steady shade on whatever the mouse is over. Only where there is a mouse, and nothing changes on a click or a tap. */
+@media(hover:hover) and (pointer:fine){
+button{--hover:color-mix(in srgb,var(--ink) 9%,transparent)}
+:root[data-theme=dark] button{--hover:color-mix(in srgb,var(--ink) 18%,transparent)}
+:root button:is(.go,[aria-pressed=true]){--hover:color-mix(in srgb,var(--sea) 24%,transparent)}
+:root #home .go{--hover:rgb(0 0 0/.16)}   /* always white, on the flag */
+button:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
+#tabs button:hover{border-radius:var(--r-button)}
+/* Once an answer is in, the choices show only what was right and wrong. */
+#picks:has(.right,.wrong) button:hover{background-image:none!important}
+/* Photo cards: the photo gets a little darker, never the words. */
+#decks button:hover .pic{filter:brightness(.8)}
+/* Text with no box around it turns gray instead. */
+button.bare:hover{background-image:none!important}
+button.bare:hover,summary:hover,#tabs b:hover,#app a:hover,dialog a:hover{color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
+#zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 9%,var(--sea))}
+:root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 18%,var(--sea))}
+}

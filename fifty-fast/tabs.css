@@ -31,7 +31,7 @@
 #modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;border:0;border-radius:0;font-weight:500;line-height:1.3}
 #modes #practice button:last-child{grid-column:auto}
 #modes #practice .sym{grid-area:1/1/3/2;width:26px;height:26px}
-#modes #practice small{grid-area:2/2;margin:0;line-height:1.3;color:color-mix(in srgb,currentColor 68%,var(--sea))}
+#modes #practice button small{grid-area:2/2;margin:0;line-height:1.3;color:color-mix(in srgb,currentColor 68%,var(--sea))}
 #modes #practice button::after{content:'›';grid-area:1/3/3/4;font-weight:400}
 #modes #practice button:focus-visible{outline-offset:-5px}
 #modes #practice button:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 38%,var(--sea))}
