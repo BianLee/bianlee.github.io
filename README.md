@@ -17,7 +17,7 @@ The site at https://bianlee.github.io/
   - `flags/` holds the state flags, `photos/` the Learn photos, and `pictures.js` their credits.
   - `places.js` and `places.css` run Places you've been, the player's own log of states, cities and airports. `places.txt` holds the cities (from GeoNames, CC BY 4.0) and airports (from OurAirports) to choose from.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
-  - `account.js` and `account.css` run the optional sign-in, `progress.js` puts progress from two devices together, and `privacy.html` says what is kept. `firebase-config.js` turns it on, and `firebase.js` is Google's library, built in `firebase/`.
+  - `account.js` and `account.css` run the optional sign-in, `progress.js` puts progress from two devices together, and `privacy.html` says what is kept. `cloud-config.js` turns it on, and `cloud.js` is Supabase's library, built in `backend/`.
   - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.
   - `app.js` and `phone.css` handle the home screen, the phone keyboard and small screens. `manifest.webmanifest` and `icons/` describe the installed app.
   - `fonts/` holds Overpass, under the SIL Open Font License.
@@ -26,4 +26,4 @@ The site at https://bianlee.github.io/
   - `index.html` is the page.
   - `engine.js` holds the poker rules, charts, bots and the coach's maths.
 
-There is no build step, except for `fifty-fast/firebase.js` (see `firebase/README.md`). To run it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
+There is no build step, except for `fifty-fast/cloud.js` (see `backend/README.md`). To run it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
