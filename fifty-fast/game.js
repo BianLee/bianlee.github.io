@@ -10,6 +10,10 @@ const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().m
 const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
 const mascot = ([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a: a.replace('/', ' or '), st: [st], lit: 1, also: a.split('/').flatMap(n => forms(n, also))});
 const flagQ = id => ({q: 'Which state has this flag?', a: S[id].n, st: [id], flag: id});
+const fact = ([q, a, st, also]) => ({q, a, st: st ? st.split(' ') : [], also: also && [also].flat().flatMap(x => x.split(','))});
+// Questions of one kind from the batches in questions.js, marked with the daily game they start in.
+const more = (kind, make) => MORE.flatMap(b => b[kind] ? make(b[kind]).map(c => ({...c, from: b.from})) : []);
+const homeTo = x => `Which state is home to ${x}?`;
 const BANK = {
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
   nick: flat(NICKNAMES, x => `Which state is ${x}?`),
@@ -18,9 +22,9 @@ const BANK = {
     const there = {q: `What is the capital of ${S[id].n}?`, a: c, st: [id]};
     return id === 'OK' || id === 'IN' ? [there] : [there, back];   // the reverse gives these two away
   }),
-  land: flat(LANDMARKS, x => `Which state is home to ${x}?`),
+  land: [...flat(LANDMARKS, homeTo), ...more('land', b => flat(b, homeTo))],
   city: flat(CITIES, x => `Which state is ${x} in?`),
-  fact: FACTS.map(([q, a, st, also]) => ({q, a, st: st ? st.split(' ') : [], also})),
+  fact: [...FACTS.map(fact), ...more('fact', b => b.map(fact))],
   edge: FIFTY.filter(s => {
     const n = s.nb.filter(x => x !== 'DC');
     return n.length > 1 && n.length < 5 && STATES.filter(o => n.every(x => o.nb.includes(x))).length === 1;
@@ -36,7 +40,11 @@ const BANK = {
       a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
   })),
   // Flags with the state's name written across them stay in the flag round, where everything is asked.
-  flag: FIFTY.filter(s => !NAMED_FLAGS.includes(s.id)).map(s => flagQ(s.id))   // kept last, since the daily game's order depends on each kind's place here
+  flag: FIFTY.filter(s => !NAMED_FLAGS.includes(s.id)).map(s => flagQ(s.id)),
+  // Add new kinds at the end, since the daily game's order depends on each kind's place here.
+  born: more('born', b => flat(b, x => `Which state was ${x} born in?`)),
+  past: more('past', b => b.map(fact)),
+  food: more('food', b => b.map(fact))
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
@@ -45,18 +53,33 @@ const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.fil
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH + 1; };
+// Every list, each ending with the daily game it starts in.
+const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists || []).map(([p, st]) => [p, st, b.from]))];
 const listQ = ([p, st]) => { const ids = st.split(' '); return {list: 1, q: `Name the ${ids.length} ${p}`, st: ids, secs: LIST_SECS}; };
 
+// The order the daily game goes through a kind of question. When a batch starts, its questions are mixed in with the ones not
+// yet asked, so past games stay as they were and nothing comes round again until everything has had a turn.
+function deckOn(day, list, start, seed) {
+  let deck = [];
+  for (const from of [...new Set(list.map(start))].filter(f => f <= day).sort((a, b) => a - b)) {
+    const past = from - 1;
+    deck = [...deck.slice(0, past), ...shuffle([...deck.slice(past), ...list.filter(c => start(c) === from)], rng(seed))];
+  }
+  return deck;
+}
 function dailySet(day) {
-  const used = new Set(), n = Math.max(0, day - 1);
+  const used = new Set(), n = Math.max(0, day - 1), decks = {};
+  for (const k of KINDS) decks[k] = deckOn(day, BANK[k], c => c.from || 1, 1776 + KINDS.indexOf(k));
   // Five kinds of place question, taking turns, plus one school and one pro team.
-  const kinds = [...PLACES.filter((k, i) => ![(2 * n) % 7, (2 * n + 1) % 7].includes(i)), ...SPORTS];
+  const places = PLACES.filter(k => decks[k].length), m = places.length;
+  const kinds = [...places.filter((k, i) => ((i - 2 * n - 2) % m + m) % m < 5), ...SPORTS];
   const picks = kinds.map(k => {
-    const deck = shuffle(BANK[k], rng(1776 + KINDS.indexOf(k)));
-    let j = n; while (used.has(deck[j % deck.length].a) || used.has(deck[j % deck.length].st[0])) j++;
+    const deck = decks[k], half = 1 + (deck.length >> 1);   // a clash skips half the deck ahead, or tomorrow would ask the same one
+    let j = n; while (used.has(deck[j % deck.length].a) || used.has(deck[j % deck.length].st[0])) j += half;
     const c = deck[j % deck.length]; used.add(c.a); c.st[0] && used.add(c.st[0]); return c;
   });
-  return [...shuffle(picks, rng(day * 7919)), listQ(shuffle(LISTS, rng(1492))[n % LISTS.length])];
+  const lists = deckOn(day, EVERY_LIST, l => l[2], 1492);
+  return [...shuffle(picks, rng(day * 7919)), listQ(lists[n % lists.length])];
 }
 function quickSet() {
   const used = new Set(), out = [];
@@ -75,13 +98,14 @@ const MODES = {
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => shuffle(COLLEGES, Math.random).slice(0, 25)],
   teams: ['Pro teams', '25 from eight leagues', () => shuffle(BANK.team, Math.random).slice(0, 25)],
-  list: ['List round', '45 seconds to name them', () => [listQ(LISTS[Math.floor(Math.random() * LISTS.length)])]],
+  trivia: ['Trivia', '20 on history, food, people', () => shuffle(['fact', 'born', 'past', 'food'].flatMap(k => shuffle(BANK[k], Math.random).slice(0, 5)), Math.random)],
+  list: ['List round', '45 seconds to name them', () => [listQ(EVERY_LIST[Math.floor(Math.random() * EVERY_LIST.length)])]],
   all: ['All 50 states', 'Three minutes on the clock', () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
   missed: ['Missed questions', '', () => shuffle(Stats.round(), Math.random)]   // see stats.js
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', missed: 'question'};
+const RUNS = {find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
@@ -96,7 +120,7 @@ for (const [k, d] of Object.entries(DECKS)) {
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...LISTS.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()

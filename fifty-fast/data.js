@@ -38,7 +38,7 @@ const CITIES = {
   NE:['Omaha'], OK:['Tulsa'], KS:['Wichita'], NV:['Reno'], ND:['Fargo'], SD:['Sioux Falls'], WA:['Spokane'], TX:['El Paso'], AZ:['Tucson'],
   WI:['Milwaukee'], MN:['Duluth'], AK:['Anchorage','Fairbanks'], VT:['Burlington'], GA:['Savannah'], TN:['Chattanooga'], KY:['Louisville'], OH:['Toledo','Cincinnati'],
   MI:['Grand Rapids'], NY:['Buffalo'], PA:['Pittsburgh'], AL:['Mobile'], MS:['Biloxi'], LA:['Shreveport'], IA:['Cedar Rapids'], IN:['Fort Wayne'],
-  IL:['Peoria'], ME:['Bangor'], CT:['New Haven'], MA:['Worcester'], NJ:['Hoboken'], MD:['Baltimore'], VA:['Roanoke'], WV:['Morgantown'],
+  IL:['Rockford'], ME:['Bangor'], CT:['New Haven'], MA:['Worcester'], NJ:['Hoboken'], MD:['Baltimore'], VA:['Roanoke'], WV:['Morgantown'],
   MT:['Billings'], ID:["Coeur d'Alene"], WY:['Casper'], UT:['Provo'], CO:['Boulder'], NM:['Albuquerque'], OR:['Eugene'], CA:['Fresno'], HI:['Hilo'],
   AR:['Bentonville'], SC:['Myrtle Beach'], NC:['Asheville'], NH:['Nashua'], RI:['Pawtucket'], DE:['Rehoboth Beach'], FL:['Tampa'], MO:['Branson']
 };
