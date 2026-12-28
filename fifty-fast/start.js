@@ -33,8 +33,8 @@ const CARDS = {
   trivia: ['Trivia', 'History, food, sights'],
   missed: ['Missed questions', '']
 };
-// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Phones show a photo for each, photos/tile-<key>.webp,
-// with its cards one tap away; wider screens show every card under the group's title. The photos are cut from public domain or CC0 pictures:
+// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a photo, photos/tile-<key>.webp.
+// Phones show the photos, with a group's cards one tap away; wider screens show every card under its group's photo. The photos are cut from public domain or CC0 pictures:
 // Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
@@ -62,9 +62,9 @@ const START = (() => {
   // Everything on the start page that depends on the player. left: how many missed questions there are to retry.
   function player(left) {
     const d = load('daily', null), s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
-    // Phones have "Today's game" beside the button, so there it needs only the verb.
+    // "Today's game" is written beside the button, so it needs only the verb. Screen readers get both.
     const [full, short] = d?.day !== today() ? ['Play today’s game', 'Play'] : d.i >= d.set.length ? ['See today’s result', 'See result'] : ['Finish today’s game', 'Finish'];
-    $('daily').textContent = phone.matches ? short : full; $('daily').setAttribute('aria-label', full);
+    $('daily').textContent = short; $('daily').setAttribute('aria-label', full);
     $('today-note').textContent = live ? `${live}-day streak` : '7 questions and a list';
     $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
@@ -84,24 +84,27 @@ const START = (() => {
   }
   let from = '', last = 'home';   // the group that the round on screen was opened from, and the screen before this one
   const close = () => { delete root.dataset.group; };
-  // The tabs press the buttons that wider screens show, so a press before game.js is ready is kept in the same way.
+  // The tabs press buttons that are always hidden, so a press before game.js is ready is kept in the same way.
   const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
   // game.js says which screen is up.
   function view(name) {
     if (name !== 'home') { if (last === 'home' || !['ask', 'end'].includes(name)) from = root.dataset.group || ''; close(); }
     last = name;
-    for (const b of $('tabs').children) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+    for (const b of $('tabs').querySelectorAll('button')) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }
-  // Going back from a round, or from its result, returns to its group.
-  const reopen = () => { if (from && phone.matches) open(from); };
-  function drawPhone() {
-    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title, note]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${note}</small></span></button>`).join('');
-    const photos = () => { if (phone.matches) for (const b of $('groups').children) b.firstChild.src ||= `photos/tile-${b.dataset.open}.webp?color=2`; };   // wider screens don't need them
+  // Going back from a round, or from its result, returns to its group, or on wider screens to the same place on the page.
+  let y = 0; addEventListener('click', () => { if (document.body.classList.contains('home')) y = scrollY; }, true);
+  const reopen = () => { if (!phone.matches) scrollTo(0, y); else if (from) open(from); };
+  const cover = ([title, note]) => `<img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${note}</small></span>`;
+  function drawGroups() {
+    $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');
+    $('practice').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<section data-in="${g}"><h3>${cover(group)}</h3><div>${group[2].map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
+    const photos = () => { for (const e of $(phone.matches ? 'groups' : 'practice').children) e.querySelector('img').src ||= `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; };
     photos();
-    $('tabs').innerHTML = Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
+    $('tabs').innerHTML = '<b>KnowMy50</b>' + Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.open); });
     $('tabs').addEventListener('click', e => {
-      const k = e.target.closest('button')?.dataset.tab; if (!k) return;
+      const k = e.target.closest('button')?.dataset.tab || (e.target.closest('b') && 'home'); if (!k) return;
       if (k === 'home' && document.body.classList.contains('home')) { close(); pressed = ''; scrollTo(0, 0); } else $(TABS[k][2]).click();
     });
     $('group-back').addEventListener('click', () => { close(); scrollTo(0, 0); });
@@ -111,9 +114,7 @@ const START = (() => {
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}"/>`).join('');
-    $('practice').innerHTML = Object.entries(GROUPS).map(([g, [title, , keys]]) => `<section data-in="${g}"><h3>${title}</h3><div>${keys.map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
-    for (const [id, key] of [['learn', 'learn'], ['places-open', 'places'], ['stats-open', 'stats']]) $(id).insertAdjacentHTML('afterbegin', symbol(key));
-    drawPhone(); player(load('missed-left', 0));
+    drawGroups(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then
       document.body.className = 'dare'; $('home').hidden = $('modes').hidden = true;
       $('dare').hidden = false; $('dare').style.visibility = 'hidden';

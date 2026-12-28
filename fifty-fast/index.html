@@ -47,7 +47,6 @@ dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background
 dialog::backdrop{background:rgb(0 0 0/.6)}
 #map{display:block;width:100%;margin-block:24px;overflow:visible}
 .play #map{flex:1 1 0;min-height:120px;margin-block:12px 0}
-.home #map{max-height:max(230px,calc(100vh - 560px))}
 #land path,#fx path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line,1.3px);stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
 #map .paper{fill:var(--sea)}#map .inked{fill:var(--ink);stroke:none}
 #land path.fast,#land path.k1{fill:url(#p-stripe)}#land path.slow,#land path.k2{fill:url(#p-dot)}#land path.mid,#land path.k4{fill:url(#p-line)}#land path.miss{fill:url(#p-cross)}
@@ -95,9 +94,9 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:700}
 #fx{pointer-events:none}
-@media(max-width:600px){#modes button{padding:var(--p-row)}#home p{font-size:var(--t-body);margin:12px 0 16px}header{min-height:56px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:0 0 16px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:12px}.home #map{margin-block:24px}}
+@media(max-width:600px){#modes button{padding:var(--p-row)}#home p{font-size:var(--t-body);margin:12px 0 16px}header{min-height:56px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:0 0 16px}#q{min-height:2.2em;display:flex;align-items:center}form{margin-top:12px}}
 @media(min-width:900px){
-.home #app,.dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
+.dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
 .dare #app{grid-template-rows:auto 1fr}#dare,.dare #map{align-self:center}
 .end #app{grid-template-rows:auto auto 1fr}
@@ -108,7 +107,7 @@ header{grid-column:1/-1}
 @media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<link rel="stylesheet" href="home.css?v=a3b66628">
+<link rel="stylesheet" href="home.css?v=1e6d06bb">
 <link rel="stylesheet" href="stats.css?v=6ee72490">
 <link rel="stylesheet" href="phone.css?v=8c9d9ee7">
 <link rel="stylesheet" href="maptap.css?v=6806df43">
@@ -121,7 +120,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="zoom.css?v=e2b343bd">
 <link rel="stylesheet" href="learn.css?v=cc3250fe">
 <link rel="stylesheet" href="account.css?v=bfe6f2d4">
-<link rel="stylesheet" href="tabs.css?v=45d0f916">
+<link rel="stylesheet" href="tabs.css?v=2f230ef4">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=d51cb5ca">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
 <link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=38d88b2c">
@@ -133,8 +132,9 @@ header{grid-column:1/-1}
 <link id="places" rel="prefetch" as="fetch" fetchpriority="low" crossorigin href="places.txt?v=515589af">
 <script src="map.js?v=322ce29c"></script>
 <script src="symbols.js?v=dd6b5612"></script>
-<script src="start.js?v=1266bc05"></script>
+<script src="start.js?v=dc14f2bf"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
+<nav id="tabs" aria-label="Main"></nav>
 <div id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
 <section id="home"><div><h1>KnowMy50</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
@@ -162,7 +162,6 @@ header{grid-column:1/-1}
 <section id="end" hidden><div id="answers"><h3>Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
 <nav id="modes" aria-label="Practice"><div id="groups"></div><h2 id="group-name" tabindex="-1"></h2><div id="practice"></div></nav>
 </div>
-<nav id="tabs" aria-label="Main"></nav>
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
 <script src="data.js?v=ae97271d"></script>

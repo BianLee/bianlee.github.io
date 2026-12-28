@@ -1,57 +1,113 @@
-/* Phones only: the tab bar at the bottom, and the Practice rounds in groups (GROUPS in start.js). Wider screens show every card instead. */
-#tabs,#today,#halo,#modes #groups,#group-name,#group-back{display:none}
-@media(max-width:600px){
-#tabs{position:fixed;inset:auto 0 0;z-index:5;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sea);border-top:2px solid var(--ink);padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
-.home #tabs,.stats #tabs,.places #tabs,.topics #tabs{display:grid}
-.places:has(input:focus) #tabs{display:none}   /* some phones lift the bar above the keyboard */
-.home #app,.stats #app,.places #app,.topics #app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-#tabs button{display:grid;justify-items:center;gap:4px;border:0;border-radius:0;background:none;padding:9px 0 7px;font-size:var(--t-tiny);font-weight:400;color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
-#tabs button[aria-current]{color:var(--ink);font-weight:600}
-#tabs button:focus-visible{outline-offset:-4px}
-#tabs .sym{width:25px;height:25px}
-/* The tabs lead here, so these pages need no Home link, and the heading takes its place beside the light and dark switch. */
-.stats #back,.places:not(.inside) #back,.topics #back{display:none}
+/* The four tabs (Play, Learn, Places, Stats), and the start page: a panel with the map and today's game on a US flag, then the modes in
+   groups (GROUPS in start.js), each with its photo. Phones and wide screens share the look. Phones have the tabs at the bottom and open a
+   group on a tap; wider screens have the tabs at the top and room for every mode under its photo. */
+#tabs,#halo,#modes #groups,#group-name,#group-back{display:none}
+.home #step,.home #score,#home p,#home .row button:not(.go){display:none}   /* the tabs press these buttons */
+.stats #back,.places:not(.inside) #back,.topics #back{display:none}   /* the tabs lead here, so there is no way back to show */
+.home header,.stats header,.places header,.topics header{justify-content:flex-end}
 .inside #places-top h2{visibility:hidden}   /* Back takes its place while one state is open */
-.stats header,.places header,.topics header{margin-bottom:-54px;min-height:60px;justify-content:flex-end;position:relative;pointer-events:none}
-.stats header button,.places header button,.topics header button{pointer-events:auto}
-#stats-top,#places-top,.topics #topics{padding-top:13px}
-.stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:140px}
+#tabs button{border:0;border-radius:0;background:none;color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
+#tabs button[aria-current]{color:var(--ink)}
 
-/* The start page: the name in the top line, one panel with the map and today's game on a US flag, and a photo for each group. */
-.home #step,.home #score,#home p,#home .row button:not(.go){display:none}
-.home header{grid-row:1;justify-content:flex-end;min-height:60px}
-.home #app{display:grid;grid-template:auto auto auto auto 1fr/minmax(0,1fr);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-.home #app>*,#home>*{grid-column:1}
+/* The panel, behind the map and today's game. The flag is written in here so that it is there from the first moment. */
+.home #app{display:grid}
 #home{display:contents}
-#home>div:first-child{grid-row:2;margin:-52px 0 8px;height:44px;pointer-events:none}
-#home h1{font-size:var(--t-number);line-height:48px;letter-spacing:-.025em}
-.home #login{pointer-events:auto}.home #login:not(.face){min-height:40px;padding:var(--p-small)}
-/* The panel, behind the map and the line below it. The flag is written in here so that it is there from the first moment. */
-#home::before{content:'';grid-area:3/1/5/2;border:2px solid var(--ink);border-radius:var(--r-box);background:linear-gradient(transparent 60%,rgb(6 22 56/.94) 77%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 247 130' preserveAspectRatio='xMinYMin slice'%3E%3Cpath fill='%23fff' d='M0 0h247v130H0z'/%3E%3Cpath stroke='%23b31942' stroke-width='10' d='M0 5h247M0 25h247M0 45h247M0 65h247M0 85h247M0 105h247M0 125h247'/%3E%3Cpath fill='%230a3161' d='M0 0h98.8v70H0z'/%3E%3Cdefs%3E%3Cpath id='s' d='M0.00 -4.00 L0.90 -1.24 L3.80 -1.24 L1.45 0.47 L2.35 3.24 L0.00 1.53 L-2.35 3.24 L-1.45 0.47 L-3.80 -1.24 L-0.90 -1.24z'/%3E%3C/defs%3E%3Cg fill='%23fff'%3E%3Cuse href='%23s' x='8.23' y='7.0'/%3E%3Cuse href='%23s' x='24.70' y='7.0'/%3E%3Cuse href='%23s' x='41.17' y='7.0'/%3E%3Cuse href='%23s' x='57.63' y='7.0'/%3E%3Cuse href='%23s' x='74.10' y='7.0'/%3E%3Cuse href='%23s' x='90.57' y='7.0'/%3E%3Cuse href='%23s' x='16.47' y='14.0'/%3E%3Cuse href='%23s' x='32.93' y='14.0'/%3E%3Cuse href='%23s' x='49.40' y='14.0'/%3E%3Cuse href='%23s' x='65.87' y='14.0'/%3E%3Cuse href='%23s' x='82.33' y='14.0'/%3E%3Cuse href='%23s' x='8.23' y='21.0'/%3E%3Cuse href='%23s' x='24.70' y='21.0'/%3E%3Cuse href='%23s' x='41.17' y='21.0'/%3E%3Cuse href='%23s' x='57.63' y='21.0'/%3E%3Cuse href='%23s' x='74.10' y='21.0'/%3E%3Cuse href='%23s' x='90.57' y='21.0'/%3E%3Cuse href='%23s' x='16.47' y='28.0'/%3E%3Cuse href='%23s' x='32.93' y='28.0'/%3E%3Cuse href='%23s' x='49.40' y='28.0'/%3E%3Cuse href='%23s' x='65.87' y='28.0'/%3E%3Cuse href='%23s' x='82.33' y='28.0'/%3E%3Cuse href='%23s' x='8.23' y='35.0'/%3E%3Cuse href='%23s' x='24.70' y='35.0'/%3E%3Cuse href='%23s' x='41.17' y='35.0'/%3E%3Cuse href='%23s' x='57.63' y='35.0'/%3E%3Cuse href='%23s' x='74.10' y='35.0'/%3E%3Cuse href='%23s' x='90.57' y='35.0'/%3E%3Cuse href='%23s' x='16.47' y='42.0'/%3E%3Cuse href='%23s' x='32.93' y='42.0'/%3E%3Cuse href='%23s' x='49.40' y='42.0'/%3E%3Cuse href='%23s' x='65.87' y='42.0'/%3E%3Cuse href='%23s' x='82.33' y='42.0'/%3E%3Cuse href='%23s' x='8.23' y='49.0'/%3E%3Cuse href='%23s' x='24.70' y='49.0'/%3E%3Cuse href='%23s' x='41.17' y='49.0'/%3E%3Cuse href='%23s' x='57.63' y='49.0'/%3E%3Cuse href='%23s' x='74.10' y='49.0'/%3E%3Cuse href='%23s' x='90.57' y='49.0'/%3E%3Cuse href='%23s' x='16.47' y='56.0'/%3E%3Cuse href='%23s' x='32.93' y='56.0'/%3E%3Cuse href='%23s' x='49.40' y='56.0'/%3E%3Cuse href='%23s' x='65.87' y='56.0'/%3E%3Cuse href='%23s' x='82.33' y='56.0'/%3E%3Cuse href='%23s' x='8.23' y='63.0'/%3E%3Cuse href='%23s' x='24.70' y='63.0'/%3E%3Cuse href='%23s' x='41.17' y='63.0'/%3E%3Cuse href='%23s' x='57.63' y='63.0'/%3E%3Cuse href='%23s' x='74.10' y='63.0'/%3E%3Cuse href='%23s' x='90.57' y='63.0'/%3E%3C/g%3E%3C/svg%3E") 0 0/cover #0a3161 padding-box}
-.home #map{--sea:#fff;--ink:#0a3161;--line:2px;grid-row:3;position:relative;max-height:none;margin:0;padding:18px 18px 4px 6px}   /* less on the left, where only Alaska's islands reach */
+#home::before{content:'';border:2px solid var(--ink);border-radius:var(--r-box);background:var(--shade),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 247 130' preserveAspectRatio='xMinYMin slice'%3E%3Cpath fill='%23fff' d='M0 0h247v130H0z'/%3E%3Cpath stroke='%23b31942' stroke-width='10' d='M0 5h247M0 25h247M0 45h247M0 65h247M0 85h247M0 105h247M0 125h247'/%3E%3Cpath fill='%230a3161' d='M0 0h98.8v70H0z'/%3E%3Cdefs%3E%3Cpath id='s' d='M0.00 -4.00 L0.90 -1.24 L3.80 -1.24 L1.45 0.47 L2.35 3.24 L0.00 1.53 L-2.35 3.24 L-1.45 0.47 L-3.80 -1.24 L-0.90 -1.24z'/%3E%3C/defs%3E%3Cg fill='%23fff'%3E%3Cuse href='%23s' x='8.23' y='7.0'/%3E%3Cuse href='%23s' x='24.70' y='7.0'/%3E%3Cuse href='%23s' x='41.17' y='7.0'/%3E%3Cuse href='%23s' x='57.63' y='7.0'/%3E%3Cuse href='%23s' x='74.10' y='7.0'/%3E%3Cuse href='%23s' x='90.57' y='7.0'/%3E%3Cuse href='%23s' x='16.47' y='14.0'/%3E%3Cuse href='%23s' x='32.93' y='14.0'/%3E%3Cuse href='%23s' x='49.40' y='14.0'/%3E%3Cuse href='%23s' x='65.87' y='14.0'/%3E%3Cuse href='%23s' x='82.33' y='14.0'/%3E%3Cuse href='%23s' x='8.23' y='21.0'/%3E%3Cuse href='%23s' x='24.70' y='21.0'/%3E%3Cuse href='%23s' x='41.17' y='21.0'/%3E%3Cuse href='%23s' x='57.63' y='21.0'/%3E%3Cuse href='%23s' x='74.10' y='21.0'/%3E%3Cuse href='%23s' x='90.57' y='21.0'/%3E%3Cuse href='%23s' x='16.47' y='28.0'/%3E%3Cuse href='%23s' x='32.93' y='28.0'/%3E%3Cuse href='%23s' x='49.40' y='28.0'/%3E%3Cuse href='%23s' x='65.87' y='28.0'/%3E%3Cuse href='%23s' x='82.33' y='28.0'/%3E%3Cuse href='%23s' x='8.23' y='35.0'/%3E%3Cuse href='%23s' x='24.70' y='35.0'/%3E%3Cuse href='%23s' x='41.17' y='35.0'/%3E%3Cuse href='%23s' x='57.63' y='35.0'/%3E%3Cuse href='%23s' x='74.10' y='35.0'/%3E%3Cuse href='%23s' x='90.57' y='35.0'/%3E%3Cuse href='%23s' x='16.47' y='42.0'/%3E%3Cuse href='%23s' x='32.93' y='42.0'/%3E%3Cuse href='%23s' x='49.40' y='42.0'/%3E%3Cuse href='%23s' x='65.87' y='42.0'/%3E%3Cuse href='%23s' x='82.33' y='42.0'/%3E%3Cuse href='%23s' x='8.23' y='49.0'/%3E%3Cuse href='%23s' x='24.70' y='49.0'/%3E%3Cuse href='%23s' x='41.17' y='49.0'/%3E%3Cuse href='%23s' x='57.63' y='49.0'/%3E%3Cuse href='%23s' x='74.10' y='49.0'/%3E%3Cuse href='%23s' x='90.57' y='49.0'/%3E%3Cuse href='%23s' x='16.47' y='56.0'/%3E%3Cuse href='%23s' x='32.93' y='56.0'/%3E%3Cuse href='%23s' x='49.40' y='56.0'/%3E%3Cuse href='%23s' x='65.87' y='56.0'/%3E%3Cuse href='%23s' x='82.33' y='56.0'/%3E%3Cuse href='%23s' x='8.23' y='63.0'/%3E%3Cuse href='%23s' x='24.70' y='63.0'/%3E%3Cuse href='%23s' x='41.17' y='63.0'/%3E%3Cuse href='%23s' x='57.63' y='63.0'/%3E%3Cuse href='%23s' x='74.10' y='63.0'/%3E%3Cuse href='%23s' x='90.57' y='63.0'/%3E%3C/g%3E%3C/svg%3E") 0 0/cover #0a3161 padding-box}
+.home #map{--sea:#fff;--ink:#0a3161;--line:2px;position:relative;max-height:none;margin:0}
 .home #map #land path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line)}
 .home #halo{display:block;--line:9px}   /* the same states behind, with thick lines, so the map stands out from the white stripes */
-#home .row{grid-row:4;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:0;padding:10px 16px 16px 18px;color:#fff}
-#today{display:grid;gap:2px;font-weight:700;font-size:var(--t-title);line-height:1.2;padding-top:3px}
-#today small{font-weight:400;font-size:var(--t-note)}
-#home .row .go{grid-column:auto;background:#fff;color:#000;border-color:#fff;font-size:var(--t-body);padding:var(--p-button);min-width:104px}
-#modes h3{display:none}
-.home #modes{grid-row:5;display:flex;flex-direction:column;margin-top:12px}
-#modes #groups{flex:1 0 auto;max-height:346px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(61px,1fr);gap:12px}   /* three rows fit above Safari's bars, and grow on taller screens */
-#modes #groups button{position:relative;overflow:hidden;border-radius:var(--r-box);padding:0;background:#000;color:#fff;font-weight:600;line-height:1.2}
-#groups img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#groups span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:4px 12px 0;background:linear-gradient(90deg,rgb(0 0 0/.8),rgb(0 0 0/.62) 55%,rgb(0 0 0/.12))}
-#groups small{line-height:1.3;margin-top:2px}
-#modes #groups button:focus-visible{outline-offset:-5px}
-@media(max-width:359px){#modes #groups button{font-size:var(--t-note)}#groups span{padding-inline:9px 4px}#groups small{font-size:var(--t-tiny)}#home h1{font-size:var(--t-large)}#today{font-size:var(--t-body)}#today small{font-size:var(--t-tiny)}#home .row .go{min-width:84px;padding-inline:16px}}
-[data-group] #modes #practice{display:block}#practice h3,#practice section:not(.in){display:none}
-#practice section>div{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:1px;background:var(--ink);border:2px solid var(--ink);border-radius:var(--r-box);overflow:hidden}
-#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;border:0;border-radius:0;padding:var(--p-row);font-weight:600;line-height:1.3}
-#modes #practice .sym{grid-area:1/1/3/2;width:26px;height:26px;margin:0}
+#home .row{position:relative;display:grid;align-items:center;margin:0;color:#fff}
+#today{display:grid;gap:2px;font-weight:700;line-height:1.2;padding-top:3px}
+#today small{font-weight:400}
+#home .row .go{background:#fff;color:#000;border-color:#fff;min-width:104px}
+
+/* A photo with a group's name: a button on phones, the top of the group's box on wider screens. */
+#groups button,#practice h3{position:relative;overflow:hidden;background:#000;color:#fff;font-size:var(--t-body);font-weight:600;line-height:1.2}
+#groups img,#practice h3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#groups span,#practice h3 span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:4px 12px 0;background:linear-gradient(90deg,rgb(0 0 0/.8),rgb(0 0 0/.62) 55%,rgb(0 0 0/.12))}
+#groups small,#practice h3 small{font-weight:400;font-size:var(--t-note);line-height:1.3;margin-top:2px}
+/* A group's modes, one to a line. */
+#practice section>div{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--ink)}
+#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;border:0;border-radius:0;font-weight:600;line-height:1.3}
+#modes #practice button:last-child{grid-column:auto}
+#modes #practice .sym{grid-area:1/1/3/2;width:26px;height:26px}
 #modes #practice small{grid-area:2/2;margin:0;line-height:1.3}
 #modes #practice button::after{content:'›';grid-area:1/3/3/4;font-weight:400}
 #modes #practice button:focus-visible{outline-offset:-5px}
 #modes #practice button:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 38%,var(--sea))}
+
+@media(min-width:601px){
+/* The name and the tabs share the top line with Sign in and the light and dark switch, in one place on all four pages. */
+#tabs{position:absolute;inset:0 0 auto;z-index:1;height:72px;max-width:1200px;margin:auto;padding:0 max(16px,3vw);align-items:center;gap:2px;pointer-events:none}
+.home #tabs,.stats #tabs,.places #tabs,.topics #tabs{display:flex}
+#tabs>*{pointer-events:auto}
+#tabs b{font-weight:800;font-size:var(--t-large);line-height:1;letter-spacing:-.025em;margin-right:8px;padding-top:4px;cursor:pointer}
+#tabs button{display:flex;align-items:center;gap:8px;padding:var(--p-small);box-shadow:none}
+#tabs button[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+#tabs .sym{display:none}
+.home header,.stats header,.places header,.topics header{min-height:72px}
+.home #app,.stats #app,.places #app,.topics #app{position:relative;max-width:1200px}
+#stats-top,#places-top,.topics #topics{padding-top:8px}
+.inside #back{position:absolute;left:max(16px,3vw);top:70px}
+
+.home #app{grid-template:auto auto auto/minmax(0,5fr) minmax(0,6fr);column-gap:0;align-content:start}
+.home header{grid-column:1/-1}
+#home>div:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}   /* the name is in the top line */
+#home::before{--shade:linear-gradient(90deg,rgb(6 22 56/.8),rgb(6 22 56/.7) 28%,transparent 46%);background-size:auto,130% auto;grid-area:2/1/3/3}   /* the flag's blue corner is as tall as the panel, behind the words */
+.home #map{grid-area:2/2;padding:24px 24px 24px 0}
+#home .row{grid-area:2/1;align-self:center;justify-items:start;gap:16px;padding:24px 16px 24px clamp(24px,4vw,48px)}
+#today{font-size:var(--t-number)}#today small{font-size:var(--t-title)}
+.home #modes{grid-area:3/1/4/3;margin-top:16px}
+/* Every line of boxes ends level: the photos take up what a shorter list leaves. */
+#modes #practice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#practice section{display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:var(--r-box);overflow:hidden}
+#practice h3{flex:1 0 104px;margin:0;border-bottom:2px solid var(--ink);font-size:var(--t-title)}
+#practice h3 span{padding-inline:16px}
+#practice [data-in=duels]{grid-area:2/1/3/3}#practice [data-in=duels]>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+#practice [data-in=cities]{grid-area:3/1/5/2}#practice [data-in=teams]{grid-area:3/2}#practice [data-in=trivia]{grid-area:4/2}
+}
+@media(min-width:760px){#tabs{gap:8px}#tabs b{font-size:var(--t-number);margin-right:16px}}
+@media(min-width:900px){
+#tabs .sym{display:block;width:22px;height:22px;margin-top:-3px}
+#modes #practice{grid-template-columns:repeat(3,minmax(0,1fr))}
+#practice [data-in=cities]{grid-area:1/3}
+#practice [data-in=duels]{grid-area:2/1/4/3}#practice [data-in=teams]{grid-area:2/3}#practice [data-in=trivia]{grid-area:3/3}
+}
+
+@media(max-width:600px){
+#tabs{position:fixed;inset:auto 0 0;z-index:5;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sea);border-top:2px solid var(--ink);padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
+.home #tabs,.stats #tabs,.places #tabs,.topics #tabs{display:grid}
+.places:has(input:focus) #tabs,#tabs b{display:none}   /* some phones lift the bar above the keyboard */
+.home #app,.stats #app,.places #app,.topics #app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#tabs button{display:grid;justify-items:center;gap:4px;padding:9px 0 7px;font-size:var(--t-tiny);font-weight:400}
+#tabs button[aria-current]{font-weight:600}
+#tabs button:focus-visible{outline-offset:-4px}
+#tabs .sym{width:25px;height:25px}
+/* The heading of a page takes the place of the way back, beside the light and dark switch. */
+.stats header,.places header,.topics header{margin-bottom:-54px;min-height:60px;position:relative;pointer-events:none}
+.stats header button,.places header button,.topics header button{pointer-events:auto}
+#stats-top,#places-top,.topics #topics{padding-top:13px}
+.stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:140px}
+
+/* The start page: the name in the top line, the map above today's game in the panel, and a photo for each group. */
+.home header{grid-row:1;min-height:60px}
+.home #app{grid-template:auto auto auto auto 1fr/minmax(0,1fr);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.home #app>*,#home>*{grid-column:1}
+#home>div:first-child{grid-row:2;margin:-52px 0 8px;height:44px;pointer-events:none}
+#home h1{font-size:var(--t-number);line-height:48px;letter-spacing:-.025em}
+.home #login{pointer-events:auto}.home #login:not(.face){min-height:40px;padding:var(--p-small)}
+#home::before{--shade:linear-gradient(transparent 60%,rgb(6 22 56/.94) 77%);grid-area:3/1/5/2}
+.home #map{grid-row:3;padding:18px 18px 4px 6px}   /* less on the left, where only Alaska's islands reach */
+#home .row{grid-row:4;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 16px 16px 18px}
+#today{font-size:var(--t-title)}#today small{font-size:var(--t-note)}
+#home .row .go{font-size:var(--t-body);padding:var(--p-button)}
+.home #modes{grid-row:5;display:flex;flex-direction:column;margin-top:12px}
+#modes #groups{flex:1 0 auto;max-height:346px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(61px,1fr);gap:12px}   /* three rows fit above Safari's bars, and grow on taller screens */
+#modes #groups button{border-radius:var(--r-box);padding:0}
+#modes #groups button:focus-visible{outline-offset:-5px}
+@media(max-width:359px){#modes #groups button{font-size:var(--t-note)}#groups span{padding-inline:9px 4px}#groups small{font-size:var(--t-tiny)}#home h1{font-size:var(--t-large)}#today{font-size:var(--t-body)}#today small{font-size:var(--t-tiny)}#home .row .go{min-width:84px;padding-inline:16px}}
+[data-group] #modes #practice{display:block}#practice h3,#practice section:not(.in){display:none}
+#practice section>div{border:2px solid var(--ink);border-radius:var(--r-box);overflow:hidden}
 
 /* One group, open. */
 #modes #practice,[data-group] #home,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install,[data-group] #remind{display:none}
