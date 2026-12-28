@@ -1,7 +1,7 @@
 /* Places you've been. Shares the colours, buttons and list styles in index.html. */
 #places-tiles{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0 12px}
 #places-tiles div{display:flex;align-items:baseline;gap:8px}
-#places-tiles b{font:700 var(--t-number)/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#places-tiles b{font:600 var(--t-number)/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .places #map{margin-block:16px 24px;cursor:pointer}
 #map circle.place{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*1px)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}

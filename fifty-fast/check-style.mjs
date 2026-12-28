@@ -8,14 +8,15 @@ import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = f => readFileSync(join(here, f), 'utf8');
 const names = new Set([...read('sizes.css').matchAll(/^(--[\w-]+):/gm)].map(m => m[1]));
-const STEPS = [0, 1, 2, 4, 8, 12, 16, 24, 32, 48], LINES = ['1', '1.1', '1.2', '1.3', '1.45'], WEIGHTS = ['400', '500', '600', '700', '800', '100 900'];
+const STEPS = [0, 1, 2, 4, 8, 12, 16, 24, 32, 48], LINES = ['1', '1.1', '1.2', '1.3', '1.45'], WEIGHTS = ['400', '500', '600', '800', '100 900'];
 const own = (v, kind) => v === 'inherit' || new RegExp(`^var\\(--${kind}-[a-z]+\\)$`).test(v) && names.has(v.slice(4, -1));
 const spaced = v => (v.replace(/calc\((?:[^()]|\([^()]*\))*\)/g, '').match(/(?<![\w.-])\d*\.?\d+px/g) || []).every(n => STEPS.includes(parseFloat(n)));   // negative margins and calc() line things up, so they are left alone; 1px is a hairline
 
 const RULES = [
   [/^font-size$/, v => own(v, 't'), 'text size: use a --t- name'],
   [/^font$/, v => v === 'inherit' || /(^|\s)var\(--t-[a-z]+\)/.test(v), 'text size: use a --t- name'],
-  [/^font-weight$/, v => v === 'inherit' || WEIGHTS.includes(v), 'weight: ' + WEIGHTS.slice(0, 5).join(', ')],
+  [/^font$/, v => !/^700/.test(v), 'weight: ' + WEIGHTS.slice(0, 4).join(', ')],
+  [/^font-weight$/, v => v === 'inherit' || WEIGHTS.includes(v), 'weight: ' + WEIGHTS.slice(0, 4).join(', ')],
   [/^line-height$/, v => LINES.includes(v) || v === '48px', 'line height: ' + LINES.join(', ')],
   [/^border(-\w+)*-radius$/, v => v === '0' || v === '50%' || own(v, 'r'), 'corner: use an --r- name'],
   [/^(margin(-[\w-]+)?|gap|row-gap|column-gap)$/, spaced, 'space: ' + STEPS.slice(2).join(', ') + 'px']

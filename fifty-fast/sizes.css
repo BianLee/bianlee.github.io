@@ -20,3 +20,5 @@
 --p-row:12px 16px 9px;
 }
 /* Space between things (margin and gap) goes in steps: 2, 4, 8, 12, 16, 24, 32 or 48px. */
+/* Weights: 800 the game's name and the final score; 600 headings, questions, photo titles and big numbers; 500 a screen's main button,
+   the tab that is open and the first line in a list of answers; 400 everything else. */
