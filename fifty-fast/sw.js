@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (!url.href.startsWith(HOME)) return;
-  if (url.href.startsWith(HOME + 'flags/')) { e.respondWith(picture(e)); return; }
+  if (['flags/', 'photos/'].some(dir => url.href.startsWith(HOME + dir))) { e.respondWith(picture(e)); return; }
   if (request.mode === 'navigate') {
     if ([HOME, HOME + 'index.html'].includes(url.origin + url.pathname)) e.respondWith(page(e));
   } else e.respondWith(file(e));

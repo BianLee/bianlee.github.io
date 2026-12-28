@@ -181,7 +181,7 @@ const flagUrl = id => `flags/${id}.webp`, ready = {};
 const preload = () => { if (!navigator.connection?.saveData) for (const s of FIFTY) if (!ready[s.id]) { const i = ready[s.id] = new Image(); i.onerror = () => { delete ready[s.id]; }; i.src = flagUrl(s.id); } };
 const idle = () => (window.requestIdleCallback || setTimeout)(preload);
 document.readyState === 'complete' ? idle() : addEventListener('load', idle);
-const pictureUrl = (file, width) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${file}/${width}px-${file.split('/').pop()}`;
+const photoUrl = key => `photos/${key}.webp`;
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
@@ -506,19 +506,21 @@ function learn(k, i = load('learn', {})[k] || 0) {
   $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
   $('tap').hidden = k !== 'states' || done;
   picture(c);
+  for (const next of d.cards.slice(L.i + 1, L.i + 3)) if (next.photo) new Image().src = photoUrl(next.photo);   // so the next photo is already here
   $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
   if (done) return fill();
   drawCard(c, fresh);
 }
 // The flag on a state's card, or the photo on any other, with its credit.
 function picture(c) {
-  const [file, by] = PHOTOS[c?.h] || [], img = $('photo');
-  $('figure').hidden = !file && !c?.state; $('figure').className = c?.state ? 'flag' : ''; $('credit').textContent = '';
+  const p = PHOTOS[c?.photo], img = $('photo');
+  $('figure').hidden = !p && !c?.state; $('figure').className = c?.state ? 'flag' : ''; $('credit').textContent = '';
   img.removeAttribute('src'); if ($('figure').hidden) return;
   if (c.state) { img.alt = `Flag of ${c.h}`; img.src = flagUrl(c.state); return; }
-  const a = document.createElement('a'), name = decodeURIComponent(file.split('/').pop());
-  img.alt = name.replace(/\.\w+$/, '').replaceAll('_', ' '); img.src = pictureUrl(file, 960);
-  a.href = 'https://commons.wikimedia.org/wiki/File:' + file.split('/').pop(); a.textContent = 'Wikimedia Commons'; $('credit').append(`Photo: ${by}, `, a);
+  const [shows, by, licence, file] = p, link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; return a; };
+  const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [];
+  img.alt = shows; img.src = photoUrl(c.photo);
+  $('credit').append(`${shows}. ${by ? by + ', ' : ''}`, kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : licence === 'CC0' ? licence : by ? licence.toLowerCase() : licence, ', ', link('Wikimedia Commons', 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))));
 }
 $('photo').addEventListener('error', () => { $('figure').hidden = true; });
 // The part of the map to show: the states asked for, with room around them, in the map's own shape.
