@@ -56,10 +56,10 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
 dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;border:0;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 dialog::backdrop{background:rgb(0 0 0/.6)}
-/* A box over the page is white, so what is in it goes one level darker. The one being typed in has a dark edge: white on white, it would vanish. */
+/* A box over the page is white, so what is in it goes one level darker. The one being typed in has a navy edge: white on white, it would vanish. */
 :is(dialog,#board-join) input,dialog #levels button{background:var(--page);box-shadow:none}
 :root[data-theme=dark] :is(dialog,#board-join) :is(input,#levels button){background:var(--quiet)}
-:is(dialog,#board-join) input:focus{background:var(--focus);box-shadow:inset 0 0 0 2px var(--ink)}
+:is(dialog,#board-join) input:focus{background:var(--focus);box-shadow:inset 0 0 0 2px var(--accent)}
 #map{display:block;width:100%;margin-block:24px;overflow:visible}
 /* The states are white land on the gray page. In the dark look they are gray land on black. */
 :root[data-theme=dark] body:not(.home) :is(#map,#close){--sea:#242426}
@@ -130,7 +130,7 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
-<link rel="stylesheet" href="stats.css?v=5b6d36b0">
+<link rel="stylesheet" href="stats.css?v=5e21c782">
 <link rel="stylesheet" href="board.css?v=81ae1a61">
 <link rel="stylesheet" href="phone.css?v=ea543076">
 <link rel="stylesheet" href="maptap.css?v=6183507e">
@@ -144,7 +144,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=ec62865b">
 <link rel="stylesheet" href="tabs.css?v=e9101f77">
-<link rel="stylesheet" href="welcome.css?v=cd4a64ff">
+<link rel="stylesheet" href="welcome.css?v=dd5d6579">
 <link rel="stylesheet" href="hover.css?v=880522eb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=26434c6a">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
@@ -180,7 +180,7 @@ header{grid-column:1/-1}
 <section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
 <div id="stats-days" hidden><h3 aria-level="2">Daily games</h3><div><p id="stats-day"></p><div id="stats-bars" role="img"></div><p id="stats-ends"><span></span><span>Today</span></p></div></div>
 <div id="stats-rounds"><h3 aria-level="2">By mode</h3><table><thead><tr><th scope="col">Mode</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>
-<section id="stats-states" hidden><h3 aria-level="2">By state</h3><p id="stats-say"></p><button id="stats-weak" type="button">Practice your weakest</button><p id="stats-tap" role="status"></p></section>
+<section id="stats-states" hidden><h3 aria-level="2">By state</h3><div id="stats-ranks"><p id="stats-say"></p><button id="stats-weak" type="button">Practice your weakest</button></div><p id="stats-tap" role="status"></p></section>
 <section id="places-top" hidden><h2 aria-level="1">Places you’ve been</h2><div id="places-tiles" role="status"></div><p>Tap a state to mark it, and again to unmark it.</p></section>
 <svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g><g id="joy"></g></svg>
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
@@ -202,7 +202,7 @@ header{grid-column:1/-1}
 <script src="learn-map.js?v=90fc0ee9"></script>
 <script src="learn.js?v=10a2e372"></script>
 <script src="pictures.js?v=bb246516"></script>
-<script src="stats.js?v=b2b98710"></script>
+<script src="stats.js?v=712d919c"></script>
 <script src="challenge.js?v=fba09200"></script>
 <script src="maptap.js?v=37e902d0"></script>
 <script src="zoom.js?v=1801eaaf"></script>
