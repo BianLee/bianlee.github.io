@@ -20,3 +20,5 @@ After a change to the game, run `npm run sync` and press play again.
 ## Send it to TestFlight
 
 Start the "KnowMy50 to TestFlight" workflow on GitHub. It builds the app, signs it and sends it to Apple. It needs four repository secrets: `APPLE_API_KEY` (the whole text of an App Store Connect team key with Admin access, which signing in the cloud requires), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` and `APPLE_TEAM_ID`. Without them it builds and stops. Each run gets a new build number. For a new version, change `MARKETING_VERSION` in the Xcode project.
+
+GitHub's Macs are often busy. `codemagic.yaml` does the same on [Codemagic](https://codemagic.io), whose free plan has 250 minutes a month, by running `send.sh`. Its variable group `apple` holds the same four values as `KEY`, `KEY_ID`, `ISSUER` and `TEAM`. Push `main` to the `testflight` branch to send a build.

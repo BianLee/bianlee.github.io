@@ -1,0 +1,23 @@
+# Builds the KnowMy50 iPhone app on Codemagic's Macs and sends it to TestFlight (fifty-fast-ios/send.sh).
+# Codemagic needs a variable group named "apple" with KEY, KEY_ID, ISSUER and TEAM, all marked secret.
+workflows:
+  testflight:
+    name: KnowMy50 to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 30   # minutes, so a stuck build can't use up the free 250 a month
+    environment:
+      groups:
+        - apple
+      xcode: 27.2
+      node: 24
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: testflight   # pushing main to this branch sends a build
+          include: true
+          source: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Build, sign and send
+        script: ./fifty-fast-ios/send.sh $((100 + PROJECT_BUILD_NUMBER))   # above the numbers the GitHub workflow uses
