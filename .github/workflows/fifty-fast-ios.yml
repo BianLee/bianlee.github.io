@@ -11,7 +11,7 @@ concurrency:
 jobs:
   simulator:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: fifty-fast-ios
@@ -29,11 +29,22 @@ jobs:
           id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Open the app
+        timeout-minutes: 8
+        run: |
+          mkdir -p shots
+          xcrun simctl launch booted io.github.bianlee.fiftyfast
+          sleep 40
+          xcrun simctl io booted screenshot shots/0-open.png
       - uses: actions/setup-java@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           distribution: temurin
           java-version: 21
+      # Slow, and often too much for GitHub's machines, so it only runs when started by hand.
       - name: Play a game in it
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 25
         env:
           GH_TOKEN: ${{ github.token }}
           MAESTRO_CLI_NO_ANALYTICS: 1

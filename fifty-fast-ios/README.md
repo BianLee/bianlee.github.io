@@ -5,7 +5,7 @@ The web game in `../fifty-fast`, wrapped as an iPhone app with [Capacitor](https
 - `build-www.mjs` copies the game to `www/` and adds the app-only parts.
 - `src/native.js` holds those parts: the share sheet, vibration, the daily reminder and a second copy of saved progress.
 - `ios/` is the Xcode project. The icon is in `ios/App/App/Assets.xcassets`.
-- `test/` sets a reminder and plays a game on a simulated iPhone. GitHub runs it on each push that changes this folder.
+- `test/` sets a reminder and plays a game on a simulated iPhone. GitHub builds and opens the app on each push that changes this folder, and runs these tests only when the workflow is started by hand.
 
 ## Put it on your iPhone
 
