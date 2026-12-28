@@ -1,0 +1,146 @@
+# The airports Fifty Fast makes its questions from, as Code | Name | City, State code. The best known go in the first group.
+# From a name that holds the city's name the game asks for the code. From one that doesn't, such as O'Hare, it also asks for the city.
+# After one more bar, "in KY" means the airport is in another state than its city, and "near" names cities close enough
+# that they would be unfair as wrong choices.
+# Codes, cities and states checked against github.com/davidmegginson/ourairports-data, December 2026.
+# Adding one reorders which airports the daily game picks, that day's included.
+
+[Well known]
+ATL | Hartsfield-Jackson | Atlanta, GA
+DFW | Dallas-Fort Worth | Dallas-Fort Worth, TX | near Dallas
+ORD | O’Hare | Chicago, IL
+DEN | Denver | Denver, CO
+LAX | Los Angeles | Los Angeles, CA | near Burbank, Long Beach, Santa Ana, Ontario
+JFK | John F. Kennedy | New York, NY | near Newark, White Plains, Islip
+MCO | Orlando | Orlando, FL
+LAS | Harry Reid | Las Vegas, NV
+MIA | Miami | Miami, FL | near Fort Lauderdale, West Palm Beach
+SFO | San Francisco | San Francisco, CA | near Oakland, San Jose
+CLT | Charlotte Douglas | Charlotte, NC
+SEA | Seattle-Tacoma | Seattle, WA
+PHX | Phoenix Sky Harbor | Phoenix, AZ
+EWR | Newark Liberty | Newark, NJ | near New York
+IAH | George Bush | Houston, TX
+BOS | Logan | Boston, MA
+MSP | Minneapolis-St. Paul | Minneapolis, MN
+DTW | Detroit Metropolitan | Detroit, MI
+LGA | LaGuardia | New York, NY | near Newark, White Plains, Islip
+FLL | Fort Lauderdale | Fort Lauderdale, FL | near Miami, West Palm Beach
+PHL | Philadelphia | Philadelphia, PA
+IAD | Dulles | Washington, DC | in VA, near Baltimore
+SLC | Salt Lake City | Salt Lake City, UT
+SAN | San Diego | San Diego, CA
+BNA | Nashville | Nashville, TN
+BWI | Baltimore/Washington | Baltimore, MD | near Washington
+TPA | Tampa | Tampa, FL | near Sarasota
+DCA | Reagan National | Washington, DC | in VA, near Baltimore
+AUS | Austin | Austin, TX
+HNL | Honolulu | Honolulu, HI
+MDW | Midway | Chicago, IL
+PDX | Portland | Portland, OR
+DAL | Love Field | Dallas, TX | near Dallas-Fort Worth
+RDU | Raleigh-Durham | Raleigh, NC
+STL | St. Louis Lambert | St. Louis, MO
+HOU | Hobby | Houston, TX
+MSY | Louis Armstrong | New Orleans, LA
+MCI | Kansas City | Kansas City, MO
+SAT | San Antonio | San Antonio, TX
+IND | Indianapolis | Indianapolis, IN
+CLE | Cleveland Hopkins | Cleveland, OH
+PIT | Pittsburgh | Pittsburgh, PA
+CMH | John Glenn | Columbus, OH
+CVG | Cincinnati/Northern Kentucky | Cincinnati, OH | in KY
+JAX | Jacksonville | Jacksonville, FL
+MKE | General Mitchell | Milwaukee, WI
+ANC | Ted Stevens | Anchorage, AK
+OAK | Oakland | Oakland, CA | near San Francisco, San Jose
+SJC | San Jose | San Jose, CA | near San Francisco, Oakland
+SMF | Sacramento | Sacramento, CA
+ABQ | Albuquerque Sunport | Albuquerque, NM
+BUF | Buffalo Niagara | Buffalo, NY
+
+[Harder]
+RSW | Southwest Florida | Fort Myers, FL
+DJT | Donald J. Trump | West Palm Beach, FL | near Miami, Fort Lauderdale
+SNA | John Wayne | Santa Ana, CA | near Los Angeles, Long Beach, Burbank, Ontario
+ONT | Ontario | Ontario, CA | near Los Angeles, Santa Ana, Long Beach, Burbank
+BUR | Bob Hope | Burbank, CA | near Los Angeles, Santa Ana, Long Beach, Ontario
+LGB | Long Beach | Long Beach, CA | near Los Angeles, Santa Ana, Burbank, Ontario
+OGG | Kahului | Kahului, HI
+BDL | Bradley | Hartford, CT
+CHS | Charleston | Charleston, SC
+BOI | Boise | Boise, ID
+OMA | Eppley Airfield | Omaha, NE
+RIC | Richmond | Richmond, VA
+ORF | Norfolk | Norfolk, VA
+MEM | Memphis | Memphis, TN
+SDF | Muhammad Ali | Louisville, KY
+OKC | Will Rogers | Oklahoma City, OK
+TUL | Tulsa | Tulsa, OK
+LIT | Bill and Hillary Clinton | Little Rock, AR
+DSM | Des Moines | Des Moines, IA
+ICT | Dwight D. Eisenhower | Wichita, KS
+BHM | Birmingham-Shuttlesworth | Birmingham, AL
+TUS | Tucson | Tucson, AZ
+ELP | El Paso | El Paso, TX
+RNO | Reno-Tahoe | Reno, NV
+GEG | Spokane | Spokane, WA
+BZN | Bozeman Yellowstone | Bozeman, MT
+JAC | Jackson Hole | Jackson, WY
+ASE | Aspen | Aspen, CO
+EYW | Key West | Key West, FL
+SAV | Savannah/Hilton Head | Savannah, GA
+MYR | Myrtle Beach | Myrtle Beach, SC
+GSO | Piedmont Triad | Greensboro, NC
+GRR | Gerald R. Ford | Grand Rapids, MI
+MSN | Dane County | Madison, WI
+FAR | Hector | Fargo, ND
+FSD | Sioux Falls | Sioux Falls, SD
+BIL | Billings Logan | Billings, MT
+BTV | Patrick Leahy | Burlington, VT
+PWM | Portland Jetport | Portland, ME
+MHT | Manchester-Boston | Manchester, NH | near Boston
+PVD | T. F. Green | Providence, RI | near Boston
+ALB | Albany | Albany, NY
+ROC | Frederick Douglass | Rochester, NY
+SYR | Syracuse Hancock | Syracuse, NY
+LEX | Blue Grass | Lexington, KY
+HSV | Huntsville | Huntsville, AL
+JAN | Medgar Wiley Evers | Jackson, MS
+SRQ | Sarasota-Bradenton | Sarasota, FL | near Tampa
+PNS | Pensacola | Pensacola, FL
+TLH | Tallahassee | Tallahassee, FL
+SBA | Santa Barbara | Santa Barbara, CA
+PSP | Palm Springs | Palm Springs, CA
+FAT | Fresno Yosemite | Fresno, CA
+SBN | South Bend | South Bend, IN
+FWA | Fort Wayne | Fort Wayne, IN
+AVL | Asheville | Asheville, NC
+TYS | McGhee Tyson | Knoxville, TN
+CHA | Chattanooga | Chattanooga, TN
+COS | Colorado Springs | Colorado Springs, CO
+BIS | Bismarck | Bismarck, ND
+RAP | Rapid City | Rapid City, SD
+CPR | Casper | Casper, WY
+LNK | Lincoln | Lincoln, NE
+CID | Eastern Iowa | Cedar Rapids, IA
+CRW | Yeager | Charleston, WV
+MDT | Harrisburg | Harrisburg, PA
+HPN | Westchester County | White Plains, NY | near New York, Newark, Islip
+ISP | Long Island MacArthur | Islip, NY | near New York, Newark, White Plains
+ACY | Atlantic City | Atlantic City, NJ
+GRB | Austin Straubel | Green Bay, WI
+DLH | Duluth | Duluth, MN
+EUG | Eugene | Eugene, OR
+FAI | Fairbanks | Fairbanks, AK
+JNU | Juneau | Juneau, AK
+ITO | Hilo | Hilo, HI
+SGF | Springfield-Branson | Springfield, MO
+DAB | Daytona Beach | Daytona Beach, FL
+AMA | Rick Husband | Amarillo, TX
+LBB | Lubbock | Lubbock, TX
+CRP | Corpus Christi | Corpus Christi, TX
+SHV | Shreveport | Shreveport, LA
+BTR | Baton Rouge | Baton Rouge, LA
+CAE | Columbia | Columbia, SC
+DAY | Dayton | Dayton, OH

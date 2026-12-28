@@ -6,15 +6,22 @@ const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
 const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 
 /* ---------- questions ---------- */
-// cities.txt as {group: [[city, state, states with a place of the same name]]}
-const CITY = {biggest: [], well: [], harder: []};
-await fetch($('cities').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => {
+// cities.txt and airports.txt. Calls add(group, row) for each row, where group is the first word of the heading above it.
+const read = (id, add) => fetch($(id).href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => {
   let group;
   for (const row of text.split('\n').map(r => r.trim())) {
-    if (row[0] === '[') group = CITY[row.match(/\w+/)[0].toLowerCase()];
-    else if (row && row[0] !== '#') { const [, city, st, not] = row.match(/^(.+), (\w\w)(?: \| (.+))?$/); group.push([city, st, not ? not.split(' ') : []]); }
+    if (row[0] === '[') group = row.match(/\w+/)[0].toLowerCase(); else if (row && row[0] !== '#') add(group, row);
   }
 });
+const CITY = {biggest: [], well: [], harder: []};   // [city, state, states with a place of the same name]
+const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by}
+await Promise.all([
+  read('cities', (group, row) => { const [, city, st, not] = row.match(/^(.+), (\w\w)(?: \| (.+))?$/); CITY[group].push([city, st, not ? not.split(' ') : []]); }),
+  read('airports', (group, row) => {
+    const [code, name, place, more = ''] = row.split(' | '), [, city, home] = place.match(/^(.+), (\w\w)$/);
+    AIRPORT[group].push({code, name, city, home, st: more.match(/\bin (\w\w)/)?.[1] || home, near: more.match(/\bnear (.+)/)?.[1].split(', ') || []});
+  })
+]);
 const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
 const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => [n, n.replace(/ies$/, 'y').replace(/s$/, '')]);
 const mascot = ([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a: a.replace('/', ' or '), st: [st], lit: 1, also: a.split('/').flatMap(n => forms(n, also))});
@@ -26,6 +33,18 @@ const more = (kind, make) => MORE.flatMap(b => b[kind] ? make(b[kind]).map(c => 
 const cityQ = rows => rows.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7))).map(([c, st]) => ({q: `Which state is ${c} in?`, a: S[st].n, st: [st], pick: 1}));
 const firsts = rows => rows.filter(([c], i) => rows.findIndex(r => r[0] === c) === i);
 const TYPED_CITIES = flat(CITIES, x => `Which state is ${x} in?`);   // daily games 1 and 2 had these typed. Can go in January 2027, with CITIES
+// The questions one airport gives. The choices for each are worked out in choices().
+const AIRPORTS = [...AIRPORT.well, ...AIRPORT.harder], placeOf = p => `${p.city}, ${p.home}`;
+function airportQs(p) {
+  const holds = p.name.includes(p.city), called = p.name + (/ (Field|Airfield|Sunport|Jetport)$/.test(p.name) ? '' : ' airport'), q = (q, a) => ({q, a, st: [p.st], pick: 1, from: 3});
+  return [
+    q(`Which city’s airport is ${p.code}?`, placeOf(p)),
+    q(`What is the code for ${called}${holds ? '' : p.st === p.home ? ` in ${p.city}` : `, near ${p.city}`}?`, p.code),
+    ...holds ? [] : [q(`Which city’s airport is called ${p.name}?`, placeOf(p))],
+    ...p.st === p.home ? [] : [q(`${p.code} is an airport for ${p.city}. Which state is it in?`, S[p.st].n)]
+  ];
+}
+const AIRPORT_OF = new Map(AIRPORTS.flatMap(p => airportQs(p).map(c => [c.q, p])));
 const homeTo = x => `Which state is home to ${x}?`;
 const BANK = {
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
@@ -59,7 +78,8 @@ const BANK = {
   food: [...more('food', b => b.map(fact)), ...more('most', b => b.map(([does, x, st]) => ({q: `Which state ${does} the most ${x}?`, a: S[st].n, st: [st]}))),
     ...more('makers', b => b.map(([x, how, a, st, also]) => fact([`Which ${a === S[st].n ? 'state' : 'city'} ${{start: 'did', invented: 'was', based: 'is'}[how]} ${x} ${how} in?`, a, st, also])))],
   big: CITY.biggest.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7)) && !FACTS.some(f => f[0] === `What is the biggest city in ${S[st].n}?`))
-    .map(([c, st]) => ({q: `What is the biggest city in ${S[st].n}${st === 'WA' ? ' state' : ''}?`, a: c, st: [st], from: 3}))
+    .map(([c, st]) => ({q: `What is the biggest city in ${S[st].n}${st === 'WA' ? ' state' : ''}?`, a: c, st: [st], from: 3})),
+  air: AIRPORT.well.flatMap(airportQs)
 };
 // Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
 const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.map(mascot)];
@@ -108,18 +128,36 @@ function quickSet() {
   return out;
 }
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
-// Four states to pick from: the right one and three of those nearest to it. They stay the same all day, so a friend's link offers them too.
+// Four answers to pick from. They stay the same all day, so a friend's link offers them too.
 function choices(c, day) {
+  const p = AIRPORT_OF.get(c.q);
+  return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
+}
+const seeded = (text, day) => rng([...text].reduce((n, x) => Math.imul(n, 31) + x.charCodeAt() | 0, day));
+// Wrong codes and cities that look right: two that share a first letter with the code or the city, then any other.
+function airportChoices(p, a, rand) {
+  const codes = a === p.code, pool = AIRPORT.well.includes(p) ? AIRPORT.well : AIRPORTS;
+  const alike = o => codes ? [p.code[0], p.city[0]].includes(o.code[0]) : p.code.includes(o.city[0]);
+  const others = shuffle(pool.filter(o => o !== p && (codes || o.city !== p.city && !p.near.includes(o.city) && !o.near.includes(p.city))), rand);
+  const wrong = [...new Set([...others.filter(alike).slice(0, 2), ...others].map(o => codes ? o.code : placeOf(o)))].slice(0, 3);
+  return shuffle([a, ...wrong], rand);
+}
+// The right state and three of those nearest to it.
+function stateChoices(c, day) {
   const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || []];
-  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = rng([...c.q].reduce((n, x) => Math.imul(n, 31) + x.charCodeAt() | 0, day));
+  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.q, day);
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
   const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
     : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
-  return shuffle([st, ...shuffle(near, rand).slice(0, 3).map(s => s.id)], rand);
+  return shuffle([st, ...shuffle(near, rand).slice(0, 3).map(s => s.id)], rand).map(id => S[id].n);
 }
+// One question from each of 20 airports.
+const airportRound = list => shuffle(list, Math.random).slice(0, 20).map(p => shuffle(airportQs(p), Math.random)[0]);
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
   cities: ['Cities', 'Pick the state, 20 cities', () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
+  airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
+  airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIND, Math.random).slice(0, 25)],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
@@ -133,10 +171,13 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {cities: 'city', find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', airports: 'airport', airfields: 'airport', find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+
+// Rounds with one button that asks for easy or hard: {easy round: hard round}.
+const HARD = {airports: 'airfields', schools: 'colleges'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
-const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
+const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));
 const idOf = name => STATES.find(s => s.n === name)?.id;
 for (const [k, d] of Object.entries(DECKS)) {
   if (k !== 'routes') RUNS['test-' + k] = 'question';
@@ -148,13 +189,13 @@ for (const [k, d] of Object.entries(DECKS)) {
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...ALL_CITIES, ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
   .replace(/^the /, '').replace(/^(lake|mount|mt) /, '').replace(/ (river|lake)$/, '').replace(/^st /, 'saint ');
 const answers = list => list.flatMap(c => [c.a, ...(c.also || [])]).map(norm);
-const KNOWN = new Set([...answers(Object.values(BANK).flat()), ...STATES.map(s => norm(s.n)), ...Object.values(CAPITALS).map(norm)]);
+const KNOWN = new Set([...answers(Object.values(BANK).flat().filter(c => !c.pick)), ...STATES.map(s => norm(s.n)), ...Object.values(CAPITALS).map(norm)]);
 const EVERY = new Set([...KNOWN, ...answers(COLLEGES)]);
 function dist(a, b) {
   let p = [...Array(b.length + 1).keys()];
@@ -282,9 +323,9 @@ const cursor = () => { const c = G?.set[G.i]; c && !c.tap && !c.pick ? $('guess'
 function offer(c) {
   document.body.classList.toggle('pick', !!c.pick); $('picks').hidden = !c.pick;
   if (!c.pick) return;
-  $('picks').replaceChildren(...choices(c, G.day).map(id => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = S[id].n; b.dataset.id = id;
-    b.addEventListener('click', () => { if (wait) return next(); if (id !== c.st[0]) b.className = 'wrong'; settle(id === c.st[0]); cursor(); });
+  $('picks').replaceChildren(...choices(c, G.day).map(text => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+    b.addEventListener('click', () => { if (wait) return next(); if (text !== c.a) b.className = 'wrong'; settle(text === c.a); cursor(); });
     return b;
   }));
 }
@@ -341,7 +382,7 @@ function settle(right) {
     $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
-  if (c.pick) for (const b of $('picks').children) if (b.dataset.id === c.st[0]) b.className = 'right';
+  if (c.pick) for (const b of $('picks').children) if (b.textContent === c.a) b.className = 'right';
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
@@ -613,12 +654,14 @@ nameTheme();
 
 /* ---------- controls ---------- */
 const button = (id, title, note) => `<button id="${id}">${title}<small>${note}</small></button>`;
-// The two college rounds share one button, which asks for easy or hard.
-$('practice').innerHTML = PRACTICE.map(k => k === 'schools' ? button('mode-schools', 'College mascots', 'Easy or hard') : button('mode-' + k, ...MODES[k])).join('');
-for (const k of PRACTICE) if (k !== 'schools') $('mode-' + k).addEventListener('click', () => start(k));
-$('levels').innerHTML = button('level-schools', 'Easy', MODES.schools[1]) + button('level-colleges', 'Hard', MODES.colleges[1]);
-$('mode-schools').addEventListener('click', () => $('level').showModal());
-for (const k of ['schools', 'colleges']) $('level-' + k).addEventListener('click', () => { $('level').close(); start(k); });
+$('practice').innerHTML = PRACTICE.map(k => HARD[k] ? button('mode-' + k, MODES[k][0].split(',')[0], 'Easy or hard') : button('mode-' + k, ...MODES[k])).join('');
+for (const k of PRACTICE) if (!HARD[k]) $('mode-' + k).addEventListener('click', () => start(k));
+for (const [easy, hard] of Object.entries(HARD)) $('mode-' + easy).addEventListener('click', () => {
+  $('level-name').textContent = MODES[easy][0].split(',')[0];
+  $('levels').innerHTML = button('level-easy', 'Easy', MODES[easy][1]) + button('level-hard', 'Hard', MODES[hard][1]);
+  for (const [id, k] of [['level-easy', easy], ['level-hard', hard]]) $(id).addEventListener('click', () => { $('level').close(); start(k); });
+  $('level').showModal();
+});
 $('level-close').addEventListener('click', () => $('level').close());
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
@@ -639,6 +682,6 @@ $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListene
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
 })();
