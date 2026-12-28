@@ -85,7 +85,8 @@ const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress
   await q.click('#daily'); const saved=()=>q.evaluate(()=>JSON.parse(localStorage['fifty-fast-daily']));
   for(let i=0;i<7;i++){await q.waitForFunction(i=>document.querySelector('#step').textContent.startsWith(i+1+' of'),i); await q.waitForTimeout([400,900,3000,500,7000,600,800][i]); if(i===3){await q.click('#skip');continue} await q.fill('#guess',(await saved()).set[i].a); if(await q.locator('#say.ok,#say.bad').count()===0)await q.press('#guess','Enter')}
   await q.waitForFunction(()=>document.querySelector('#step').textContent.startsWith('8 of')); const names=await q.evaluate(()=>JSON.parse(localStorage['fifty-fast-daily']).set[7].st.map(id=>STATES.find(s=>s.id===id).n)); for(const n of names){await q.waitForTimeout(350);await q.fill('#guess',n)}
-  await q.waitForSelector('#total:visible'); const pts=+(await q.textContent('#total')).replace(/\D/g,''); let got='';for(let i=0;i<30&&!got;i++){await q.waitForTimeout(200);got=sql(`select points from public.scores s join public.players p using(player) where p.name='Real ${from}'`)} assert(pts>3000); assert.equal(+got,pts,from); console.log('a real game',from,pts);
+  await q.waitForSelector('#total:visible'); await q.waitForTimeout(2000); const pts=+(await q.textContent('#total')).replace(/\D/g,'');   // the total counts up
+  let got='';for(let i=0;i<30&&!got;i++){await q.waitForTimeout(200);got=sql(`select points from public.scores s join public.players p using(player) where p.name='Real ${from}'`)} assert(pts>3000); assert.equal(+got,pts,from); console.log('a real game',from,pts);
  }
  console.log(times); for(const [k,ms] of Object.entries(times.now))assert(ms<100,k+' took '+ms);
  sql(`delete from auth.users where id='${ids[0]}'`); assert(!(await board('')).some(r=>r.name==='Ann Lee')); console.log('leaderboard page ok; errors',errs); await b.close(); process.exit(errs.length?1:0);
