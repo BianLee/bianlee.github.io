@@ -77,7 +77,7 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
     return {q: `Which state borders ${n.slice(0, -1).join(', ')} and ${n.at(-1)}?`, a: s.n, st: [s.id]};
   }),
   // forms() adds the singular, so Rebel counts for Rebels.
-  school: SCHOOLS.map(mascot),
+  school: [...SCHOOLS.map(mascot), ...more('school', b => b.map(mascot))],
   team: Object.entries(TEAMS).flatMap(([league, rows]) => rows.map(([st, place, names, also]) => {
     const two = names.includes('/');
     return {q: two ? `Name ${'AEIOFHLMNRSX'.includes(league[0]) ? 'an' : 'a'} ${place} ${league} team` : `What is the ${place} ${league} team called?`,
@@ -657,7 +657,7 @@ const upper = s => s[0].toUpperCase() + s.slice(1);
 const ids = s => s ? s.split(' ') : [];
 
 function stateCard([id, date], i) {
-  const schools = [...SCHOOLS, ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
+  const schools = [...SCHOOLS, ...MORE.flatMap(b => b.school || []), ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
   const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => `${r[1]} ${n}`)), more = teams.length - 4;
   return {h: S[id].n, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, rows: [
     ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],

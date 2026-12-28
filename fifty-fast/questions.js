@@ -177,3 +177,20 @@ lists: [
   ['states that end with the letter S','AR IL KS MA TX','List of states and territories of the United States']
 ]
 });
+
+MORE.push({from: 4,
+// The best known college of each state that data.js has none from: state, school, team name, other accepted answers. Moved here from colleges.js.
+school: `
+AK|the University of Alaska Fairbanks|Nanooks
+DE|the University of Delaware|Fightin' Blue Hens|Blue Hens,Fighting Blue Hens
+HI|the University of Hawaii|Rainbow Warriors|Warriors
+ME|the University of Maine|Black Bears|Bears
+MT|the University of Montana|Grizzlies|Griz
+ND|North Dakota State University|Bison
+NH|the University of New Hampshire|Wildcats
+NM|the University of New Mexico|Lobos
+RI|the University of Rhode Island|Rams
+SD|South Dakota State University|Jackrabbits|Jacks
+VT|the University of Vermont|Catamounts
+WY|the University of Wyoming|Cowboys`.trim().split('\n').map(r => r.split('|')),
+});
