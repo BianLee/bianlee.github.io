@@ -183,7 +183,7 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
   function done(c, r, right) {
     if (!mine(c)) return;
     over = true; draw();
-    const points = r.pts ? `, +${r.pts}` : '';
+    const points = r.pts ? `, +${fmt(r.pts)}` : '';
     if (c.rank) {
       const four = RANK.get(c.a), said = order.length === 4 ? order.map(x => x.city) : null;
       for (const b of [...$('picks').children].sort((a, b) => b.city.now - a.city.now)) {

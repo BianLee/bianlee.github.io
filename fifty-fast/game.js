@@ -388,6 +388,23 @@ function repaint() {   // everything answered so far
 // G is plain JSON so a game survives a reload: {mode, day, set, i, el, got, done}
 let G = null, t0 = 0, raf = 0, wait = 0, saved = 0;
 const cur = () => G.set[G.i], secs = c => c.clues ? CLUE_SECS * stage.count() : c.secs || QUICK_SECS;
+// Speed is most of the score. An answer is worth everything for a moment, long enough to read the question and type,
+// then loses half its worth again and again, so one that took long enough to look up earns little.
+// Daily games before SPEEDY, and friend links made under the old rules, keep the old points, so everyone compared played by the same rules.
+const SPEEDY = 3, speedy = () => G.mode === 'daily' ? G.day >= SPEEDY : !G.old;
+const fade = (late, half, least) => Math.max(least, .5 ** (Math.max(0, late) / half));
+function worth(c, t) {
+  if (!speedy()) return 1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5);
+  const [free, half] = c.rank ? [5, 4] : c.miles ? [4, 2.5] : c.pick || c.tap ? [2, 2.5] : [2 + .25 * Math.min(12, c.a.length), 2.5];   // longer answers take longer to type
+  return 1000 * fade(t - free, half, .05);
+}
+// A list is worth 3,000. Each name on it has its own time: the first is worth everything for 4.5 seconds, the next for 2.5 more, and so on.
+function nameWorth(c, k, t) {
+  if (!speedy()) return 3000 / c.st.length;
+  const each = Math.min(2.5, .8 * secs(c) / c.st.length);
+  return 3000 / c.st.length * fade(t - 2 - each * (k + 1), secs(c) / 7.5, .1);
+}
+const listWorth = c => Math.round(G.got.reduce((n, id, k) => n + nameWorth(c, k, G.when?.[k] ?? 0), 0));
 const total = () => G.done.reduce((n, r) => n + r.pts, 0);
 const best = () => G.set.reduce((n, c) => n + (c.list ? 3000 : 1000), 0);
 const fmt = n => n.toLocaleString('en-US');
@@ -444,7 +461,7 @@ function next() {
   document.body.classList.toggle('clued', !!c.clues);
   $('q').textContent = DUELS.of.get(c.q)?.ask || (c.pick ? Stats.words(c).replace(/^Name a (.+ team)$/, 'Which of these is a $1?') : Stats.words(c)); $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
-  $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
+  $('say').className = ''; $('say').textContent = c.list ? count(c) : !G.i && speedy() ? 'Faster answers earn more points' : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   $('score').textContent = standing();
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
@@ -488,7 +505,7 @@ const clueAt = (el = G.el) => Math.min(stage.count(), Math.floor(el / CLUE_SECS)
 function showClue(n, after = '') {
   if (!stage.show(n)) return;
   const last = n === stage.count();
-  $('say').className = after ? 'bad' : ''; $('say').textContent = `${after}${last ? 'Last clue' : `Clue ${n} of ${stage.count()}`}, worth ${fmt(cluePoints(n))}`;
+  $('say').className = after ? 'bad' : ''; $('say').textContent = `${after}${last ? 'Last clue' : `Clue ${n} of ${stage.count()}`}, worth up to ${fmt(cluePoints(n))}`;
   $('skip').textContent = last ? 'Give up' : 'Next clue';
 }
 // Moves on to the next clue early. A wrong guess does this too. After the last clue the state is missed.
@@ -505,7 +522,9 @@ const CLOSE = $('close').getAttribute('viewBox').split(' ').map(Number);
 let closeBox = CLOSE;
 function closeUp(b) { closeBox = b || CLOSE; $('close').setAttribute('viewBox', closeBox.join(' ')); $('close').style.setProperty('--line', .8 * Math.max(.5, closeBox[2] / CLOSE[2]) + 'px'); }
 mapZoom({svg: $('close'), whole: CLOSE, most: 5, get: () => closeBox, set: closeUp, zoomed: () => closeBox !== CLOSE, on: () => document.body.classList.contains('tap'), fixed: () => true});
-const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
+// Time away from an open question counts, whether the game was closed or the phone was asleep. Otherwise leaving would stop the clock.
+let wall = 0;
+const go = () => { if (G.at) G.el += Math.max(0, Date.now() - G.at) / 1000; t0 = performance.now() - G.el * 1000; wall = Date.now() - performance.now(); tick(); keep(); };
 // The clock waits for the flag or photo. One that won't load is dropped, not marked wrong.
 let waiting = false;
 // Every picture gets an image of its own, put in place whole. Changing the address of the one on screen would leave a gap
@@ -534,8 +553,9 @@ function dropPicture() { waiting = false; G.set.splice(G.i, 1); G.vs?.splice(G.i
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
   cancelAnimationFrame(raf);
+  const slept = Date.now() - performance.now() - wall; if (slept > 1000) { t0 -= slept; wall += slept; }   // a browser's own timer can stop during sleep
   const c = cur(), left = Math.max(0, secs(c) - elapsed());
-  G.el = elapsed();
+  G.el = elapsed(); G.at = Date.now();
   // The bar runs down once per clue in a Mystery state, and once per question otherwise.
   const bar = !c.clues ? left / secs(c) : left ? 1 - G.el % CLUE_SECS / CLUE_SECS : 0;
   $('clock').firstChild.style.transform = `scaleX(${bar})`;
@@ -553,19 +573,18 @@ function settle(right, share = +right) {
   const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0), clue = c.clues && clueAt(Math.min(elapsed(), secs(c))); let r;
   if (c.list) {
     const f = G.got.length / c.st.length;
-    r = {pts: Math.round(3000 * f), t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
-    $('say').className = f === 1 ? 'ok' : ''; $('say').textContent = f === 1 ? `All ${c.st.length} in ${t.toFixed(1)} seconds` : `${count(c)}. The rest are crossed.`;
+    r = {pts: listWorth(c), t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
+    $('say').className = f === 1 ? 'ok' : ''; $('say').textContent = f === 1 ? `All ${c.st.length} in ${t.toFixed(1)} seconds, +${fmt(r.pts)}` : `${count(c)}. The rest are crossed.`;
     c.st.forEach(id => { if (!G.got.includes(id)) paint(id, 'miss'); });
   } else {
-    // Full points up to 1.5 seconds, then falling to 200 at the buzzer.
-    const pts = Math.round((1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5)) * share);
+    const pts = Math.round(worth(c, t) * share);
     r = right ? {pts, t, tier: t < 4 ? 'fast' : t < 8 ? 'mid' : 'slow'} : {pts, t, tier: 'miss'};
-    if (clue && right) { r.pts = cluePoints(clue); r.tier = clue < 3 ? 'fast' : clue < 4 ? 'mid' : 'slow'; }
+    if (clue && right) { r.pts = speedy() ? Math.max(50, Math.round(cluePoints(1) - 20 * Math.min(elapsed(), secs(c)))) : cluePoints(clue); r.tier = clue < 3 ? 'fast' : clue < 4 ? 'mid' : 'slow'; }
     $('fx').replaceChildren(); stage.off();
     c.st.forEach(id => paint(id, r.tier + ' pop'));
     if (right && c.st[0]) burst(c.st[0]);
     $('say').className = right ? 'ok' : 'bad';
-    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
+    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${fmt(r.pts)}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
     if (clue) {
       r.note = right ? `Clue ${clue}: ${stage.clue(clue)}` : `Not found. ${stage.clue(clue)}`;
       if (right) $('say').textContent = `${c.a} on clue ${clue}, +${fmt(r.pts)}`;
@@ -583,7 +602,7 @@ function settle(right, share = +right) {
   if (duel) { $('source').className = 'seen'; $('picks').classList.add('seen'); r.note = `${duel.ask} ${duel.two.map(two => two.join(': ')).join('. ')}`; }
   rounds.done(c, r, right);
   Stats.record(c, r);
-  G.done.push(r); G.i++; G.el = 0; G.got = [];
+  G.done.push(r); G.i++; G.el = G.at = 0; G.got = []; G.when = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
   // A right answer moves straight on: just long enough to see it turn black, or for the last letters of a typed answer to land.
   // A wrong answer or a guessed distance stays long enough to read the right one, and longer where there are several things to read.
@@ -600,8 +619,8 @@ function check(final) {
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
     if (id && !G.got.includes(id)) {
-      G.got.push(id); $('guess').value = ''; paint(id, 'got pop'); burst(id);
-      $('say').className = 'ok'; $('say').textContent = `${S[id].n}. ${count(c)}`;
+      (G.when ||= G.got.map(() => 0)).push(elapsed()); G.got.push(id); $('guess').value = ''; paint(id, 'got pop'); burst(id);
+      $('say').className = 'ok'; $('say').textContent = `${S[id].n}${speedy() ? `, +${Math.round(nameWorth(c, G.got.length - 1, G.when.at(-1)))}` : ''}. ${count(c)}`;
       if (G.got.length === c.st.length) settle(true);
       return;
     }
@@ -634,7 +653,8 @@ function finish() {
     Stats.finished(G.day, total());
   }
   const top = load('best', {}); let record = false;
-  if (!daily && G.mode !== 'list' && G.mode !== 'missed' && G.mode !== 'challenge' && total() > (top[G.mode] || 0)) { record = !!top[G.mode]; top[G.mode] = total(); save('best', top); }
+  const mine = G.mode + '+';   // bests from before speed counted for this much stay saved under the plain name
+  if (!daily && G.mode !== 'list' && G.mode !== 'missed' && G.mode !== 'challenge' && total() > (top[mine] || 0)) { record = !!top[mine]; top[mine] = total(); save('best', top); }
   $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0];
   const run = RUNS[G.mode];
@@ -687,7 +707,7 @@ const things = set => {
 function challengeLink() {
   const odd = G.set.filter(c => !DUELS.of.has(c.q)), known = odd.length && new Set(everyQuestion().map(Challenge.code));   // slow, so skipped for a whole round of This or That
   if (!odd.every(c => known.has(Challenge.code(c)))) return '';   // a kind of question that links can't carry yet
-  return SITE + Challenge.write(G.set, G.done.map(r => r.pts), G.mode === 'daily' ? G.day : 0);
+  return SITE + Challenge.write(G.set, G.done.map(r => r.pts), G.mode === 'daily' ? G.day : 0, speedy());
 }
 // Opens the challenge in the address, if there is one.
 function dare() {
@@ -715,6 +735,7 @@ function dare() {
 }
 function takeDare() {
   G = dared.daily || {mode: 'challenge', day: today(), set: dared.set, i: 0, el: 0, got: [], done: []};
+  if (!dared.daily) G.old = dared.old;
   G.vs = dared.points; run();
 }
 function verdict() {

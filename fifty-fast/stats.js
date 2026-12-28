@@ -108,7 +108,7 @@ function open() {
 
   // One line for each round, the most played first, with the daily game on top.
   const best = {};
-  for (const [k, n] of Object.entries(g.load('best', {}))) if (n && g.title(k)) best[homeOf(k)] = Math.max(best[homeOf(k)] || 0, n);
+  for (const [mode, n] of Object.entries(g.load('best', {}))) { const k = mode.slice(0, -1); if (n && mode.endsWith('+') && g.title(k)) best[homeOf(k)] = Math.max(best[homeOf(k)] || 0, n); }   // one without the + is from before speed counted for this much
   if (days.length) best.daily = Math.max(...days);
   if (lists.n) rounds.list = lists;
   const names = [...new Set([...Object.keys(rounds), ...Object.keys(best)])].sort((a, b) => (b === 'daily') - (a === 'daily') || (rounds[b]?.n || 0) - (rounds[a]?.n || 0));
