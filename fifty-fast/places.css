@@ -1,7 +1,8 @@
 /* Places you've been. Shares the colours, buttons and list styles in index.html. */
-#places-tiles{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0 12px}
-#places-tiles div{display:flex;align-items:baseline;gap:8px}
-#places-tiles b{font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#places-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px;max-width:480px}
+#places-tiles span{display:block;font-size:var(--t-note)}
+#places-top p{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--sea))}
+#places-tiles b{display:block;font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .places #map{margin-block:16px 24px;cursor:pointer}
 #map .mark{pointer-events:none}
 #map .mark circle{fill:var(--sea);stroke:var(--ink);stroke-width:1.2px}
@@ -13,22 +14,29 @@
 .chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left}
 .chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--ink);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
-#places-rest h3{margin:24px 0 12px}
+#places-rest h3,#places-state h3{margin:24px 0 12px}
 #places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-drop{margin-top:12px}
 #places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:var(--h-input)}
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
-#places-log li{display:block;padding:0}
-.row-go{width:100%;border:0;border-radius:0;background:none;text-align:left;font-weight:400;padding:var(--p-row)}
-.row-go b{text-decoration:underline;text-underline-offset:4px}
-.row-go:focus-visible{outline-offset:-5px}
+/* The log: a box for each state with cities, then chips. */
+#places-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.log-go{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:var(--p-row);line-height:var(--l-note)}
+.log-go b{display:block;font-weight:500}
+.log-go small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--t-note);margin-top:8px;color:color-mix(in srgb,currentColor 68%,var(--sea))}
+.more{text-decoration:underline;text-underline-offset:4px}
+#places-list{margin-top:16px}#places-list summary{cursor:pointer;font-size:var(--t-note);padding:16px 0;text-decoration:underline;text-underline-offset:4px}
 #places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
-@media(max-width:600px){#places-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#places-tiles div{display:block}#places-tiles span{display:block;font-size:var(--t-note)}}
-@media(min-width:900px){
-.places #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;grid-template-rows:auto auto 1fr}
-#places-top{grid-area:2/1}.places #map{grid-area:3/1;align-self:start;position:sticky;top:24px}#places-rest{grid-area:2/2/4/3}
-}
 #places-back{margin-top:16px}
-#places-share{margin-top:4px}
+@media(max-width:600px){.places #map{width:calc(100% + 24px);margin-inline:-12px}}   /* nearly to the edges of the screen */
+/* Wide screens: the map takes the room, and everything that goes with a tap on it is beside it. The log runs below both. */
+@media(min-width:900px){
+.places #app{display:grid;grid-template:auto auto auto 1fr auto/minmax(0,1fr) 296px;column-gap:32px;min-height:0}
+.places header{grid-column:1/-1}
+.places #map{grid-area:2/1/5/2;align-self:start;margin-block:8px 0}
+#places-top{grid-area:2/2}#places-side{grid-area:3/2;margin-top:24px}#places-rest{grid-area:5/1/6/3}
+.places.inside #back{left:auto;right:max(16px,3vw);width:296px;text-align:left}
+#places-rows{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}
 /* The story picture, seen before it is shared; see story.js. */
 #story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border:var(--b-line) solid var(--ink);border-radius:var(--r-box)}
 #story-say{margin:12px 0;font-size:var(--t-note)}

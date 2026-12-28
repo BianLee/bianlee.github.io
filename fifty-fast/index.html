@@ -118,7 +118,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="versus.css?v=596d2a0f">
 <link rel="stylesheet" href="rounds.css?v=63f54df6">
 <link rel="stylesheet" href="mystery.css?v=bcad59f3">
-<link rel="stylesheet" href="places.css?v=16f8818a">
+<link rel="stylesheet" href="places.css?v=dfbea39e">
 <link rel="stylesheet" href="photos.css?v=06ca6dac">
 <link rel="stylesheet" href="zoom.css?v=2864bc09">
 <link rel="stylesheet" href="learn.css?v=9c2c6104">
@@ -162,9 +162,11 @@ header{grid-column:1/-1}
 <svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g></svg>
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
 <p id="stats-note" hidden><span id="stats-where">Your stats are saved on this device only.</span></p>
-<section id="places-rest" hidden><div id="places-here" hidden><h2 id="places-name"></h2><button id="places-been" type="button"></button><p id="places-why" hidden></p><button id="places-drop" type="button" hidden></button></div><form id="places-form"><input id="places-find" aria-label="Find a city or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="places-found" class="chips"></div><p id="places-none" role="status" hidden></p>
+<section id="places-side" hidden><div id="places-here" hidden><h2 id="places-name"></h2><button id="places-been" type="button"></button><p id="places-why" hidden></p><button id="places-drop" type="button" hidden></button></div><form id="places-form"><input id="places-find" aria-label="Find a city or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="places-found" class="chips"></div><p id="places-none" role="status" hidden></p>
 <div id="places-state" hidden><h3>Cities</h3><div id="places-cities" class="chips"></div><h3>Airports you’ve flown from</h3><div id="places-airports" class="chips"></div><button id="places-back" class="bare arrow" type="button">Back to all states</button></div>
-<div id="places-all"><button id="places-share" type="button">Share your map</button><div id="places-log"><h3>Your log</h3><ol id="places-rows"></ol></div><div id="places-flown"><h3>Airports you’ve flown from</h3><div id="places-codes" class="chips"></div></div><h3>All states</h3><div id="places-states" class="chips"></div></div>
+<button id="places-share" type="button">Share your map</button></section>
+<section id="places-rest" hidden><div id="places-all"><div><h3>Your cities</h3><div id="places-rows"></div></div><div><h3>Add cities to a state</h3><div id="places-bare" class="chips"></div></div><div><h3>Airports you’ve flown from</h3><div id="places-codes" class="chips"></div></div>
+<details id="places-list"><summary>Mark states from a list</summary><div id="places-states" class="chips"></div></details></div>
 <p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
 <section id="end" hidden><div id="answers"><h3>Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
 <nav id="modes" aria-label="Practice"><div id="groups"></div><h2 id="group-name" tabindex="-1"></h2><div id="practice"></div></nav>
@@ -185,9 +187,9 @@ header{grid-column:1/-1}
 <script src="rounds.js?v=5f1e2c51"></script>
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=93292eb4"></script>
-<script src="places.js?v=824c319e"></script>
+<script src="places.js?v=b009a843"></script>
 <script src="learn-page.js?v=3ede3656"></script>
-<script src="game.js?v=b3daced3"></script>
+<script src="game.js?v=0611f17b"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
 <script src="app.js?v=c261d904"></script>
 <script src="progress.js?v=8d34d080"></script>

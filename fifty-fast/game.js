@@ -478,7 +478,7 @@ function show(view) {
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
   for (const id of ['top', 'board', 'rest', 'states', 'key', 'note']) $('stats-' + id).hidden = view !== 'stats';
-  $('places-top').hidden = $('places-rest').hidden = view !== 'places';
+  $('places-top').hidden = $('places-side').hidden = $('places-rest').hidden = view !== 'places';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') learnPage.close();
   if (view !== 'ask') scrollTo(0, 0);
 }

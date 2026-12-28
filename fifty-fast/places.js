@@ -15,7 +15,7 @@ const Places = (() => {
 const PLANE = 'M16 2.5c1.5 0 2.3 1.7 2.3 3.5v6L29 18.5v3l-10.7-3.2v6L21.5 27v2.2L16 27.7l-5.5 1.5V27l3.2-2.7v-6L3 21.5v-3L13.7 12V6c0-1.8.8-3.5 2.3-3.5z';   // in a 32 by 32 box
 let g, st = null, shown = {cities: [], airports: []}, loading = null;   // st: the state that is open, or null for all of them
 let CITIES = [], AIRPORTS = [], CITY = new Map(), AIRPORT = new Map();
-const SOME = 8;   // how many to offer before the player searches
+const SOME = 8, MOST = 12;   // how many to offer before the player searches, and how much of each part of the log to show at first
 const $ = id => document.getElementById(id);
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const read = () => ({v: 1, states: {}, cities: {}, airports: {}, ...g.load('places', {})});
@@ -71,7 +71,7 @@ function draw() {
   const key = {c: '<circle cx="16" cy="16" r="9"/>', a: `<path d="${PLANE}"/>`};   // the same marks as on the map
   $('places-tiles').replaceChildren(...[[count, `of 50 states${states.has('DC') ? ', and DC' : ''}`], [cities.length, cities.length === 1 ? 'city' : 'cities', key.c], [airports.length, airports.length === 1 ? 'airport' : 'airports', key.a]]
     .map(([n, t, mark]) => { const e = make('div'), s = make('span', t); if (mark) s.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 32 32" aria-hidden="true">${mark}</svg>`); e.append(make('b', n.toLocaleString('en-US')), s); return e; }));
-  $('places-here').hidden = $('places-state').hidden = !st; $('places-all').hidden = !!st;
+  $('places-here').hidden = $('places-state').hidden = !st; $('places-all').hidden = !!st; $('places-share').hidden = !!st || !states.size || !Story.ready;
   $('places-find').placeholder = st ? 'Add another city or airport' : 'Add a city or airport';
   st ? drawState(now) : drawAll(now);
   found(now);
@@ -123,14 +123,19 @@ function drawState({states, cities, airports}) {
 
 function drawAll({states, cities, airports}) {
   $('places-states').replaceChildren(...g.states.map(s => chip(s.n, states.has(s.id), () => cities.some(c => stateOf(c) === s.id) ? open(s.id) : toggle('states', s.id, !states.has(s.id)))));
-  $('places-share').hidden = !states.size || !Story.ready;
-  $('places-log').hidden = !states.size;
-  $('places-rows').replaceChildren(...g.states.filter(s => states.has(s.id)).map(s => {
-    const li = make('li'), b = make('button', null, 'row-go'), its = cities.filter(c => stateOf(c) === s.id).map(nameOf).sort(byName);
-    b.type = 'button'; b.append(make('b', s.n), make('small', its.join(', ') || 'Add cities')); b.addEventListener('click', () => open(s.id)); li.append(b); return li;
-  }));
-  $('places-flown').hidden = !airports.length;
-  $('places-codes').replaceChildren(...airports.sort(byName).map(id => { const a = AIRPORT.get(id); return chip(a ? label(a) : id, true, () => toggle('airports', id, false)); }));
+  const theirs = id => cities.filter(c => stateOf(c) === id).map(nameOf).sort(byName), mine = g.states.filter(s => states.has(s.id));
+  some('places-rows', mine.filter(s => theirs(s.id).length).map(s => { const b = make('button', null, 'log-go'); b.type = 'button'; b.append(make('b', s.n), make('small', theirs(s.id).join(', '))); b.addEventListener('click', () => open(s.id)); return b; }));
+  // Everything in the log opens its state, and that is where it can be taken back, so a stray tap here changes nothing.
+  const to = (text, id) => { const b = make('button', text, 'chip'); b.type = 'button'; b.addEventListener('click', () => open(id)); return b; };
+  some('places-bare', mine.filter(s => !theirs(s.id).length).map(s => to(s.n, s.id)));
+  some('places-codes', airports.sort(byName).map(id => { const a = AIRPORT.get(id); return a ? to(`${id} ${a.city}`, a.st) : chip(id, true, () => toggle('airports', id, false)); }));
+}
+// Fills one part of the log, which goes away when it is empty. A long one is cut short, with a button for the rest of it.
+const whole = new Set();   // the parts shown in full
+function some(id, all) {
+  const cut = !whole.has(id) && all.length > MOST + 1, more = make('button', `Show all ${all.length}`, 'chip more');
+  more.type = 'button'; more.addEventListener('click', () => { whole.add(id); draw(); });
+  $(id).replaceChildren(...cut ? [...all.slice(0, MOST), more] : all); $(id).parentNode.hidden = !all.length;
 }
 
 // What matches the search box, under it.
@@ -163,7 +168,7 @@ function open(id = null) {
 }
 
 function page() {
-  st = null; g.show('places');
+  st = null; whole.clear(); g.show('places');
   $('step').textContent = $('score').textContent = '';
   open();
   if (!CITIES.length) fetchPlaces().then(() => { if (document.body.classList.contains('places')) { const typed = $('places-find').value; open(st); $('places-find').value = typed; found(); } });
