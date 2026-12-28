@@ -12,9 +12,7 @@ node gateway.cjs & GATE=$!
 (cd ../..; exec python3 -m http.server 8123 >/dev/null 2>&1) & WEB=$!
 docker run -d --name km50-auth --network host -e GOTRUE_API_HOST=127.0.0.1 -e GOTRUE_API_PORT=9999 -e PORT=9999 -e API_EXTERNAL_URL=http://localhost:54321/auth/v1 -e GOTRUE_DB_DRIVER=postgres \
   -e DATABASE_URL="postgres://supabase_auth_admin@127.0.0.1:55432/postgres?sslmode=disable" -e GOTRUE_SITE_URL=http://localhost:8123/fifty-fast/ -e GOTRUE_URI_ALLOW_LIST='http://localhost:8123/**' \
-  -e GOTRUE_JWT_SECRET=$S -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_EXP=3600 -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_OTP_LENGTH=6 \
-  -e GOTRUE_SMTP_HOST=127.0.0.1 -e GOTRUE_SMTP_PORT=2525 -e GOTRUE_SMTP_ADMIN_EMAIL=game@example.com -e GOTRUE_SMTP_MAX_FREQUENCY=1s -e GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
-  -e GOTRUE_MAILER_TEMPLATES_MAGIC_LINK=http://localhost:8123/backend/email.html -e GOTRUE_MAILER_TEMPLATES_CONFIRMATION=http://localhost:8123/backend/email.html supabase/gotrue:v2.184.0 >/dev/null || exit 1
+  -e GOTRUE_JWT_SECRET=$S -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_EXP=3600 -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true supabase/gotrue:v2.184.0 >/dev/null || exit 1
 for i in $(seq 30); do curl -s --noproxy '127.0.0.1' http://127.0.0.1:9999/health >/dev/null && break; sleep 1; done
 curl -s --noproxy '127.0.0.1' http://127.0.0.1:9999/health >/dev/null || { docker logs km50-auth 2>&1 | tail -5; exit 1; }
 sql -f ../schema.sql || exit 1

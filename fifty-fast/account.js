@@ -149,8 +149,8 @@ const press = (text, cls, f) => { const b = make('button', text, cls); b.type = 
 const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html'; a.target = '_blank'; return a; };
 
 const panel = make('div'); panel.id = 'account'; $('stats-rest').prepend(panel);
-const offer = press('Save your progress', 'bare', () => open('in')); offer.id = 'account-offer'; $('menu').after(offer);
-const log = press('Save it to an account', 'bare', () => open('in')); log.id = 'account-places'; $('places-note').before(log);
+const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('menu').after(offer);
+const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 
@@ -166,55 +166,59 @@ function draw() {
     panel.replaceChildren(make('h3', 'Your account'), make('p', state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.'
       : state === 'saving' ? 'Saving your progress…' : state === 'failed' ? `Not saved yet.${late}` : 'Your progress is saved to your account.'), ...(email ? [make('p', `Signed in as ${email}`, 'small')] : []), said, row);
   } else {
-    row.append(press('Sign in to save', '', () => open('in')), privacy());
-    panel.replaceChildren(make('h3', 'Save your progress'), make('p', 'Sign in to keep your streak, scores, Learn progress and places on all your devices.'), said, row);
+    row.append(press('Create an account', '', () => open('up')), press('Sign in', 'bare', () => open('in')), privacy());
+    panel.replaceChildren(make('h3', 'Save your progress'), make('p', 'Make an account to keep your streak, scores, Learn progress and places on all your devices.'), said, row);
   }
   said.hidden = !note;
 }
-// The box: an email address, then the code sent to it. Or, for deleting, one button.
+// The box: making an account ('up'), signing in ('in'), or deleting one ('delete').
 const PROBLEMS = {
-  otp_expired: 'That code is wrong or too old. Check it, or send a new one.',
   email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
-  over_email_send_rate_limit: 'Too many codes were asked for just now. Please try again later.', over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.'
+  user_already_exists: 'That email already has an account. Choose “I have an account” to sign in.', email_exists: 'That email already has an account. Choose “I have an account” to sign in.',
+  invalid_credentials: 'That email and password don’t match an account.', weak_password: 'That password is too easy to guess. Try a longer one.',
+  over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.', signup_disabled: 'New accounts are closed right now.'
 };
+const LEAST = 8;   // characters in a new password
 function open(kind, address = '') {
   note = '';
-  const code = kind === 'code', del = kind === 'delete', inner = make('div'), form = make('form'), input = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : code ? 'Sign in' : 'Email me a code', 'go');
-  const title = make('h3', del ? 'Delete your account?' : code ? 'Check your email' : 'Save your progress'); title.id = 'account-title'; say.setAttribute('role', 'status');
-  Object.assign(input, code ? {inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 12, ariaLabel: 'Code from the email', placeholder: 'Code'}
-    : {type: 'email', autocomplete: 'email', required: true, ariaLabel: 'Email address', placeholder: 'Email', value: address});
-  // One thing at a time, with the button resting while it happens.
-  const work = async job => {
-    if (go.disabled) return; go.disabled = true; say.textContent = '';
-    try { await connect(); await job(); }
-    catch (e) { say.textContent = !navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'; draw(); }
-    go.disabled = false;
-  };
-  const send = to => ask(db.auth.signInWithOtp({email: to}));
+  const up = kind === 'up', del = kind === 'delete', inner = make('div'), form = make('form'), email = make('input'), pass = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
+  const title = make('h3', del ? 'Delete your account?' : up ? 'Save your progress' : 'Sign in'); title.id = 'account-title'; say.setAttribute('role', 'status');
+  Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', ariaLabel: 'Email', placeholder: 'Email', value: address});
+  Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password', ariaLabel: 'Password', placeholder: up ? `Password, ${LEAST} or more characters` : 'Password'});
+  const stop = (text, box) => { say.textContent = text; box?.focus(); };
   form.noValidate = true;
-  form.addEventListener('submit', e => { e.preventDefault(); work(async () => {
-    if (del) {
-      try { await remove(); note = 'Your account is deleted. Your progress is still on this device.'; }
-      catch (e) { if (active()) throw e; note = 'You were signed out. Sign in again to delete your account.'; }
-      state = ''; box.close(); draw();
-    } else if (code) {
-      const token = input.value.replace(/\D/g, ''); if (!token) return input.focus();
-      const {user} = await ask(db.auth.verifyOtp({email: address, token, type: 'email'}));
-      await welcome(user); state = ''; box.close(); draw(); sync();
-    } else {
-      const to = input.value.trim(); if (!to || !input.checkValidity()) { say.textContent = PROBLEMS.validation_failed; return input.focus(); }
-      await send(to); open('code', to);
-    }
-  }); });
-  form.append(...(del ? [] : [input]), go);
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (go.disabled) return;
+    say.textContent = '';
+    const who = {email: email.value.trim(), password: pass.value};
+    if (!del && (!who.email || !email.checkValidity())) return stop(PROBLEMS.validation_failed, email);
+    if (!del && !who.password) return stop('Type a password.', pass);
+    if (up && who.password.length < LEAST) return stop(`Use at least ${LEAST} characters.`, pass);
+    go.disabled = true;
+    try {
+      await connect();
+      if (del) {
+        try { await remove(); note = 'Your account is deleted. Your progress is still on this device.'; }
+        catch (e) { if (active()) throw e; note = 'You were signed out. Sign in again to delete your account.'; }
+      } else {
+        const {user, session} = await ask(up ? db.auth.signUp(who) : db.auth.signInWithPassword(who));
+        if (!session) throw new Error('Supabase is waiting for the address to be confirmed');
+        await welcome(user);
+      }
+      state = ''; box.close(); draw(); if (!del) sync();
+    } catch (e) { stop(!navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'); draw(); }
+    go.disabled = false;
+  });
+  form.append(...(del ? [] : [email, pass]), go);
   inner.append(title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
-    : code ? `We sent a code to ${address}. It can take a minute, and may land in spam.`
-    : 'Your streak, scores, Learn progress and places will be the same on every device where you sign in. What you’ve done here is included. There’s no password: we email you a code.'), form, say);
-  if (code) inner.append(press('Send a new code', 'bare', () => work(async () => { await send(address); say.textContent = 'A new code is on its way.'; })), press('Use another email', 'bare', () => open('in', address)));
+    : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
+    : 'What you’ve done on this device is added to your account.'), form, say);
+  if (up) inner.append(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
+  if (!del) inner.append(press(up ? 'I have an account' : 'Create an account', 'bare', () => open(up ? 'in' : 'up', email.value)));
   inner.append(press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
-  if (kind === 'in') inner.append(privacy());
+  if (up) inner.append(privacy());
   box.replaceChildren(inner); if (!box.open) box.showModal();
-  if (!del) input.focus();
+  if (!del) (address ? pass : email).focus();
 }
 
 document.addEventListener('round-over', () => { draw(); soon(); });
