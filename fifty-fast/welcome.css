@@ -14,7 +14,7 @@
 @media(min-width:601px){
 .new #home .row{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding-right:32px}
 #try-q{font-size:var(--t-head)}
-.new #home::before{--shade:linear-gradient(90deg,rgb(6 22 56/.95) 40%,transparent 47%)}   /* no stars behind the words */
+.new #home::before{--shade:linear-gradient(90deg,rgb(6 22 56/.95) 45%,transparent 47%)}   /* no stars behind the words */
 }
 @media(min-width:601px) and (max-width:899px){.new #home .row{gap:12px;padding-block:12px}#try-q{font-size:var(--t-title);margin:4px 0 8px}}   /* no taller than the flag's blue corner */
 @media(max-width:600px){.new #home::before{--shade:linear-gradient(transparent 32%,rgb(6 22 56/.94) 50%);background-size:auto,148% auto;background-repeat:no-repeat}}   /* the flag stays the size it is without the questions */
