@@ -32,7 +32,7 @@
 #home .row .go{grid-column:auto;font-size:18px;padding:13px 24px 10px;min-width:104px}
 #modes h3{display:none}
 .home #modes{flex:1;display:flex;flex-direction:column;margin-top:10px}
-#modes #groups{flex:1 0 auto;max-height:346px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(104px,1fr);gap:10px}   /* two rows fit above Safari's bars, and grow on taller screens */
+#modes #groups{flex:1 0 auto;max-height:346px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(100px,1fr);gap:10px}   /* two rows fit above Safari's bars, and grow on taller screens */
 #modes #groups button{grid-column:span 2;position:relative;overflow:hidden;border-radius:14px;padding:0;background:#000;color:#fff;font-weight:600;line-height:1.15}
 #modes #groups button:nth-child(-n+2){grid-column:span 3}
 #groups img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
