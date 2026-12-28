@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Fifty Fast</title>
+<title>KnowMy50</title>
 <meta name="description" content="Type the answer before the clock runs out. A new US geography and sports speed game every day.">
-<meta property="og:title" content="Fifty Fast">
+<meta property="og:title" content="KnowMy50">
 <meta property="og:description" content="Type the answer before the clock runs out. A new US geography and sports speed game every day.">
-<meta property="og:url" content="https://bianlee.github.io/fifty-fast/">
+<meta property="og:url" content="https://bianlee.github.io/knowmy50/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='16' text-anchor='middle' fill='white'%3E50%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-title" content="Fifty Fast">
+<meta name="apple-mobile-web-app-title" content="KnowMy50">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
@@ -116,10 +116,10 @@ header{grid-column:1/-1}
 }
 @media(max-height:480px){#q{min-height:0}h2{font-size:24px}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style><link rel="stylesheet" href="stats.css?v=28"><link rel="stylesheet" href="phone.css?v=28"><link rel="stylesheet" href="maptap.css?v=28"><link rel="stylesheet" href="picks.css?v=28"><link rel="stylesheet" href="versus.css?v=28"><link rel="stylesheet" href="rounds.css?v=28"><link rel="stylesheet" href="mystery.css?v=28"><link id="cities" rel="preload" as="fetch" crossorigin href="cities.txt?v=28"><link id="mystery" rel="preload" as="fetch" crossorigin href="mystery.txt?v=28"><link id="airports" rel="preload" as="fetch" crossorigin href="airports.txt?v=28"><link id="populations" rel="preload" as="fetch" crossorigin href="populations.txt?v=28"><link id="states" rel="preload" as="fetch" crossorigin href="states.txt?v=28"><link id="counties" rel="preload" as="fetch" crossorigin href="counties.txt?v=28"><link id="weather" rel="preload" as="fetch" crossorigin href="weather.txt?v=28"><link id="drives" rel="preload" as="fetch" crossorigin href="drives.txt?v=28"></head><body>
+</style><link rel="stylesheet" href="stats.css?v=29"><link rel="stylesheet" href="phone.css?v=29"><link rel="stylesheet" href="maptap.css?v=29"><link rel="stylesheet" href="picks.css?v=29"><link rel="stylesheet" href="versus.css?v=29"><link rel="stylesheet" href="rounds.css?v=29"><link rel="stylesheet" href="mystery.css?v=29"><link id="cities" rel="preload" as="fetch" crossorigin href="cities.txt?v=29"><link id="mystery" rel="preload" as="fetch" crossorigin href="mystery.txt?v=29"><link id="airports" rel="preload" as="fetch" crossorigin href="airports.txt?v=29"><link id="populations" rel="preload" as="fetch" crossorigin href="populations.txt?v=29"><link id="states" rel="preload" as="fetch" crossorigin href="states.txt?v=29"><link id="counties" rel="preload" as="fetch" crossorigin href="counties.txt?v=29"><link id="weather" rel="preload" as="fetch" crossorigin href="weather.txt?v=29"><link id="drives" rel="preload" as="fetch" crossorigin href="drives.txt?v=29"></head><body>
 <div id="app">
 <header><button id="back" class="bare" hidden>Leave game</button><span id="step"></span><span id="score"></span><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
-<section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="stats-open" class="bare">Your stats</button></div></section>
+<section id="home"><div><h1>KnowMy50</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="stats-open" class="bare">Your stats</button></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
 <section id="ask" hidden><div id="clock"><i></i></div><h2 id="q"></h2><img id="flag" alt="A state flag" hidden>
 <div id="picks" hidden></div><p id="source" hidden></p><form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
@@ -137,5 +137,5 @@ header{grid-column:1/-1}
 </div>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
 <dialog id="duels" aria-labelledby="duels-name"><div><h3 id="duels-name">This or that</h3><p>Hard ones are closer together.</p><div id="duel-topics"></div><button id="duels-close" class="bare">Cancel</button></div></dialog>
-<script src="map.js?v=28"></script><script src="data.js?v=28"></script><script src="questions.js?v=28"></script><script src="colleges.js?v=28"></script><script src="learn-map.js?v=28"></script><script src="learn.js?v=28"></script><script src="pictures.js?v=28"></script><script src="stats.js?v=28"></script><script src="challenge.js?v=28"></script><script src="maptap.js?v=28"></script><script src="versus.js?v=28"></script><script src="rounds.js?v=28"></script><script src="outlines.js?v=28"></script><script src="mystery.js?v=28"></script><script src="game.js?v=28"></script><script src="app.js?v=28"></script>
+<script src="map.js?v=29"></script><script src="data.js?v=29"></script><script src="questions.js?v=29"></script><script src="colleges.js?v=29"></script><script src="learn-map.js?v=29"></script><script src="learn.js?v=29"></script><script src="pictures.js?v=29"></script><script src="stats.js?v=29"></script><script src="challenge.js?v=29"></script><script src="maptap.js?v=29"></script><script src="versus.js?v=29"></script><script src="rounds.js?v=29"></script><script src="outlines.js?v=29"></script><script src="mystery.js?v=29"></script><script src="game.js?v=29"></script><script src="app.js?v=29"></script>
 </body></html>

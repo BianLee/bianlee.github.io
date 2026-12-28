@@ -3,7 +3,9 @@
 The site at https://bianlee.github.io/
 
 - `index.html` is the homepage, which links to the games.
-- `fifty-fast/` is a US geography and sports speed game: https://bianlee.github.io/fifty-fast/
+- `fifty-fast/` is KnowMy50, a US geography and sports speed game: https://bianlee.github.io/knowmy50/
+  - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
+  - `../knowmy50/` only forwards to this folder, with any challenge in the link.
   - `data.js` holds the questions, lists, schools and teams.
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.

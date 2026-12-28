@@ -2,7 +2,7 @@
   "name": "fifty-fast-ios",
   "private": true,
   "version": "1.0.0",
-  "description": "Fifty Fast as an iPhone app, built from ../fifty-fast",
+  "description": "KnowMy50 as an iPhone app, built from ../fifty-fast",
   "scripts": {
     "sync": "node build-www.mjs && cap sync ios",
     "open": "npm run sync && cap open ios"

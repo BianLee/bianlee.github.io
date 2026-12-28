@@ -1,4 +1,4 @@
-// Keeps Fifty Fast playable with no connection. It only looks after /fifty-fast/, not the rest of the site.
+// Keeps KnowMy50 playable with no connection. It only looks after /fifty-fast/, not the rest of the site.
 //
 // The network always comes first, so players get each new version the next time they open the game.
 // The saved copy is used only when the network fails or takes longer than WAIT.

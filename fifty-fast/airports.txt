@@ -1,4 +1,4 @@
-# The airports Fifty Fast makes its questions from, as Code | Name | City, State code. The best known go in the first group.
+# The airports KnowMy50 makes its questions from, as Code | Name | City, State code. The best known go in the first group.
 # From a name that holds the city's name the game asks for the code. From one that doesn't, such as O'Hare, it also asks for the city.
 # After one more bar, "in KY" means the airport is in another state than its city, and "near" names cities close enough
 # that they would be unfair as wrong choices.

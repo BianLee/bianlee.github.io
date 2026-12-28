@@ -1,4 +1,4 @@
-# The cities Fifty Fast makes its questions from: "Which state is Reno in?" and "What is the biggest city in Nevada?"
+# The cities KnowMy50 makes its questions from: "Which state is Reno in?" and "What is the biggest city in Nevada?"
 # To add one, put it on its own line as City, State code, in the group it belongs to. Nothing else needs changing.
 # It reorders which cities the daily game picks, that day's included, so late evening is the best time.
 # After the bar are other states that have a place with the same name. The game never offers those as wrong choices.
