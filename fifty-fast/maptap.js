@@ -46,13 +46,16 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
     if (within(goal, x, y, touch ? Math.min(7 * px, 8) : 0)) return answer(true);
     const s = pick(x, y, (touch ? 22 : 10) * px);
     if (!s) return;
-    if (s.id === goal) return answer(true);
-    if (settled(s)) return say(`You already did ${s.n}`);
     // On a phone these states are a few pixels wide on the big map, so a miss there is not held against anyone.
-    if (el === svg && m.a < .9 && s.a < SMALL && x > LENS[0] && y > LENS[1] && y < LENS[1] + LENS[3]) {
+    if (s.id !== goal && !settled(s) && el === svg && m.a < .9 && s.a < SMALL && x > LENS[0] && y > LENS[1] && y < LENS[1] + LENS[3]) {
       close.classList.remove('nudge'); void close.getBoundingClientRect(); close.classList.add('nudge');
       return say('Use the close-up for these small states');
     }
+    choose(s);
+  }
+  function choose(s) {
+    if (s.id === c.st[0]) return answer(true);
+    if (settled(s)) return say(`You already did ${s.n}`);
     if (tries.includes(s.n)) return;
     tries.push(s.n);
     if (tries.length > 1) return answer(false);
@@ -60,13 +63,27 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
     flash = setTimeout(() => { if (path[s.id].getAttribute('class') === 'oops') paint(s.id, ''); }, 900);
     say(`That’s ${s.n}, ${LOST} seconds lost`); lose(LOST);
   }
+  /* By keyboard: the arrow keys move an outline from state to state, and Enter picks the one it is on. */
+  const aim = make('path', {id: 'aim', visibility: 'hidden'}, svg), WAYS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+  let on = null;   // the state it is on
+  const aimAt = s => { on = s; aim.setAttribute('d', s ? path[s.id].getAttribute('d') : ''); aim.setAttribute('visibility', s ? 'visible' : 'hidden'); };
+  function step([dx, dy]) {
+    // The closest state that way. Sideways distance counts double, and a neighbor is preferred.
+    const far = s => { const x = s.c[0] - on.c[0], y = s.c[1] - on.c[1], along = x * dx + y * dy, off = Math.abs(x * dy) + Math.abs(y * dx); return along < 4 ? Infinity : (along + 2 * off) * (on.nb.includes(s.id) ? .5 : 1); };
+    const next = states.reduce((a, b) => far(b) < far(a) ? b : a); if (far(next) < Infinity) aimAt(next);
+  }
+  document.addEventListener('keydown', e => {
+    if (!document.body.classList.contains('tap') || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+    if (WAYS[e.key]) { e.preventDefault(); on ? step(WAYS[e.key]) : aimAt(states.find(s => s.id === 'KS')); }
+    else if (e.key === 'Enter' && on && !waiting() && !e.target.closest('button,[role=button]')) { e.preventDefault(); choose(on); }
+  });
   for (const el of [svg, close]) {
     el.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; });
     el.addEventListener('click', tap);
   }
   return {
     at(e) { const {x, y, px} = spot(e); return pick(x, y, (touch ? 14 : 5) * px)?.id; },   // for Places you've been
-    ask(q) { c = q; tries = []; document.body.classList.toggle('tap', !!q.tap); close.classList.remove('nudge'); },
+    ask(q) { c = q; tries = []; if (!q.tap) aimAt(null); svg.setAttribute('aria-label', 'Map of the United States' + (q.tap ? '. The arrow keys move from state to state, and Enter picks one' : '')); document.body.classList.toggle('tap', !!q.tap); close.classList.remove('nudge'); },
     note: r => !tries.length ? r ? 'Right the first time' : 'Not found' : `${r ? 'After tapping' : 'Not found. Tapped'} ${tries.join(' and ')}`
   };
 }
