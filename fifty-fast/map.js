@@ -1,4 +1,4 @@
-// Black and white fills. The page styles .paper and .inked.
+// Fills for the map. The page styles .paper and .inked.
 const PATTERNS = `<defs>
   <pattern id="p-stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="paper" width="9" height="9"/><rect class="inked" width="4.5" height="9"/></pattern>
   <pattern id="p-line" width="9" height="9" patternUnits="userSpaceOnUse"><rect class="paper" width="9" height="9"/><rect class="inked" width="9" height="2"/></pattern>

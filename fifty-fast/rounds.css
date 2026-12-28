@@ -10,7 +10,7 @@
 .rank #picks button::before{content:none}
 .rank #picks i{background:var(--page);color:var(--ink);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-mark);font-style:normal;font-weight:600;font-size:var(--t-body);line-height:1;padding-top:3px}
 .rank #picks small{display:block;font-weight:400;font-size:var(--t-note);margin-top:2px;font-variant-numeric:tabular-nums}
-.rank #picks .on i{background:var(--ink);color:var(--sea)}
+.rank #picks .on i{background:var(--accent);color:var(--sea)}
 @media(max-width:420px){.rank #picks button{font-size:var(--t-body);gap:8px;padding-inline:9px}.rank #picks small{font-size:var(--t-tiny)}}
 @media(max-width:359px){.rank #picks button{min-height:70px;font-size:var(--t-note);gap:8px;padding-inline:6px}.rank #picks i{width:24px;height:24px;font-size:var(--t-note);border-radius:var(--r-mark)}}
 /* A drive shows part of the country, so the map gets a frame and nothing spills out of it. */

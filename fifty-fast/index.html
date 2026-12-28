@@ -21,10 +21,11 @@
 <link rel="stylesheet" href="sizes.css?v=e9832dab"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 /* No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press: the page is a very light gray, things to
-   pick or type in and lists are white on it (--fill), a screen's main button is black, and small extra buttons are a darker gray (--quiet).
-   In the dark look the page is black and the levels get lighter. --lift is the soft shadow under white things, --rule the lines inside a list. */
-:root{color-scheme:light;--sea:#fff;--ink:#000;--red:#c8102e;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
-:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
+   pick or type in and lists are white on it (--fill), a screen's main button is navy, and small extra buttons are a darker gray (--quiet).
+   In the dark look the page is black and the levels get lighter. --lift is the soft shadow under white things, --rule the lines inside a list.
+   --accent is the flag's navy, Bian's choice the same day: the main button, right answers, the time bar, what is picked or open, and filled states. Words, lines and wrong answers stay black. */
+:root{color-scheme:light;--sea:#fff;--ink:#000;--accent:#0a3161;--red:#c8102e;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
+:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--accent:#8fb4ea;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;overflow-x:clip}
@@ -37,7 +38,7 @@ h3{font-weight:600;font-size:var(--t-title);margin:0 0 8px}
 p{margin:0}
 b{font-weight:500}
 button{font:400 var(--t-body)/var(--l-button) Overpass,sans-serif;color:var(--ink);background:var(--quiet);border:0;border-radius:var(--r-button);padding:var(--p-button);min-height:var(--h-button);cursor:pointer}
-button.go{background:var(--ink);color:var(--sea);font-weight:500}
+button.go{background:var(--accent);color:var(--sea);font-weight:500}
 button.go{font-size:var(--t-title);padding:var(--p-main)}
 button.bare{background:none;color:var(--ink);padding-inline:0;text-decoration:underline;text-underline-offset:4px}
 button.arrow{text-decoration:none}
@@ -55,10 +56,10 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
 dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;border:0;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 dialog::backdrop{background:rgb(0 0 0/.6)}
-/* A box over the page is white, so what is in it goes one level darker. The one being typed in has a dark edge: white on white, it would vanish. */
+/* A box over the page is white, so what is in it goes one level darker. The one being typed in has a navy edge: white on white, it would vanish. */
 :is(dialog,#board-join) input,dialog #levels button{background:var(--page);box-shadow:none}
 :root[data-theme=dark] :is(dialog,#board-join) :is(input,#levels button){background:var(--quiet)}
-:is(dialog,#board-join) input:focus{background:var(--focus);box-shadow:inset 0 0 0 2px var(--ink)}
+:is(dialog,#board-join) input:focus{background:var(--focus);box-shadow:inset 0 0 0 2px var(--accent)}
 #map{display:block;width:100%;margin-block:24px;overflow:visible}
 /* The states are white land on the gray page. In the dark look they are gray land on black. */
 :root[data-theme=dark] body:not(.home) :is(#map,#close){--sea:#242426}
@@ -68,17 +69,17 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 :is(.tap,.stats,.places) #map{padding:4px}:is(.tap,.stats,.places) #map.zoomed,.drive.play #map{padding:0}
 :is(.play,.end,.stats,.places) #map{--line:min(2.3px,var(--u,1.3)*1px)}   /* lines between states are about one screen pixel at any size or zoom */
 #land path,#fx path{fill:var(--sea);stroke:var(--ink);stroke-width:var(--line,1.3px);stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
-#map .paper{fill:var(--sea)}#map .inked{fill:var(--ink);stroke:none}
+#map .paper{fill:var(--sea)}#map .inked{fill:var(--accent);stroke:none}#map #p-cross .inked{fill:var(--ink)}
 #land path.fast,#land path.k1{fill:url(#p-stripe)}#land path.slow,#land path.k2{fill:url(#p-dot)}#land path.mid,#land path.k4{fill:url(#p-line)}#land path.miss{fill:url(#p-cross)}
-#land path.ask,#land path.got,#land path.k3{fill:var(--ink)}#land path.got{stroke:var(--sea)}#land path.part{fill:var(--part,url(#p-soft))}
+#land path.ask,#land path.got,#land path.k3{fill:var(--accent)}#land path.got{stroke:var(--sea)}#land path.part{fill:var(--part,url(#p-soft))}
 #land path.pop{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
 #map circle.ring{fill:none;stroke:var(--ink);stroke-width:4}
-#map circle.bit{fill:var(--ink);stroke:var(--sea);animation:fly .6s ease-out forwards}
+#map circle.bit{fill:var(--accent);stroke:var(--sea);animation:fly .6s ease-out forwards}
 @keyframes pop{from{transform:scale(.6)}50%{transform:scale(1.14)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
 #clock{height:8px;border-radius:var(--r-pill);overflow:hidden;margin:8px 0 24px;background:var(--quiet)}
-#clock i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
-#clock.low i{background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 12px)}
+#clock i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+#clock.low i{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px)}
 form{display:flex;gap:12px;margin-top:16px}
 input{flex:1;font:400 var(--t-large)/var(--l-button) Overpass,sans-serif;color:var(--ink);background:var(--fill);box-shadow:var(--lift);border:0;border-radius:var(--r-button);padding:8px 14px 4px;height:var(--h-input)}
 input:focus{outline:none;background:var(--focus)}
@@ -93,8 +94,8 @@ ol{list-style:none;margin:0;padding:0;background:var(--fill);box-shadow:var(--li
 li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;padding:var(--p-row);align-items:center}
 li+li{border-top:1px solid var(--rule)}li small{display:block;font-size:var(--t-note)}
 i.fast,i.mid,i.slow,i.miss{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:var(--sea)}   /* the gray edge shows the empty one */
-i.fast{background:repeating-linear-gradient(135deg,var(--ink) 0 2.5px,var(--sea) 2.5px 5px)}i.mid{background:repeating-linear-gradient(var(--ink) 0 1.5px,var(--sea) 1.5px 6px)}
-i.slow{background:radial-gradient(var(--ink) 1.3px,var(--sea) 1.7px) 0 0/6px 6px}
+i.fast{background:repeating-linear-gradient(135deg,var(--accent) 0 2.5px,var(--sea) 2.5px 5px)}i.mid{background:repeating-linear-gradient(var(--accent) 0 1.5px,var(--sea) 1.5px 6px)}
+i.slow{background:radial-gradient(var(--accent) 1.3px,var(--sea) 1.7px) 0 0/6px 6px}
 i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
 li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--t-note);margin-top:16px}#key span{display:flex;align-items:center;gap:8px}
@@ -103,7 +104,7 @@ li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #share{width:100%;font:400 var(--t-title)/var(--l-text) Overpass,sans-serif;background:var(--fill);color:var(--ink);border:0;border-radius:var(--r-button);padding:12px;margin-top:16px}
 #home .row{margin:0}#home .row button{font-size:var(--t-title);padding:var(--p-main)}
 #rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:16px 0 24px}#rows:empty,#fills:empty{display:none}dt{color:color-mix(in srgb,var(--ink) 68%,var(--sea))}dd{margin:0}
-#fills{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:24px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:repeating-linear-gradient(135deg,var(--ink) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:var(--r-mark);background:var(--ink)}
+#fills{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:24px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:repeating-linear-gradient(135deg,var(--accent) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:var(--r-mark);background:var(--accent)}
 #flag{display:block;object-fit:contain;object-position:left;margin-block:16px 16px;max-width:100%;width:auto;height:min(clamp(96px,24vh,168px),44vw);filter:drop-shadow(0 1px 3px rgb(0 0 0/.35))}   /* no outline: the soft shadow keeps white flags from vanishing */
 :root[data-theme=dark] #flag{filter:none;clip-path:inset(1px)}
 figure{margin:0}figcaption{font-size:var(--t-tiny);margin-top:8px}figcaption a{color:inherit}
@@ -129,21 +130,21 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
-<link rel="stylesheet" href="stats.css?v=e33ed538">
-<link rel="stylesheet" href="board.css?v=29d7e5a9">
+<link rel="stylesheet" href="stats.css?v=5e21c782">
+<link rel="stylesheet" href="board.css?v=81ae1a61">
 <link rel="stylesheet" href="phone.css?v=ea543076">
 <link rel="stylesheet" href="maptap.css?v=6183507e">
-<link rel="stylesheet" href="picks.css?v=d88f21e1">
+<link rel="stylesheet" href="picks.css?v=d3f0d3d3">
 <link rel="stylesheet" href="versus.css?v=db6a5ba7">
-<link rel="stylesheet" href="rounds.css?v=d67d2f44">
-<link rel="stylesheet" href="mystery.css?v=5076cc30">
-<link rel="stylesheet" href="places.css?v=f0afd75a">
+<link rel="stylesheet" href="rounds.css?v=d631bca2">
+<link rel="stylesheet" href="mystery.css?v=67b0979e">
+<link rel="stylesheet" href="places.css?v=68334a68">
 <link rel="stylesheet" href="photos.css?v=d521fe43">
 <link rel="stylesheet" href="zoom.css?v=ba0d769a">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=ec62865b">
-<link rel="stylesheet" href="tabs.css?v=2a0b3dee">
-<link rel="stylesheet" href="welcome.css?v=cd4a64ff">
+<link rel="stylesheet" href="tabs.css?v=e9101f77">
+<link rel="stylesheet" href="welcome.css?v=dd5d6579">
 <link rel="stylesheet" href="hover.css?v=880522eb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=26434c6a">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
@@ -155,7 +156,7 @@ header{grid-column:1/-1}
 <link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="drives.txt?v=78b67712">
 <link id="spots" rel="idle" href="spots.txt?v=06e3f924">
 <link id="places" rel="later" href="places.txt?v=4524d61d">
-<script src="map.js?v=322ce29c"></script>
+<script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=da6508d9"></script>
 <script src="welcome.js?v=bdffa712"></script>
 <script src="start.js?v=c74a4259"></script>
@@ -179,7 +180,7 @@ header{grid-column:1/-1}
 <section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
 <div id="stats-days" hidden><h3 aria-level="2">Daily games</h3><div><p id="stats-day"></p><div id="stats-bars" role="img"></div><p id="stats-ends"><span></span><span>Today</span></p></div></div>
 <div id="stats-rounds"><h3 aria-level="2">By mode</h3><table><thead><tr><th scope="col">Mode</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>
-<section id="stats-states" hidden><h3 aria-level="2">By state</h3><p id="stats-say"></p><button id="stats-weak" type="button">Practice your weakest</button><p id="stats-tap" role="status"></p></section>
+<section id="stats-states" hidden><h3 aria-level="2">By state</h3><div id="stats-ranks"><p id="stats-say"></p><button id="stats-weak" type="button">Practice your weakest</button></div><p id="stats-tap" role="status"></p></section>
 <section id="places-top" hidden><h2 aria-level="1">Places you’ve been</h2><div id="places-tiles" role="status"></div><p>Tap a state to mark it, and again to unmark it.</p></section>
 <svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g><g id="joy"></g></svg>
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
@@ -201,7 +202,7 @@ header{grid-column:1/-1}
 <script src="learn-map.js?v=90fc0ee9"></script>
 <script src="learn.js?v=10a2e372"></script>
 <script src="pictures.js?v=bb246516"></script>
-<script src="stats.js?v=b2b98710"></script>
+<script src="stats.js?v=712d919c"></script>
 <script src="challenge.js?v=fba09200"></script>
 <script src="maptap.js?v=37e902d0"></script>
 <script src="zoom.js?v=1801eaaf"></script>
@@ -210,8 +211,8 @@ header{grid-column:1/-1}
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=93292eb4"></script>
 <script src="places.js?v=ae4e175a"></script>
-<script src="learn-page.js?v=3b6bd549"></script>
-<script src="game.js?v=6035a9d0"></script>
+<script src="learn-page.js?v=d22929b0"></script>
+<script src="game.js?v=cd78e190"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
 <script src="app.js?v=d195a4d9"></script>
 <script src="progress.js?v=72dffec7"></script>

@@ -14,7 +14,7 @@
 #stats-days{margin-bottom:32px}#stats-days>div{margin-top:12px;padding:12px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #stats-day{font-size:var(--t-note)}
 #stats-bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:80px;margin-top:8px;border-bottom:1px solid var(--rule)}
-#stats-bars span{display:flex;align-items:end;padding-inline:2px}#stats-bars i{flex:1;background:var(--ink);border-top-left-radius:var(--r-mark);border-top-right-radius:var(--r-mark)}
+#stats-bars span{display:flex;align-items:end;padding-inline:2px}#stats-bars i{flex:1;background:var(--accent);border-top-left-radius:var(--r-mark);border-top-right-radius:var(--r-mark)}
 #stats-bars .none{height:2px;background:var(--rule);border-radius:0}#stats-bars span:hover i:not(.none){opacity:.7}
 #stats-ends{display:flex;justify-content:space-between;margin-top:4px;font-size:var(--t-tiny)}
 #stats-rounds{margin-bottom:32px}#stats-rounds table{width:100%;border-spacing:0;border-radius:var(--r-box);overflow:hidden;margin-top:12px;font-variant-numeric:tabular-nums;background:var(--fill);box-shadow:var(--lift)}
@@ -23,8 +23,8 @@
 :is(#stats-rounds,#stats-board) tr>:first-child{padding-left:16px}:is(#stats-rounds,#stats-board) tr>:last-child{padding-right:16px}:is(#stats-rounds,#stats-board) tbody tr:last-child>*{border-bottom:0}
 #stats-rounds thead th{font-size:var(--t-note)}
 #stats-rounds th:nth-child(2),#stats-rounds td:nth-child(2){width:72px}#stats-rounds th:nth-child(3),#stats-rounds td:nth-child(3){width:120px}
-#stats-say{display:grid;gap:4px;margin-bottom:12px}#stats-say span{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline}#stats-say small{font-size:var(--t-note)}
-#stats-weak{margin-bottom:12px}#stats-tap{min-height:25px}#stats-tap .bare{margin-left:8px}
+#stats-ranks{margin-bottom:12px;padding:14px 16px 12px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}#stats-say{display:grid;gap:4px}#stats-say span{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline}#stats-say small{font-size:var(--t-note)}
+#stats-weak{margin-top:12px}#stats-tap{min-height:25px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 /* An answer that opens its Learn card sits in the text like any other word. */
 :is(li b,#stats-tap)>.bare{min-height:0;padding:0;font-weight:inherit;line-height:inherit;text-align:left}
 .stats #map{margin-block:12px 16px}.stats #land path{cursor:pointer}.mapless #map{display:none}

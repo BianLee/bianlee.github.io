@@ -748,7 +748,7 @@ function settle(right, share = +right) {
   else { G.done.push(r); G.i++; }
   G.el = G.at = 0; G.got = []; G.when = [];
   score(true); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
-  // A right answer moves straight on: just long enough to see it turn black, or for the last letters of a typed answer to land.
+  // A right answer moves straight on: just long enough to see it change color, or for the last letters of a typed answer to land.
   // A wrong answer or a guessed distance stays long enough to read the right one, and longer where there are several things to read.
   const pause = right && !c.miles ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank ? 1800 : 1200;
   keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
