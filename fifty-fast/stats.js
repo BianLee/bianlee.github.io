@@ -20,7 +20,7 @@ const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', parks: 'park', 
 const roundOf = kind => Object.keys(KINDS).find(k => KINDS[k] === kind) || 'trivia';
 // The round a best score belongs to: easy, hard and every kind of This or that go together.
 const homeOf = mode => mode.startsWith('vs-') ? 'duels' : g.easier(mode) || mode;
-const ROUND = 10, SHOWN = 30, ROWS = 8;
+const ROUND = 10, SHOWN = 30, ROWS = 8, SPAN = 14;
 const $ = id => document.getElementById(id);
 const key = c => `${c.q}|${c.a}`;
 // Questions shown in other words than the ones they are kept under. Players' history, saved games and challenge links know a question
@@ -64,6 +64,9 @@ const tidy = t => Math.round(t * 100) / 100;
 function finished(day, pts) {
   const s = read(); s.days[day] = pts; s.long = Math.max(s.long, g.load('streak', {n: 0}).n); g.save('stats', s);
 }
+
+// Whether a daily game beat every one before it. The first two days were scored by easier rules, so they don't count.
+const topped = day => { const d = read().days, past = Object.keys(d).filter(k => k > 2 && k < day); return day > 2 && past.length > 0 && past.every(k => d[k] < d[day]); };
 
 // Questions whose latest answer was wrong, newest first. One that has since left the game is dropped.
 const missed = () => Object.entries(read().q).filter(([k, r]) => r[5] && book().has(k)).sort((a, b) => b[1][4] - a[1][4]).map(([k]) => book().get(k).c);
@@ -112,6 +115,8 @@ function open() {
     const e = make('li'); e.append(make('b', c.a), make('small', words(c))); return e;
   }), ...(left.length > SHOWN ? [make('li', `And ${left.length - SHOWN} more`)] : []));
 
+  week(s.days);
+
   // One line for each round, the most played first, with the daily game on top.
   const best = {};
   for (const [mode, n] of Object.entries(g.load('best', {}))) { const k = mode.slice(0, -1); if (n && mode.endsWith('+') && g.title(k)) best[homeOf(k)] = Math.max(best[homeOf(k)] || 0, n); }   // one without the + is from before speed counted for this much
@@ -134,6 +139,22 @@ function open() {
   $('stats-tap').textContent = 'Tap a state for your record there.';
   document.dispatchEvent(new Event('stats-open'));
 }
+// A bar for each of the last 14 daily games. Pointing at a bar, or tapping it, says its day and score.
+function week(days) {
+  const end = START.today(), from = end - SPAN + 1, list = Array.from({length: SPAN}, (_, i) => from + i), played = list.filter(d => d in days);
+  const date = d => { const t = new Date(); t.setDate(t.getDate() - end + d); return t.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
+  const say = `${played.length} played in ${SPAN} days, ${plain(Math.round(played.reduce((n, d) => n + days[d], 0) / played.length))} points on average`;
+  $('stats-days').hidden = played.length < 2; if (played.length < 2) return;
+  $('stats-day').textContent = say; $('stats-ends').firstChild.textContent = date(from);
+  $('stats-bars').setAttribute('aria-label', `${say}. ${played.map(d => `${date(d)}: ${plain(days[d])}`).join(', ')}`);
+  $('stats-bars').replaceChildren(...list.map(d => {
+    const e = make('span'), bar = make('i'), on = d in days;
+    if (on) bar.style.height = `${Math.max(4, days[d] / 100)}%`; else bar.className = 'none';
+    e.onpointerenter = e.onclick = () => { $('stats-day').textContent = `${d === end ? 'Today' : date(d)}: ${on ? `${plain(days[d])} points` : d === end ? 'not played yet' : 'not played'}`; };
+    e.append(bar); return e;
+  }));
+  $('stats-bars').onpointerleave = e => { if (e.pointerType === 'mouse') $('stats-day').textContent = say; };
+}
 function fold() {
   const rows = [...$('stats-rows').children], extra = rows.length > ROWS + 1;   // one more line takes no more room than the button would
   rows.forEach((e, i) => { e.hidden = extra && !every && i >= ROWS; });
@@ -150,5 +171,5 @@ $('land').addEventListener('click', e => {
   const t = states[id];
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`;
 });
-return {words, init, prepare: book, open, record, finished, missed, round};
+return {words, init, prepare: book, open, record, finished, topped, missed, round};
 })();
