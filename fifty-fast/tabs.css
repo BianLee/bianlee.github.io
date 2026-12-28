@@ -28,7 +28,7 @@
 #groups small,#practice h3 small{font-weight:400;font-size:var(--t-note);line-height:1.3;margin-top:2px}
 /* A group's modes, one to a line. */
 #practice section>div{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--ink)}
-#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;border:0;border-radius:0;line-height:1.3}
+#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;border:0;border-radius:0;font-weight:500;line-height:1.3}
 #modes #practice button:last-child{grid-column:auto}
 #modes #practice .sym{grid-area:1/1/3/2;width:26px;height:26px}
 #modes #practice small{grid-area:2/2;margin:0;line-height:1.3;color:color-mix(in srgb,currentColor 68%,var(--sea))}
