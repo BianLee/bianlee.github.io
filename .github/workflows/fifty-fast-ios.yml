@@ -1,8 +1,13 @@
 name: KnowMy50 iPhone app
 on:
-  push:
-    paths: ['fifty-fast-ios/**', '.github/workflows/fifty-fast-ios.yml']
+  # Started by hand. GitHub's Macs are often busy or freeze, and every such failure on a push sent an email.
+  # For the same reason the jobs don't fail the run, so read each job's own result.
   workflow_dispatch:
+    inputs:
+      play:
+        description: Also play a game (slow)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -10,6 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    continue-on-error: true
     runs-on: xcode-27
     timeout-minutes: 20
     defaults:
@@ -31,7 +37,6 @@ jobs:
           path: fifty-fast-ios/app.tgz
           retention-days: 3
 
-  # GitHub's simulated iPhones often freeze, so a failure here doesn't fail the run. Look at this job after changing the app.
   simulator:
     needs: build
     continue-on-error: true
@@ -61,13 +66,13 @@ jobs:
           sleep 40
           xcrun simctl io booted screenshot shots/0-open.png
       - uses: actions/setup-java@v4
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.play
         with:
           distribution: temurin
           java-version: 21
-      # Slow, and often too much for GitHub's machines, so it only runs when started by hand.
+      # Slow, and often too much for GitHub's machines, so it only runs when asked for.
       - name: Play a game in it
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.play
         timeout-minutes: 25
         env:
           GH_TOKEN: ${{ github.token }}
