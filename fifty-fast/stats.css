@@ -1,15 +1,15 @@
 /* Your stats. Shares the colours, buttons and list styles in index.html. */
 #stats-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 18px;margin:20px 0}
-#stats-tiles b{display:block;font:900 34px/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#stats-tiles b{display:block;font:700 34px/1.1 Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #stats-tiles span{font-size:15px}
 #stats-say{margin-top:14px;text-wrap:pretty}
-#stats-tap{margin-top:10px;font-weight:700;min-height:25px}
+#stats-tap{margin-top:10px;font-weight:500;min-height:25px}
 .stats #map{margin-block:16px}.stats #land path{cursor:pointer}
 #stats-key{margin-bottom:32px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}#stats-key span{display:flex;align-items:center;gap:8px}
 #stats-key i.none{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px}
 #stats-rest>div{margin-bottom:36px}
 #stats-go{font-size:17px;padding:13px 18px 11px;margin-top:14px}
-#stats-look{margin-top:14px}#stats-look summary{cursor:pointer;font-weight:700;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+#stats-look{margin-top:14px}#stats-look summary{cursor:pointer;font-weight:500;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
 #stats-look li,#stats-bars li{display:block}
 #stats-bars li>span{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left}
 #stats-bars small{flex:none;font-variant-numeric:tabular-nums}
@@ -17,6 +17,7 @@
 #stats-bars .bar i{display:block;height:100%;background:var(--ink)}
 #stats-scores{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;margin:0}#stats-scores dd{text-align:right;font-variant-numeric:tabular-nums}
 @media(min-width:900px){
+#stats-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stats #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;grid-template-rows:auto auto auto 1fr}
 #stats-top{grid-area:2/1}.stats #map{grid-area:3/1}#stats-key{grid-area:4/1;align-self:start}#stats-rest{grid-area:2/2/5/3}
 }

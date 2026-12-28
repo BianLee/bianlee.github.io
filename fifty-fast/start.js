@@ -3,24 +3,24 @@
 // The Practice cards in order: {key in MODES: [title, note]}. A new round needs a card here and a symbol in symbols.js.
 const CARDS = {
   quick: ['Quick questions', '10 random questions'],
-  cities: ['Cities', 'Pick the state, 20 cities'],
-  skylines: ['Skylines', 'Name the city, 20 photos'],
-  sights: ['State photos', 'Name the state, 20 photos'],
+  cities: ['Cities', '20 cities to place'],
+  skylines: ['Skylines', '20 photos of cities'],
+  sights: ['State photos', '20 photos of states'],
   airports: ['Airports', 'Easy or hard'],
   duels: ['This or that', 'Pick one of two'],
-  find: ['Find it on the map', 'Tap 25 states, fast'],
-  mystery: ['Mystery state', 'Five states, clue by clue'],
-  shapes: ['State outlines', '25 states by shape alone'],
-  drives: ['Driving distance', '10 drives, closer scores more'],
+  find: ['Find it on the map', '25 states to tap'],
+  mystery: ['Mystery state', '5 states from clues'],
+  shapes: ['State outlines', '25 states by shape'],
+  drives: ['Driving distance', '10 drives to guess'],
   roads: ['Interstates', 'Easy or hard'],
   ranks: ['Biggest to smallest', 'Easy or hard'],
-  caps: ['State capitals', 'All 50, one after another'],
-  flags: ['State flags', 'All 50, one after another'],
+  caps: ['State capitals', 'All 50 in a row'],
+  flags: ['State flags', 'All 50 in a row'],
   schools: ['College mascots', 'Easy or hard'],
-  teams: ['Pro teams', '25 from eight leagues'],
-  trivia: ['Trivia', '20 on history, food, places'],
-  list: ['List round', '45 seconds to name them'],
-  all: ['All 50 states', 'Three minutes on the clock'],
+  teams: ['Pro teams', '25 from 8 leagues'],
+  trivia: ['Trivia', '20 mixed questions'],
+  list: ['List round', 'Name all you can'],
+  all: ['All 50 states', 'Three minutes'],
   missed: ['Missed questions', '']
 };
 const START = (() => {
@@ -33,7 +33,7 @@ const START = (() => {
   function player(left) {
     const d = load('daily', null), s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
     $('daily').textContent = d?.day !== today() ? 'Play today’s game' : d.i >= d.set.length ? 'See today’s result' : 'Finish today’s game';
-    $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry right now'; $('mode-missed').disabled = !left;
+    $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
     const a = load('account', null); $('login').textContent = a && !a.out ? 'Account' : 'Sign in';

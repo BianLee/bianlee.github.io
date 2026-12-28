@@ -5,7 +5,7 @@
 #stage.clues{overflow-y:auto}
 #stage ol{border:0;border-radius:0;overflow:visible}
 #stage li{display:list-item;list-style:decimal inside;border:0;border-top:1px solid var(--ink);padding:9px 0 7px}
-#stage li::marker{font-weight:900}
+#stage li::marker{font-weight:700}
 /* Clues are longer than questions. Slightly smaller type keeps most to one line, so the answer box sits right under them and rarely moves. */
 @media(min-width:601px){.clued #q{font-size:clamp(25px,3.4vw,31px)}}
 [data-tight] #stage{margin-top:4px;min-height:60px}

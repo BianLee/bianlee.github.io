@@ -8,9 +8,10 @@
 /* The four cities: a box for the number, then the name over its state or size. */
 .rank #picks button{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 12px 7px}
 .rank #picks button::before{content:none}
-.rank #picks i{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:8px;font-style:normal;font-weight:900;font-size:17px;line-height:1;padding-top:3px}
-.rank #picks small{display:block;font-weight:500;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
+.rank #picks i{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:8px;font-style:normal;font-weight:700;font-size:17px;line-height:1;padding-top:3px}
+.rank #picks small{display:block;font-weight:400;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
 .rank #picks .on i{background:var(--ink);color:var(--sea);border-color:var(--ink)}
 @media(max-width:420px){.rank #picks button{font-size:17px;gap:9px;padding-inline:9px}.rank #picks small{font-size:13px}}
+@media(max-width:359px){.rank #picks button{min-height:70px;font-size:15px;gap:7px;padding-inline:6px}.rank #picks i{width:24px;height:24px;font-size:15px;border-radius:6px}}
 /* A drive shows part of the country, so the map gets a frame and nothing spills out of it. */
 .drive.play #map{flex:0 1 auto;aspect-ratio:1021/598;border:2px solid var(--ink);border-radius:14px;overflow:hidden}

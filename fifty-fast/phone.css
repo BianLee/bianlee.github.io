@@ -5,7 +5,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #modes #install{margin-top:14px;padding-inline:0}
 #install-help ol{border:0;border-radius:0;margin:12px 0;overflow:visible;counter-reset:n}
 #install-help li{display:block;border:0;padding:4px 0 4px 30px;position:relative;counter-increment:n}
-#install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:900}
+#install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:700}
 @media(max-width:899px){#turn{padding-bottom:calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}}
 
 /* A question fills exactly the part of the screen that the keyboard leaves free. */
@@ -22,7 +22,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #say{font-size:16px;min-height:24px;padding-top:4px;line-height:1.25}
 [data-tight] .play #map{min-height:60px;margin-top:6px}
 /* With the keyboard up there is room for the flag or the map, not both. */
-[data-tight] .play #flag{margin-top:6px;height:clamp(56px,calc(var(--seen) - 200px),150px);max-height:none;width:auto}
+[data-tight] .play #flag{margin-block:6px 0;height:clamp(56px,calc(var(--seen) - 200px),150px);max-height:none;width:auto}
 [data-tight] .play #ask:has(#flag:not([hidden]))~#map{display:none}
 
 /* On its side, a phone has room for the map only next to the question. */

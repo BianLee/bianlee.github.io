@@ -380,7 +380,7 @@ function next() {
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
   if (c.clues) { skipped = 0; showClue(clueAt()); }
   rounds.ask(c);
-  if (c.miles) $('guess').placeholder = 'Miles, your best guess';   // a phone's number pad has no Enter key, so Skip turns into Enter
+  if (c.miles) $('guess').placeholder = 'Guess the miles';   // a phone's number pad has no Enter key, so Skip turns into Enter
   if (c.photo) credit($('maker'), c.photo, true);
   if (c.flag || c.photo) return showPicture(c);
   go();
@@ -495,7 +495,7 @@ function settle(right, share = +right) {
   rounds.done(c, r, right);
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
-  $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
+  $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
   keep(); wait = setTimeout(next, c.list ? 3500 : c.clues ? 2800 : c.photo ? (right ? 1600 : 3000) : duel || rounds.mine(c) ? (right ? 2400 : 3500) : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
 }
 function check(final) {
