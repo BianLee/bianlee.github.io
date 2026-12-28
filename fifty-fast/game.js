@@ -125,6 +125,7 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 // Flags and photos load from Wikimedia Commons when they are needed. pictures.js holds only their paths and credits.
 const pictureUrl = (file, width) => `https://thumb.wikimedia.org/wikipedia/commons/thumb/${file}/${width}px-${file.split('/').pop()}${file.endsWith('.svg') ? '.png' : ''}`;
 const flagUrl = id => pictureUrl(FLAGS[id], 500);
+window.flagUrls = () => FIFTY.map(s => flagUrl(s.id));   // for app.js, which saves them for offline play
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};

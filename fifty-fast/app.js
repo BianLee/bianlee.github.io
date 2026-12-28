@@ -51,4 +51,20 @@ button.addEventListener('click', async () => {
   const prompt = ask; ask = null; button.hidden = true;   // each prompt can be shown once; Chrome sends another if it's turned down
   await prompt.prompt();
 });
+
+/* ---------- flags ---------- */
+// The home screen app saves every flag ahead of time, so the flag round works offline. Pictures are otherwise saved as they are seen.
+// One at a time and slowly, because Wikimedia turns away anyone who asks too fast. After a refusal it waits a minute, and after three it leaves the rest for the next visit.
+async function saveFlags() {
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  let refused = 0;
+  await navigator.serviceWorker.ready;
+  for (const url of window.flagUrls?.() || []) {
+    if (await caches.match(url)) continue;
+    do await pause(4000); while (document.hidden);
+    const img = new Image(); img.src = url;
+    try { await img.decode(); } catch { if (++refused === 3) return; await pause(60000); }
+  }
+}
+if (installed && navigator.serviceWorker?.controller && navigator.onLine && !navigator.connection?.saveData) addEventListener('load', () => saveFlags().catch(() => {}));
 }

@@ -21,6 +21,9 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #skip{padding:9px 14px 7px}
 [data-tight] .play #say{font-size:16px;min-height:24px;padding-top:4px;line-height:1.25}
 [data-tight] .play #map{min-height:60px;margin-top:6px}
+/* With the keyboard up there is room for the flag or the map, not both. */
+[data-tight] .play #flag{margin-top:6px;height:clamp(56px,calc(var(--seen) - 200px),150px);max-height:none;width:auto}
+[data-tight] .play #ask:has(#flag:not([hidden]))~#map{display:none}
 
 /* On its side, a phone has room for the map only next to the question. */
 @media(orientation:landscape){
@@ -34,4 +37,6 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #form{margin-top:4px}
 [data-tight] .play #guess,[data-tight] .play #skip{height:40px;min-height:0;font-size:17px}
 [data-tight] .play #say{font-size:14px;min-height:18px;padding-top:2px}
+[data-tight] .play #app{position:relative}
+[data-tight] .play #flag{position:absolute;left:calc(50% + 10px);top:42px;margin:0;height:auto;max-width:40%;max-height:calc(var(--seen) - 50px)}
 }
