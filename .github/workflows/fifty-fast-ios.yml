@@ -37,11 +37,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 480000
         run: |
           gh release download --repo mobile-dev-inc/maestro --pattern maestro.zip --dir "$RUNNER_TEMP"
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           mkdir -p shots && cd shots
           "$RUNNER_TEMP/maestro/bin/maestro" test ../test --debug-output debug
+      - name: Small copies of the screenshots, in the log
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          find shots -name '*.png' | sort | while read -r f; do
+            sips -s format jpeg -s formatOptions 45 --resampleWidth 330 "$f" --out "$RUNNER_TEMP/s.jpg" >/dev/null
+            echo "SHOT $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
