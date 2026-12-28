@@ -15,7 +15,8 @@ docker run -d --name km50-auth --network host -e GOTRUE_API_HOST=127.0.0.1 -e GO
   -e GOTRUE_JWT_SECRET=$S -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_EXP=3600 -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true supabase/gotrue:v2.184.0 >/dev/null || exit 1
 for i in $(seq 30); do curl -s --noproxy '127.0.0.1' http://127.0.0.1:9999/health >/dev/null && break; sleep 1; done
 curl -s --noproxy '127.0.0.1' http://127.0.0.1:9999/health >/dev/null || { docker logs km50-auth 2>&1 | tail -5; exit 1; }
-sql -f ../schema.sql || exit 1
+sql -f ../schema.sql -f ../leaderboard.sql || exit 1
 docker run -d --name km50-rest --network host -e PGRST_DB_URI="postgres://authenticator@127.0.0.1:55432/postgres" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=$S postgrest/postgrest:v14.1 >/dev/null || exit 1
 for i in $(seq 20); do curl -s --noproxy localhost http://localhost:54321/rest/v1/ >/dev/null && break; sleep .5; done; sleep 1
-timeout 110 node account.cjs "$PW" $S
+timeout 110 node board.cjs "$PW" $S; A=$?   # first, while there are no other players
+timeout 110 node account.cjs "$PW" $S && exit $A

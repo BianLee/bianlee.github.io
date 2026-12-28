@@ -3,6 +3,7 @@
 Accounts and saved progress are kept in [Supabase](https://supabase.com).
 
 - `schema.sql` is the database: one row of progress for each player, which only they can read or change, and `delete_account()`. Run it once in a new project's SQL editor. Later changes go in new files, since this one has already run.
+- `leaderboard.sql` came next: the names players choose, their daily game points, and `leaderboard()`, the only way to read them.
 - `sdk.js` is Supabase's library, without the parts in `unused.js`. After changing it: `npm ci && npm run build`, which writes `fifty-fast/cloud.js`.
 - Players sign up with an email and a password. In Supabase, under Authentication, Sign In / Providers, Email, **Confirm email** has to be off, because no email is sent. That also means a forgotten password can't be reset until an email service is set up.
 - `fifty-fast/cloud-config.js` turns sign-in on. While it is null, nothing about accounts shows.

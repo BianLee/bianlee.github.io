@@ -403,7 +403,7 @@ function show(view) {
   $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
-  for (const id of ['top', 'rest', 'states', 'key', 'note']) $('stats-' + id).hidden = view !== 'stats';
+  for (const id of ['top', 'board', 'rest', 'states', 'key', 'note']) $('stats-' + id).hidden = view !== 'stats';
   $('places-top').hidden = $('places-rest').hidden = view !== 'places';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') learnPage.close();
   if (view !== 'ask') scrollTo(0, 0);

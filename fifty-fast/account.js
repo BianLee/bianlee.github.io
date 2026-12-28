@@ -131,7 +131,7 @@ async function welcome(user) {
 async function leave() {
   await sync();
   await alone(async () => { const a = get('account'); if (a) put('account', {...a, out: true}); await db?.auth.signOut({scope: 'local'}).catch(() => {}); });
-  note = ''; draw();
+  note = ''; draw(); document.dispatchEvent(new Event('account-changed'));
 }
 async function remove() {
   await connect();
@@ -186,13 +186,20 @@ const PROBLEMS = {
   invalid_credentials: 'That email and password don’t match an account.', weak_password: 'That password is too easy to guess. Try a longer one.',
   over_request_rate_limit: 'Too many tries. Wait a few minutes and try again.', signup_disabled: 'New accounts are closed right now.'
 };
+// The name others see on the leaderboard (backend/leaderboard.sql). Empty takes the player off it. Answers what went wrong, or ''.
+const NAMES = {taken: 'Someone already has that name. Try another.', invalid: 'Use 2 to 20 letters, numbers or spaces.', refused: 'That name can’t be used. Try another.'};
+async function rename(text) {
+  await connect(); if (!await player()) throw new Error('Signed out');
+  const said = await ask(db.rpc('set_name', {name: text})); return said === 'ok' ? '' : NAMES[said] || NAMES.invalid;
+}
 const LEAST = 8;   // characters in a new password
 function open(kind, address = '') {
   note = '';
-  const up = kind === 'up', del = kind === 'delete', form = make('form'), email = make('input'), pass = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
+  const up = kind === 'up', del = kind === 'delete', form = make('form'), email = make('input'), pass = make('input'), nick = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
   const title = make('h3', del ? 'Delete your account?' : up ? 'Save your progress' : 'Sign in'); say.setAttribute('role', 'status');
   Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', ariaLabel: 'Email', placeholder: 'Email', value: address});
   Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password', ariaLabel: 'Password', placeholder: up ? `Password, ${LEAST} or more characters` : 'Password'});
+  Object.assign(nick, {type: 'text', name: 'nickname', autocomplete: 'nickname', maxLength: 20, ariaLabel: 'Name for the leaderboard, optional', placeholder: 'Leaderboard name (optional)'});
   const stop = (text, box) => { say.textContent = text; box?.focus(); };
   form.noValidate = true;
   form.addEventListener('submit', async e => {
@@ -208,27 +215,45 @@ function open(kind, address = '') {
       if (del) {
         let done = true;
         try { await remove(); } catch (e) { if (active()) throw e; done = false; }
-        state = ''; draw();
+        state = ''; draw(); document.dispatchEvent(new Event('account-changed'));
         return done ? tell('Account deleted', 'Your progress is still on this device.') : tell('You were signed out', 'Sign in again to delete your account.');
       } else {
         const {user, session} = await ask(up ? db.auth.signUp(who) : db.auth.signInWithPassword(who));
         if (!session) throw new Error('Supabase is waiting for the address to be confirmed');
         await welcome(user);
+        // The account is made by now, so a name that can't be used only means choosing another on the leaderboard.
+        const wrong = up && nick.value.trim() ? await rename(nick.value).catch(() => 'That name wasn’t saved.') : '';
+        state = ''; draw(); sync().then(() => document.dispatchEvent(new Event('account-changed')));
+        return wrong ? tell('Your account is ready', `${wrong} You can choose a name on the leaderboard, in Stats.`) : box.close();
       }
-      state = ''; box.close(); draw(); sync();
     } catch (e) { stop(!navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'); draw(); }
     go.disabled = false;
   });
-  form.append(...(del ? [] : [email, pass]), go);
+  form.append(...(del ? [] : up ? [email, pass, nick] : [email, pass]), go);
   const parts = [title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
     : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
     : 'What you’ve done on this device is added to your account.'), form, say];
-  if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
+  if (up) parts.push(make('p', 'Everyone can see your leaderboard name and daily game points. Your email stays private.', 'small'), make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
   if (!del) parts.push(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
   parts.push(close(del ? 'Keep it' : 'Not now')); if (up) parts.push(privacy());
   fill(kind, ...parts);
   if (!del) (address ? pass : email).focus();
 }
+
+// What the leaderboard (board.js) needs. Reading it takes no account, so Supabase's library loads only for players who have one.
+window.KnowMy50Account = {
+  active: () => !!active(), signUp: () => open('up'), rename,
+  async board(day, skip) {
+    if (active()) {
+      if (!Progress.same(progress(), active()?.base)) await sync();   // so a game just played counts
+      await connect(); return ask(db.rpc('leaderboard', {day, skip}));
+    }
+    const r = await fetch(config.url + '/rest/v1/rpc/leaderboard', {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify({day, skip})});
+    if (!r.ok) throw new Error('The leaderboard answered ' + r.status);
+    return r.json();
+  },
+  async name() { await connect(); if (!await player()) return ''; return (await ask(db.from('players').select('name').maybeSingle()))?.name || ''; }
+};
 
 // The button at the top of the start page.
 START.login(() => {
