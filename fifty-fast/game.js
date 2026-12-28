@@ -335,7 +335,7 @@ const elapsed = () => (performance.now() - t0) / 1000;
 const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 
 function show(view) {
-  document.body.className = view === 'ask' ? 'play' : view;
+  document.body.className = view === 'ask' ? 'play' : view; START.view(view);
   $('home').hidden = $('modes').hidden = view !== 'home';
   $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && !['learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';

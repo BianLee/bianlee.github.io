@@ -23,6 +23,14 @@ const CARDS = {
   all: ['All 50 states', 'Three minutes'],
   missed: ['Missed questions', '']
 };
+// On phones the cards sit in groups, one tap away: {key: [title, note, symbol, keys in CARDS]}. A card in no group joins the first.
+const GROUPS = {
+  mixed: ['Mixed', 'Quick, trivia, this or that', 'quick', ['quick', 'duels', 'trivia', 'list', 'missed']],
+  states: ['States', 'Capitals, flags, outlines, map', 'shapes', ['find', 'mystery', 'shapes', 'caps', 'flags', 'all']],
+  cities: ['Cities and roads', 'Cities, airports, driving distance', 'cities', ['cities', 'airports', 'drives', 'roads', 'ranks']],
+  photos: ['Photos', 'Skylines, state photos', 'sights', ['skylines', 'sights']],
+  teams: ['Teams', 'College mascots, pro teams', 'teams', ['schools', 'teams']]
+};
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
   const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fast-' + k)) ?? or; } catch { return or; } };
@@ -41,15 +49,42 @@ const START = (() => {
   }
 
   let pressed = '', wanted = false, account = null;
-  const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login') pressed = b.id; };
+  const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back') pressed = b.id; };
   // account.js loads last and says here what the Sign in button does. A press before that is kept for it.
   const login = f => { account = f; if (wanted) f(); };
+
+  const root = document.documentElement, phone = matchMedia('(max-width:600px)');
+  const groupOf = k => Object.keys(GROUPS).find(g => GROUPS[g][3].includes(k)) || Object.keys(GROUPS)[0];
+  function open(g) {
+    for (const k in CARDS) $('mode-' + k)?.classList.toggle('in', groupOf(k) === g);
+    $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
+  }
+  const close = () => { delete root.dataset.group; };
+  // The tabs press the buttons that wider screens show, so a press before game.js is ready is kept in the same way.
+  const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
+  // game.js says which screen is up.
+  function view(name) {
+    if (name !== 'home') close();
+    for (const b of $('tabs').children) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  }
+  function drawPhone() {
+    $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title, note, sym]]) => `<button data-open="${g}">${symbol(sym)}${title}<small>${note}</small></button>`).join('');
+    $('tabs').innerHTML = Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
+    $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.open); });
+    $('tabs').addEventListener('click', e => {
+      const k = e.target.closest('button')?.dataset.tab; if (!k) return;
+      if (k === 'home' && document.body.classList.contains('home')) { close(); pressed = ''; scrollTo(0, 0); } else $(TABS[k][2]).click();
+    });
+    $('group-back').addEventListener('click', () => { close(); scrollTo(0, 0); });
+    phone.addEventListener('change', close);   // a phone turned on its side has room for every card
+    view('home');
+  }
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}"/>`).join('');
     $('practice').innerHTML = Object.entries(CARDS).map(([k, card]) => button('mode-' + k, ...card)).join('');
     for (const [id, key] of [['learn', 'learn'], ['places-open', 'places'], ['stats-open', 'stats']]) $(id).insertAdjacentHTML('afterbegin', symbol(key));
-    player(load('missed-left', 0));
+    drawPhone(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then
       document.body.className = 'dare'; $('home').hidden = $('modes').hidden = true;
       $('dare').hidden = false; $('dare').style.visibility = 'hidden';
@@ -62,5 +97,5 @@ const START = (() => {
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
-  return {today, button, player, draw, ready, login};
+  return {today, button, player, draw, ready, login, view};
 })();

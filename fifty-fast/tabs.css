@@ -1,0 +1,37 @@
+/* Phones only: the tab bar at the bottom, and the Practice rounds in groups (GROUPS in start.js). Wider screens show every card instead. */
+#tabs,#modes #groups,#group-name,#group-back{display:none}
+@media(max-width:600px){
+#tabs{position:fixed;inset:auto 0 0;z-index:5;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sea);border-top:2px solid var(--ink);padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
+.home #tabs,.stats #tabs,.places #tabs,.topics #tabs{display:grid}
+.places:has(input:focus) #tabs{display:none}   /* some phones lift the bar above the keyboard */
+.home #app,.stats #app,.places #app,.topics #app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#tabs button{display:grid;justify-items:center;gap:3px;border:0;border-radius:0;background:none;padding:9px 0 7px;font-size:13px;font-weight:400;color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
+#tabs button[aria-current]{color:var(--ink);font-weight:600}
+#tabs button:focus-visible{outline-offset:-4px}
+#tabs .sym{width:25px;height:25px}
+/* The tabs lead here, so these pages need no Home link, and the heading takes its place beside the light and dark switch. */
+.stats #back,.places #back,.topics #back{display:none}
+.stats header,.places header,.topics header{margin-bottom:-52px;justify-content:flex-end;pointer-events:none}
+.stats header button,.places header button,.topics header button{pointer-events:auto}
+#stats-top,#places-top,.topics #topics{padding-top:13px}
+.stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:52px}
+
+/* The start page: the daily game, the map and the groups. */
+#home p,#home .row button:not(.go){display:none}
+#home h1{margin-bottom:18px}
+.home #map{width:78%;margin:16px auto 14px}
+#modes h3{display:none}
+#modes #groups,[data-group] #modes #practice{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:1px;background:var(--ink);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+#modes #groups button,#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:14px;border:0;border-radius:0;padding:10px 16px 8px;font-weight:600;line-height:1.3}
+#modes #groups .sym,#modes #practice .sym{grid-area:1/1/3/2;width:26px;height:26px;margin:0}
+#modes #groups small,#modes #practice small{grid-area:2/2;margin:0;line-height:1.3}
+#modes #groups button::after,#modes #practice button::after{content:'›';grid-area:1/3/3/4;font-weight:400}
+#modes #groups button:focus-visible,#modes #practice button:focus-visible{outline-offset:-5px}
+#modes #practice button:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 38%,var(--sea))}
+
+/* One group, open. */
+#modes #practice,[data-group] #home,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install,[data-group] #remind{display:none}
+[data-group] #modes #practice button:not(.in){display:none}
+[data-group] .home #group-back{display:block;margin-right:auto}
+[data-group] #group-name{display:block;margin:8px 0 16px;outline:none}
+}
