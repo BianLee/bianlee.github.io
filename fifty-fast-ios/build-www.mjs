@@ -1,13 +1,20 @@
 // Copies the web game into www/ and adds the parts only the app has. The game itself is never edited here,
 // so every change to ../fifty-fast reaches the app the next time this runs.
-import {cpSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {build} from 'esbuild';
+import {build, transformSync} from 'esbuild';
 
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 rmSync(here('www'), {recursive: true, force: true});
 cpSync(here('../fifty-fast'), here('www'), {recursive: true});
-for (const f of ['sw.js', 'manifest.webmanifest']) rmSync(here('www/' + f));   // the app is already offline and already installed
+for (const f of ['sw.js', 'manifest.webmanifest', 'check-style.mjs', 'version.mjs']) rmSync(here('www/' + f));   // the app is already offline and already installed, and the last two are tools
+// Accounts are off in the app until native.js sets FiftyFastApp.accounts, and only they need Supabase's library.
+if (!/\baccounts\s*[:=]\s*true/.test(readFileSync(here('src/native.js'), 'utf8'))) rmSync(here('www/cloud.js'));
+// Comments and spacing go. Names shared between the files stay, since each file is packed on its own.
+for (const f of readdirSync(here('www')).filter(f => /\.(js|css)$/.test(f) && f !== 'cloud.js')) {
+  const {code} = transformSync(readFileSync(here('www/' + f), 'utf8'), {loader: f.split('.').pop(), minify: true, target: 'safari16', legalComments: 'none', charset: 'utf8'});
+  writeFileSync(here('www/' + f), code);
+}
 
 await build({entryPoints: [here('src/native.js')], outfile: here('www/native.js'), bundle: true, minify: true, format: 'iife', target: 'safari16'});
 cpSync(here('src/native.css'), here('www/native.css'));
