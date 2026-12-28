@@ -19,6 +19,8 @@ jobs:
         working-directory: fifty-fast-ios
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # the newest version once a Mac is free, not the one from when the wait began
       - uses: actions/setup-node@v4
         with:
           node-version: 24
