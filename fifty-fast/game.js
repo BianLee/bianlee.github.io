@@ -234,6 +234,8 @@ function squadChoices(c, day) {
   const others = me.pool.map(o => SQUADS().get(o.q)).filter(o => o !== me && !(me.place && o.place === me.place) && !o.names.some(n => me.right.some(a => alike(n, a))));
   // A name that says where the team is, such as New York City FC, is offered only when it is the one right name.
   const tells = o => n => o.place && n.includes(o.place.split(' ')[0]), near = [], out = [shuffle(me.names, rand).sort((a, b) => tells(me)(a) - tells(me)(b))[0]];
+  // Where every right name says it, as in Atlanta United, the wrong ones do too. They are made up in the style of other clubs.
+  if (tells(me)(out[0])) return shuffle([...out, ...shuffle([`${me.place} United`, `Inter ${me.place}`, `Sporting ${me.place}`, `Racing ${me.place}`, `Real ${me.place}`].filter(n => !me.right.includes(n)), rand).slice(0, 3)], rand);
   for (const o of shuffle(others, rand).sort((a, b) => far(a) - far(b))) { const n = o.names[0]; if (near.length < 9 && !tells(o)(n) && !near.some(x => alike(x, n))) near.push(n); }
   return shuffle([...out, ...shuffle(near, rand).slice(0, 3)], rand);
 }
