@@ -402,7 +402,7 @@ function offer(c) {
       const name = document.createElement('span'), shown = document.createElement('small');
       name.textContent = text; shown.textContent = duel.two.find(([name]) => name === text)[1]; b.replaceChildren(name, shown);
     }
-    b.addEventListener('click', () => { if (wait) return next(); if (waiting) return; if (text !== c.a) b.className = 'wrong'; settle(text === c.a); cursor(); });
+    b.addEventListener('click', () => { if (wait) return next(); if (waiting || tooSoon()) return; if (text !== c.a) b.className = 'wrong'; settle(text === c.a); cursor(); });
     return b;
   }));
 }
@@ -428,7 +428,7 @@ function nextClue(after) {
   skipped += jump; t0 -= jump * 1000; G.el = n * CLUE_SECS; $('guess').value = ''; showClue(n + 1, after);
 }
 // Questions answered on the map itself; see maptap.js.
-const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait, answer: settle,
+const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait || tooSoon(), answer: settle,
   lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
 const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
 // The clock waits for the flag or photo. One that won't load is dropped, not marked wrong.
@@ -496,8 +496,14 @@ function settle(right, share = +right) {
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
-  keep(); wait = setTimeout(next, c.list ? 3500 : c.clues ? 2800 : c.photo ? (right ? 1600 : 3000) : duel || rounds.mine(c) ? (right ? 2400 : 3500) : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
+  // A right answer moves straight on: just long enough to see it turn black, or for the last letters of a typed answer to land.
+  // A guessed distance stays a little longer, since the true one is news. A wrong answer stays long enough to read the right one.
+  const pause = right ? (c.miles ? 1200 : c.pick || c.tap ? 250 : 400) : c.list || duel || rounds.mine(c) ? 3500 : c.photo ? 3000 : c.clues ? 2800 : 2400;
+  keep(); wait = setTimeout(() => { next(); if (right) moved = performance.now(); }, pause);
 }
+// A second tap meant for the last question, or for its Next button, must not answer or skip the new one.
+let moved = -1e9;
+const tooSoon = () => performance.now() - moved < 350;
 function check(final) {
   if (!G || wait || waiting) return;
   const c = cur(), g = norm($('guess').value); if (!g) return;
@@ -806,7 +812,7 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => { if (tooSoon()) return; wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
   if (APP) return APP.share(text);
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
