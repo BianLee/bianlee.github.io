@@ -42,7 +42,7 @@ const GROUPS = {
   states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'mystery', 'list']],
   photos: ['Identify', 'Flags, shapes, skylines, parks', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
   cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'ranks', 'airports', 'drives', 'roads']],
-  duels: ['This or that', 'Bigger, hotter or pricier?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
+  duels: ['This or that', 'Bigger or hotter?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],
   trivia: ['Trivia', 'Questions on anything', ['quick', 'trivia', 'missed']]
 };
