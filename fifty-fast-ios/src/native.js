@@ -20,7 +20,12 @@ async function sharePicture(blob, name) {   // no text with it, because some app
   const {uri} = await Filesystem.writeFile({path: name, data: await base64(blob), directory: Directory.Cache});
   await Share.share({files: [uri]});
 }
-window.FiftyFastApp = {site: SITE, share: text => quiet(Share.share({text})), sharePicture: (blob, name) => quiet(sharePicture(blob, name))};
+window.FiftyFastApp = {site: SITE, accounts: true, share: text => quiet(Share.share({text})), sharePicture: (blob, name) => quiet(sharePicture(blob, name))};
+
+// A page of the app itself can't open in Safari, so the privacy page opens from the website.
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href="privacy.html"]'); if (a) a.href = 'https://bianlee.github.io/fifty-fast/privacy.html';
+}, true);
 
 /* ---------- progress ---------- */
 // iPhones may clear a web view's storage when space runs low, so progress is also kept in the app's own settings.
