@@ -32,11 +32,13 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
     }
     return [...found.values()];
   }
+  // The sets of cities take the longest to work out, so they wait until something asks for them.
+  const once = make => { let made; return () => made ??= make(); };
   const Q = {
     drive: [...drives.drives, ...drives.well, ...drives.harder].map(driveQ),
     road: drives.well.map(roadQ), roadHard: drives.harder.map(roadQ),
-    rank: sets(people.well.slice(0, 60), 4, r => r >= 1.3),                               // big names, sizes well apart
-    rankHard: sets([...people.well, ...people.harder], 2, r => r >= 1.08 && r <= 1.8)     // close calls
+    rank: once(() => sets(people.well.slice(0, 60), 4, r => r >= 1.3)),                               // big names, sizes well apart
+    rankHard: once(() => sets([...people.well, ...people.harder], 2, r => r >= 1.08 && r <= 1.8))     // close calls
   };
   const some = (list, n) => shuffle(list, Math.random).slice(0, n);
   // Ten drives of all lengths: the list is in order of miles, and each tenth of it gives one.
@@ -53,7 +55,7 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
     }
     return [...out, ...rest].slice(0, 10);
   }
-  const ready = Q.drive.length && Q.road.length, sized = Q.rank.length && Q.rankHard.length;
+  const ready = Q.drive.length && Q.road.length, sized = people.well.length && people.harder.length;
   const modes = {
     ...ready && {
       drives: [...CARDS.drives, tenDrives],
@@ -61,8 +63,8 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
       highways: ['Interstates, hard', `15 from all ${Q.road.length + Q.roadHard.length} drives`, () => some([...Q.road, ...Q.roadHard, ...Q.roadHard], 40).filter((c, i, all) => all.indexOf(c) === i).slice(0, 15)]
     },
     ...sized && {
-      ranks: ['Biggest to smallest, easy', '10 sets of big cities', () => tenSets(Q.rank)],
-      sizes: ['Biggest to smallest, hard', '10 sets of close calls', () => tenSets(Q.rankHard)]
+      ranks: ['Biggest to smallest, easy', '10 sets of big cities', () => tenSets(Q.rank())],
+      sizes: ['Biggest to smallest, hard', '10 sets of close calls', () => tenSets(Q.rankHard())]
     }
   };
 
@@ -201,6 +203,6 @@ function Rounds({drives, people, state, shuffle, seeded, rng, hash, look, whole,
   new ResizeObserver(() => { if (now && document.body.classList.contains('play')) draw(); }).observe(svg);
 
   const wrong = c => c.miles ? null : DRIVE.get(c.q)?.wrong;
-  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], rank: [...Q.rank, ...Q.rankHard]};
-  return {modes, topics, all: Object.values(topics).flat(), mine, ask, cityButtons, miles, done, recap, wrong};
+  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get rank() { return [...Q.rank(), ...Q.rankHard()]; }};
+  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong};
 }

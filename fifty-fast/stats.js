@@ -9,7 +9,12 @@
 // Every row is keyed by what it is about and carries the time it last changed, so two devices can be merged. progress.js does that, and a change to these shapes needs one there too.
 // Best scores and the streak stay where game.js has always kept them (fifty-fast-best, fifty-fast-streak).
 const Stats = (() => {
-let g, book;   // g: what game.js shares; book: every question that can be asked, by key
+let g, made;   // g: what game.js shares
+// Every question that can be asked, by key. There are over 13,000, so the list is made when a player's history first needs it.
+const book = () => {
+  if (!made) { made = new Map(); for (const [kind, list] of Object.entries(g.questions())) for (const c of list) if (!made.has(key(c))) made.set(key(c), {c, kind}); }
+  return made;
+};
 // Which kinds of question each round on the page counts, by the round's key in CARDS (start.js). The rest count as trivia.
 const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', airports: 'air', duels: 'duel', find: 'find', mystery: 'mystery', shapes: 'shape', drives: 'drive', roads: 'road', ranks: 'rank', caps: 'cap', flags: 'flag', schools: 'school', teams: 'team'};
 const roundOf = kind => Object.keys(KINDS).find(k => KINDS[k] === kind) || 'trivia';
@@ -27,8 +32,7 @@ const read = () => ({v: 1, q: {}, lists: {}, days: {}, long: 0, ...g.load('stats
 const many = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
 
 function init(game) {
-  g = game; book = new Map();
-  for (const [kind, list] of Object.entries(g.questions())) for (const c of list) if (!book.has(key(c))) book.set(key(c), {c, kind});
+  g = game;
   // First visit since stats arrived: count what is already answered in the saved daily game.
   const d = g.load('daily', null);
   if (!g.load('stats', null) && d?.done?.length) {
@@ -56,7 +60,7 @@ function finished(day, pts) {
 }
 
 // Questions whose latest answer was wrong, newest first. One that has since left the game is dropped.
-const missed = () => Object.entries(read().q).filter(([k, r]) => r[5] && book.has(k)).sort((a, b) => b[1][4] - a[1][4]).map(([k]) => book.get(k).c);
+const missed = () => Object.entries(read().q).filter(([k, r]) => r[5] && book().has(k)).sort((a, b) => b[1][4] - a[1][4]).map(([k]) => book().get(k).c);
 const round = () => missed().slice(0, ROUND);
 
 /* ---------- the page ---------- */
@@ -72,7 +76,7 @@ function open() {
   const s = read(), all = sum(), rounds = {}, lists = sum(); states = {};
   for (const [k, r] of Object.entries(s.q)) {
     tally(all, r);
-    const b = book.get(k); if (!b) continue;
+    const b = book().get(k); if (!b) continue;
     tally(rounds[roundOf(b.kind)] ??= sum(), r);
     // Knowing a team says little about knowing its state, so sports are left off the map.
     if (b.c.st.length === 1 && !g.sports.includes(b.kind)) tally(states[b.c.st[0]] ??= sum(), r);
@@ -139,5 +143,5 @@ $('land').addEventListener('click', e => {
   const t = states[id];
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`;
 });
-return {words, init, open, record, finished, missed, round};
+return {words, init, prepare: book, open, record, finished, missed, round};
 })();

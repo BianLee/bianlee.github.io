@@ -83,6 +83,7 @@ const Versus = (() => {
   function build(files, {seeded, shuffle, code}) {
     if (!Object.values(files).some(list => list.length)) return {all: [], of: new Map(), rounds: {}};
     const list = Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list, k)])))), rounds = {};
+    const known = new Set(list.flatMap(([, t]) => t.asks.map(ask => ask.q)));   // tells at once that a question is from another round
     let made;
     const make = () => {
       const of = new Map(), all = [], levels = {};
@@ -106,7 +107,8 @@ const Versus = (() => {
     }
     const mixed = level => () => shuffle(Object.values(rounds).filter(r => r !== rounds.mix).flatMap(r => r[level]().slice(0, 3)), Math.random).slice(0, LONG);
     rounds.mix = {name: 'A bit of everything', run: 'question', easy: mixed('easy'), hard: mixed('hard')};
-    return {get all() { return get().all; }, get of() { return get().of; }, rounds};
+    const find = q => known.has(q.split(': ')[0]) ? get().of.get(q) : undefined;
+    return {get all() { return get().all; }, of: {get: find, has: q => !!find(q)}, rounds};
   }
 
   // A round: as many from each way of asking, with no place coming up more than it has to.

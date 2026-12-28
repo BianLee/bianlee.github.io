@@ -299,8 +299,14 @@ function preload() {
     ...Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[at[k] || 0] || d.cards[0]))]);
   coversAhead();
 }
-const idle = () => (window.requestIdleCallback || setTimeout)(preload);
-document.readyState === 'complete' ? idle() : addEventListener('load', idle);
+const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
+const idle = () => whenIdle(preload);
+// The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
+function prepare(jobs = [() => DUELS.all, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
+  if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
+}
+const opened = () => { idle(); prepare(); };
+document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load', opened);
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
@@ -357,10 +363,14 @@ function show(view) {
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
   if (view !== 'ask') scrollTo(0, 0);
 }
+let warm = false;   // the slow lists are made
 function home() {
   stop(); G = null; show('home'); fill();
   if (document.readyState === 'complete') idle();   // photos for the rounds drawn since
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  warm ? countMissed() : START.player(load('missed-left', 0));   // the first time, the count from last time does until prepare() has checked it
+}
+function countMissed() {
   const left = Stats.missed().length;
   if (left !== load('missed-left', 0)) save('missed-left', left);   // so start.js can show it before the questions are here
   START.player(left);
