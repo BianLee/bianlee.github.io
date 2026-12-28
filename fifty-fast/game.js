@@ -143,6 +143,10 @@ function quickSet() {
 // Photos to name, listed in pictures.js. Not in the daily game, so it never waits on a picture.
 const SKIES = SKYLINES.map(([key, city, st]) => ({q: 'Which city is this?', a: city, st: [st], pick: 1, photo: key}));
 const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
+// Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
+const DRAW = {quick: quickSet, skylines: () => shuffle(SKIES, Math.random).slice(0, 20), sights: () => shuffle(SIGHTS, Math.random).slice(0, 20)};
+const coming = Object.fromEntries(Object.keys(DRAW).map(k => [k, DRAW[k]()]));
+const drawn = k => { const set = coming[k]; coming[k] = DRAW[k](); return set; };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
 // The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
 const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
@@ -190,10 +194,10 @@ for (const [group, row] of FIGURES.populations) {
 const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, seeded, look: b => look(b), whole: [-61, 11, 1021, 598],
   say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait});
 const MODES = {
-  quick: [...CARDS.quick, quickSet],
+  quick: [...CARDS.quick, () => drawn('quick')],
   cities: [...CARDS.cities, () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
-  skylines: [...CARDS.skylines, () => shuffle(SKIES, Math.random).slice(0, 20)],
-  sights: [...CARDS.sights, () => shuffle(SIGHTS, Math.random).slice(0, 20)],
+  skylines: [...CARDS.skylines, () => drawn('skylines')],
+  sights: [...CARDS.sights, () => drawn('sights')],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   find: [...CARDS.find, () => shuffle(FIND, Math.random).slice(0, 25)],
@@ -263,12 +267,31 @@ const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fa
 const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stringify(v)); } catch {} };
 
 /* ---------- pictures ---------- */
-// Flags are small files in flags/. All of them load while the first screen is idle, so a flag is there as soon as it is asked.
-const flagUrl = id => `flags/${id}.webp`, ready = {};
-const preload = () => { if (!navigator.connection?.saveData) for (const s of FIFTY) if (!ready[s.id]) { const i = ready[s.id] = new Image(); i.onerror = () => { delete ready[s.id]; }; i.src = flagUrl(s.id); } };
+const flagUrl = id => `flags/${id}.webp`;
+const photoUrl = key => `photos/${key}.webp`;
+const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
+// Loads pictures in the background, two at a time and the latest asked for first, and holds on to them so they show at once.
+const held = {}; let queue = [], busy = 0;
+function ahead(cards) {
+  const urls = cards.map(pictureOf).filter(u => u && !held[u]);
+  queue = [...new Set([...urls, ...queue])]; pump();
+}
+function pump() {
+  while (busy < 2 && queue.length) {
+    const u = queue.shift(), i = held[u] = new Image(); busy++;
+    i.onload = () => { busy--; pump(); }; i.onerror = () => { delete held[u]; busy--; pump(); }; i.src = u;
+  }
+}
+// While the start page is open: the first photo of each round, then the flags, which are small, then a few more photos
+// for each round and the one each Learn topic opens on.
+function preload() {
+  if (navigator.connection?.saveData) return;
+  const at = load('learn', {}), photos = ['skylines', 'sights', 'quick'].map(k => coming[k].filter(c => c.photo).slice(0, 3));
+  ahead([...photos.flatMap(p => p.slice(0, 1)), ...FIFTY.map(s => ({flag: s.id})), ...photos.flatMap(p => p.slice(1)),
+    ...Object.entries(DECKS).map(([k, d]) => ({photo: (d.cards[at[k] || 0] || d.cards[0]).photo}))]);
+}
 const idle = () => (window.requestIdleCallback || setTimeout)(preload);
 document.readyState === 'complete' ? idle() : addEventListener('load', idle);
-const photoUrl = key => `photos/${key}.webp`;
 
 /* ---------- map ---------- */
 const NS = 'http://www.w3.org/2000/svg', path = {};
@@ -324,6 +347,7 @@ function show(view) {
 }
 function home() {
   stop(); G = null; show('home'); fill();
+  if (document.readyState === 'complete') idle();   // photos for the rounds drawn since
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const left = Stats.missed().length;
   if (left !== load('missed-left', 0)) save('missed-left', left);   // so start.js can show it before the questions are here
@@ -409,13 +433,13 @@ const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, pai
 const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
 // The clock waits for the flag or photo. One that won't load is dropped, not marked wrong.
 let waiting = false;
-const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
 function showPicture(c) {
   cancelAnimationFrame(raf); waiting = true;
   const img = $(c.flag ? 'flag' : 'view'), here = () => waiting && G && cur() === c;
+  queue = [];   // nothing else should slow this one down
   $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
   img.style.visibility = 'hidden';
-  img.onload = () => { if (!here()) return; waiting = false; img.style.visibility = ''; go(); for (const n of G.set.slice(G.i + 1, G.i + 3)) if (pictureOf(n)) new Image().src = pictureOf(n); };
+  img.onload = () => { if (!here()) return; waiting = false; img.style.visibility = ''; go(); ahead(G.set.slice(G.i + 1, navigator.connection?.saveData ? G.i + 3 : undefined)); };   // the rest of the round, next one first
   img.onerror = () => { if (here()) { $('say').className = 'bad'; $('say').textContent = `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`; $('skip').textContent = 'Next'; } };
   img.removeAttribute('src'); img.src = pictureOf(c);
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
@@ -644,7 +668,7 @@ function learn(k, i = load('learn', {})[k] || 0) {
   $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
   $('tap').hidden = k !== 'states' || done;
   picture(c);
-  for (const next of d.cards.slice(L.i + 1, L.i + 3)) if (next.photo) new Image().src = photoUrl(next.photo);   // so the next photo is already here
+  ahead(d.cards.slice(L.i + 1, L.i + 5).map(c => ({photo: c.photo})));   // so the next photos are already here
   $('prev').disabled = !L.i; $('more').textContent = done ? 'Test yourself' : 'Next'; $('restart').hidden = !done;
   if (done) return fill();
   drawCard(c, fresh);
