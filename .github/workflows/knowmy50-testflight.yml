@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: Which of GitHub's Macs to use. There are more of macos-26, which has Xcode 26.
+        description: macos-26 is usually free sooner, but has Xcode 26. Apple needs xcode-27 from April 2027.
         type: choice
         options: [macos-26, xcode-27]
 permissions:
