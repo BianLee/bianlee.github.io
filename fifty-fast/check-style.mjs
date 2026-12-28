@@ -18,7 +18,7 @@ const RULES = [
   [/^font-weight$/, v => v === 'inherit' || WEIGHTS.includes(v), 'weight: ' + WEIGHTS.slice(0, 4).join(', ')],
   [/^line-height$/, v => v === '1' || v === '48px' || own(v, 'l'), 'line height: 1 or an --l- name'],
   [/^border(-\w+)*-radius$/, v => v === '0' || v === '50%' || own(v, 'r'), 'corner: use an --r- name'],
-  [/^border(-top|-right|-bottom|-left)?(-width)?$/, v => !/(?<![\d.])(?!1px|1\.8px)[\d.]+px/.test(v), 'border: use --b-line, or 1px'],
+  [/^border(-top|-right|-bottom|-left)?(-width)?$/, v => !/(?<![\d.])(?!1px|1\.8px)[\d.]+px/.test(v), 'border: none, or 1px of --rule inside a list'],
   [/^(margin(-[\w-]+)?|gap|row-gap|column-gap)$/, spaced, 'space: ' + STEPS.slice(2).join(', ') + 'px']
 ];
 

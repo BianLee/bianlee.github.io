@@ -3,7 +3,7 @@
 # It reorders which cities the daily game picks, that day's included, so late evening is the best time.
 # After the bar are other states that have a place with the same name. The game never offers those as wrong choices.
 # If a city is listed twice, only the first is asked about, so the bigger one goes first.
-# States and same-named places, and the hard cities since December 2026, are from github.com/kelvins/US-Cities-Database, and the biggest cities from Wikipedia, December 2026.
+# States and same-named places are from github.com/kelvins/US-Cities-Database and GeoNames, and the biggest cities from Wikipedia, December 2026.
 
 [Biggest in each state]
 New York, NY
@@ -11,20 +11,20 @@ Los Angeles, CA
 Chicago, IL
 Houston, TX | AK AL AR DE MN MO MS OH PA
 Philadelphia, PA | MO MS NY TN
-Phoenix, AZ | MD NY OR
+Phoenix, AZ | IL MD NY OR
 Indianapolis, IN
 Jacksonville, FL | AL AR GA IL MO NC NY OH OR TX VT
-Columbus, OH | AR GA IN KS KY MI MS MT NC ND NE NJ NM PA TX WI
+Columbus, OH | AR GA IN KS KY MI MN MS MT NC ND NE NJ NM PA TX WI
 Charlotte, NC | AR IA MI TN TX VT
 Detroit, MI | AL ME OR TX
 Seattle, WA
 Denver, CO | IA IN MO NC NY PA
 Boston, MA | GA IN KY NY VA
-Nashville, TN | AR GA IL IN KS MI NC OH
+Nashville, TN | AR GA IL IN KS MI NC OH WI
 Baltimore, MD | OH
 Oklahoma City, OK
 Louisville, KY | AL CO GA IL MS NE OH TN
-Portland, OR | AR CT IN ME MI MO ND NY OH PA TN TX
+Portland, OR | AR CT IN ME MI MO ND NY OH PA TN TX WI
 Las Vegas, NV | NM
 Milwaukee, WI | NC
 Albuquerque, NM
@@ -36,25 +36,25 @@ Minneapolis, MN | KS NC
 Wichita, KS
 New Orleans, LA
 Honolulu, HI
-Anchorage, AK
+Anchorage, AK | KY
 Newark, NJ | AR CA DE IL MD MO NY OH TX
-Des Moines, IA | NM
-Little Rock, AR | IA MS SC
+Des Moines, IA | NM WA
+Little Rock, AR | IA MN MS SC
 Salt Lake City, UT
 Huntsville, AL | AR IL MO OH TN TX UT
-Providence, RI | KY NC UT
+Providence, RI | KY NC TX UT
 Jackson, MS | AL CA GA KY LA MI MN MO MT NC NE NH NJ OH PA SC TN WI WY
 Sioux Falls, SD
 Bridgeport, CT | AL CA IL MI NE NJ NY OH OR PA TX WA WV
-Charleston, SC | AR IL ME MO MS TN WV
+Charleston, SC | AR IL ME MO MS NY TN WV
 Fargo, ND | GA OK
-Manchester, NH | CA CT GA IA IL KY MA MD ME MI NY OH OK PA TN VT WA
+Manchester, NH | CA CT GA IA IL KY MA MD ME MI MO NY OH OK PA TN VT WA WI
 Billings, MT | MO NY OK
 Wilmington, DE | CA IL MA NC NY OH VT
-Portland, ME | AR CT IN MI MO ND NY OH OR PA TN TX
+Portland, ME | AR CT IN MI MO ND NY OH OR PA TN TX WI
 Cheyenne, WY | OK
-Charleston, WV | AR IL ME MO MS SC TN
-Burlington, VT | CO CT IA IL IN KS KY MA ME MI NC ND NJ OK PA TX WA WI WV WY
+Charleston, WV | AR IL ME MO MS NY SC TN
+Burlington, VT | CO CT IA IL IN KS KY MA ME MI NC ND NJ OH OK PA TX WA WI WV WY
 Boise, ID
 
 [Well known]
@@ -64,12 +64,12 @@ San Jose, CA | IL NM
 Santa Barbara, CA
 Santa Monica, CA
 Sacramento, CA | KY NM PA
-Oakland, CA | AR FL IA IL KY MD ME MI MS NE NJ OR RI TN TX
-Long Beach, CA | MS NY WA
+Oakland, CA | AR FL IA IL KY MD ME MI MO MS NE NJ OK OR PA RI SC TN TX
+Long Beach, CA | IN MD MS NC NY WA
 Fresno, CA | OH TX
 Anaheim, CA
-Palm Springs, CA
-Berkeley, CA | IL
+Palm Springs, CA | FL
+Berkeley, CA | IL MO
 Malibu, CA
 Santa Cruz, CA | NM
 Bakersfield, CA | MO VT
@@ -95,7 +95,7 @@ Pensacola, FL
 Gainesville, FL | AL GA MO NY TX VA
 St. Petersburg, FL | PA
 Sarasota, FL
-Naples, FL | ID ME NC NY TX
+Naples, FL | ID ME NC NY TX UT
 Buffalo, NY | IA IL IN KS KY MN MO MT ND OH OK SC SD TX WV WY
 Rochester, NY | IL IN KY MA MI MN NH PA TX VT WA WI
 Syracuse, NY | IN KS MO NE OH UT
@@ -107,45 +107,45 @@ Scranton, PA | AR IA KS NC ND SC
 Harrisburg, PA | AR IL MO NC NE OH OR SD
 Erie, PA | CO IL KS MI ND
 Hershey, PA | NE
-Cleveland, OH | AL AR GA MN MO MS NC ND NM NY OK SC TN TX UT VA WI WV
+Cleveland, OH | AL AR FL GA MN MO MS NC ND NM NY OK SC TN TX UT VA WI WV
 Cincinnati, OH | IA
 Toledo, OH | IA IL OR WA
 Akron, OH | AL CO IA IN MI NY PA
-Dayton, OH | IA ID IN KY MD MN MT NJ NV NY OR PA TN TX VA WA WY
+Dayton, OH | IA ID IN KY MD ME MN MT NJ NV NY OR PA TN TX VA WA WY
 Grand Rapids, MI | MN OH
 Ann Arbor, MI
 Flint, MI | TX
 Lansing, MI | IA IL KS MN NC NY OH WV
 Rockford, IL | AL IA MI MN OH TN WA
-Springfield, IL | AR CO GA ID KY LA MA ME MN MO NE NH NJ OH OR PA SC SD TN VA VT WI WV
+Springfield, IL | AR CO FL GA ID KY LA MA ME MI MN MO NE NH NJ NY OH OR PA SC SD TN VA VT WI WV
 Joliet, IL | MT
 Fort Wayne, IN
 South Bend, IN | NE TX WA
 Gary, IN | MN SD TX WV
-Memphis, TN | IN MI MO NE NY TX
+Memphis, TN | FL IN MI MO NE NY TX
 Knoxville, TN | AL AR GA IA IL MD PA
 Chattanooga, TN | OK
-Savannah, GA | MO NY OH TN
+Savannah, GA | MO NY OH TN TX
 Macon, GA | IL MO MS NC TN VA
 Raleigh, NC | IL MS ND WV
 Asheville, NC
-Durham, NC | CA CT KS ME MO NH NY OK PA
+Durham, NC | CA CT KS ME MO NH NY OK OR PA
 Greensboro, NC | AL FL GA IN MD PA VT
 Myrtle Beach, SC
 Columbia, SC | AL CA CT IA IL KY LA MD MO MS NC NJ PA SD TN VA
-Richmond, VA | CA IL IN KS KY MA ME MI MN MO OH TX UT VT
+Richmond, VA | CA IL IN KS KY MA ME MI MN MO NH OH TX UT VT WI
 Norfolk, VA | CT MA NE NY
 Roanoke, VA | AL IL IN LA TX
 Charlottesville, VA | IN
 Birmingham, AL | IA MI NJ OH
 Mobile, AL
-Montgomery, AL | IL IN LA MI MN NY PA TX VT WV
+Montgomery, AL | GA IL IN LA MI MN NY OH PA TX VT WV
 Tuscaloosa, AL
 Biloxi, MS
 Tupelo, MS | AR OK
 Baton Rouge, LA
 Shreveport, LA
-Lafayette, LA | AL CA CO IN MN NJ OH OR TN
+Lafayette, LA | AL CA CO GA IN MN NJ OH OR TN
 Tucson, AZ
 Flagstaff, AZ
 Scottsdale, AZ
@@ -154,27 +154,27 @@ Sedona, AZ
 Tombstone, AZ
 Santa Fe, NM | MO TN TX
 Roswell, NM | GA
-Taos, NM
+Taos, NM | MO
 Boulder, CO | MT UT WY
 Aspen, CO
 Colorado Springs, CO
 Vail, CO | AZ IA
 Provo, UT
-Park City, UT | KY MT
+Park City, UT | IL KS KY MT TN
 Moab, UT
-Reno, NV | OH PA
+Reno, NV | OH PA TX
 Carson City, NV | MI
 Spokane, WA | MO
 Tacoma, WA
 Olympia, WA | KY
 Eugene, OR | MO
-Salem, OR | AL AR CT FL IA IL IN KY MA MI MO NE NH NJ NM NY OH SC SD UT VA WI WV
+Salem, OR | AL AR CT FL IA IL IN KY MA MI MO NC NE NH NJ NM NY OH SC SD UT VA WI WV
 Bend, OR | TX
 Coeur d'Alene, ID
 Idaho Falls, ID
 Missoula, MT
 Bozeman, MT
-Helena, MT | AL AR GA MO NY OH OK
+Helena, MT | AL AR GA MO MS NY OH OK
 Casper, WY
 Jackson Hole, WY
 Laramie, WY
@@ -182,7 +182,7 @@ Bismarck, ND | AR IL MO
 Rapid City, SD | MI
 Pierre, SD
 Deadwood, SD | OR
-Lincoln, NE | AL AR CA DE IA IL KS MA ME MI MO MT NH NM RI TX VA WA
+Lincoln, NE | AL AR CA DE IA ID IL KS MA ME MI MO MT ND NH NM PA RI TX VA VT WA
 Topeka, KS | IL IN
 Dodge City, KS
 Tulsa, OK
@@ -193,30 +193,30 @@ Branson, MO | CO
 Cedar Rapids, IA | NE
 Davenport, IA | CA FL ND NE NY OK VA WA
 Duluth, MN | GA
-St. Paul, MN | AR IA IN KS NE OR VA
+St. Paul, MN | AR IA IN KS MO NE OR TX VA
 Madison, WI | AL AR CA CT FL GA IL IN KS MD ME MN MO MS NC NE NH NJ NY OH PA SD TN VA WV
 Green Bay, WI | VA
-Lexington, KY | AL GA IL IN MA MI MO MS NC NE NY OK OR SC TN TX VA
-Bowling Green, KY | FL IN MO OH SC VA
-Morgantown, WV | IN KY PA
+Lexington, KY | AL GA IL IN MA MI MN MO MS NC NE NY OH OK OR SC TN TX VA
+Bowling Green, KY | FL IN MD MO OH SC VA
+Morgantown, WV | IN KY MS PA
 Annapolis, MD | CA IL MO
-Ocean City, MD | NJ
-Dover, DE | AR FL GA ID IL KS KY MA MN MO NC NH NJ OH OK PA TN
+Ocean City, MD | FL NJ
+Dover, DE | AR FL GA ID IL KS KY MA MN MO NC NH NJ OH OK PA TN VT
 Rehoboth Beach, DE
 Atlantic City, NJ
-Trenton, NJ | AL FL GA IL KY MI MO NC ND NE OH SC TN TX UT
+Trenton, NJ | AL FL GA IL KY ME MI MO NC ND NE OH SC TN TX UT
 Hoboken, NJ | GA
 Jersey City, NJ
-Hartford, CT | AL AR IA IL KS KY MI NY OH SD TN VT WI WV
+Hartford, CT | AL AR IA IL KS KY ME MI NY OH SD TN VT WI WV
 New Haven, CT | IL IN KY MI MO NY OH VT WV
 Stamford, CT | NE NY TX VT
 Pawtucket, RI
-Newport, RI | AR IN KY ME MI MN NC NE NH NJ NY OH OR PA TN VA VT WA
+Newport, RI | AR DE IN KY ME MI MN NC NE NH NJ NY OH OR PA SC TN VA VT WA
 Cambridge, MA | IA ID IL KS MD ME MN NE NY OH VT WI
 Worcester, MA | NY PA VT
 Nashua, NH | IA MN MT
 Bangor, ME | CA MI PA WI
-Augusta, ME | AR GA IL KS KY MI MO MT NJ OH WI WV
+Augusta, ME | AR GA IL KS KY MI MO MT NJ NY OH WI WV
 Montpelier, VT | IA ID IN MS ND OH VA
 Juneau, AK | WI
 Fairbanks, AK | IN LA

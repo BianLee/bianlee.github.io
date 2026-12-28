@@ -3,13 +3,13 @@
 #account-box a{color:inherit;text-underline-offset:4px;line-height:var(--l-button);padding:13px 0 11px}
 #account-box .who{font-weight:500;margin-bottom:4px;overflow-wrap:anywhere}#account-stats{display:block}
 /* Deleting an account stays possible, but well away from the buttons people come here for. */
-#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:var(--b-line) solid var(--ink);margin-top:12px;padding-top:4px;font-size:var(--t-note)}#account-box .foot>*{font-size:inherit;margin:0}
+#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px;padding-top:4px;font-size:var(--t-note)}#account-box .foot>*{font-size:inherit;margin:0}
 #account-box button{display:block}#account-box p{margin-bottom:16px;text-wrap:pretty}#account-box p:empty{display:none}
 #account-box .go{width:100%;font-size:var(--t-body);padding:var(--p-button);margin-bottom:12px}
 #account-box a{display:inline-block;margin-bottom:8px}
 #account-box form{display:grid;gap:12px;margin:0 0 12px}#account-box form .go{margin:0}#account-box input{width:100%;font-size:var(--t-title);height:var(--h-input)}
 #account-box .look{position:relative}#account-box .look input{padding-right:72px}#account-box .look button{position:absolute;inset:0 0 0 auto;margin:0;padding:3px 16px 0;font-size:var(--t-note)}
-#login{flex:none;min-height:var(--h-button);padding:var(--p-small);font-size:var(--t-note)}#login.face{width:44px;min-height:44px;padding:0;margin-right:-10px;border-color:transparent;display:grid;place-items:center}
+#login{flex:none;min-height:var(--h-button);padding:var(--p-small);font-size:var(--t-note)}#login.face{width:44px;min-height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
 #login svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#login .f{fill:currentColor;stroke:none}
 body:not(.home,.topics,.places,.stats) #login{display:none}#account-box .other{width:100%}
 #account-box>div:has(>:is(a,.foot):last-child){padding-bottom:8px}#account-box form:has(+p:empty:last-child){margin-bottom:0}

@@ -804,6 +804,7 @@ function finish() {
     if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
     return el;
   }));
+  if (daily && G.day === today()) $('sum').textContent += ' The next game comes tomorrow.';
   const key = G.set.every(c => c.clues) ? ['Clue 1 or 2', 'Clue 3', 'Clue 4 or 5'] : ['Under 4 seconds', 'Under 8 seconds', 'Slower'];
   key.forEach((t, i) => { $('key').children[i].lastChild.textContent = t; });
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Share';
