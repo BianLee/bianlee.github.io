@@ -158,7 +158,7 @@ function draw() {
   const a = get('account'), on = !!a && !a.out, row = make('div', '', 'row'), said = make('p', note); said.setAttribute('role', 'status');
   // After a round this shows only for the daily game, which is where a streak is at stake.
   offer.hidden = !!a && !a.out || !/^Game /.test($('which').textContent);
-  log.hidden = !!a && !a.out; $('login').textContent = on ? 'Account' : 'Sign in';
+  log.hidden = !!a && !a.out; START.who(!!on);
   $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
   if (on) {
     const late = state === 'failed' ? ' It will be saved when you’re back online.' : '';

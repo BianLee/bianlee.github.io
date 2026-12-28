@@ -40,6 +40,13 @@ const START = (() => {
   const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small></button>`;
 
   const root = document.documentElement, phone = matchMedia('(max-width:600px)');
+  // The button beside the light and dark switch: "Sign in", or a profile icon once signed in.
+  const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="9.8" r="3"/><path class="f" d="M5.6 18.3a7.2 7.2 0 0 1 12.8 0A9 9 0 0 1 5.6 18.3z"/></svg>';
+  function who(on) {
+    const b = $('login'); if (b.classList.contains('face') === on && b.hasAttribute('aria-label')) return;
+    b.classList.toggle('face', on); b.setAttribute('aria-label', on ? 'Account' : 'Sign in'); b.title = on ? 'Account' : '';
+    if (on) b.innerHTML = FACE; else b.textContent = 'Sign in';
+  }
   // Everything on the start page that depends on the player. left: how many missed questions there are to retry.
   function player(left) {
     const d = load('daily', null), s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
@@ -50,7 +57,7 @@ const START = (() => {
     $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
-    const a = load('account', null); $('login').textContent = a && !a.out ? 'Account' : 'Sign in';
+    const a = load('account', null); who(!!a && !a.out);
     $('login').hidden = !!window.FiftyFastApp && !window.FiftyFastApp.accounts;   // the iPhone app has no accounts yet
   }
 
@@ -107,5 +114,5 @@ const START = (() => {
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
-  return {today, button, player, draw, ready, login, view, reopen};
+  return {today, button, player, draw, ready, login, who, view, reopen};
 })();
