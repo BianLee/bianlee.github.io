@@ -30,6 +30,7 @@ const Versus = (() => {
       return [ask('Democratic', 1), ask('Republican', -1)];
     };
     const wet = (q, i, show, easy, hard) => ({q, source: noaa, by: p => p.v[i], show: p => show(p.v[i]), easy: [weather, easy], hard: [weather, ...hard]});
+    const crowd = p => p.v[6] / p.v[5];
     const grown = p => (p.v[0] / p.v[1] - 1) * 100;
     const degrees = (x, way) => `${Math.abs(x).toFixed(1)}° ${way}`;
     return {
@@ -45,6 +46,13 @@ const Versus = (() => {
           show: p => { const d = p.v[2] - 100; return `Prices ${one(Math.abs(d))}% ${d < 0 ? 'below' : 'above'} average`; }}]},
       income: {name: 'Household income', run: 'question', asks: [
         {q: 'Which state has the higher typical household income', source: 'Census Bureau, median for 2025', by: p => p.v[3], show: p => `$${n(p.v[3])} a year`, easy: [states, 15000], hard: [states, 2500, 9000]}]},
+      land: {name: 'State size and age', run: 'question', asks: [
+        {q: 'Which state is bigger', source: 'Census Bureau, counting water', by: p => p.v[4], show: p => `${n(p.v[4])} square miles`, gap: ratio, easy: [states, 1.8, 8], hard: [states, 1.06, 1.4],
+          not: (a, b) => a.v[5] < b.v[5]},   // bigger only because of its water, like Michigan
+        {q: 'Which state has more people per square mile', source: 'People per square mile of land, July 2025', by: crowd, show: p => `${crowd(p) < 10 ? one(crowd(p)) : n(Math.round(crowd(p)))} people per square mile`, gap: ratio, easy: [states, 2.5, 20], hard: [states, 1.15, 1.7]},
+        {q: 'Which state’s highest point is higher', source: 'Feet above sea level', by: p => p.v[7], show: p => `${n(p.v[7])} feet`, gap: ratio, easy: [states, 2.5], hard: [states, 1.1, 1.8]},
+        {q: 'Which state joined the US first', source: 'The year it became a state', by: p => -p.v[8], show: p => `Joined in ${p.v[8]}`, easy: [states, 50], hard: [states, 5, 25]},
+        {q: 'Which state has more national parks', source: 'National Park Service, 2026', by: p => p.v[9], show: p => p.v[9] === 1 ? '1 national park' : `${p.v[9] || 'No'} national parks`, easy: [states, 2], hard: [states, 1, 1]}]},
       weather: {name: 'Snow, heat and rain', run: 'question', asks: [
         wet('Which city gets more snow in a typical year', 0, x => `${inches(x)}${x ? ' of snow' : ''}`, 25, [6, 20]),
         wet('Which city has hotter summer days', 1, x => `${Math.round(x)}°F average summer high`, 10, [2.5, 7]),
