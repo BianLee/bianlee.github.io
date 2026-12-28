@@ -142,7 +142,9 @@ function quickSet() {
   return out;
 }
 // Photos to name, listed in pictures.js. Not in the daily game, so it never waits on a picture.
-const SKIES = SKYLINES.map(([key, city, st]) => ({q: 'Which city is this?', a: city, st: [st], pick: 1, photo: key}));
+// Two cities can share a name. The one added later goes by its state too, and the two are never offered together.
+const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
+const SKIES = SKYLINES.map(row => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo: row[0]}));
 const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
 const DRAW = {quick: quickSet, skylines: () => shuffle(SKIES, Math.random).slice(0, 20), sights: () => shuffle(SIGHTS, Math.random).slice(0, 20)};
@@ -163,7 +165,7 @@ function choices(c, day) {
   if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
   const sky = SKYLINES.find(([key]) => key === c.photo);
-  if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o !== sky), seeded(c.photo, day)).slice(0, 3).map(o => o[1])], seeded(c.a, day));
+  if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1]), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
   const p = AIRPORT_OF.get(c.q);
   return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
 }
@@ -679,8 +681,8 @@ function topics() {
   }
   covers();
 }
-// The picture on each topic: the deck's cover, or what its first card shows.
-const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.cards[0].flags});
+// The picture on each topic: the deck's cover photo or four flags, or what its first card shows.
+const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.flags || d.cards[0].flags});
 const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
 const coversLeft = () => [...$('decks').querySelectorAll('img[data-src]')];
 const covers = () => coversLeft().forEach(showCover);
