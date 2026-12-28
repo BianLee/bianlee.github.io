@@ -14,12 +14,12 @@ self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(fresh(HOME).then(save));
 });
-self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropGray()])));
+self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropOld()])));
 
-// Photos were black and white until December 2026. Those copies are never asked for again.
-async function dropGray() {
+// Photos saved at an older address (they were black and white until December 2026) are never asked for again.
+async function dropOld() {
   const box = await caches.open(PICTURES);
-  for (const r of await box.keys()) if (r.url.startsWith(HOME + 'photos/') && !r.url.includes('?color')) await box.delete(r);
+  for (const r of await box.keys()) if (r.url.startsWith(HOME + 'photos/') && !r.url.endsWith('?color=2')) await box.delete(r);
 }
 
 self.addEventListener('fetch', e => {

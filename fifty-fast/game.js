@@ -271,7 +271,7 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 
 /* ---------- pictures ---------- */
 const flagUrl = id => `flags/${id}.webp`;
-const photoUrl = key => `photos/${key}.webp?color`;   // browsers keep a photo they have seen, and the ones without ?color were black and white
+const photoUrl = key => `photos/${key}.webp?color=2`;   // browsers keep a photo they have seen: raise the number here, in start.js and in sw.js when a photo changes
 const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
 // Loads pictures in the background, two at a time and the latest asked for first, and holds on to them so they show at once.
 const held = {}; let queue = [], busy = 0;
