@@ -5,7 +5,7 @@ import {Preferences} from '@capacitor/preferences';
 import {Share} from '@capacitor/share';
 import {StatusBar, Style} from '@capacitor/status-bar';
 
-const SITE = 'https://bianlee.github.io/fifty-fast/', PRE = 'fifty-fast-';
+const SITE = 'https://bianlee.github.io/knowmy50/', PRE = 'fifty-fast-';
 const $ = id => document.getElementById(id), root = document.documentElement;
 const quiet = p => p.catch(() => {});
 const load = (k, or) => { try { return JSON.parse(localStorage.getItem(PRE + k)) ?? or; } catch { return or; } };
@@ -92,7 +92,7 @@ const set = time => { localStorage.setItem(PRE + 'reminder', JSON.stringify(time
 $('remind-on').addEventListener('click', async () => {
   const time = $('remind-at').value; if (!time) return;
   const {display} = await LocalNotifications.requestPermissions().catch(() => ({}));
-  if (display !== 'granted') return tell('Notifications are off for Fifty Fast. Turn them on in Settings, under Notifications.');
+  if (display !== 'granted') return tell('Notifications are off for KnowMy50. Turn them on in Settings, under Notifications.');
   set(time);
 });
 $('remind-off').addEventListener('click', () => set(null));

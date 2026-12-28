@@ -1,4 +1,4 @@
-# Fifty Fast for iPhone
+# KnowMy50 for iPhone
 
 The web game in `../fifty-fast`, wrapped as an iPhone app with [Capacitor](https://capacitorjs.com). The game's code and questions are copied in at build time, so change them there, not here.
 

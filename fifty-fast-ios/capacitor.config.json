@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.bianlee.fiftyfast",
-  "appName": "Fifty Fast",
+  "appId": "io.github.bianlee.knowmy50",
+  "appName": "KnowMy50",
   "webDir": "www",
   "backgroundColor": "#ffffff",
   "ios": { "contentInset": "never" },
