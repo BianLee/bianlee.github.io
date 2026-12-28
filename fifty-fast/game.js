@@ -524,7 +524,7 @@ let warm = false;   // the slow lists are made
 function home() {
   stop(); G = null; show('home'); fill();
   if (document.readyState === 'complete') idle();   // photos for the rounds drawn since
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   warm ? countMissed() : START.player(load('missed-left', 0));   // the first time, the count from last time does until prepare() has checked it
 }
 function countMissed() {
@@ -581,21 +581,21 @@ function offer(c) {
   $('source').hidden = !duel; $('source').className = ''; $('source').textContent = duel?.source || '';
   if (!c.pick) return;
   $('picks').className = '';
-  if (c.rank) return $('picks').replaceChildren(...rounds.cityButtons(c, G.day, next));
+  if (c.rank) return $('picks').replaceChildren(...rounds.cityButtons(c, G.day, onward));
   $('picks').replaceChildren(...choices(c, G.day).map(text => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = b.value = text;
     if (duel) {   // the figure is out of sight until it is answered
       const name = document.createElement('span'), shown = document.createElement('small');
       name.textContent = text; shown.textContent = duel.two.find(([name]) => name === text)[1]; b.replaceChildren(name, shown);
     }
-    b.addEventListener('click', () => { if (wait) return next(); if (waiting || tooSoon()) return; const right = isRight(c, text); if (!right) b.className = 'wrong'; settle(right); cursor(); });
+    b.addEventListener('click', () => { if (wait) return onward(); if (waiting || tooSoon()) return; const right = isRight(c, text); if (!right) b.className = 'wrong'; settle(right); cursor(); });
     return b;
   }));
 }
 addEventListener('keydown', e => {
   if (!document.body.classList.contains('pick') || e.altKey || e.ctrlKey || e.metaKey) return;
   if ('1234'.includes(e.key) && !wait) $('picks').children[e.key - 1]?.click();
-  else if (e.key === 'Enter' && wait && e.target === document.body) next();
+  else if (e.key === 'Enter' && wait && e.target === document.body) onward();
 });
 // Mystery state and State outlines; see mystery.js.
 const stage = roundStage({map: $('map'), clues: c => clueList(c.st[0], c.clues), outline: c => OUTLINES[c.st[0]]});
@@ -669,7 +669,7 @@ function stop() { waiting = false; cancelAnimationFrame(raf); clearTimeout(wait)
 
 // share is the part of the points earned, for answers that can be close.
 function settle(right, share = +right) {
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); settled = performance.now();
   const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0), clue = c.clues && clueAt(Math.min(elapsed(), secs(c))); let r;
   if (c.list) {
     const f = G.got.length / c.st.length;
@@ -717,9 +717,15 @@ function settle(right, share = +right) {
 // A second tap meant for the last question, or for its Next button, must not answer or skip the new one.
 let moved = -1e9;
 const tooSoon = () => performance.now() - moved < 250;
+// A tap once the answer is in moves on early, but not the second half of a double tap, which would hide the right answer.
+let settled = -1e9;
+function onward() { if (performance.now() - settled < 250) return; next(); moved = performance.now(); }
 function check(final) {
   if (!G || wait || waiting) return;
   const c = cur(), g = norm($('guess').value); if (!g) return;
+  // TX for Texas is not wrong, only too short, so it says what to do instead.
+  const short = final && !c.miles && S[$('guess').value.trim().toUpperCase()] && !(c.a && accepts(c).includes(g));
+  if (short) { $('say').className = 'bad'; $('say').textContent = 'Type the whole name'; $('guess').select(); return; }
   if (c.miles) return final ? rounds.miles(c, $('guess').value) : undefined;
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
@@ -927,9 +933,9 @@ $('back').addEventListener('click', () => document.body.classList.contains('insi
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode, !!G.timer));
 $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
-$('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
+$('form').addEventListener('submit', e => { e.preventDefault(); wait ? onward() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { if (!wait && tooSoon()) return; wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => { if (!wait && tooSoon()) return; wait ? onward() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
 // Phones open their share sheet. Computers copy the text, since most have no sheet or an awkward one.
 async function share(text) {
   if (APP) return APP.share(text);

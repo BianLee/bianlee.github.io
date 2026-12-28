@@ -212,7 +212,7 @@ function Rounds({drives, people, state, shuffle, fresh, seeded, rng, hash, look,
     }
     const d = DRIVE.get(c.q);
     if (c.miles) {
-      const off = Math.round(100 * Math.abs(guess - c.miles) / c.miles), how = !guess ? '' : guess === c.miles ? 'exactly right' : `${off < 1 ? 'less than 1' : off}% too ${guess > c.miles ? 'high' : 'low'}`;
+      const off = Math.round(100 * Math.abs(guess - c.miles) / c.miles), how = !guess ? '' : guess === c.miles ? 'exactly right' : `${off > 200 ? 'far' : `${off < 1 ? 'less than 1' : off}%`} too ${guess > c.miles ? 'high' : 'low'}`;
       say(right ? 'ok' : 'bad', `${right ? '' : 'It’s '}about ${c.a}${how && `. You were ${how}`}${points}`.replace(/^a/, 'A'));
       r.note = `${d.from} to ${d.to}. ${guess ? `You said ${fmt(guess)}` : 'No guess'}`;
     } else say(right ? 'ok' : 'bad', `${right ? '' : 'It was '}${c.a}, about ${fmt(d.miles)} miles${points}`);
