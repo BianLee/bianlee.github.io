@@ -133,13 +133,16 @@ function dailySet(day) {
   return [...shuffle(picks, rng(day * 7919)), listQ(lists[n % lists.length])];
 }
 function quickSet() {
-  const used = new Set(), out = [];
-  for (const k of shuffle([...KINDS, ...KINDS].filter(k => BANK[k].length), Math.random)) {
+  const used = new Set(), out = [], bank = {...BANK, sky: SKIES, sight: SIGHTS}, kinds = Object.keys(bank).filter(k => bank[k].length);
+  for (const k of shuffle([...kinds, ...kinds], Math.random)) {
     if (out.length === 10) break;
-    const c = shuffle(BANK[k], Math.random).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
+    const c = shuffle(bank[k], Math.random).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
   }
   return out;
 }
+// Photos to name, listed in pictures.js. Not in the daily game, so it never waits on a picture.
+const SKIES = SKYLINES.map(([key, city, st]) => ({q: 'Which city is this?', a: city, st: [st], pick: 1, photo: key}));
+const SIGHTS = FIFTY.filter(s => PHOTOS['state-' + s.id]).map(s => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo: 'state-' + s.id}));
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
 // The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
 const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
@@ -154,6 +157,8 @@ function choices(c, day) {
   const roads = rounds.wrong(c);
   if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
+  const sky = SKYLINES.find(([key]) => key === c.photo);
+  if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o !== sky), seeded(c.photo, day)).slice(0, 3).map(o => o[1])], seeded(c.a, day));
   const p = AIRPORT_OF.get(c.q);
   return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
 }
@@ -168,7 +173,7 @@ function airportChoices(p, a, rand) {
 // The right state and three of those nearest to it.
 function stateChoices(c, day) {
   const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || []];
-  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.q, day);
+  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || c.q, day);   // every photo asks the same thing
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
   const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
     : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
@@ -187,6 +192,8 @@ const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shu
 const MODES = {
   quick: [...CARDS.quick, quickSet],
   cities: [...CARDS.cities, () => [...shuffle(BANK.city, Math.random).slice(0, 15), ...shuffle(ALL_CITIES.slice(BANK.city.length), Math.random).slice(0, 5)]],
+  skylines: [...CARDS.skylines, () => shuffle(SKIES, Math.random).slice(0, 20)],
+  sights: [...CARDS.sights, () => shuffle(SIGHTS, Math.random).slice(0, 20)],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORT.well)],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   find: [...CARDS.find, () => shuffle(FIND, Math.random).slice(0, 25)],
@@ -205,7 +212,7 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {cities: 'city', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+const RUNS = {cities: 'city', skylines: 'skyline', sights: 'photo', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
 const HARD = {airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
@@ -216,6 +223,7 @@ for (const [k, d] of Object.entries(DECKS)) {
   if (k !== 'routes') RUNS['test-' + k] = 'question';
   MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...shuffle(BANK.nick, Math.random).slice(0, 5), ...shuffle(BANK.cap, Math.random).slice(0, 5)], Math.random)
     : k === 'routes' ? (pick => [listQ(LISTS.find(l => l[0] === pick))])(shuffle(d.cards, Math.random)[0].list)
+    : k === 'skylines' ? shuffle(SKIES, Math.random).slice(0, 20)
     : shuffle(d.cards, Math.random).map(({ask: [q, a, st, also]}) => ({q, a, st: (st || idOf(a)).split(' '), also: also?.split(',')}))];
 }
 
@@ -227,7 +235,7 @@ for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -345,11 +353,12 @@ function next() {
   $('say').className = ''; $('say').textContent = c.list ? count(c) : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   $('score').textContent = standing();
-  $('flag').hidden = !c.flag;
+  $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
   if (c.clues) { skipped = 0; showClue(clueAt()); }
   rounds.ask(c);
   if (c.miles) $('guess').placeholder = 'Miles, your best guess';   // a phone's number pad has no Enter key, so Skip turns into Enter
-  if (c.flag) return showFlag(c);
+  if (c.photo) credit($('maker'), c.photo, true);
+  if (c.flag || c.photo) return showPicture(c);
   go();
 }
 // Puts the cursor in the answer box, which opens a phone's keyboard, only when the question coming up is typed.
@@ -369,7 +378,7 @@ function offer(c) {
       const name = document.createElement('span'), shown = document.createElement('small');
       name.textContent = text; shown.textContent = duel.two.find(([name]) => name === text)[1]; b.replaceChildren(name, shown);
     }
-    b.addEventListener('click', () => { if (wait) return next(); if (text !== c.a) b.className = 'wrong'; settle(text === c.a); cursor(); });
+    b.addEventListener('click', () => { if (wait) return next(); if (waiting) return; if (text !== c.a) b.className = 'wrong'; settle(text === c.a); cursor(); });
     return b;
   }));
 }
@@ -398,19 +407,20 @@ function nextClue(after) {
 const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait, answer: settle,
   lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
 const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
-// The clock waits for the flag. One that won't load is dropped, not marked wrong.
+// The clock waits for the flag or photo. One that won't load is dropped, not marked wrong.
 let waiting = false;
-function showFlag(c) {
+const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
+function showPicture(c) {
   cancelAnimationFrame(raf); waiting = true;
-  const img = $('flag'), here = () => waiting && G && cur() === c;
+  const img = $(c.flag ? 'flag' : 'view'), here = () => waiting && G && cur() === c;
   $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
   img.style.visibility = 'hidden';
-  img.onload = () => { if (!here()) return; waiting = false; img.style.visibility = ''; go(); const n = G.set[G.i + 1]; if (n?.flag) new Image().src = flagUrl(n.flag); };
-  img.onerror = () => { if (here()) { $('say').className = 'bad'; $('say').textContent = 'This flag didn’t load. Check your connection'; $('skip').textContent = 'Next'; } };
-  img.removeAttribute('src'); img.src = flagUrl(c.flag);
+  img.onload = () => { if (!here()) return; waiting = false; img.style.visibility = ''; go(); for (const n of G.set.slice(G.i + 1, G.i + 3)) if (pictureOf(n)) new Image().src = pictureOf(n); };
+  img.onerror = () => { if (here()) { $('say').className = 'bad'; $('say').textContent = `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`; $('skip').textContent = 'Next'; } };
+  img.removeAttribute('src'); img.src = pictureOf(c);
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
 }
-function dropFlag() { waiting = false; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
+function dropPicture() { waiting = false; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
   cancelAnimationFrame(raf);
@@ -454,6 +464,7 @@ function settle(right, share = +right) {
     if ((c.clues || c.shape) && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring');
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
+  if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (b.value === c.a) b.className = 'right';
   const duel = DUELS.of.get(c.q);
   if (duel) { $('source').className = 'seen'; $('picks').classList.add('seen'); r.note = `${duel.ask} ${duel.two.map(two => two.join(': ')).join('. ')}`; }
@@ -461,7 +472,7 @@ function settle(right, share = +right) {
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
   $('score').textContent = standing(); $('guess').value = ''; $('guess').placeholder = 'Press Enter for the next one'; $('skip').textContent = 'Next';
-  keep(); wait = setTimeout(next, c.list ? 3500 : c.clues ? 2800 : duel || rounds.mine(c) ? (right ? 2400 : 3500) : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
+  keep(); wait = setTimeout(next, c.list ? 3500 : c.clues ? 2800 : c.photo ? (right ? 1600 : 3000) : duel || rounds.mine(c) ? (right ? 2400 : 3500) : !right ? 2400 : RUNS[G.mode] ? 700 : 1300);
 }
 function check(final) {
   if (!G || wait || waiting) return;
@@ -603,12 +614,13 @@ const ids = s => s ? s.split(' ') : [];
 function stateCard([id, date], i) {
   const schools = [...SCHOOLS, ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
   const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => `${r[1]} ${n}`)), more = teams.length - 4;
-  return {h: S[id].n, state: id, on: id, see: id, rows: [
+  return {h: S[id].n, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, rows: [
     ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],
     ['Highest point', HIGHEST[id]], ['College teams', schools.join(', ')], ['Pro teams', teams.slice(0, 4).join(', ') + (more > 0 ? ` and ${more} more` : '')]
   ].filter(r => r[1])};
 }
 DECKS.states.cards = JOINED.map(stateCard);
+DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y, t]) => ({photo, h: `${city}, ${S[st].n}`, t, part: st, see: st, pins: [[[x, y], city]]}));
 
 function topics() {
   show('learn'); document.body.classList.add('topics'); L = null; fill();
@@ -637,18 +649,23 @@ function learn(k, i = load('learn', {})[k] || 0) {
   if (done) return fill();
   drawCard(c, fresh);
 }
-// The flag on a state's card, or the photo on any other, with its credit.
+// The flag on a state's card, and the photo on any card that has one.
 function picture(c) {
-  const p = PHOTOS[c?.photo], img = $('photo');
-  $('figure').hidden = !p && !c?.state; $('figure').className = c?.state ? 'flag' : ''; $('credit').textContent = '';
-  img.removeAttribute('src'); if ($('figure').hidden) return;
-  if (c.state) { img.alt = `Flag of ${c.h}`; img.src = flagUrl(c.state); return; }
-  const [shows, by, licence, file] = p, link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; return a; };
+  const id = c?.state, has = PHOTOS[c?.photo];
+  $('banner').hidden = !id; if (id) { $('banner').alt = `Flag of ${c.h}`; $('banner').src = flagUrl(id); }
+  $('figure').hidden = !has; $('photo').removeAttribute('src'); if (!has) return;
+  $('photo').alt = has[0]; $('photo').src = photoUrl(c.photo); credit($('credit'), c.photo);
+}
+// The credit that has to go with a photo. While the photo is a question, it leaves out what it shows and the link that would tell.
+function credit(to, key, secret) {
+  const [shows, by, licence, file] = PHOTOS[key], link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; if (to.id === 'maker') a.target = '_blank'; return a; };
   const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [];
-  img.alt = shows; img.src = photoUrl(c.photo);
-  $('credit').append(`${shows}. ${by ? by + ', ' : ''}`, kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : licence === 'CC0' ? licence : by ? licence.toLowerCase() : licence, ', ', link('Wikimedia Commons', 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))));
+  to.replaceChildren(secret ? 'Photo: ' : `${shows}. `, by ? by + ', ' : '',
+    kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : by && licence !== 'CC0' ? licence.toLowerCase() : licence, ', ',
+    secret ? 'Wikimedia Commons' : link('Wikimedia Commons', 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))));
 }
 $('photo').addEventListener('error', () => { $('figure').hidden = true; });
+$('banner').addEventListener('error', () => { $('banner').hidden = true; });
 // The part of the map to show: the states asked for, with room around them, in the map's own shape.
 function around(list) {
   if (!list.length) return WHOLE;
@@ -668,6 +685,7 @@ function drawCard(c, still) {
   look(to, () => annotate(c, to));
 }
 const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; $('fx').append(e); return e; };
+const spot = ([at]) => SPOTS[at] || at;   // a pin is a key in SPOTS, or a place on the map
 function annotate(c, view) {
   const u = view[2] / ($('map').clientWidth || 1), [vx, vy, vw, vh] = view, taken = [];
   const free = b => b.x > vx + 4 * u && b.y > vy + 4 * u && b.x + b.width < vx + vw - 4 * u && b.y + b.height < vy + vh - 4 * u && !taken.some(t => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height);
@@ -685,14 +703,14 @@ function annotate(c, view) {
   if (vw < WHOLE[2] * .8) {   // a small map of the whole country shows where this is
     const w = vw * .24, h = w * WHOLE[3] / WHOLE[2], lit = [...ids(c.on), ...ids(c.part)], m = 8 * u;
     // In the corner that covers the least of what the card is about.
-    const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).filter(([k]) => SPOTS[k][0] > x - m && SPOTS[k][0] < x + w + m && SPOTS[k][1] > y - m && SPOTS[k][1] < y + h + m).length; };
+    const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length; };
     const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [[R, B], [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
     add('rect', {x: x - 5 * u, y: y - 5 * u, width: w + 10 * u, height: h + 10 * u, class: 'frame'});
     const s = add('svg', {x, y, width: w, height: h, viewBox: WHOLE.join(' '), style: `--part:var(--ink);--line:${WHOLE[2] * u / w * .5}px`}), use = document.createElementNS(NS, 'use'); use.setAttribute('href', '#land'); s.append(use);
     if (c.state && S[c.state].a < 1500) { const o = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({cx: S[c.state].c[0], cy: S[c.state].c[1], r: 42, class: 'here'})) o.setAttribute(k, v); s.append(o); }
     taken.push({x: x - 9 * u, y: y - 9 * u, width: w + 18 * u, height: h + 18 * u});
   }
-  const pins = [...(c.pins || []).map(([k, t]) => [SPOTS[k], t]), ...(c.state ? [[CAPITAL_AT[c.state], CAPITALS[c.state]]] : [])];
+  const pins = [...(c.pins || []).map(p => [spot(p), p[1]]), ...(c.state ? [[CAPITAL_AT[c.state], CAPITALS[c.state]]] : [])];
   for (const [[x, y]] of pins) taken.push({x: x - 7 * u, y: y - 7 * u, width: 14 * u, height: 14 * u});
   for (const [[x, y], t] of pins) {
     add('circle', {cx: x, cy: y, r: 6 * u, class: 'spot'});
@@ -764,7 +782,7 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropFlag() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => { wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
 async function copyOut(btn, text) {
   if (APP) return APP.share(text);
   try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
@@ -781,7 +799,7 @@ document.addEventListener('progress-changed', e => {
   if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k)).flatMap(k => MODES['test-' + k][2]())]})});
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});
 dare() || home();

@@ -4,6 +4,8 @@
 const CARDS = {
   quick: ['Quick questions', '10 random questions'],
   cities: ['Cities', 'Pick the state, 20 cities'],
+  skylines: ['Skylines', 'Name the city, 20 photos'],
+  sights: ['State photos', 'Name the state, 20 photos'],
   airports: ['Airports', 'Easy or hard'],
   duels: ['This or that', 'Pick one of two'],
   find: ['Find it on the map', 'Tap 25 states, fast'],

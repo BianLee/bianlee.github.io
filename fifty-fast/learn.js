@@ -23,6 +23,7 @@ const listed = name => LISTS.find(l => l[0] === name)[1];
 // see the states to zoom to, solid/striped what each fill means, ask [question, answer, other accepted answers].
 const DECKS = {
   states: {name: 'Meet the 50 states', about: 'In the order they joined', test: 'Capitals and nicknames'},
+  skylines: {name: 'City skylines', about: 'How to tell them apart', test: 'Twenty skylines to name'},   // cards made from SKYLINES in pictures.js
   water: {name: 'Rivers and lakes', about: 'Where the big ones run', cards: [
     {photo: 'missouri', h: 'The Missouri is the longest river in the US', t: 'It runs about 2,540 miles from the mountains of Montana to the Mississippi River just above St. Louis, passing seven states.', part: 'MT ND SD NE IA KS MO', line: 'missouri', pins: [['threeforks', 'Three Forks'], ['stlouis', 'St. Louis']], ask: ['What is the longest river in the US?', 'Missouri River', 'MT ND SD NE IA KS MO']},
     {photo: 'mississippi', h: 'The Mississippi touches ten states', t: 'It starts at Lake Itasca in Minnesota, only 20 to 30 feet wide, and reaches the Gulf in Louisiana about 2,340 miles later.', part: listed('states the Mississippi River touches'), line: 'mississippi', pins: [['itasca', 'Lake Itasca'], ['delta', 'Gulf']], ask: ['Which state does the Mississippi River start in?', 'Minnesota']},
