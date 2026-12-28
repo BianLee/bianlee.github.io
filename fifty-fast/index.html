@@ -109,7 +109,7 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=b503f75e">
-<link rel="stylesheet" href="stats.css?v=facc0ad2">
+<link rel="stylesheet" href="stats.css?v=6ee72490">
 <link rel="stylesheet" href="phone.css?v=2d4d3bdf">
 <link rel="stylesheet" href="maptap.css?v=3ed960dc">
 <link rel="stylesheet" href="picks.css?v=b1310112">
@@ -119,8 +119,8 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="places.css?v=261c7f59">
 <link rel="stylesheet" href="photos.css?v=a916f930">
 <link rel="stylesheet" href="learn.css?v=cc3250fe">
-<link rel="stylesheet" href="account.css?v=b3fb6916">
-<link rel="stylesheet" href="tabs.css?v=54da0baa">
+<link rel="stylesheet" href="account.css?v=c702712c">
+<link rel="stylesheet" href="tabs.css?v=a02d925f">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=d51cb5ca">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
 <link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=38d88b2c">
@@ -132,7 +132,7 @@ header{grid-column:1/-1}
 <link id="places" rel="prefetch" as="fetch" fetchpriority="low" crossorigin href="places.txt?v=515589af">
 <script src="map.js?v=322ce29c"></script>
 <script src="symbols.js?v=14717aab"></script>
-<script src="start.js?v=93def45b"></script>
+<script src="start.js?v=1f186146"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <div id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
@@ -146,12 +146,14 @@ header{grid-column:1/-1}
 <div id="card" hidden><div id="hero"><img id="photo" alt="" hidden><div id="flags" hidden></div><h2 id="fact" aria-live="polite"></h2></div>
 <div id="facts" aria-live="polite"><p id="why"></p><dl id="rows"></dl><p id="fills"></p><p id="credit"></p></div>
 <div id="turn"><button id="prev">Previous</button><button id="more" class="go">Next</button><button id="restart" class="bare">Start over</button><p id="tap">Tap another state on the map to jump to it.</p></div></div></section>
-<section id="stats-top" hidden><h2>Your stats</h2><div id="stats-tiles"></div><p id="stats-say"></p><p id="stats-tap" role="status"></p></section>
+<section id="stats-top" hidden><h2>Your stats</h2><div id="stats-tiles"></div><p id="stats-new">Nothing here yet. Play a round and your results show up on this page.</p><button id="stats-first" class="go" type="button">Play today’s game</button></section>
+<section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
+<div id="stats-rounds"><h3>By round</h3><table><thead><tr><th scope="col">Round</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>
+<section id="stats-states" hidden><h3>By state</h3><p id="stats-say"></p><p id="stats-tap" role="status"></p></section>
 <section id="places-top" hidden><h2>Places you’ve been</h2><div id="places-tiles" role="status"></div><p>Tap the states you’ve been to.</p></section>
 <svg id="map" viewBox="-61 11 1021 598" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Map of the United States"><use id="halo" href="#land"/><g id="land"></g><g id="fx"></g></svg>
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
-<section id="stats-rest" hidden><div id="stats-missed"><h3>Missed questions</h3><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
-<div id="stats-topics"><h3>By topic</h3><ol id="stats-bars"></ol></div><div id="stats-best"><h3>Best scores</h3><dl id="stats-scores"></dl></div></section>
+<p id="stats-note" hidden><span id="stats-where">Your stats are saved on this device only.</span></p>
 <section id="places-rest" hidden><div id="places-here" hidden><h2 id="places-name"></h2><button id="places-been" type="button"></button><p id="places-why" hidden>Counted as visited, since you added a city here.</p></div><form id="places-form"><input id="places-find" aria-label="Find a city or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="places-found" class="chips"></div><p id="places-none" role="status" hidden></p>
 <div id="places-state" hidden><h3>Cities</h3><div id="places-cities" class="chips"></div><h3>Airports you’ve flown from</h3><div id="places-airports" class="chips"></div><button id="places-back" class="bare arrow" type="button">Back to all states</button></div>
 <div id="places-all"><button id="places-share" type="button">Share your map</button><div id="places-log"><h3>Your log</h3><ol id="places-rows"></ol></div><div id="places-flown"><h3>Airports you’ve flown from</h3><div id="places-codes" class="chips"></div></div><h3>All states</h3><div id="places-states" class="chips"></div></div>
@@ -169,7 +171,7 @@ header{grid-column:1/-1}
 <script src="learn-map.js?v=76d9389c"></script>
 <script src="learn.js?v=49bae123"></script>
 <script src="pictures.js?v=b8604fce"></script>
-<script src="stats.js?v=3830e243"></script>
+<script src="stats.js?v=ee478a91"></script>
 <script src="challenge.js?v=57b9f1ad"></script>
 <script src="maptap.js?v=3f4ece03"></script>
 <script src="versus.js?v=1059bfc9"></script>
@@ -177,10 +179,10 @@ header{grid-column:1/-1}
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=9ed257f4"></script>
 <script src="places.js?v=5fea956c"></script>
-<script src="game.js?v=ec776560"></script>
+<script src="game.js?v=ade5fdc4"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
 <script src="app.js?v=e746ade0"></script>
 <script src="progress.js?v=0572b4b9"></script>
 <script src="cloud-config.js?v=e56e9f8e"></script>
-<script src="account.js?v=a907db8f"></script>
+<script src="account.js?v=ccc89348"></script>
 </body></html>

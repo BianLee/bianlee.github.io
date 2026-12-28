@@ -10,8 +10,12 @@
 // Best scores and the streak stay where game.js has always kept them (fifty-fast-best, fifty-fast-streak).
 const Stats = (() => {
 let g, book;   // g: what game.js shares; book: every question that can be asked, by key
-const TOPICS = {map: 'States by shape', find: 'Finding states', shape: 'State outlines', mystery: 'Mystery states', nick: 'Nicknames', cap: 'Capitals', land: 'Landmarks', city: 'Cities', sky: 'Skylines', sight: 'State photos', fact: 'Trivia', edge: 'Neighbors', school: 'College mascots', team: 'Pro teams', flag: 'State flags', past: 'History', food: 'Food and brands', big: 'Biggest cities', air: 'Airports', duel: 'This or that', drive: 'Driving distances', road: 'Interstates', rank: 'Cities by size'};
-const ROUND = 10, SHOWN = 30;
+// Which kinds of question each round on the page counts, by the round's key in CARDS (start.js). The rest count as trivia.
+const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', airports: 'air', duels: 'duel', find: 'find', mystery: 'mystery', shapes: 'shape', drives: 'drive', roads: 'road', ranks: 'rank', caps: 'cap', flags: 'flag', schools: 'school', teams: 'team'};
+const roundOf = kind => Object.keys(KINDS).find(k => KINDS[k] === kind) || 'trivia';
+// The round a best score belongs to: easy, hard and every kind of This or that go together.
+const homeOf = mode => mode.startsWith('vs-') ? 'duels' : g.easier(mode) || mode;
+const ROUND = 10, SHOWN = 30, ROWS = 8;
 const $ = id => document.getElementById(id);
 const key = c => `${c.q}|${c.a}`;
 // Questions shown in other words than the ones they are kept under. Players' history, saved games and challenge links know a question
@@ -60,64 +64,74 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
 const sum = () => ({n: 0, right: 0, time: 0});
 const tally = (t, [n, right, time]) => { t.n += n; t.right += right; t.time += time; };
 const speed = t => t.right ? `${(t.time / t.right).toFixed(1)} s` : '';
-let states = {};
+const plain = n => n.toLocaleString('en-US'), percent = t => Math.round(100 * t.right / t.n) + '%';
+let states = {}, every = false;   // every: all rounds are listed, not only the first ones
 
 function open() {
-  const s = read(), all = sum(), topics = {}, lists = sum(); states = {}; let fastest = 0;
+  if (!g) return;   // game.js isn't here yet; START presses the button again when it is
+  const s = read(), all = sum(), rounds = {}, lists = sum(); states = {};
   for (const [k, r] of Object.entries(s.q)) {
-    tally(all, r); if (r[3] && (!fastest || r[3] < fastest)) fastest = r[3];
+    tally(all, r);
     const b = book.get(k); if (!b) continue;
-    tally(topics[b.kind] ??= sum(), r);
+    tally(rounds[roundOf(b.kind)] ??= sum(), r);
     // Knowing a team says little about knowing its state, so sports are left off the map.
     if (b.c.st.length === 1 && !g.sports.includes(b.kind)) tally(states[b.c.st[0]] ??= sum(), r);
   }
   for (const [, found, asked] of Object.values(s.lists)) { lists.n += asked; lists.right += found; }
+  const empty = !all.n && !lists.n, days = Object.values(s.days);
 
-  g.show('stats'); g.wipe();
+  g.show('stats'); g.wipe(); document.body.classList.toggle('new', empty);
   $('step').textContent = $('score').textContent = '';
   for (const [id, t] of Object.entries(states)) g.paint(id, t.right === t.n ? 'got' : t.right > t.n / 2 ? 'fast' : t.right ? 'slow' : 'miss');
+  $('stats-new').hidden = $('stats-first').hidden = !empty;
+  $('stats-tiles').hidden = empty; $('stats-rest').hidden = empty;
+  $('stats-states').hidden = $('stats-key').hidden = !Object.keys(states).length; document.body.classList.toggle('mapless', !Object.keys(states).length);
 
-  const days = Object.values(s.days), streak = Math.max(s.long, g.load('streak', {n: 0}).n), empty = !all.n && !lists.n;
+  const streak = Math.max(s.long, g.load('streak', {n: 0}).n);
   $('stats-tiles').replaceChildren(...[
-    [all.n.toLocaleString('en-US'), all.n === 1 ? 'question answered' : 'questions answered'], [all.n ? Math.round(100 * all.right / all.n) + '%' : '', 'right'],
-    [speed(all), 'average right answer'], [fastest ? fastest.toFixed(1) + ' s' : '', 'fastest answer'],
-    [streak || '', streak === 1 ? 'day, longest streak' : 'days, longest streak'], [days.length || '', days.length === 1 ? 'daily game finished' : 'daily games finished']
-  ].filter(t => t[0] !== '').map(([n, t]) => { const e = make('div'); e.append(make('b', n), make('span', t)); return e; }));
-  $('stats-tiles').hidden = empty;
-
-  // Two answers at least, so one lucky guess doesn't put a state on top.
-  const rank = Object.entries(states).filter(([, t]) => t.n > 1).sort(([, a], [, b]) => (b.right + 1) / (b.n + 2) - (a.right + 1) / (a.n + 2) || a.time / a.right - b.time / b.right).map(([id]) => id);
-  const strong = rank.filter(id => states[id].right > states[id].n / 2).slice(0, 3), weak = rank.filter(id => states[id].right < states[id].n && !strong.includes(id)).slice(-3).reverse();
-  const names = ids => ids.map(id => g.name(id)).join(', ');
-  $('stats-say').textContent = empty ? 'Nothing here yet. Play a round and your results show up on this page.'
-    : [strong.length && `Strongest states: ${names(strong)}.`, weak.length && `Weakest: ${names(weak)}.`].filter(Boolean).join(' ') || 'Answer a few more questions to see your strongest and weakest states.';
-  $('stats-tap').textContent = 'Tap a state for your record there.'; $('stats-tap').hidden = $('stats-key').hidden = empty;
+    [plain(all.n), all.n === 1 ? 'question answered' : 'questions answered'], [all.n ? percent(all) : '–', 'right'],
+    [speed(all) || '–', 'average right answer'], [plain(streak), streak === 1 ? 'day, longest streak' : 'days, longest streak']
+  ].map(([n, t]) => { const e = make('div'); e.append(make('b', n), make('span', t)); return e; }));
 
   const left = missed();
-  $('stats-missed').hidden = empty;
-  $('stats-left').textContent = left.length ? `${many(left.length, 'question')} to retry. One leaves this list once you get it right.` : 'None right now. Questions you miss are kept here until you get them right.';
-  $('stats-go').hidden = $('stats-look').hidden = !left.length; $('stats-look').open = false;
-  $('stats-go').textContent = left.length > ROUND ? `Practice ${ROUND} of them` : left.length === 1 ? 'Practice it' : 'Practice them';
+  $('stats-missed').hidden = !left.length; $('stats-look').open = false;
+  $('stats-left').replaceChildren(make('b', many(left.length, 'missed question')), make('small', left.length === 1 ? 'It leaves this list once you get it right.' : 'Each leaves this list once you get it right.'));
+  $('stats-go').textContent = left.length > ROUND ? `Practice ${ROUND}` : 'Practice';
   $('stats-qs').replaceChildren(...left.slice(0, SHOWN).map(c => {
     // The map question reads the same for every state, so only its answer tells them apart.
     const e = make('li'); e.append(make('b', c.a), make('small', words(c))); return e;
   }), ...(left.length > SHOWN ? [make('li', `And ${left.length - SHOWN} more`)] : []));
 
-  const rows = Object.entries(topics).map(([k, t]) => [TOPICS[k] || g.title(k), t]).sort(([, a], [, b]) => b.right / b.n - a.right / a.n || b.n - a.n);
-  if (lists.n) rows.push(['States named in lists', lists]);
-  $('stats-topics').hidden = !rows.length;
-  $('stats-bars').replaceChildren(...rows.map(([name, t]) => {
-    const e = make('li'), bar = make('i', null, 'bar'), fill = make('i'); fill.style.width = 100 * t.right / t.n + '%'; bar.append(fill);
-    const top = make('span'); top.append(make('b', name), make('small', `${t.right} of ${t.n}${t.time ? `, ${speed(t)}` : ''}`)); e.append(top, bar); return e;
+  // One line for each round, the most played first, with the daily game on top.
+  const best = {};
+  for (const [k, n] of Object.entries(g.load('best', {}))) if (n && g.title(k)) best[homeOf(k)] = Math.max(best[homeOf(k)] || 0, n);
+  if (days.length) best.daily = Math.max(...days);
+  if (lists.n) rounds.list = lists;
+  const names = [...new Set([...Object.keys(rounds), ...Object.keys(best)])].sort((a, b) => (b === 'daily') - (a === 'daily') || (rounds[b]?.n || 0) - (rounds[a]?.n || 0));
+  $('stats-rounds').hidden = !names.length; every = false;
+  $('stats-rows').replaceChildren(...names.map(k => {
+    const e = make('tr'), name = make('th', k === 'daily' ? 'Daily game' : CARDS[k]?.[0] || g.title(k)); name.scope = 'row';
+    e.append(name, make('td', rounds[k] ? percent(rounds[k]) : '–'), make('td', best[k] ? plain(best[k]) : '–')); return e;
   }));
+  fold();
 
-  const best = Object.entries(g.load('best', {})).filter(([k, n]) => n && g.title(k)).map(([k, n]) => [g.title(k), n]);
-  if (days.length) best.unshift(['Daily game', Math.max(...days)]);
-  $('stats-best').hidden = !best.length;
-  $('stats-scores').replaceChildren(...best.flatMap(([t, n]) => [make('dt', t), make('dd', n.toLocaleString('en-US'))]));
+  // Two answers at least, so one lucky guess doesn't put a state on top.
+  const rank = Object.entries(states).filter(([, t]) => t.n > 1).sort(([, a], [, b]) => (b.right + 1) / (b.n + 2) - (a.right + 1) / (a.n + 2) || a.time / a.right - b.time / b.right).map(([id]) => id);
+  const strong = rank.filter(id => states[id].right > states[id].n / 2).slice(0, 3), weak = rank.filter(id => states[id].right < states[id].n && !strong.includes(id)).slice(-3).reverse();
+  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ids.map(id => g.name(id)).join(', ')); return e; };
+  $('stats-say').replaceChildren(...[strong.length && line('Strongest', strong), weak.length && line('Weakest', weak)].filter(Boolean));
+  $('stats-say').hidden = !strong.length && !weak.length;
+  $('stats-tap').textContent = 'Tap a state for your record there.';
   document.dispatchEvent(new Event('stats-open'));
 }
+function fold() {
+  const rows = [...$('stats-rows').children], extra = rows.length > ROWS + 1;   // one more line takes no more room than the button would
+  rows.forEach((e, i) => { e.hidden = extra && !every && i >= ROWS; });
+  $('stats-more').hidden = !extra; $('stats-more').textContent = every ? 'Show fewer' : `Show all ${rows.length} rounds`; $('stats-more').setAttribute('aria-expanded', every);
+}
 
+$('stats-more').addEventListener('click', () => { every = !every; fold(); });
+$('stats-first').addEventListener('click', () => g.start('daily'));
 $('stats-open').addEventListener('click', open);
 $('stats-go').addEventListener('click', () => g.start('missed'));
 $('land').addEventListener('click', e => {

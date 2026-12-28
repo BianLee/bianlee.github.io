@@ -352,7 +352,7 @@ function show(view) {
   $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
-  $('stats-top').hidden = $('stats-key').hidden = $('stats-rest').hidden = view !== 'stats';
+  for (const id of ['top', 'rest', 'states', 'key', 'note']) $('stats-' + id).hidden = view !== 'stats';
   $('places-top').hidden = $('places-rest').hidden = view !== 'places';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
   if (view !== 'ask') scrollTo(0, 0);
@@ -892,7 +892,7 @@ document.addEventListener('progress-changed', e => {
   const y = scrollY;
   if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
-Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
+Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
 Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});

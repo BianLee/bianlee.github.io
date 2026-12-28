@@ -15,7 +15,7 @@
 .stats header,.places header,.topics header{margin-bottom:-52px;justify-content:flex-end;position:relative;pointer-events:none}
 .stats header button,.places header button,.topics header button{pointer-events:auto}
 #stats-top,#places-top,.topics #topics{padding-top:13px}
-.stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:52px}
+.places #places-top h2,.topics #topics h2{padding-right:52px}.stats #stats-top h2{padding-right:140px}
 
 /* The start page: the name in the top line, one panel with the map and today's game on a US flag, and a photo for each group. */
 .home #step,.home #score,#home p,#home .row button:not(.go){display:none}
