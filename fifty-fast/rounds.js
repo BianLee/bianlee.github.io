@@ -1,7 +1,7 @@
 // Three practice rounds: driving distances, interstates, and cities in order of size.
 // Drives and interstates come from drives.txt, city sizes from populations.txt. game.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
-function Rounds({drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting}) {
+function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting}) {
   const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';
   const fmt = n => n.toLocaleString('en-US'), sum = list => list.reduce((a, b) => a + b, 0);
 
@@ -33,7 +33,6 @@ function Rounds({drives, people, state, shuffle, fresh, seeded, rng, hash, look,
     return [...found.values()];
   }
   // The sets of cities take the longest to work out, so they wait until something asks for them.
-  const once = make => { let made; return () => made ??= make(); };
   const Q = {
     drive: [...drives.drives, ...drives.well, ...drives.harder].map(driveQ),
     road: drives.well.map(roadQ), roadHard: drives.harder.map(roadQ),

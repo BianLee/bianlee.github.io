@@ -71,7 +71,7 @@ const START = (() => {
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
     const a = load('account', null); who(!!a && !a.out);
-    $('login').hidden = !!window.FiftyFastApp && !window.FiftyFastApp.accounts;   // the iPhone app has no accounts yet
+    $('login').hidden = !!window.FiftyFastApp && !window.FiftyFastApp.accounts;   // a copy of the app without accounts
     welcome.draw();
   }
 
@@ -91,7 +91,9 @@ const START = (() => {
   const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
   // game.js says which screen is up.
   function view(name) {
-    if (name !== 'home') { welcome.left(); if (last === 'home' || !['ask', 'end'].includes(name)) from = root.dataset.group || ''; close(); }
+    // An answer's Learn card, opened from a result, leads back to that result, so the group is remembered meanwhile.
+    const same = ['ask', 'end'].includes(last) && ['ask', 'end', 'learn'].includes(name) || last === 'learn' && ['learn', 'end'].includes(name);
+    if (name !== 'home') { welcome.left(); if (!same) from = root.dataset.group || ''; close(); }
     last = name;
     for (const b of $('tabs').querySelectorAll('button')) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }

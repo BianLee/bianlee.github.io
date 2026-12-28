@@ -5,7 +5,7 @@
 :root:not([data-tight]) #stage.clues{flex:none;min-height:0;margin-top:4px}
 #stage.shape svg{display:block;width:100%;height:100%;max-height:460px}#stage.shape path{fill:var(--accent)}
 #stage.clues{overflow-y:auto}
-#stage ol{background:none;box-shadow:none;border:0;border-radius:0;overflow:visible}
+#stage ol{background:none;box-shadow:none;border-radius:0;overflow:visible}
 #stage li{display:list-item;list-style:decimal inside;border:0;border-top:1px solid var(--rule);padding:9px 0 7px}
 #stage li::marker{font-weight:600}
 [data-tight] #stage{margin-top:4px;min-height:60px}

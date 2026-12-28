@@ -5,7 +5,7 @@
 .tap #clock,.tap #say{grid-column:1/-1}
 .tap #say{min-height:34px}
 .tap #guess{display:none}.tap form{margin:0}
-.tap #map,.tap #close{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.tap #map,.tap #close{-webkit-user-select:none;user-select:none;cursor:crosshair}
 .tap #map{flex:0 1 auto;aspect-ratio:1021/598;margin-block:8px 12px}
 .tap #close{display:block;flex:1 1 0;width:100%;min-height:120px;border-radius:var(--r-box);--line:.5px;background:var(--water)}
 .tap #lens{display:block;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5;pointer-events:none}

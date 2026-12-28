@@ -46,10 +46,10 @@ const more = (kind, make) => MORE.flatMap(b => b[kind] ? make(b[kind]).map(c => 
 const cityQ = rows => rows.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7))).map(([c, st]) => ({q: `Which state is ${c} in?`, a: S[st].n, st: [st], pick: 1}));
 const firsts = rows => rows.filter(([c], i) => rows.findIndex(r => r[0] === c) === i);
 const TYPED_CITIES = flat(CITIES, x => `Which state is ${x} in?`);   // daily games 1 and 2 had these typed. Can go in January 2027, with CITIES
-// The questions one airport gives. The choices for each are worked out in choices().
 // Easy mode asks about the best known airports and these. The daily game keeps to the best known.
 const FAMILIAR_AIRPORTS = 'SNA OGG BDL CHS BOI OMA RIC ORF MEM OKC TUL DSM BHM TUS ELP RNO GEG EYW SAV MYR PVD ALB SYR PSP BTV ASE JAC FAI COS LIT'.split(' ');
 const AIRPORTS = [...AIRPORT.well, ...AIRPORT.harder], placeOf = p => `${p.city}, ${p.home}`;
+// The questions one airport gives. The choices for each are worked out in choices().
 function airportQs(p) {
   const holds = p.name.includes(p.city), called = p.name + (/ (Field|Airfield|Sunport|Jetport)$/.test(p.name) ? '' : ' airport'), q = (q, a) => ({q, a, st: [p.st], pick: 1, from: 3});
   return [
@@ -189,7 +189,6 @@ const sightQ = (s, photo) => ({q: 'Which state is this in?', a: s.n, st: [s.id],
 const SIGHTS = [...FIFTY.map(s => sightQ(s, 'state-' + s.id)), ...FIFTY.map(s => sightQ(s, SECOND[s.id] || 'also-' + s.id))].filter(c => PHOTOS[c.photo]);
 // One photo of each state, the two taking turns: a state's count in the player's history covers both.
 const sightRound = () => { const set = some(SIGHTS.slice(0, 50), 20); return set.map(c => SIGHTS.filter(x => x.a === c.a)[(past.q?.[`${c.q}|${c.a}`]?.[0] || 0) % 2]); };
-// Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
 // National parks, from the Learn cards: which park a photo shows, or which state a park is in. The first is left out where the photo
 // could be anywhere (bears, bison, a ranger), the second where the park is in several states or none, or says its state's name.
 const PARK = 'Which national park is this?', SHORT = {'Great Smoky Mtns': 'Great Smoky Mountains', 'Black Canyon': 'Black Canyon of the Gunnison'};
@@ -206,6 +205,7 @@ function parkChoices(c, day) {
   const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
   return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
+// Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
 const DRAW = {quick: quickSet, skylines: () => some(FAMED_SKIES, 20), sights: sightRound, parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
@@ -269,7 +269,7 @@ for (const [group, row] of FIGURES.populations) {
   const [place, now, , lat, lon] = row.split(' | '), [city, st] = place.split(', ');
   PEOPLE[group].push({city, st, now: +now, lat: +lat, lon: +lon});
 }
-const rounds = Rounds({drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, fresh, seeded, rng, hash, look: b => look(b), whole: [-61, 11, 1021, 598],
+const rounds = Rounds({once, drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, fresh, seeded, rng, hash, look: b => look(b), whole: [-61, 11, 1021, 598],
   say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait});
 const MODES = {
   quick: [...CARDS.quick, () => drawn('quick')],
@@ -306,12 +306,11 @@ const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'sky
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
 const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
 
-// A test for each Learn topic, started from the end of its cards. These have no button under Practice.
-const PRACTICE = Object.keys(MODES).filter(k => !Object.values(HARD).includes(k));
 const ids = s => s ? s.split(' ') : [];
 const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k));   // the topics with a question on each card
 // Every question a topic's cards can ask. A question with no state is about a place outside the 50.
 const cardQs = k => DECKS[k].cards.map(({ask: [q, a, st, also]}) => ({q, a, st: ids(st || idOf(a)), also: also?.split(',')}));
+// A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 for (const [k, d] of Object.entries(DECKS)) {
   if (k !== 'routes') RUNS['test-' + k] = 'question';
   MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...some(BANK.nick, 5), ...some(BANK.cap, 5)], Math.random)

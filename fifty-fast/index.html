@@ -38,8 +38,7 @@ h3{font-weight:600;font-size:var(--t-title);margin:0 0 8px}
 p{margin:0}
 b{font-weight:500}
 button{font:400 var(--t-body)/var(--l-button) Overpass,sans-serif;color:var(--ink);background:var(--quiet);border:0;border-radius:var(--r-button);padding:var(--p-button);min-height:var(--h-button);cursor:pointer}
-button.go{background:var(--accent);color:var(--sea);font-weight:500}
-button.go{font-size:var(--t-title);padding:var(--p-main)}
+button.go{background:var(--accent);color:var(--sea);font-weight:500;font-size:var(--t-title);padding:var(--p-main)}
 button.bare{background:none;color:var(--ink);padding-inline:0;text-decoration:underline;text-underline-offset:4px}
 button.arrow{text-decoration:none}
 button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin:0 8px 1px 4px;border:solid;border-width:0 0 1.8px 1.8px;transform:rotate(45deg)}
@@ -48,13 +47,12 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 #theme{background:none;flex:none;width:44px;min-height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
 #theme svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#theme path{fill:currentColor}
 [hidden]{display:none!important}
-#home p{max-width:34ch;margin:16px 0 24px;font-size:var(--t-title);text-wrap:pretty}#home p span{white-space:nowrap}
 #modes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #modes button:last-child:nth-child(odd){grid-column:1/-1}
 #levels{display:grid;gap:12px;margin-top:16px}
 #modes button,#levels button{text-align:left;padding:var(--p-row)}#modes small,#levels small{display:block;font-weight:400;font-size:var(--t-note);margin-top:4px}
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
-dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;border:0;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 dialog::backdrop{background:rgb(0 0 0/.6)}
 /* A box over the page is white, so what is in it goes one level darker. The one being typed in has a navy edge: white on white, it would vanish. */
 :is(dialog,#board-join) input,dialog #levels button{background:var(--page);box-shadow:none}
@@ -102,9 +100,9 @@ li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #versus{font-weight:600;font-size:var(--t-title);line-height:var(--l-note);margin-bottom:8px;text-wrap:balance}
 #dare h1{font-size:var(--t-show);text-wrap:balance}#dare p{max-width:36ch;margin:16px 0 0;font-size:var(--t-title);text-wrap:pretty}
 #share{width:100%;font:400 var(--t-title)/var(--l-text) Overpass,sans-serif;background:var(--fill);color:var(--ink);border:0;border-radius:var(--r-button);padding:12px;margin-top:16px}
-#home .row{margin:0}#home .row button{font-size:var(--t-title);padding:var(--p-main)}
-#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:16px 0 24px}#rows:empty,#fills:empty{display:none}dt{color:color-mix(in srgb,var(--ink) 68%,var(--sea))}dd{margin:0}
-#fills{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:24px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:repeating-linear-gradient(135deg,var(--accent) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:var(--r-mark);background:var(--accent)}
+#home .row button{font-size:var(--t-title);padding:var(--p-main)}
+#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}#rows:empty,#fills:empty{display:none}dt{color:color-mix(in srgb,var(--ink) 68%,var(--sea))}dd{margin:0}
+#fills{display:flex;flex-wrap:wrap;gap:8px 24px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:repeating-linear-gradient(135deg,var(--accent) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:var(--r-mark);background:var(--accent)}
 #flag{display:block;object-fit:contain;object-position:left;margin-block:16px 16px;max-width:100%;width:auto;height:min(clamp(96px,24vh,168px),44vw);filter:drop-shadow(0 1px 3px rgb(0 0 0/.35))}   /* no outline: the soft shadow keeps white flags from vanishing */
 :root[data-theme=dark] #flag{filter:none;clip-path:inset(1px)}
 figure{margin:0}figcaption{font-size:var(--t-tiny);margin-top:8px}figcaption a{color:inherit}
@@ -116,7 +114,7 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--rule);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}
 #fx{pointer-events:none}
-@media(max-width:600px){#modes button{padding:var(--p-row)}#home p{font-size:var(--t-body);margin:12px 0 16px}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 16px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
+@media(max-width:600px){#modes button{padding:var(--p-row)}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 16px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
 @media(min-width:900px){
 .dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
@@ -131,19 +129,19 @@ header{grid-column:1/-1}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
 <link rel="stylesheet" href="stats.css?v=5e21c782">
-<link rel="stylesheet" href="board.css?v=81ae1a61">
-<link rel="stylesheet" href="phone.css?v=ea543076">
-<link rel="stylesheet" href="maptap.css?v=6183507e">
+<link rel="stylesheet" href="board.css?v=fba8ecea">
+<link rel="stylesheet" href="phone.css?v=e9c82a5c">
+<link rel="stylesheet" href="maptap.css?v=90823703">
 <link rel="stylesheet" href="picks.css?v=d3f0d3d3">
 <link rel="stylesheet" href="versus.css?v=db6a5ba7">
 <link rel="stylesheet" href="rounds.css?v=d631bca2">
-<link rel="stylesheet" href="mystery.css?v=67b0979e">
+<link rel="stylesheet" href="mystery.css?v=d32f88e6">
 <link rel="stylesheet" href="places.css?v=68334a68">
 <link rel="stylesheet" href="photos.css?v=d521fe43">
-<link rel="stylesheet" href="zoom.css?v=ba0d769a">
+<link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=ec62865b">
-<link rel="stylesheet" href="tabs.css?v=e9101f77">
+<link rel="stylesheet" href="tabs.css?v=465513be">
 <link rel="stylesheet" href="welcome.css?v=dd5d6579">
 <link rel="stylesheet" href="hover.css?v=880522eb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=26434c6a">
@@ -159,12 +157,12 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=da6508d9"></script>
 <script src="welcome.js?v=bdffa712"></script>
-<script src="start.js?v=c74a4259"></script>
+<script src="start.js?v=b3818930"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
-<section id="home"><div><h1>KnowMy50</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
+<section id="home"><div><h1>KnowMy50</h1></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
 <section id="ask" hidden><div id="clock"><i></i></div><h2 aria-level="1" id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
 <div id="picks" hidden></div><p id="source" hidden></p><form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
@@ -207,12 +205,12 @@ header{grid-column:1/-1}
 <script src="maptap.js?v=37e902d0"></script>
 <script src="zoom.js?v=1801eaaf"></script>
 <script src="versus.js?v=aae66be4"></script>
-<script src="rounds.js?v=94f63175"></script>
+<script src="rounds.js?v=8ad80d25"></script>
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=93292eb4"></script>
 <script src="places.js?v=ae4e175a"></script>
 <script src="learn-page.js?v=023287de"></script>
-<script src="game.js?v=c3900f00"></script>
+<script src="game.js?v=ee445c10"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
 <script src="app.js?v=d195a4d9"></script>
 <script src="progress.js?v=72dffec7"></script>

@@ -8,8 +8,6 @@
 /* One finger scrolls the page until the map is zoomed in, and then it moves the map. */
 :is(.places,.stats,.states) #map{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .tap #map,.tap #close,:is(.places,.stats,.states) #map.zoomed{touch-action:none}
-/* Borders between states stay thin up close. */
-.tap #map{--line:min(2.3px,var(--u)*1px)}
 /* Zoomed in, the map ends at a frame. An outline takes no room, so nothing moves. */
 :is(.tap,.places,.stats) #map.zoomed{overflow:hidden}
 #map.zoomed #lens{display:none}
