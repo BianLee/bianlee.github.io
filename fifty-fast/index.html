@@ -17,7 +17,7 @@
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 :root{color-scheme:light;--sea:light-dark(#fff,#000);--ink:light-dark(#000,#fff)}
 :root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:500 17px/1.45 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
 #app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:0 max(16px,3vw) 24px}
@@ -29,10 +29,8 @@ h3{font-weight:900;font-size:20px;margin:0 0 8px}
 p{margin:0}
 button{font:700 17px/1.2 Overpass,sans-serif;color:var(--ink);background:var(--sea);border:2px solid var(--ink);border-radius:10px;padding:13px 18px 11px;min-height:46px;cursor:pointer}
 button.go{background:var(--ink);color:var(--sea)}
-@media(hover:hover){button:hover{background:var(--ink);color:var(--sea)}button.go:hover{background:var(--sea);color:var(--ink)}}
 button.go{font-size:21px;padding:17px 28px 14px}
-button:active{transform:translateY(2px)}
-button.bare,button.bare:hover{background:none;color:var(--ink);border-color:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+button.bare{background:none;color:var(--ink);border-color:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #back,#step{margin-right:auto}#step,#score{white-space:nowrap}
 #theme{flex:none;width:44px;min-height:44px;padding:0;margin-right:-10px;border-color:transparent;display:grid;place-items:center}
@@ -118,7 +116,7 @@ header{grid-column:1/-1}
 }
 @media(max-height:480px){#q{min-height:0}h2{font-size:24px}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style><link rel="stylesheet" href="stats.css?v=26"><link rel="stylesheet" href="phone.css?v=26"><link rel="stylesheet" href="maptap.css?v=26"><link rel="stylesheet" href="picks.css?v=26"><link rel="stylesheet" href="versus.css?v=26"><link rel="stylesheet" href="rounds.css?v=26"><link rel="stylesheet" href="mystery.css?v=26"><link id="cities" rel="preload" as="fetch" crossorigin href="cities.txt?v=26"><link id="mystery" rel="preload" as="fetch" crossorigin href="mystery.txt?v=26"><link id="airports" rel="preload" as="fetch" crossorigin href="airports.txt?v=26"><link id="populations" rel="preload" as="fetch" crossorigin href="populations.txt?v=26"><link id="states" rel="preload" as="fetch" crossorigin href="states.txt?v=26"><link id="counties" rel="preload" as="fetch" crossorigin href="counties.txt?v=26"><link id="weather" rel="preload" as="fetch" crossorigin href="weather.txt?v=26"><link id="drives" rel="preload" as="fetch" crossorigin href="drives.txt?v=26"></head><body>
+</style><link rel="stylesheet" href="stats.css?v=27"><link rel="stylesheet" href="phone.css?v=27"><link rel="stylesheet" href="maptap.css?v=27"><link rel="stylesheet" href="picks.css?v=27"><link rel="stylesheet" href="versus.css?v=27"><link rel="stylesheet" href="rounds.css?v=27"><link rel="stylesheet" href="mystery.css?v=27"><link id="cities" rel="preload" as="fetch" crossorigin href="cities.txt?v=27"><link id="mystery" rel="preload" as="fetch" crossorigin href="mystery.txt?v=27"><link id="airports" rel="preload" as="fetch" crossorigin href="airports.txt?v=27"><link id="populations" rel="preload" as="fetch" crossorigin href="populations.txt?v=27"><link id="states" rel="preload" as="fetch" crossorigin href="states.txt?v=27"><link id="counties" rel="preload" as="fetch" crossorigin href="counties.txt?v=27"><link id="weather" rel="preload" as="fetch" crossorigin href="weather.txt?v=27"><link id="drives" rel="preload" as="fetch" crossorigin href="drives.txt?v=27"></head><body>
 <div id="app">
 <header><button id="back" class="bare" hidden>Leave game</button><span id="step"></span><span id="score"></span><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
 <section id="home"><div><h1>Fifty Fast</h1><p>Type the answer before the clock runs out. Seven quick questions on US places, people and teams, then one <span>45-second list</span>.</p></div><div class="row"><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="stats-open" class="bare">Your stats</button></div></section>
@@ -139,5 +137,5 @@ header{grid-column:1/-1}
 </div>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
 <dialog id="duels" aria-labelledby="duels-name"><div><h3 id="duels-name">This or that</h3><p>Hard ones are closer together.</p><div id="duel-topics"></div><button id="duels-close" class="bare">Cancel</button></div></dialog>
-<script src="map.js?v=26"></script><script src="data.js?v=26"></script><script src="questions.js?v=26"></script><script src="colleges.js?v=26"></script><script src="learn-map.js?v=26"></script><script src="learn.js?v=26"></script><script src="pictures.js?v=26"></script><script src="stats.js?v=26"></script><script src="challenge.js?v=26"></script><script src="maptap.js?v=26"></script><script src="versus.js?v=26"></script><script src="rounds.js?v=26"></script><script src="outlines.js?v=26"></script><script src="mystery.js?v=26"></script><script src="game.js?v=26"></script><script src="app.js?v=26"></script>
+<script src="map.js?v=27"></script><script src="data.js?v=27"></script><script src="questions.js?v=27"></script><script src="colleges.js?v=27"></script><script src="learn-map.js?v=27"></script><script src="learn.js?v=27"></script><script src="pictures.js?v=27"></script><script src="stats.js?v=27"></script><script src="challenge.js?v=27"></script><script src="maptap.js?v=27"></script><script src="versus.js?v=27"></script><script src="rounds.js?v=27"></script><script src="outlines.js?v=27"></script><script src="mystery.js?v=27"></script><script src="game.js?v=27"></script><script src="app.js?v=27"></script>
 </body></html>

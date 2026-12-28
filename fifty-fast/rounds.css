@@ -11,7 +11,6 @@
 .rank #picks i{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:8px;font-style:normal;font-weight:900;font-size:17px;line-height:1;padding-top:3px}
 .rank #picks small{display:block;font-weight:500;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
 .rank #picks .on i{background:var(--ink);color:var(--sea);border-color:var(--ink)}
-@media(hover:hover){.rank #picks button:hover i{border-color:currentColor}.rank #picks .on:hover i{background:var(--sea);color:var(--ink)}}
 @media(max-width:420px){.rank #picks button{font-size:17px;gap:9px;padding-inline:9px}.rank #picks small{font-size:13px}}
 /* A drive shows part of the country, so the map gets a frame and nothing spills out of it. */
 .drive.play #map{flex:0 1 auto;aspect-ratio:1021/598;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
