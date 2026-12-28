@@ -86,6 +86,7 @@
 /* The heading of a page takes the place of the way back, beside the light and dark switch. */
 .stats header,.places header,.topics header{margin-bottom:-54px;min-height:60px;position:relative;pointer-events:none}
 .stats header button,.places header button,.topics header button{pointer-events:auto}
+.inside #back{margin-bottom:4px}   /* the same height on the screen as on every other page */
 #stats-top,#places-top,.topics #topics{padding-top:13px}
 .stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:140px}
 
