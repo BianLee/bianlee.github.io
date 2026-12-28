@@ -1,8 +1,8 @@
 /* Questions with choices to pick from. .pick is on the body while one is up. */
 #picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;counter-reset:n}
-#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:8px 12px 6px;touch-action:manipulation}
+#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:8px 12px 6px;touch-action:manipulation;background:var(--fill);box-shadow:var(--lift)}
 #picks .right{background:var(--ink);color:var(--sea)}
-#picks .wrong{background:var(--sea);color:var(--ink);text-decoration:line-through;text-decoration-thickness:2px}
+#picks .wrong{background:var(--fill);color:var(--ink);text-decoration:line-through;text-decoration-thickness:2px}
 /* Keys 1 to 4 work too, so number the choices where there is a mouse. */
 @media(hover:hover){#picks button::before{counter-increment:n;content:counter(n);display:inline-block;margin-right:12px;font-size:var(--t-note);font-weight:400}}
 /* The answer box is out of sight but can still take the cursor, so the keyboard is ready if a typed question comes next. */

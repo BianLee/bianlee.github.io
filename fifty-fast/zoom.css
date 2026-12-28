@@ -2,7 +2,7 @@
 #zoom{display:none}
 :is(.tap,.places,.stats,.states) #zoom{display:block}
 #zoom g{cursor:pointer}#zoom [aria-disabled=true]{cursor:default}
-#zoom rect{fill:var(--sea)}#zoom path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+#zoom rect{fill:var(--knob)}#zoom path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
 #zoom .reach{fill:transparent;stroke:none}
 #zoom [aria-disabled=true] :not(.reach){stroke-opacity:.35}
 /* One finger scrolls the page until the map is zoomed in, and then it moves the map. */
@@ -11,6 +11,6 @@
 /* Borders between states stay thin up close. */
 .tap #map{--line:min(2.3px,var(--u)*1px)}
 /* Zoomed in, the map ends at a frame. An outline takes no room, so nothing moves. */
-:is(.tap,.places,.stats) #map.zoomed{overflow:hidden;border-radius:var(--r-box)}
+:is(.tap,.places,.stats) #map.zoomed{overflow:hidden;border-radius:var(--r-box);background:var(--water)}
 #map.zoomed #lens{display:none}
 #map.zoomed{cursor:grab}

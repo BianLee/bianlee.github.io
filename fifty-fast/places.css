@@ -11,7 +11,7 @@
 #map .mark text{font-size:var(--t-tiny);stroke-width:4px}
 #places-tiles svg{width:.9em;height:.9em;margin-right:4px;vertical-align:-.08em;fill:var(--sea);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left}
+.chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left;background:var(--fill);box-shadow:var(--lift)}
 .chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--ink);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
 #places-rest h3,#places-state h3{margin:24px 0 12px}
@@ -20,7 +20,7 @@
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
 /* The log: a box for each state with cities, then chips. */
 #places-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.log-go{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:var(--p-row);line-height:var(--l-note)}
+.log-go{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:var(--p-row);line-height:var(--l-note);background:var(--fill);box-shadow:var(--lift)}
 .log-go b{display:block;font-weight:500}
 .log-go small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--t-note);margin-top:8px;color:color-mix(in srgb,currentColor 68%,var(--sea))}
 .more{text-decoration:underline;text-underline-offset:4px}

@@ -7,7 +7,7 @@ dialog>.x::after{inset:-8px -8px -14px -14px}}
 body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #app{padding-left:max(16px,3vw,env(safe-area-inset-left));padding-right:max(16px,3vw,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 #modes #install{margin-top:16px;padding-inline:0}
-#install-help ol{border:0;border-radius:0;margin:12px 0;overflow:visible;counter-reset:n}
+#install-help ol{border:0;border-radius:0;margin:12px 0;overflow:visible;counter-reset:n;background:none;box-shadow:none}
 #install-help li{display:block;border:0;padding:4px 0 4px 30px;position:relative;counter-increment:n}
 #install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:600}
 
@@ -45,3 +45,5 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #app{position:relative}
 [data-tight] .play #flag{position:absolute;left:calc(50% + 10px);top:42px;margin:0;height:auto;max-width:40%;max-height:calc(var(--seen) - 50px)}
 }
+/* On a phone held upright, a question's map sits in the middle of the room that is left. */
+@media(max-width:600px) and (orientation:portrait){:root:not([data-tight]) .play:not(.tap) #map{flex:0 1 auto;aspect-ratio:1021/598;margin-block:auto}}

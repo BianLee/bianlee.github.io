@@ -27,8 +27,8 @@
 #groups span,#practice h3 span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:4px 12px 0;background:linear-gradient(90deg,rgb(0 0 0/.66),rgb(0 0 0/.5) 40%,transparent 80%)}
 #groups small,#practice h3 small{font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:2px}
 /* A group's modes, one to a line. */
-#practice section>div{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--ink)}
-#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;border:0;border-radius:0;font-weight:500;line-height:var(--l-note)}
+#practice section>div{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;background:var(--rule)}
+#modes #practice button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:16px;background:var(--fill);border:0;border-radius:0;font-weight:500;line-height:var(--l-note)}
 #modes #practice button:last-child{grid-column:auto}
 #modes #practice .sym{grid-area:1/1/3/2;width:26px;height:26px}
 #modes #practice button small{grid-area:2/2;margin:0;line-height:var(--l-note);color:color-mix(in srgb,currentColor 68%,var(--sea))}
@@ -60,7 +60,7 @@
 .home #modes{grid-area:3/1/4/3;margin-top:16px}
 /* Every line of boxes ends level: the photos take up what a shorter list leaves. */
 #modes #practice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#practice section{display:flex;flex-direction:column;border-radius:var(--r-box);overflow:hidden}
+#practice section{display:flex;flex-direction:column;border-radius:var(--r-box);overflow:hidden;box-shadow:var(--lift)}
 #practice h3{flex:1 0 104px;margin:0;font-size:var(--t-title)}
 #practice h3 span{padding-inline:16px}
 #practice [data-in=duels]{grid-area:2/1/3/3}#practice [data-in=duels]>div{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -75,7 +75,7 @@
 }
 
 @media(max-width:600px){
-#tabs{position:fixed;inset:auto 0 0;z-index:5;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sea);padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
+#tabs{position:fixed;inset:auto 0 0;z-index:5;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--fill);box-shadow:0 -1px 0 var(--rule);padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
 .home #tabs,.stats #tabs,.places #tabs,.topics #tabs{display:grid}
 .places:has(input:focus) #tabs,#tabs b{display:none}   /* some phones lift the bar above the keyboard */
 .home #app,.stats #app,.places #app,.topics #app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -108,7 +108,7 @@
 #modes #groups button:focus-visible{outline-offset:-5px}
 @media(max-width:359px){#home h1{font-size:var(--t-large)}#today{font-size:var(--t-body)}#today small{font-size:var(--t-tiny)}#home .row .go{min-width:72px;padding-inline:12px}}
 [data-group] #modes #practice{display:block}#practice h3,#practice section:not(.in){display:none}
-#practice section>div{border-radius:var(--r-box);overflow:hidden}
+#practice section>div{border-radius:var(--r-box);overflow:hidden;box-shadow:var(--lift)}
 
 /* One group, open. */
 #modes #practice,[data-group] #home,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install,[data-group] #remind{display:none}
