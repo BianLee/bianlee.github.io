@@ -323,10 +323,14 @@ for (const [k, d] of Object.entries(DECKS)) {
 // The Learn card about a question, as [topic, card], if there is one. The first match counts, so a topic's own card comes before
 // the general card of the state.
 const CARD_OF = once(() => {
-  const all = new Map(), put = (list, k, i) => { for (const c of [list].flat()) { const key = `${c.q}|${c.a}`; if (c && i >= 0 && !all.has(key)) all.set(key, [k, i]); } };
-  const cards = k => DECKS[k].cards;
+  const all = new Map(), cards = k => DECKS[k].cards, put = (list, k, i) => { for (const c of [list].flat()) { const key = `${c.q}|${c.a}`; if (c && i >= 0 && !all.has(key)) all.set(key, [k, i]); } };
   for (const k of FACT_DECKS) cardQs(k).forEach((c, i) => put(c, k, i));
+  // The questions a card names in `answers`: a whole question, or a city for "Which state is it in?".
+  const asked = new Map([...ALL_CITIES, ...BANK.land, ...BANK.fact, ...BANK.past, ...BANK.food, ...BANK.big].map(c => [c.q, c]));
+  for (const k of FACT_DECKS) cards(k).forEach((c, i) => c.answers?.forEach(q => { const it = asked.get(q.endsWith('?') ? q : `Which state is ${q} in?`); if (it) put(it, k, i); }));
   SKIES.forEach((c, i) => put(c, 'skylines', i));
+  // A city's skyline card also shows where it is.
+  SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && (c.q === `Which state is ${city} in?` || c.a === city && /^Which city is |^What is the biggest city in /.test(c.q))) put(c, 'skylines', i); });
   PARKS.forEach((p, i) => { put(p.qs, 'parks', i); put(BANK.land.filter(c => c.q === homeTo(`${p.name} National Park`)), 'parks', i); });
   for (const p of AIRPORTS) put(airportQs(p), 'codes', cards('codes').findIndex(c => c.pins.some(x => x[1] === p.code)));
   const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
