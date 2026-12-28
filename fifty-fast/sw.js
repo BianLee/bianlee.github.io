@@ -3,7 +3,8 @@
 // The page itself always comes from the network first, so players get each new version the next time they open the game.
 // The saved copy is used only when the network fails or takes longer than WAIT. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
-const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 400, WAIT = 3000;
+// Each ?v= there is made from what is in the file (version.mjs), so save() downloads only what changed.
+const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 600, WAIT = 3000;
 const HOME = self.registration.scope;
 const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
 
@@ -59,10 +60,17 @@ async function file(e) {
   const app = await caches.open(APP), saved = () => app.match(e.request);
   // A saved page gets the files saved with it, never a mix of two versions.
   if (fromSaved.has(e.clientId)) { const copy = await saved(); if (copy) return copy; }
-  // A new version of a file has a new ?v=, so one already saved is used at once and the page opens without a wait. save() still refreshes it.
+  // A new version of a file has a new ?v=, so one already saved is used at once and the page opens without a wait.
   const url = new URL(e.request.url);
   if (url.searchParams.has('v') || url.pathname.includes('/fonts/')) { const copy = await saved(); if (copy) return copy; }
   return networkFirst(fresh(e.request.url), saved);
+}
+
+// Whether a saved file is the one its ?v= was made from. If the network once gave an older copy, it isn't, and is downloaded again.
+async function current(r, url) {
+  const v = new URL(url).searchParams.get('v'); if (!v) return false;
+  const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()));
+  return [...sum].map(b => b.toString(16).padStart(2, '0')).join('').startsWith(v);
 }
 
 // Saves a page with every file it uses. If a script or stylesheet is missing, the last complete copy stays.
@@ -72,12 +80,13 @@ async function save(response) {
   const files = [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
     .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag)}))
     .filter(f => f.url.startsWith(HOME) && f.url !== HOME);
+  const app = await caches.open(APP);
   const got = (await Promise.all(files.map(async f => {
+    const old = await app.match(f.url); if (old && await current(old, f.url)) return;
     const r = await fresh(f.url).catch(() => null);
     if (r?.ok) return [f.url, r];
     if (f.needed) throw new Error('Missing ' + f.url);
   }))).filter(Boolean);
-  const app = await caches.open(APP);
   await Promise.all(got.map(([url, r]) => app.put(url, r)));
   await app.put(HOME, new Response(html, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
   const keep = new Set([HOME, ...files.map(f => f.url)]);

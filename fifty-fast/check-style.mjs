@@ -1,5 +1,6 @@
-/* Checks that every screen follows sizes.css. Run before publishing: node fifty-fast/check-style.mjs
+/* Checks that every screen follows sizes.css, and that version.mjs has been run. Run before publishing: node fifty-fast/check-style.mjs
    Prints each line that doesn't, and exits with 1 if there are any. */
+import {spawnSync} from 'node:child_process';
 import {readFileSync, readdirSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -42,4 +43,5 @@ for (const file of readdirSync(here).filter(f => f.endsWith('.js')))
   });
 
 console.log(wrong.length ? wrong.join('\n') + `\n${wrong.length} to fix` : `Sizes match on all screens (${seen} checked)`);
-process.exitCode = wrong.length ? 1 : 0;
+const old = spawnSync(process.execPath, [join(here, 'version.mjs'), '--check'], {stdio: 'inherit'}).status;
+process.exitCode = wrong.length || old ? 1 : 0;

@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
-<link rel="stylesheet" href="sizes.css?v=58"><style>
+<link rel="stylesheet" href="sizes.css?v=dc7e97b9"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 :root{color-scheme:light;--sea:light-dark(#fff,#000);--ink:light-dark(#000,#fff)}
 :root[data-theme=dark]{color-scheme:dark}
@@ -107,7 +107,32 @@ header{grid-column:1/-1}
 }
 @media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style><link rel="stylesheet" href="home.css?v=58"><link rel="stylesheet" href="stats.css?v=58"><link rel="stylesheet" href="phone.css?v=58"><link rel="stylesheet" href="maptap.css?v=58"><link rel="stylesheet" href="picks.css?v=58"><link rel="stylesheet" href="versus.css?v=58"><link rel="stylesheet" href="rounds.css?v=58"><link rel="stylesheet" href="mystery.css?v=58"><link rel="stylesheet" href="places.css?v=58"><link rel="stylesheet" href="photos.css?v=58"><link rel="stylesheet" href="learn.css?v=58"><link rel="stylesheet" href="account.css?v=58"><link rel="stylesheet" href="tabs.css?v=58"><link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=58"><link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=58"><link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=58"><link id="populations" rel="preload" as="fetch" fetchpriority="low" crossorigin href="populations.txt?v=58"><link id="states" rel="preload" as="fetch" fetchpriority="low" crossorigin href="states.txt?v=58"><link id="counties" rel="preload" as="fetch" fetchpriority="low" crossorigin href="counties.txt?v=58"><link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=58"><link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="drives.txt?v=58"><link id="places" rel="prefetch" as="fetch" fetchpriority="low" crossorigin href="places.txt?v=58"><script src="map.js?v=58"></script><script src="symbols.js?v=58"></script><script src="start.js?v=58"></script>
+</style>
+<link rel="stylesheet" href="home.css?v=b503f75e">
+<link rel="stylesheet" href="stats.css?v=facc0ad2">
+<link rel="stylesheet" href="phone.css?v=2d4d3bdf">
+<link rel="stylesheet" href="maptap.css?v=3ed960dc">
+<link rel="stylesheet" href="picks.css?v=b1310112">
+<link rel="stylesheet" href="versus.css?v=5da57efd">
+<link rel="stylesheet" href="rounds.css?v=9cac1354">
+<link rel="stylesheet" href="mystery.css?v=8c832105">
+<link rel="stylesheet" href="places.css?v=261c7f59">
+<link rel="stylesheet" href="photos.css?v=a916f930">
+<link rel="stylesheet" href="learn.css?v=cc3250fe">
+<link rel="stylesheet" href="account.css?v=b3fb6916">
+<link rel="stylesheet" href="tabs.css?v=54da0baa">
+<link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=d51cb5ca">
+<link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=62bc8ff5">
+<link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=38d88b2c">
+<link id="populations" rel="preload" as="fetch" fetchpriority="low" crossorigin href="populations.txt?v=ed93675e">
+<link id="states" rel="preload" as="fetch" fetchpriority="low" crossorigin href="states.txt?v=3774867b">
+<link id="counties" rel="preload" as="fetch" fetchpriority="low" crossorigin href="counties.txt?v=f7ce138e">
+<link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=7e2e438b">
+<link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="drives.txt?v=78b67712">
+<link id="places" rel="prefetch" as="fetch" fetchpriority="low" crossorigin href="places.txt?v=515589af">
+<script src="map.js?v=322ce29c"></script>
+<script src="symbols.js?v=14717aab"></script>
+<script src="start.js?v=93def45b"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <div id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
@@ -138,5 +163,24 @@ header{grid-column:1/-1}
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div><button id="level-close" class="bare">Cancel</button></div></dialog>
 <dialog id="duels" aria-labelledby="duels-name"><div><h3 id="duels-name">This or that</h3><p>Hard ones are closer together.</p><div id="duel-topics"></div><button id="duels-close" class="bare">Cancel</button></div></dialog>
-<script src="data.js?v=58"></script><script src="questions.js?v=58"></script><script src="colleges.js?v=58"></script><script src="learn-map.js?v=58"></script><script src="learn.js?v=58"></script><script src="pictures.js?v=58"></script><script src="stats.js?v=58"></script><script src="challenge.js?v=58"></script><script src="maptap.js?v=58"></script><script src="versus.js?v=58"></script><script src="rounds.js?v=58"></script><script src="outlines.js?v=58"></script><script src="mystery.js?v=58"></script><script src="story.js?v=58"></script><script src="places.js?v=58"></script><script src="game.js?v=58"></script><script src="app.js?v=58"></script><script src="progress.js?v=58"></script><script src="cloud-config.js?v=58"></script><script src="account.js?v=58"></script>
+<script src="data.js?v=ae97271d"></script>
+<script src="questions.js?v=50f2a986"></script>
+<script src="colleges.js?v=4dad7f47"></script>
+<script src="learn-map.js?v=76d9389c"></script>
+<script src="learn.js?v=49bae123"></script>
+<script src="pictures.js?v=b8604fce"></script>
+<script src="stats.js?v=3830e243"></script>
+<script src="challenge.js?v=57b9f1ad"></script>
+<script src="maptap.js?v=3f4ece03"></script>
+<script src="versus.js?v=1059bfc9"></script>
+<script src="rounds.js?v=31345b95"></script>
+<script src="mystery.js?v=1ff53ab9"></script>
+<script src="story.js?v=9ed257f4"></script>
+<script src="places.js?v=5fea956c"></script>
+<script src="game.js?v=ec776560"></script>
+<script src="outlines.js?v=d9cde1e6"></script>
+<script src="app.js?v=e746ade0"></script>
+<script src="progress.js?v=0572b4b9"></script>
+<script src="cloud-config.js?v=e56e9f8e"></script>
+<script src="account.js?v=a907db8f"></script>
 </body></html>
