@@ -16,6 +16,8 @@ dialog{background:var(--fill)}
 dialog input,dialog #levels button{background:var(--page);box-shadow:none}
 #board-join input{background:var(--page);box-shadow:none}
 :root[data-theme=dark] :is(dialog,#board-join) :is(input,#levels button){background:var(--quiet)}
+/* The one being typed in has a dark edge: white on a white box, it would vanish. */
+:is(dialog,#board-join) input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Lines inside a list or table, in light gray. */
 li+li,#stage li,#stats-rounds :is(th,td),#stats-board :is(th,td){border-color:var(--rule)}
 #stats-rounds thead th,#stats-board thead th{border-bottom-width:1px}

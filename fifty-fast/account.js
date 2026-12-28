@@ -199,6 +199,12 @@ function open(kind, address = '') {
   Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', ariaLabel: 'Email', placeholder: 'Email', value: address});
   Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password', ariaLabel: 'Password', placeholder: up ? `Password, ${LEAST} or more characters` : 'Password'});
   Object.assign(nick, {type: 'text', name: 'nickname', autocomplete: 'nickname', maxLength: 20, ariaLabel: 'Name for the leaderboard, optional', placeholder: 'Leaderboard name (optional)'});
+  // A forgotten password can't be reset yet, so a typing mistake while signing up would lock the player out. Showing it lets them check.
+  const look = make('div', '', 'look'), eye = press('Show', 'bare', () => {
+    const shown = pass.type === 'password'; pass.type = shown ? 'text' : 'password';
+    eye.textContent = shown ? 'Hide' : 'Show'; eye.setAttribute('aria-label', shown ? 'Hide password' : 'Show password'); pass.focus();
+  });
+  Object.assign(pass, {autocapitalize: 'none', spellcheck: false}); eye.setAttribute('aria-label', 'Show password'); look.append(pass, eye);
   const stop = (text, box) => { say.textContent = text; box?.focus(); };
   form.noValidate = true;
   form.addEventListener('submit', async e => {
@@ -206,6 +212,7 @@ function open(kind, address = '') {
     say.textContent = '';
     const who = {email: email.value.trim(), password: pass.value};
     if (!del && (!who.email || !email.checkValidity())) return stop(PROBLEMS.validation_failed, email);
+    if (pass.type === 'text') eye.click();   // so the browser offers to save it as a password
     if (!del && !who.password) return stop('Type a password.', pass);
     if (up && who.password.length < LEAST) return stop(`Use at least ${LEAST} characters.`, pass);
     go.disabled = true;
@@ -228,11 +235,11 @@ function open(kind, address = '') {
     } catch (e) { stop(!navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'); draw(); }
     go.disabled = false;
   });
-  form.append(...(del ? [] : up ? [email, pass, nick] : [email, pass]), go);
-  const parts = [title, make('p', del ? 'This erases your account and the progress saved in it. It can’t be undone. Progress on this device stays.'
+  form.append(...(del ? [] : up ? [email, look, nick] : [email, look]), go);
+  const parts = [title, make('p', del ? 'This erases your account, the progress saved in it and your place on the leaderboard. It can’t be undone. Progress on this device stays.'
     : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
     : 'What you’ve done on this device is added to your account.'), form, say];
-  if (up) parts.push(make('p', 'Everyone can see your leaderboard name and daily game points. Your email stays private.', 'small'), make('p', 'Keep your password somewhere safe. We can’t reset it for you yet.', 'small'));
+  if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet. Everyone can see your leaderboard name and daily game points, but not your email.', 'small'));
   if (!del) parts.push(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
   if (up) parts.push(privacy());
   fill(kind, ...parts);
