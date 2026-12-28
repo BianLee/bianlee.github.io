@@ -25,7 +25,13 @@ const $ = id => document.getElementById(id);
 const key = c => `${c.q}|${c.a}`;
 // Questions shown in other words than the ones they are kept under. Players' history, saved games and challenge links know a question
 // by its first wording, so to reword one, leave it as it is and add a line here.
-const REWORDED = {'Which state is filled in solid?': 'Which state is highlighted?'};
+const REWORDED = {
+  'Which state is filled in solid?': 'Which state is highlighted?',
+  // These could be taken for a place in another state too
+  'Which state is home to the Okefenokee Swamp?': 'Which state is most of the Okefenokee Swamp in?',
+  'Which state is home to Chimney Rock?': 'Which state is Chimney Rock, the landmark on the Oregon Trail, in?',
+  'Which state is home to Roswell?': 'Which state is Roswell, the town known for UFOs, in?'
+};
 const words = c => REWORDED[c.q] || c.q.replace(/^Name an (?=.+ team$)/, 'Name a ');   // kept as 'an New York NHL team'
 const now = () => Math.round(Date.now() / 1000);
 const read = () => ({v: 1, q: {}, lists: {}, days: {}, long: 0, ...g.load('stats', {})});
