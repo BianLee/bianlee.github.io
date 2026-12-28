@@ -82,6 +82,7 @@ const START = (() => {
     for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
+  let at = 0;   // how far down the start page the open group was
   let from = '', last = 'home';   // the group that the round on screen was opened from, and the screen before this one
   const close = () => { delete root.dataset.group; };
   // The tabs press buttons that are always hidden, so a press before game.js is ready is kept in the same way.
@@ -102,12 +103,12 @@ const START = (() => {
     const photos = () => { for (const e of $(phone.matches ? 'groups' : 'practice').children) e.querySelector('img').src ||= `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; };
     photos();
     $('tabs').innerHTML = '<b>KnowMy50</b>' + Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
-    $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.open); });
+    $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { at = scrollY; open(b.dataset.open); } });
     $('tabs').addEventListener('click', e => {
       const k = e.target.closest('button')?.dataset.tab || (e.target.closest('b') && 'home'); if (!k) return;
       if (k === 'home' && document.body.classList.contains('home')) { close(); pressed = ''; scrollTo(0, 0); } else $(TABS[k][2]).click();
     });
-    $('group-back').addEventListener('click', () => { close(); scrollTo(0, 0); });
+    $('group-back').addEventListener('click', () => { close(); scrollTo(0, at); });
     phone.addEventListener('change', () => { close(); photos(); if (document.body.classList.contains('home')) player(load('missed-left', 0)); });   // a phone turned on its side has room for every card
     view('home');
   }

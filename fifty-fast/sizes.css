@@ -22,3 +22,5 @@
 /* Space between things (margin and gap) goes in steps: 2, 4, 8, 12, 16, 24, 32 or 48px. */
 /* Weights: 800 the game's name and the final score; 600 headings, questions, photo titles and big numbers; 500 a screen's main button,
    mode names, the tab that is open and the first line in a list of answers; 400 everything else. */
+/* Phones are held closer, so everything is a little smaller there. Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
+@media(max-width:600px){:root{--t-tiny:12px;--t-note:14px;--t-body:16px;--t-title:18px;--t-large:21px;--t-number:30px;--t-head:22px;--t-show:40px}}
