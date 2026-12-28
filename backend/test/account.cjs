@@ -8,7 +8,9 @@ const errs=[];
  const dev=async(who,o={})=>{const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',...o});  await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));const p=await c.newPage();p.who=who;p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto(U);return p};
  const get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem('fifty-fast-'+k)),k);
  const seed=(p,o)=>p.evaluate(o=>{for(const k in o)localStorage.setItem('fifty-fast-'+k,JSON.stringify(o[k]))},o);
- const stats=async p=>{if(await p.locator('#back').isVisible())await p.click('#back');await p.click('#stats-open')};
+ // Phones leave Places and Stats through the tab bar, and other screens through Back.
+ const home=async p=>p.click(await p.locator('#tabs').isVisible()?'[data-tab=home]':'#back');
+ const stats=async p=>{if(!await p.locator('#tabs').isVisible())await home(p);await p.click('[data-tab=stats]')};
  const made=new Set();   // the first time someone signs in, they sign up
  const fill=async(p,pass)=>{await p.fill('#account-box [type=email]',p.who+'@example.com');await p.fill('#account-box [type=password]',pass);await p.click('#account-box .go')};
  const signin=async p=>{const up=!made.has(p.who);made.add(p.who);await p.click(`#account button:text-is("${up?'Create an account':'Sign in'}")`);await fill(p,'pass-'+p.who);await saved(p)};
@@ -32,10 +34,10 @@ const errs=[];
  assert.deepEqual((await get(c,'stats')).q['x|y'],[7,5,13,1.5,100,1]); assert.deepEqual(await get(c,'streak'),{n:5,last:today}); assert.equal((await get(c,'best')).quick,900);
  await a.reload(); await a.waitForFunction(()=>JSON.parse(localStorage['fifty-fast-streak']).n===5); assert.match(await a.textContent('#score'),/5-day/); console.log('two devices ok');
  // places: logged on one device, shown on another, taken back there, gone from both
- if(await a.locator('#back').isVisible())await a.click('#back'); await a.click('#places-open'); assert(!await a.locator('#account-places').isVisible()); await a.click('#places-states .chip:has-text("Nevada")'); await a.waitForTimeout(6500);
- await c.reload(); await c.click('#places-open'); await c.waitForSelector('#places-states .chip[aria-pressed=true]:has-text("Nevada")'); await c.waitForTimeout(1200);
+ if(await a.locator('#back').isVisible())await home(a); await a.click('[data-tab=places]'); assert(!await a.locator('#account-places').isVisible()); await a.click('#places-states .chip:has-text("Nevada")'); await a.waitForTimeout(6500);
+ await c.reload(); await c.click('[data-tab=places]'); await c.waitForSelector('#places-states .chip[aria-pressed=true]:has-text("Nevada")'); await c.waitForTimeout(1200);
  await c.click('#places-states .chip:has-text("Nevada")'); await c.waitForTimeout(6500);
- await a.evaluate(()=>dispatchEvent(new Event('online'))); await a.waitForSelector('#places-states .chip[aria-pressed=false]:has-text("Nevada")'); assert.match(await a.textContent('#places-note'),/saved to your account/); await a.click('#back'); await c.click('#back'); console.log('places ok');
+ await a.evaluate(()=>dispatchEvent(new Event('online'))); await a.waitForSelector('#places-states .chip[aria-pressed=false]:has-text("Nevada")'); assert.match(await a.textContent('#places-note'),/saved to your account/); await home(a); await home(c); console.log('places ok');
  // lost acknowledgement
  await a.waitForTimeout(500);
  await a.evaluate(()=>{const s=JSON.parse(localStorage['fifty-fast-stats']);s.q['x|y'][0]++;s.q['x|y'][1]++;s.q['x|y'][4]=200;localStorage['fifty-fast-stats']=JSON.stringify(s)});
@@ -44,8 +46,8 @@ const errs=[];
  await a.reload(); await a.waitForTimeout(2000); assert(lost>=1); assert.equal((await get(a,'stats')).q['x|y'][0],8);
  await c.reload(); await c.waitForTimeout(2000); assert.equal((await get(c,'stats')).q['x|y'][0],8); console.log('lost reply ok',lost);
  // offline play then back
- await c.context().setOffline(true); await c.click('#daily').catch(()=>{}); await c.waitForTimeout(300); if(await c.locator('#ask').isVisible())await c.click('#back');
- await c.click('#mode-quick'); for(let i=0;i<40&&!await c.locator('#end').isVisible();i++){await c.click('#skip').catch(()=>{});await c.waitForTimeout(60)} assert(await c.locator('#end').isVisible());
+ await c.context().setOffline(true); await c.click('#daily').catch(()=>{}); await c.waitForTimeout(300); if(await c.locator('#ask').isVisible())await home(c);
+ await c.click('[data-open=mixed]'); await c.click('#mode-quick'); for(let i=0;i<40&&!await c.locator('#end').isVisible();i++){await c.click('#skip').catch(()=>{});await c.waitForTimeout(60)} assert(await c.locator('#end').isVisible());
  const n=Object.keys((await get(c,'stats')).q).length; assert(n>1); await c.waitForTimeout(2500); await c.context().setOffline(false); await c.waitForTimeout(3000);
  await a.reload(); await a.waitForTimeout(2000); assert.equal(Object.keys((await get(a,'stats')).q).length,n); console.log('offline ok',n);
  // someone else on the same computer
@@ -74,9 +76,9 @@ const errs=[];
  await d.click('#again'); for(let i=0;i<60&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(!await d.locator('#account-offer').isVisible());
  // the Sign in button on the start page
  const t=await dev('t'+id,{viewport:{width:360,height:740}}); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in'); await t.screenshot({path:'/tmp/login.png'}); assert.equal(await t.evaluate(()=>document.documentElement.scrollWidth),360);
- await t.click('#login'); await t.waitForSelector('#account-box .go:text-is("Sign in")'); await t.screenshot({path:'/tmp/loginbox.png'}); await t.click('#account-box .other'); await fill(t,'pass-t'+id); await t.waitForFunction(()=>document.querySelector('#login').textContent==='Account'&&!document.querySelector('#account-box').open); assert(await t.locator('#home').isVisible());
+ await t.click('#login'); await t.waitForSelector('#account-box .go:text-is("Sign in")'); await t.screenshot({path:'/tmp/loginbox.png'}); await t.click('#account-box .other'); await fill(t,'pass-t'+id); await t.waitForFunction(()=>document.querySelector('#login').ariaLabel==='Account'&&!document.querySelector('#account-box').open); assert(await t.locator('#home').isVisible());
  await t.reload(); assert.equal(await t.getAttribute('#login','aria-label'),'Account'); await t.click('#login'); await saved(t); assert(await t.locator('#account').isVisible()); assert(!await t.locator('#login').isVisible());
- await t.click('#account button:text-is("Sign out")'); await t.click('#back'); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in');
+ await t.click('#account button:text-is("Sign out")'); await t.click('[data-tab=home]'); assert.equal(await t.getAttribute('#login','aria-label'),'Sign in');
  // pressed before account.js has arrived
  await t.route('**/account.js*',async r=>{await new Promise(k=>setTimeout(k,1500));await r.continue()}); await t.reload({waitUntil:'commit'}); await t.click('#login'); assert(!await t.locator('#account-box').count()); await t.waitForSelector('#account-box .go:text-is("Sign in")'); console.log('start page button ok');
  console.log('errors',[...new Set(errs)]); await b.close();
