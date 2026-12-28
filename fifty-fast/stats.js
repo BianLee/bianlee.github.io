@@ -34,7 +34,11 @@ const REWORDED = {
 };
 const words = c => REWORDED[c.q] || c.q.replace(/^Name an (?=.+ team$)/, 'Name a ');   // kept as 'an New York NHL team'
 const now = () => Math.round(Date.now() / 1000);
-const read = () => ({v: 1, q: {}, lists: {}, days: {}, long: 0, ...g.load('stats', {})});
+// A long history is slow to read, so it is read again only when what is saved has changed, by another tab or by signing in.
+let log = null, saved = null;
+const stored = () => { try { return localStorage.getItem('fifty-fast-stats'); } catch { return null; } };
+const read = () => { if (waiting.length) keep(); const s = stored(); if (!log || s === null || s !== saved) { log = {v: 1, q: {}, lists: {}, days: {}, long: 0, ...g.load('stats', {})}; saved = s; } return log; };
+const write = s => { g.save('stats', s); saved = stored(); };
 const many = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : 's'}`;
 
 function init(game) {
@@ -47,8 +51,14 @@ function init(game) {
   }
 }
 
-function record(c, r) {
-  const s = read();
+// An answer is written down a moment later, so that its color shows first: saving a long history takes a slow phone a tenth of a second.
+// Anything that reads the history, or leaving the page, writes it at once.
+let waiting = [], soon = 0;
+function record(...answer) { waiting.push(answer); clearTimeout(soon); soon = setTimeout(keep, 60); }
+function keep() { clearTimeout(soon); const all = waiting; waiting = []; if (!all.length) return; const s = read(); for (const [c, r] of all) add(s, c, r); write(s); }
+addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+
+function add(s, c, r) {
   if (c.list) {
     const [n, found, asked, fast] = s.lists[c.q] || [0, 0, 0, 0], all = r.got.length === c.st.length;
     s.lists[c.q] = [n + 1, found + r.got.length, asked + c.st.length, all ? Math.min(fast || Infinity, tidy(r.t)) : fast, now()];
@@ -56,13 +66,12 @@ function record(c, r) {
     const [n, right, time, fast, last, left = 0] = s.q[key(c)] || [0, 0, 0, 0], ok = r.tier !== 'miss';
     s.q[key(c)] = [n + 1, right + ok, tidy(time + (ok ? r.t : 0)), ok ? Math.min(fast || Infinity, tidy(r.t)) : fast, now(), !ok ? 1 : left === 1 || left === 2 && !rested(last) ? 2 : 0];
   }
-  g.save('stats', s);
 }
 const tidy = t => Math.round(t * 100) / 100;
 
 // A daily game is done. Safe to call again when the result is reopened.
 function finished(day, pts) {
-  const s = read(); s.days[day] = pts; s.long = Math.max(s.long, g.load('streak', {n: 0}).n); g.save('stats', s);
+  const s = read(); s.days[day] = pts; s.long = Math.max(s.long, g.load('streak', {n: 0}).n); write(s);
 }
 
 // Whether a daily game beat every one before it. The first two days were scored by easier rules, so they don't count.
@@ -181,5 +190,5 @@ $('land').addEventListener('click', e => {
   more.addEventListener('click', () => { const y = scrollY; g.stateCard(id, () => { open(); scrollTo(0, y); }); });
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`; $('stats-tap').append(more);
 });
-return {words, init, prepare: book, open, record, finished, topped, missed, round, drill};
+return {words, init, history: () => g ? read() : {}, prepare: book, open, record, finished, topped, missed, round, drill};
 })();

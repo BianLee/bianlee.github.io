@@ -122,12 +122,11 @@ const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed
 const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // The list in a random order, but with what the player has not been asked yet first, then what was asked longest ago.
 // of gives the questions behind an item that is not a question itself. The daily game doesn't use this: it is the same for everyone.
-let kept = null, past = {q: {}, lists: {}};   // the player's history as saved, and as read
+let past = {q: {}, lists: {}};                // the player's history
 const given = new Map();                      // questions drawn for a round that may still be on screen
 const recall = c => c.list ? past.lists?.[c.q]?.[4] || 0 : Math.max(past.q?.[`${c.q}|${c.a}`]?.[4] || 0, given.get(c.q + c.a) || 0);
 function fresh(list, of = c => [c]) {
-  let now = null; try { now = localStorage.getItem('fifty-fast-stats'); if (now !== kept) past = JSON.parse(now) || {}; } catch { past = {}; }
-  kept = now;
+  past = Stats.history();
   return shuffle(list, Math.random).map(x => [Math.max(...of(x).map(recall)), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 }
 const some = (list, n, of) => shuffle(fresh(list, of).slice(0, n), Math.random);
