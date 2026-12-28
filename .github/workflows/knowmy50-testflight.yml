@@ -2,12 +2,17 @@ name: KnowMy50 to TestFlight
 on:
   # Started by hand. Without the four secrets below it only builds, which is a safe way to try it.
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Which of GitHub's Macs to use. There are more of macos-26, which has Xcode 26.
+        type: choice
+        options: [macos-26, xcode-27]
 permissions:
   contents: read
-concurrency: testflight
+concurrency: testflight-${{ inputs.runner }}
 jobs:
   upload:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 40
     defaults:
       run:
