@@ -10,7 +10,7 @@
 .tap #close{display:block;flex:1 1 0;width:100%;min-height:120px;border:2px solid var(--ink);border-radius:14px;--line:.8px}
 .tap #lens{display:block;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5;pointer-events:none}
 #land path.oops{fill:var(--ink)}
-#close.nudge{animation:nudge .5s}@keyframes nudge{30%,70%{outline:6px solid var(--ink)}50%{outline:0 solid var(--ink)}}
+#close.nudge{outline:4px solid var(--ink)}
 @media(hover:hover){.tap #land path[class=""]:hover{fill:url(#p-soft)}}
 @media(min-aspect-ratio:1/1){
 .tap #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27%);grid-template-rows:auto auto minmax(0,1fr);column-gap:20px}

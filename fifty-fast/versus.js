@@ -1,0 +1,101 @@
+// This or That: two places, pick one, then see both figures.
+//
+// Every question comes from the .txt files, so a newer figure needs a change only there (and to `source` below if the year moved).
+// To add a topic, add a file or a column and an entry to the list in topics().
+const Versus = (() => {
+  const PARTNERS = 3;   // how many others each place meets in one level of one topic. Keeps the list short enough to look through
+  const LONG = 20;      // questions in a round
+  const n = x => x.toLocaleString('en-US'), one = x => x.toFixed(1), inches = x => x < 1 ? (x ? 'Under 1 inch' : 'None') : Math.round(x) === 1 ? '1 inch' : `${Math.round(x)} inches`;
+
+  // Rows of a file as {name, st, well, v: [figures]}. A figure of ? becomes NaN and is never asked about.
+  const rows = list => list.map(([group, row]) => {
+    const [name, ...v] = row.split(' | ');
+    return {name, st: name.match(/, (\w\w)\b/)?.[1], well: group === 'well', v: v.map(x => x === '?' ? NaN : +x)};
+  });
+
+  // An ask is one way of putting a topic: the question, the figure that decides it (the bigger one wins), how to show it, and how far
+  // apart two places must be to count as easy or hard. `gap` measures that, as a plain difference unless told otherwise.
+  function topics({populations, states, counties, weather}) {
+    const known = populations.filter(p => p.well), ratio = (a, b) => a / b;
+    const census = 'Census Bureau estimate, July 2025', noaa = 'NOAA averages, 1991 to 2020';
+    // The same places and gaps are asked about in both directions, so neither party is the answer more often.
+    const vote = (what, places, source, digits) => {
+      const show = p => `Harris ${p.v[0].toFixed(digits)}%, Trump ${p.v[1].toFixed(digits)}%`;
+      const ask = (party, side) => ({q: `Which ${what} voted more ${party} for president in 2024`, source, show, easy: [places, 15], hard: [places, 3, 12],
+        by: p => side * (p.v[0] - p.v[1]), not: (a, b) => (a.v[0] - b.v[0]) * (a.v[1] - b.v[1]) >= 0});
+      return [ask('Democratic', 1), ask('Republican', -1)];
+    };
+    const wet = (q, i, show, easy, hard) => ({q, source: noaa, by: p => p.v[i], show: p => show(p.v[i]), easy: [weather, easy], hard: [weather, ...hard]});
+    const grown = p => (p.v[0] / p.v[1] - 1) * 100;
+    const degrees = (x, way) => `${Math.abs(x).toFixed(1)}° ${way}`;
+    return {
+      people: {name: 'City population', run: 'city', asks: [
+        {q: 'Which city has more people', source: census, by: p => p.v[0], show: p => `${n(p.v[0])} people`, gap: ratio, easy: [known, 1.5, 6], hard: [populations, 1.05, 1.35]}]},
+      states: {name: '2024 vote by state', run: 'question', asks: vote('state', states, 'Final 2024 results by state', 1)},
+      counties: {name: '2024 vote by county', run: 'question', asks: vote('place', counties, '2024 results by county', 0)},
+      place: {name: 'Farther north or west', run: 'question', asks: [
+        {q: 'Which city is farther north', source: 'Degrees north of the equator', by: p => p.v[2], show: p => degrees(p.v[2], 'north'), easy: [known, 4], hard: [known, .8, 3]},
+        {q: 'Which city is farther west', source: 'Degrees west of London', by: p => -p.v[3], show: p => degrees(p.v[3], 'west'), easy: [known, 6], hard: [known, 1, 5]}]},
+      prices: {name: 'Cost of living', run: 'question', asks: [
+        {q: 'Which state is more expensive to live in', source: 'Bureau of Economic Analysis, 2025', by: p => p.v[2], easy: [states, 8], hard: [states, 1.5, 6],
+          show: p => { const d = p.v[2] - 100; return `Prices ${one(Math.abs(d))}% ${d < 0 ? 'below' : 'above'} average`; }}]},
+      income: {name: 'Household income', run: 'question', asks: [
+        {q: 'Which state has the higher typical household income', source: 'Census Bureau, median for 2025', by: p => p.v[3], show: p => `$${n(p.v[3])} a year`, easy: [states, 15000], hard: [states, 2500, 9000]}]},
+      weather: {name: 'Snow, heat and rain', run: 'question', asks: [
+        wet('Which city gets more snow in a typical year', 0, x => `${inches(x)}${x ? ' of snow' : ''}`, 25, [6, 20]),
+        wet('Which city has hotter summer days', 1, x => `${Math.round(x)}°F average summer high`, 10, [2.5, 7]),
+        wet('Which city gets more rain and snow in a typical year', 2, x => `${inches(x)}, with snow melted`, 18, [4, 12])]},
+      growth: {name: 'Growth since 2020', run: 'question', asks: [
+        {q: 'Which city has grown faster since 2020', source: 'Census Bureau, April 2020 to July 2025', by: grown, show: p => `${grown(p) < 0 ? 'Down' : 'Up'} ${one(Math.abs(grown(p)))}%`, easy: [known, 7], hard: [populations, 2, 5]}]}
+    };
+  }
+
+  // Every pair one ask gives at one level. The same files always give the same pairs, so a friend's link and the stats can find them again.
+  function pairs(ask, level, rand, shuffle) {
+    const [places, least, most = Infinity] = ask[level], gap = ask.gap || ((a, b) => a - b), seen = new Set(), out = [];
+    for (const a of places) {
+      let met = 0;
+      for (const b of shuffle(places, rand)) {
+        if (met === PARTNERS) break;
+        const [win, lose] = ask.by(a) > ask.by(b) ? [a, b] : [b, a], g = gap(ask.by(win), ask.by(lose)), key = [win.name, lose.name].join('|');
+        if (a === b || !(g >= least && g <= most) || seen.has(key) || ask.not?.(win, lose)) continue;
+        seen.add(key); met++; out.push([win, lose]);
+      }
+    }
+    return out;
+  }
+
+  // Gives {all: every question, of: question's text -> what its screen shows, rounds: {topic: {name, run, easy(), hard()}}}.
+  // code(p) is the state's two letters for a place, to mark it on the map.
+  function build(files, {seeded, shuffle, code}) {
+    const of = new Map(), all = [], rounds = {};
+    for (const [id, t] of Object.entries(topics(Object.fromEntries(Object.entries(files).map(([k, list]) => [k, rows(list)]))))) {
+      const levels = {};
+      for (const level of ['easy', 'hard']) levels[level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
+        // Listed in either order, by a coin toss that always lands the same way for the same pair.
+        const two = seeded(ask.q + win.name + lose.name, 1)() < .5 ? [win, lose] : [lose, win];
+        const c = {q: `${ask.q}: ${two[0].name} or ${two[1].name}?`, a: win.name, st: [code(win)], pick: 1};
+        of.set(c.q, {ask: `${ask.q}?`, source: ask.source, two: two.map(p => [p.name, ask.show(p)])});
+        return c;
+      }));
+      all.push(...levels.easy.flat(), ...levels.hard.flat());
+      rounds[id] = {name: t.name, run: t.run, ...Object.fromEntries(Object.entries(levels).map(([level, asks]) => [level, () => deal(asks, of, shuffle)]))};
+    }
+    const mixed = level => () => shuffle(Object.values(rounds).filter(r => r !== rounds.mix).flatMap(r => r[level]().slice(0, 3)), Math.random).slice(0, LONG);
+    if (all.length) rounds.mix = {name: 'A bit of everything', run: 'question', easy: mixed('easy'), hard: mixed('hard')};
+    return {all, of, rounds};
+  }
+
+  // A round: as many from each way of asking, with no place coming up more than it has to.
+  function deal(asks, of, shuffle) {
+    const used = {}, out = [], left = asks.map(list => shuffle(list, Math.random)), times = c => Math.max(...of.get(c.q).two.map(([name]) => used[name] || 0));
+    for (let i = 0; out.length < LONG && left.some(l => l.length); i++) {
+      const list = left[i % left.length]; if (!list.length) continue;
+      const c = list.reduce((best, c) => times(c) < times(best) ? c : best);
+      list.splice(list.indexOf(c), 1); out.push(c);
+      for (const [name] of of.get(c.q).two) used[name] = (used[name] || 0) + 1;
+    }
+    return shuffle(out, Math.random);
+  }
+  return {build};
+})();

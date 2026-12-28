@@ -1,0 +1,312 @@
+# Clues for the Mystery state round. Each state has two sets, so it can come up again with different clues.
+#
+# [XX] starts a state. Then one clue per line:   level | clue | where it was checked (an article on English Wikipedia, or a web address)
+# Level 1 is the hardest and level 2 is easier. The first line of a level goes in the first set, the second line in the second set.
+# Clues 3 to 5 are made by mystery.js from the landmarks, crops, borders, biggest cities, nicknames and capitals already in the game.
+# A level 3 line here is used ahead of those.
+#
+# Write each clue as a full sentence that is true of this state and no other, or that at least fits it best.
+# Leave out the state's name, its capital and its biggest city. Checked in December 2026.
+
+[AL]
+1 | The rockets that sent astronauts to the Moon were developed here. | Alabama
+1 | The Confederacy had its first capital here. | Alabama
+2 | Rosa Parks started a bus boycott here. | Montgomery bus boycott
+2 | Civil rights marchers set out from Selma here in 1965. | Alabama
+
+[AK]
+1 | No road connects its capital to the rest of the country. | Alaska
+1 | It is divided into boroughs instead of counties. | Alaska
+2 | The US paid $7.2 million for it. | Alaska
+2 | A sled dog race of more than 900 miles is run here every March. | Iditarod Trail Sled Dog Race
+
+[AZ]
+1 | Clocks don’t change here in most places, because it skips daylight saving time. | Arizona
+1 | A meteor left a crater here nearly a mile wide. | Arizona
+2 | The gunfight at the O.K. Corral happened here. | Gunfight at the O.K. Corral
+2 | Nearly all of the country’s wild saguaro cactuses grow here. | Saguaro
+
+[AR]
+1 | You can dig for diamonds in one of its state parks. | Arkansas
+1 | It grows more rice than any other state. | Arkansas
+2 | Bill Clinton was its governor before he was president. | Arkansas
+2 | Walmart has its headquarters here. | Arkansas
+
+[CA]
+1 | The highest and lowest points in the lower 48 are both here, less than 90 miles apart. | California
+1 | Rebels raised a flag with a bear on it here in 1846. | California
+2 | The world’s tallest trees grow here. | California
+2 | About one in nine Americans lives here. | California
+
+[CO]
+1 | It was chosen to host the 1976 Winter Olympics, but its voters said no. | Colorado
+1 | Even its lowest point is more than 3,300 feet above sea level. | Colorado
+2 | More than 50 of its mountains are over 14,000 feet. | Colorado
+2 | It was one of the first two states to legalize recreational marijuana, in 2012. | 2012 Colorado Amendment 64
+
+[CT]
+1 | The first nuclear-powered submarine was built here. | USS Nautilus (SSN-571)
+1 | The first phone book came out here in 1878, with 50 listings. | Telephone directory
+2 | The sports network ESPN is based here. | ESPN
+2 | Yale University is here. | Connecticut
+
+[DE]
+1 | More than half of the Fortune 500 companies are legally registered here. | Delaware
+1 | Part of its northern border is a curve, drawn as an arc of a circle. | Delaware
+2 | Joe Biden represented it in the Senate for 36 years. | Joe Biden
+2 | It has only three counties. | Delaware
+3 | It was the first state to ratify the Constitution. | Delaware
+
+[FL]
+1 | Nowhere else in the world do alligators and crocodiles live side by side. | American crocodile
+1 | The country’s oldest city founded by Europeans is here. | Florida
+2 | Its highest point is only 345 feet up, the lowest of any state. | Florida
+2 | Apollo 11 lifted off from here. | Apollo 11
+
+[GA]
+1 | It was the last of the 13 colonies to be founded. | Georgia (U.S. state)
+1 | The Girl Scouts started here in 1912. | Girl Scouts of the USA
+2 | It hosted the 1996 Summer Olympics. | Georgia (U.S. state)
+2 | Jimmy Carter was its governor before he was president. | Georgia (U.S. state)
+
+[HI]
+1 | Its state flag has the British Union Jack in the corner. | Hawaii
+1 | The only royal palace in the US is here. | ʻIolani Palace
+2 | It is the only state that isn’t in North America. | Hawaii
+2 | A queen ruled it until 1893. | ʻIolani Palace
+
+[ID]
+1 | The first town in the world lit by nuclear power is here. | Arco, Idaho
+1 | One of its waterfalls drops farther than Niagara Falls. | Idaho
+2 | It borders six states and Canada. | Idaho
+2 | One of its college football teams plays on bright blue turf. | Albertsons Stadium
+
+[IL]
+1 | Scientists set off the first controlled nuclear chain reaction here in 1942. | Illinois
+1 | A building here from the 1880s is often called the world’s first skyscraper. | Home Insurance Building
+2 | Abraham Lincoln lived here when he was elected president. | Illinois
+2 | The first Ferris wheel turned here at the 1893 world’s fair. | Ferris wheel
+
+[IN]
+1 | One of its towns calls itself the RV Capital of the World. | Elkhart, Indiana
+1 | It has a town named Santa Claus that answers children’s letters. | Santa Claus, Indiana
+2 | A car race here draws more than 350,000 people in one day. | Indiana
+2 | The NCAA, which runs college sports, is based here. | National Collegiate Athletic Association
+
+[IA]
+1 | The Red Delicious apple was first grown here. | Red Delicious
+1 | One of the first electronic computers was built at a college here around 1940. | Atanasoff–Berry computer
+2 | It raises more pigs than any other state. | https://www.nass.usda.gov/Newsroom/printable/2026/06-25-2026.pdf
+2 | Its caucuses opened the race for president for decades. | Iowa caucuses
+
+[KS]
+1 | Pizza Hut was started here by two college students. | Pizza Hut
+1 | President Eisenhower grew up here. | Kansas
+2 | Fights over slavery here in the 1850s earned it the name “Bleeding.” | Kansas
+2 | The school in Brown v. Board of Education was here. | Brown v. Board of Education
+
+[KY]
+1 | Abraham Lincoln and Jefferson Davis were both born here. | Kentucky
+1 | Two sisters from here are credited with the tune of “Happy Birthday to You.” | Happy Birthday to You
+2 | Corvettes have been built here since 1981. | Bowling Green Assembly Plant
+2 | About 95 percent of the world’s bourbon is made here. | Kentucky
+
+[LA]
+1 | It has the tallest state capitol in the country. | Louisiana State Capitol
+1 | It is the only state with private law based on French and Spanish codes. | Law of Louisiana
+2 | One of its bridges crosses water for nearly 24 miles without a break. | Lake Pontchartrain Causeway
+2 | Tabasco sauce is made here. | Tabasco sauce
+
+[ME]
+1 | Of all the states, this one comes closest to Africa. | Maine
+1 | It was part of Massachusetts until 1820. | Maine
+2 | It has the easternmost point of the lower 48. | Maine
+2 | L.L.Bean started here. | L.L.Bean
+
+[MD]
+1 | Its official state sport is jousting. | List of U.S. state sports
+1 | It has no natural lakes at all. | Maryland
+2 | The US Naval Academy is here. | United States Naval Academy
+2 | At one spot it is less than two miles wide. | Maryland
+
+[MA]
+1 | Volleyball was invented here in 1895. | Volleyball
+1 | The chocolate chip cookie is credited to an inn here. | Chocolate chip cookie
+2 | It has the oldest college in the country. | Massachusetts
+2 | The first battles of the Revolutionary War were fought here. | Massachusetts
+
+[MI]
+1 | It argued with Ohio over who owned Toledo, and lost. | Michigan
+1 | Nowhere in it is more than 85 miles from a Great Lake. | Michigan
+2 | It touches four of the five Great Lakes. | Michigan
+2 | Kellogg’s cereal started here. | Kellogg's
+
+[MN]
+1 | Water skiing was invented here in 1922. | Water skiing
+1 | Spam, the canned meat, comes from here. | Spam (food)
+2 | The Mississippi River begins here. | Minnesota
+2 | The Mayo Clinic is based here. | Minnesota
+
+[MS]
+1 | The first human lung transplant was done here in 1963. | Lung transplantation
+1 | The teddy bear got its name from a bear hunt here. | Teddy bear
+2 | More than half of the country’s farm-raised catfish comes from here. | Mississippi
+2 | Much of blues music grew out of its cotton country. | Mississippi
+
+[MO]
+1 | Sliced bread was first sold here, in 1928. | Sliced bread
+1 | Pony Express riders heading west set out from here. | Pony Express
+2 | The first Olympics held in the US were here, in 1904. | Missouri
+2 | Mark Twain grew up in a river town here. | Missouri
+
+[MT]
+1 | Rain on one of its peaks can end up in the Pacific, the Gulf or Hudson Bay. | Montana
+1 | The first woman in Congress represented this state. | Montana
+2 | It has more grizzly bears than any other state in the lower 48. | Montana
+2 | It is about the size of Germany but has just over a million people. | Montana
+
+[NE]
+1 | Arbor Day was founded here. | Nebraska
+1 | Kool-Aid was invented here. | Kool-Aid
+2 | The College World Series has been played here since 1950. | Nebraska
+2 | Hundreds of thousands of sandhill cranes stop at its Platte River each year. | Sandhill crane
+
+[NV]
+1 | The federal government manages about 80 percent of its land. | Nevada
+1 | More than three quarters of the country’s gold is mined here. | Gold mining in Nevada
+2 | It gets less rain than any other state. | Nevada
+2 | The Burning Man festival is held in its desert. | Burning Man
+
+[NH]
+1 | It has the shortest ocean coast of any state that has one. | New Hampshire
+1 | It had the first free public library paid for by taxes. | Peterborough, New Hampshire
+2 | It has long held the first primary in the race for president. | New Hampshire
+2 | Its license plates and state motto say “Live Free or Die.” | New Hampshire
+3 | The Old Man of the Mountain, a cliff shaped like a face, fell here in 2003. | New Hampshire
+
+[NJ]
+1 | Thomas Edison had his famous laboratories here. | New Jersey
+1 | The Hindenburg airship crashed here in 1937. | Hindenburg disaster
+2 | It has more people per square mile than any other state. | New Jersey
+2 | Drivers here aren’t allowed to pump their own gas. | https://www.cbsnews.com/amp/newyork/news/can-you-pump-your-own-gas-in-new-jersey-oregon-gas-pumping-law
+
+[NM]
+1 | The real Smokey Bear was a cub rescued from a fire here. | Smokey Bear
+1 | It has the oldest state capital, founded in 1610. | New Mexico
+2 | The first atomic bomb was designed and tested here. | New Mexico
+2 | The world’s largest hot air balloon festival is held here. | Albuquerque International Balloon Fiesta
+
+[NY]
+1 | It has the largest park in the lower 48, bigger than Yellowstone. | Adirondack Park
+1 | The first women’s rights convention in the US met here in 1848. | Seneca Falls Convention
+2 | A canal finished here in 1825 linked the Atlantic with the Great Lakes. | New York (state)
+2 | It has hosted the Winter Olympics twice, in 1932 and 1980. | Lake Placid, New York
+
+[NC]
+1 | The country’s first gold rush began when a boy found a 17-pound nugget here. | Carolina gold rush
+1 | The pirate Blackbeard was killed off its coast. | Blackbeard
+2 | The first airplane flight took off here. | North Carolina
+2 | Pepsi was invented here. | Pepsi
+
+[ND]
+1 | One of its towns has a marker for the geographic center of North America. | North Dakota
+1 | Theodore Roosevelt had cattle ranches here before he was president. | Theodore Roosevelt National Park
+2 | It is the only state that owns its own bank. | North Dakota
+2 | An oil boom made it one of the top oil-producing states. | North Dakota
+
+[OH]
+1 | The first fully professional baseball team played here in 1869. | Ohio
+1 | A city here put up one of the first electric traffic lights, in 1914. | Traffic light
+2 | Seven US presidents were born here. | Ohio
+2 | Astronauts Neil Armstrong and John Glenn both came from here. | Ohio
+
+[OK]
+1 | The world’s first parking meter was installed here in 1935. | Parking meter
+1 | The shopping cart was invented here. | Shopping cart
+2 | It was Indian Territory before it was a state. | Oklahoma
+2 | Settlers raced to claim land here in the 1889 land run. | Land Rush of 1889
+3 | A long, thin panhandle sticks out from its west side. | Oklahoma
+
+[OR]
+1 | It passed the country’s first bottle deposit law, in 1971. | Oregon
+1 | It was the first state to vote entirely by mail. | Vote-by-mail in Oregon
+2 | Pioneers in covered wagons ended a 2,000-mile trail here. | Oregon
+2 | Nike has its headquarters here. | Nike, Inc.
+
+[PA]
+1 | The American oil industry began with a well drilled here in 1859. | Drake Well
+1 | Little League Baseball was founded here. | Little League Baseball
+2 | A groundhog here predicts the weather every February 2. | Punxsutawney Phil
+2 | The US Constitution was written here. | Pennsylvania
+
+[RI]
+1 | It was the first colony to give up its loyalty to the British king, in May 1776. | Rhode Island
+1 | The oldest synagogue building in the US is here. | Rhode Island
+2 | It is only about 48 miles from top to bottom. | Rhode Island
+2 | Brown University is here. | Rhode Island
+
+[SC]
+1 | It grows more peaches than Georgia. | https://www.wrhi.com/2025/03/palmetto-state-reigns-supreme-in-peach-production-outstripping-georgia-198399
+1 | The first submarine to sink a warship did it off this coast in 1864. | H. L. Hunley (submarine)
+2 | It was the first state to leave the Union before the Civil War. | South Carolina
+2 | The first shots of the Civil War were fired here. | Battle of Fort Sumter
+
+[SD]
+1 | A famous T. rex skeleton named Sue was dug up here. | Sue (dinosaur)
+1 | Laura Ingalls Wilder set her later Little House books here. | South Dakota
+2 | Hundreds of thousands of bikers ride to a rally in Sturgis here each year. | South Dakota
+2 | A giant mountain carving of Crazy Horse is still being made here. | Crazy Horse Memorial
+
+[TN]
+1 | It has more known caves than any other state, over 10,000. | Tennessee
+1 | A whole town was built here in World War II to make uranium for the atomic bomb. | Tennessee
+2 | Davy Crockett represented it in Congress. | Tennessee
+2 | FedEx is based here. | FedEx
+
+[TX]
+1 | Most of it runs on its own power grid. | Texas
+1 | Dr Pepper was invented here. | Dr Pepper
+2 | It was an independent country for almost ten years. | Texas
+2 | Six different national flags have flown over it. | Six flags over Texas
+
+[UT]
+1 | The first KFC restaurant opened here, not in Kentucky. | KFC
+1 | It has the youngest population of any state. | Utah
+2 | It hosted the 2002 Winter Olympics. | Utah
+2 | The two halves of the first transcontinental railroad met here in 1869. | Utah
+
+[VT]
+1 | It governed itself as a separate country for 14 years. | Vermont
+1 | Its 1777 constitution was the first in North America to ban adult slavery. | Vermont
+2 | It is the only New England state with no ocean coast. | Vermont
+2 | Fewer people live in its capital than in any other state capital. | Vermont
+
+[VA]
+1 | More US presidents were born here than in any other state. | List of presidents of the United States by home state
+1 | Its legislature began in 1619 and is the oldest in North America. | Virginia
+2 | The CIA has its headquarters here. | Virginia
+2 | The first lasting English settlement in America was here. | Virginia
+
+[WA]
+1 | It grows more than two thirds of the country’s hops, which are used in beer. | Washington (state)
+1 | The world’s largest building by volume is an airplane factory here. | Boeing Everett Factory
+2 | It runs the largest ferry system in the country. | Washington (state)
+2 | A volcano here blew its top off in 1980. | 1980 eruption of Mount St. Helens
+
+[WV]
+1 | The first official Mother’s Day service was held here in 1908. | Mother's Day (United States)
+1 | Radio signals are restricted in part of it to protect a giant telescope. | Green Bank, West Virginia
+2 | John Brown raided a weapons arsenal here in 1859. | West Virginia
+2 | It is the only state that lies entirely in Appalachia. | West Virginia
+
+[WI]
+1 | The first kindergarten in the US opened here. | Watertown, Wisconsin
+1 | The first commercially successful typewriter was designed here. | Sholes and Glidden typewriter
+2 | Fans own its NFL team. | Wisconsin
+2 | Harley-Davidson motorcycles come from here. | Harley-Davidson
+
+[WY]
+1 | It was the first state to elect a woman as governor. | Wyoming
+1 | The first JCPenney store opened here in 1902. | JCPenney
+2 | It has fewer people than Washington, D.C. | Wyoming
+2 | It mines more coal than any other state. | Coal mining in Wyoming

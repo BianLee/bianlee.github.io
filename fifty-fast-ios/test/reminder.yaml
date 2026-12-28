@@ -1,0 +1,14 @@
+# Sets a daily reminder in the built app on a simulated iPhone, with Maestro.
+appId: io.github.bianlee.fiftyfast
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: {visible: "Play today.s game", timeout: 60000}
+- takeScreenshot: 1-home
+- scrollUntilVisible: {element: "Set a daily reminder"}
+- tapOn: "Set a daily reminder"
+- takeScreenshot: 2-reminder
+- tapOn: "Save"
+- tapOn: {text: "Allow", optional: true}
+- extendedWaitUntil: {visible: "Daily reminder: .*", timeout: 10000}
+- takeScreenshot: 3-reminder-on
