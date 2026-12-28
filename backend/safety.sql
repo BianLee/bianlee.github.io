@@ -147,3 +147,7 @@ begin
   return null;
 exception when others then return null;   -- whatever is wrong with the game, the progress is still saved
 end $$;
+
+-- Room for someone who has answered every question there is (1.7 MB). The old limit, 0.9 MB, would have stopped their saves.
+alter table public.progress drop constraint progress_data_check;
+alter table public.progress add constraint progress_data_check check (jsonb_typeof(data) = 'object' and octet_length(data::text) < 2500000);

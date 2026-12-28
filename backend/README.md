@@ -13,6 +13,6 @@ Accounts and saved progress are kept in [Supabase](https://supabase.com).
 
 `node test/merge.cjs` checks how progress from several devices is put together.
 
-`test/account.sh` runs Supabase's real sign-in service and data API against a throwaway Postgres 16, then plays through signing in, syncing, lost connections and deleting an account in a browser, and tries to get at other players' data. It needs Docker, Postgres 16 and Playwright, on Linux:
+`test/account.sh` runs Supabase's real sign-in service and data API against a throwaway Postgres 16, then plays through signing in, syncing, lost connections and deleting an account in a browser, and tries to get at other players' data (`ONLY=safe` runs just the safety checks). As on the live project, the sign-in service's own log isn't kept in the database: it holds email addresses, and deleting an account wouldn't clear it. It needs Docker, Postgres 16 and Playwright, on Linux:
 
     test/account.sh "$(npm root -g)/playwright"

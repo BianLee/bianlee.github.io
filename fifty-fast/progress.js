@@ -45,8 +45,9 @@ const visits = (c = {}, h = {}) => ({v: 1, ...Object.fromEntries(['states', 'cit
 
 function merge(cloud, here, base) {
   const [c, h, b] = [cloud, here, base].map(p => p || {}), [cs, hs, bs] = [c, h, b].map(p => p.stats || {});
-  const days = most(cs.days, hs.days), {now, long} = streaks(c.streak, h.streak, days), out = {};
-  if (c.stats || h.stats) out.stats = {v: 1,
+  const days = most(cs.days, hs.days), {now, long} = streaks(c.streak, h.streak, days);
+  const out = Object.fromEntries(Object.entries(c).filter(([k]) => !KEYS.includes(k)));   // saved by a newer copy of the game: kept as it is
+  if (c.stats || h.stats) out.stats = {...cs, v: 1,
     q: each(cs.q, hs.q, k => question(cs.q?.[k], hs.q?.[k], bs.q?.[k])),
     lists: each(cs.lists, hs.lists, k => list(cs.lists?.[k], hs.lists?.[k], bs.lists?.[k])),
     days, long: Math.max(cs.long || 0, hs.long || 0, long)};

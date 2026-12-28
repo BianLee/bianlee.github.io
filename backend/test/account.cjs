@@ -63,7 +63,7 @@ const errs=[];
  assert.equal((await go('progress?select=player',A))[1].length,1); assert.deepEqual((await go('progress?select=player',B))[1].map(r=>r.player),[bobId]);
  assert.deepEqual(await go('progress?select=data&player=eq.'+uid,B),[200,[]]); assert.equal((await go('progress?select=data',''))[0],401);
  assert.deepEqual(await go('progress?player=eq.'+uid,B,patch({data:{}})),[200,[]]); assert.equal((await go('progress?player=eq.'+uid,B,{method:'DELETE'}))[0],403); assert.equal((await go('progress?player=eq.'+uid,A,{method:'DELETE'}))[0],403);
- assert.equal((await go('progress?player=eq.'+bobId,B,patch({player:uid})))[0],403); assert.equal((await go('progress?player=eq.'+bobId,B,patch({version:1})))[0],403); assert.equal((await go('progress?player=eq.'+bobId,B,patch({data:{x:'y'.repeat(900001)}})))[0],400);
+ assert.equal((await go('progress?player=eq.'+bobId,B,patch({player:uid})))[0],403); assert.equal((await go('progress?player=eq.'+bobId,B,patch({version:1})))[0],403); assert.equal((await go('progress?player=eq.'+bobId,B,patch({data:{x:'y'.repeat(2500001)}})))[0],400);
  const no='00000000-0000-4000-8000-000000000001'; assert.equal((await go('progress',B,post(no,{})))[0],403); assert.equal((await go('progress',jwt({role:'authenticated',sub:no}),post(no,{})))[1].code,'23503'); assert.equal((await go('rpc/delete_account','',{method:'POST',body:'{}'}))[0],401);
  for(const t of ['users','sessions'])assert((await go(t,A))[0]>=400); console.log('rules ok');
  // delete on a, c finds out, keeps progress

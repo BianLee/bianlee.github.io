@@ -6,7 +6,7 @@
 //
 // Saved in the browser as fifty-fast-account:
 //   {uid, who: the email address, device: a random name for this browser, base: the progress this device and the account last shared,
-//    pending: {id, snap}: a save that was sent but not confirmed, out: signed out, at: last saved}
+//    pending: {id, snap}: a save that was sent but not confirmed, out: signed out (true) or the sign-in ran out ('expired'), at: last saved}
 // `pending` is why nothing counts twice: the account remembers the last save from each device, so after a lost
 // connection the next sync can tell whether that save arrived.
 (() => {
@@ -14,7 +14,7 @@ const config = window.KnowMy50Cloud, app = window.FiftyFastApp;
 // The iPhone app has no accounts until it sets FiftyFastApp.accounts.
 if (!config || app && !app.accounts) { document.getElementById('login').hidden = true; return; }
 
-const $ = id => document.getElementById(id), PRE = 'fifty-fast-', DEVICES = 20, STALE = 5 * 60e3;
+const $ = id => document.getElementById(id), PRE = 'fifty-fast-', SESSION = 'knowmy50-session', DEVICES = 20, STALE = 5 * 60e3;
 const get = k => { try { return JSON.parse(localStorage.getItem(PRE + k)); } catch { return null; } };
 const put = (k, v) => v == null ? localStorage.removeItem(PRE + k) : localStorage.setItem(PRE + k, JSON.stringify(v));   // fails loudly when storage is full
 const name = () => crypto.getRandomValues(new Uint32Array(2)).join('-');
@@ -27,7 +27,7 @@ const alone = job => navigator.locks ? navigator.locks.request('fifty-fast-accou
 let loading = null, db, email = '';
 const connect = () => loading ??= import('./cloud.js').then(({createClient}) => {
   // The sign-in is kept under a name the iPhone app doesn't back up.
-  db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: 'knowmy50-session'}});
+  db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: SESSION}});
 }).catch(e => { loading = null; throw e; });
 // Supabase answers {data, error} instead of throwing.
 const ask = async request => { const {data, error} = await request; if (error) throw Object.assign(new Error(error.message), {code: error.code, status: error.status}); return data; };
@@ -85,7 +85,7 @@ async function sync() {
     await connect();
     await alone(async () => {
       const a = active(); if (!a) return;
-      if ((await player())?.id !== a.uid) { put('account', {...a, out: true}); return; }   // the sign-in ran out
+      if ((await player())?.id !== a.uid) { put('account', {...a, out: 'expired'}); return; }
       const before = JSON.stringify(progress());
       await exchange(a.uid);
       if (JSON.stringify(progress()) !== before) refresh();
@@ -97,7 +97,9 @@ async function sync() {
   }
   draw();
 }
-const forget = async () => { put('account', null); email = ''; await db.auth.signOut({scope: 'local'}).catch(() => {}); };
+// Without a connection Supabase's library keeps the sign-in when asked to sign out, so it is also taken out of the browser here.
+const signOut = async () => { await db?.auth.signOut({scope: 'local'}).catch(() => {}); email = ''; try { localStorage.removeItem(SESSION); } catch {} };
+const forget = async () => { put('account', null); await signOut(); };
 const soon = (wait = 1500) => { clearTimeout(timer); timer = setTimeout(sync, wait); };
 // Shows progress that came from another device, unless the player is busy with something.
 function refresh() {
@@ -130,13 +132,13 @@ async function welcome(user) {
 }
 async function leave() {
   await sync();
-  await alone(async () => { const a = get('account'); if (a) put('account', {...a, out: true}); await db?.auth.signOut({scope: 'local'}).catch(() => {}); });
+  await alone(async () => { const a = get('account'); if (a) put('account', {...a, out: true}); await signOut(); });
   note = ''; draw(); document.dispatchEvent(new Event('account-changed'));
 }
 async function remove() {
   await connect();
   await alone(async () => {
-    if ((await player())?.id !== get('account').uid) { put('account', {...get('account'), out: true}); throw new Error('Signed out'); }
+    if ((await player())?.id !== get('account').uid) { put('account', {...get('account'), out: 'expired'}); throw new Error('Signed out'); }
     await ask(db.rpc('delete_account'));
     await forget();
   });
@@ -160,11 +162,11 @@ function draw() {
   offer.hidden = on || !/^Game /.test($('which').textContent);
   log.hidden = keep.hidden = on; START.who(on);
   $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
-  $('stats-where').textContent = note || (on ? how() : 'Your stats are saved on this device only.');
+  $('stats-where').textContent = note || (on ? how() : a?.out === 'expired' ? 'You were signed out. Sign in again to keep saving your progress. Nothing here is lost.' : 'Your stats are saved on this device only.');
   if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
 }
 const how = () => state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.' : state === 'saving' ? 'Saving your progress…'
-  : state === 'failed' ? 'Not saved yet. It will be saved when you’re back online.' : 'Your progress is saved to your account.';
+  : state === 'failed' ? navigator.onLine ? 'Not saved yet. The game will keep trying.' : 'Not saved yet. It will be saved when you’re back online.' : 'Your progress is saved to your account.';
 function fill(kind, ...parts) {
   const inner = make('div'); inner.append(...parts); inner.firstChild.id = 'account-title';
   box.dataset.kind = kind; box.replaceChildren(inner, x); if (!box.open) box.showModal();
