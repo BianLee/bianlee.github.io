@@ -76,7 +76,7 @@ function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, done = () => {}
   function buttons() {
     const NS = 'http://www.w3.org/2000/svg', all = document.createElementNS(NS, 'g'); all.id = 'zoom';
     all.innerHTML = [['in', 'Zoom in', -88, 'M-29 -66H-15M-22 -73V-59'], ['out', 'Zoom out', -44, 'M-29 -22H-15']]
-      .map(([id, name, y, d]) => `<g id="zoom-${id}" role="button" tabindex="0" aria-label="${name}"><rect class="reach" x="-44" y="${y}" width="44" height="44"/><rect x="-40" y="${y + 4}" width="36" height="36" rx="10"/><path d="${d}"/></g>`).join('');
+      .map(([id, name, y, d]) => `<g id="zoom-${id}" role="button" tabindex="0" aria-label="${name}"><rect class="reach" x="-44" y="${y}" width="44" height="44"/><rect x="-40" y="${y + 4}" width="36" height="36" rx="7"/><path d="${d}"/></g>`).join('');
     svg.append(all);
     const [nearer, further] = all.children;
     const press = times => { const b = get(), at = [b[0] + b[2] / 2, b[1] + b[3] / 2], g = {box: b, corner: [b[0], b[1]], u: 1, under: at}; set(place(g, at, times), true); };
