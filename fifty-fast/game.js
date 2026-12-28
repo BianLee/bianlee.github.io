@@ -433,15 +433,26 @@ const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, pai
 const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
 // The clock waits for the flag or photo. One that won't load is dropped, not marked wrong.
 let waiting = false;
+// Every picture gets an image of its own, put in place whole. Changing the address of the one on screen would leave a gap
+// while the browser reads it, even when it is already downloaded. One that ahead() has ready shows in the same frame as its question.
 function showPicture(c) {
-  cancelAnimationFrame(raf); waiting = true;
-  const img = $(c.flag ? 'flag' : 'view'), here = () => waiting && G && cur() === c;
-  queue = [];   // nothing else should slow this one down
+  cancelAnimationFrame(raf);
+  const old = $(c.flag ? 'flag' : 'view'), u = pictureOf(c), ready = !!held[u]?.naturalWidth && held[u].complete, img = ready ? held[u] : new Image();
+  const here = () => waiting && G && cur() === c;
+  const begin = () => {
+    waiting = false; img.style.visibility = ''; go();
+    held[pictureOf(G.set[G.i + 1])]?.decode?.().catch(() => {});   // unpacked now, so the next one is only drawn
+    ahead(G.set.slice(G.i + 1, navigator.connection?.saveData ? G.i + 3 : undefined));   // the rest of the round, next one first
+  };
+  img.alt = old.alt; img.decoding = 'sync'; img.hidden = false;
+  if (img !== old) { old.removeAttribute('id'); img.id = c.flag ? 'flag' : 'view'; old.replaceWith(img); }
+  if (ready) return begin();
+  waiting = true; queue = [];   // nothing else should slow this one down
   $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
   img.style.visibility = 'hidden';
-  img.onload = () => { if (!here()) return; waiting = false; img.style.visibility = ''; go(); ahead(G.set.slice(G.i + 1, navigator.connection?.saveData ? G.i + 3 : undefined)); };   // the rest of the round, next one first
+  img.onload = () => { held[u] = img; if (here()) begin(); };
   img.onerror = () => { if (here()) { $('say').className = 'bad'; $('say').textContent = `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`; $('skip').textContent = 'Next'; } };
-  img.removeAttribute('src'); img.src = pictureOf(c);
+  img.src = u;
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
 }
 function dropPicture() { waiting = false; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
