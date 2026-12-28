@@ -13,6 +13,7 @@ r=P.merge({streak:{n:30,last:10}},{streak:{n:2,last:20}}); assert.deepEqual(r.st
 r=P.merge({streak:{n:30,last:10},...S({})},{streak:{n:2,last:20}}); assert.equal(r.stats.long,30);
 // best, learn, daily
 r=P.merge({best:{x:5,y:9},learn:{s:9}},{best:{x:7},learn:{s:0}},{learn:{s:9}}); assert.deepEqual(r.best,{x:7,y:9}); assert.equal(r.learn.s,0);
+r=P.merge({times:{all:90,caps:200}},{times:{all:80,flags:300}},{times:{all:90}}); assert.deepEqual(r.times,{all:80,caps:200,flags:300});
 const D=(day,i,pts)=>({day,i,set:[1,2],got:[],done:Array(i).fill({pts})});
 assert.equal(P.merge({daily:D(3,1,900)},{daily:D(3,2,1)}).daily.i,2); assert.equal(P.merge({daily:D(3,2,5)},{daily:D(4,0,0)}).daily.day,4);
 // places: the later change wins, and a place taken back stays gone

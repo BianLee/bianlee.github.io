@@ -3,11 +3,11 @@
 // The Practice cards: {key in MODES: [title, note]}. A new one needs a card here, a place in GROUPS and a symbol in symbols.js.
 const CARDS = {
   find: ['Find it on the map', '25 states to tap'],
-  caps: ['State capitals', 'All 50 in a row'],
+  caps: ['State capitals', 'Countdown or timer'],
   mystery: ['Mystery state', '5 states from clues'],
   list: ['Lists', 'Name all you can'],
-  all: ['All 50 states', 'Three minutes'],
-  flags: ['State flags', 'All 50 in a row'],
+  all: ['All 50 states', 'Countdown or timer'],
+  flags: ['State flags', 'Countdown or timer'],
   shapes: ['State outlines', '25 states by shape'],
   skylines: ['Skylines', '20 photos of cities'],
   sights: ['State photos', '20 photos of states'],
