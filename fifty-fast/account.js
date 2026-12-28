@@ -149,7 +149,7 @@ const press = (text, cls, f) => { const b = make('button', text, cls); b.type = 
 const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html'; a.target = '_blank'; return a; };
 
 const panel = make('div'); panel.id = 'account'; $('stats-rest').prepend(panel);
-const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('menu').after(offer);
+const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('key').after(offer);
 const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });

@@ -344,7 +344,7 @@ function show(view) {
   backLink();
   document.body.className = view === 'ask' ? 'play' : view; START.view(view);
   $('home').hidden = $('modes').hidden = view !== 'home';
-  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && !['learn', 'stats', 'places'].includes(view);
+  $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
   $('stats-top').hidden = $('stats-key').hidden = $('stats-rest').hidden = view !== 'stats';
@@ -552,7 +552,7 @@ function shake() { $('form').classList.remove('no'); void $('form').offsetWidth;
 
 // Ending one of these rounds early still shows the results so far.
 function leave() {
-  if (!RUNS[G?.mode] || !G.done.length) { home(); START.reopen(); return; }
+  if (!$('end').hidden || !RUNS[G?.mode] || !G.done.length) { home(); START.reopen(); return; }
   G.set.length = G.i = G.done.length; finish();
 }
 
@@ -588,20 +588,21 @@ function finish() {
   }));
   const key = G.set.every(c => c.clues) ? ['Clue 1 or 2', 'Clue 3', 'Clue 4 or 5'] : ['Under 4 seconds', 'Under 8 seconds', 'Slower'];
   key.forEach((t, i) => { $('key').children[i].lastChild.textContent = t; });
-  $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = APP ? 'Share result' : 'Copy result';
-  $('challenge').hidden = !challengeLink(); $('challenge').textContent = G.vs ? 'Challenge back' : 'Challenge a friend';
+  $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Share';
   const left = Stats.missed().length;
   if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions.';
   $('retry').hidden = G.mode === 'missed' || right === quick;
-  $('again').textContent = daily || G.vs ? 'Practice round' : G.mode !== 'missed' ? 'Play again' : left ? 'Keep practicing' : 'Quick questions';
+  $('again').textContent = daily || G.vs || G.mode === 'missed' && !left ? 'Play a quick round' : G.mode === 'missed' ? 'Keep practicing' : 'Play again';
   document.dispatchEvent(new Event('round-over'));
 }
+// The result, with a link to the same questions where links can carry them.
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
   const lines = [`KnowMy50 ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.tier !== 'miss').length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
   const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
-  lines.push(SITE);
+  const link = challengeLink();
+  lines.push(...link ? ['Can you beat me? Same questions:', link] : [SITE]);
   return lines.join('\n');
 }
 
@@ -619,7 +620,6 @@ function challengeLink() {
   if (!odd.every(c => known.has(Challenge.code(c)))) return '';   // a kind of question that links can't carry yet
   return SITE + Challenge.write(G.set, G.done.map(r => r.pts), G.mode === 'daily' ? G.day : 0);
 }
-const challengeText = () => `I scored ${fmt(total())} on KnowMy50. You get the same ${things(G.set)}. Beat me: ${challengeLink()}`;
 // Opens the challenge in the address, if there is one.
 function dare() {
   const d = Challenge.read(location.hash, everyQuestion());
@@ -863,13 +863,14 @@ $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? next() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
 $('skip').addEventListener('click', () => { if (!wait && tooSoon()) return; wait ? next() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
-async function copyOut(btn, text) {
+// Phones open their share sheet. Computers copy the text, since most have no sheet or an awkward one.
+async function share(text) {
   if (APP) return APP.share(text);
-  try { await navigator.clipboard.writeText(text); $(btn).textContent = btn === 'challenge' ? 'Link copied' : 'Copied'; }
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) try { return await navigator.share({text}); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; }
   catch { $('share').hidden = false; $('share').value = text; $('share').focus(); $('share').select(); }
 }
-$('copy').addEventListener('click', () => copyOut('copy', shareText()));
-$('challenge').addEventListener('click', () => copyOut('challenge', challengeText()));
+$('copy').addEventListener('click', () => share(shareText()));
 $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListener('click', home);
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);

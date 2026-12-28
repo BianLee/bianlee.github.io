@@ -10,7 +10,7 @@
 #modes #practice .sym{margin-bottom:10px}
 @media(max-width:600px){
 /* The main button, then three equal ones with the symbol on top. */
-#home .row,#top .row{align-items:stretch}
+#home .row{align-items:stretch}
 #home .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #home .row .go{grid-column:1/-1}
 #home .row button:not(.go){flex-direction:column;justify-content:flex-start;gap:7px;font-size:15px;padding:13px 6px 9px;text-wrap:balance}
@@ -19,10 +19,8 @@
 #modes #practice button{padding-inline:12px 8px}
 #modes #practice small{text-wrap:balance}
 @media(max-width:359px){#home .row button:not(.go){font-size:14px;padding-inline:3px}}
-/* After a round: the same idea, two to a line. */
-#top .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#top .row button{padding-inline:8px}
-#top .row .go,#top .row .bare{grid-column:1/-1}
+/* After a round: the main button takes the room that Share leaves. */
+#top .row .go{flex:1;padding-inline:8px}
 }
 @media(min-width:601px){
 #modes #practice{grid-template-columns:repeat(4,minmax(0,1fr))}   /* 20 cards fill rows of 4 or 5 */

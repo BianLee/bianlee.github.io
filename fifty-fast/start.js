@@ -30,8 +30,8 @@ const GROUPS = {
   mixed: ['Mixed', ['quick', 'duels', 'trivia', 'list', 'missed']],
   states: ['States', ['find', 'mystery', 'shapes', 'caps', 'flags', 'all']],
   cities: ['Cities and roads', ['cities', 'airports', 'drives', 'roads', 'ranks']],
-  photos: ['Photos', ['skylines', 'sights']],
-  teams: ['Teams', ['schools', 'teams']]
+  photos: ['Identify', ['skylines', 'sights']],
+  teams: ['Sports', ['schools', 'teams']]
 };
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
@@ -71,16 +71,17 @@ const START = (() => {
     for (const k in CARDS) $('mode-' + k)?.classList.toggle('in', groupOf(k) === g);
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
-  let from = '';   // the group that the round on screen was opened from
+  let from = '', last = 'home';   // the group that the round on screen was opened from, and the screen before this one
   const close = () => { delete root.dataset.group; };
   // The tabs press the buttons that wider screens show, so a press before game.js is ready is kept in the same way.
   const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
   // game.js says which screen is up.
   function view(name) {
-    if (name !== 'home') { from = root.dataset.group || ''; close(); }
+    if (name !== 'home') { if (last === 'home' || !['ask', 'end'].includes(name)) from = root.dataset.group || ''; close(); }
+    last = name;
     for (const b of $('tabs').children) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }
-  // Going back from a round returns to its group.
+  // Going back from a round, or from its result, returns to its group.
   const reopen = () => { if (from && phone.matches) open(from); };
   function drawPhone() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, [title]]) => `<button data-open="${g}"><img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${Object.keys(CARDS).filter(k => groupOf(k) === g).length} rounds</small></span></button>`).join('');
