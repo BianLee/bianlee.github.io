@@ -8,6 +8,7 @@ The site at https://bianlee.github.io/
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
   - `challenge.js` reads and writes challenge links, which hold the questions and the score to beat.
+  - `maptap.js` and `maptap.css` run Find it on the map, where the player taps the state asked for.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `pictures.js` lists the flags and photos, which load from Wikimedia Commons.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.

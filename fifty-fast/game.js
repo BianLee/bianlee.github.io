@@ -66,8 +66,10 @@ function quickSet() {
   }
   return out;
 }
+const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
 const MODES = {
   quick: ['Quick questions', '10 random questions', quickSet],
+  find: ['Find it on the map', 'Tap 25 states, fast', () => shuffle(FIND, Math.random).slice(0, 25)],
   caps: ['State capitals', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: ['State flags', 'All 50, one after another', () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))],
   schools: ['College mascots, easy', '25 major schools', () => shuffle(BANK.school, Math.random).slice(0, 25)],
@@ -79,7 +81,7 @@ const MODES = {
 };
 
 // Rounds that run straight through and count how many you got.
-const RUNS = {caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', missed: 'question'};
+const RUNS = {find: 'state', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', missed: 'question'};
 
 // A test for each Learn topic, started from the end of its cards. These have no button under Practice.
 const PRACTICE = Object.keys(MODES).filter(k => k !== 'colleges');
@@ -94,7 +96,7 @@ for (const [k, d] of Object.entries(DECKS)) {
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...COLLEGES, ...LISTS.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...FIND, ...COLLEGES, ...LISTS.map(listQ), ...Object.keys(MODES).filter(k => k === 'caps' || k === 'flags' || k === 'all' || k.startsWith('test-') && k !== 'test-routes').flatMap(k => MODES[k][2]())];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -206,7 +208,7 @@ function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur();
-  repaint();
+  repaint(); mapGame.ask(c); if (!c.tap) $('guess').focus();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
@@ -219,6 +221,9 @@ function next() {
   if (c.flag) return showFlag(c);
   go();
 }
+// Questions answered on the map itself; see maptap.js.
+const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait, answer: settle,
+  lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
 const go = () => { t0 = performance.now() - G.el * 1000; keep(); tick(); };
 // The clock waits for the flag. One that won't load is dropped, not marked wrong.
 let waiting = false;
@@ -261,7 +266,8 @@ function settle(right) {
     c.st.forEach(id => paint(id, r.tier + ' pop'));
     if (right && c.st[0]) burst(c.st[0]);
     $('say').className = right ? 'ok' : 'bad';
-    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : `It was ${c.a}`;
+    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds, +${r.pts}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
+    if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
   Stats.record(c, r);
   G.done.push(r); G.i++; G.el = 0; G.got = [];
@@ -318,7 +324,7 @@ function finish() {
     el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
     el.children[0].className = r.tier;
     el.querySelector('b').textContent = c.list ? `${r.got.length} of ${c.st.length} found` : c.a;
-    el.querySelector('small').textContent = c.q + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
+    el.querySelector('small').textContent = (r.note || c.q) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
     el.children[2].textContent = !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
     if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
     return el;
@@ -558,6 +564,6 @@ $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListene
 addEventListener('hashchange', dare);   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+  questions: () => ({...BANK, find: FIND, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
 dare() || home();
 }
