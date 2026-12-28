@@ -1,4 +1,5 @@
 // What the iPhone app adds to the web game: the share sheet, vibration, a daily reminder and a second copy of saved progress.
+import {Directory, Filesystem} from '@capacitor/filesystem';
 import {Haptics, ImpactStyle, NotificationType} from '@capacitor/haptics';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {Preferences} from '@capacitor/preferences';
@@ -11,8 +12,15 @@ const quiet = p => p.catch(() => {});
 const load = (k, or) => { try { return JSON.parse(localStorage.getItem(PRE + k)) ?? or; } catch { return or; } };
 
 /* ---------- sharing ---------- */
-// game.js uses these for its links and its two share buttons.
-window.FiftyFastApp = {site: SITE, share: text => quiet(Share.share({text}))};   // closing the sheet counts as a failure, which is fine
+// The game uses these for its links, its two share buttons and the story picture. Closing the sheet counts as a failure, which is fine.
+const base64 = blob => new Promise((done, fail) => {
+  const r = new FileReader(); r.onload = () => done(r.result.split(',')[1]); r.onerror = () => fail(r.error); r.readAsDataURL(blob);
+});
+async function sharePicture(blob, name) {   // no text with it, because some apps take the text and drop the picture
+  const {uri} = await Filesystem.writeFile({path: name, data: await base64(blob), directory: Directory.Cache});
+  await Share.share({files: [uri]});
+}
+window.FiftyFastApp = {site: SITE, share: text => quiet(Share.share({text})), sharePicture: (blob, name) => quiet(sharePicture(blob, name))};
 
 /* ---------- progress ---------- */
 // iPhones may clear a web view's storage when space runs low, so progress is also kept in the app's own settings.
