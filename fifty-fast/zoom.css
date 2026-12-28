@@ -9,7 +9,7 @@
 :is(.places,.stats,.states) #map{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .tap #map,.tap #close,:is(.places,.stats,.states) #map.zoomed{touch-action:none}
 /* Borders between states stay thin up close. */
-:is(.tap,.places,.stats) #map{--line:min(1.3px,var(--u)*1.2px)}
+.tap #map{--line:min(2.3px,var(--u)*1px)}
 /* Zoomed in, the map ends at a frame. An outline takes no room, so nothing moves. */
 :is(.tap,.places,.stats) #map.zoomed{overflow:hidden;outline:var(--b-line) solid var(--ink);border-radius:var(--r-box)}
 #map.zoomed #lens{display:none}

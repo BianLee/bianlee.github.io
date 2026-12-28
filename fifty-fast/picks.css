@@ -14,7 +14,7 @@
 .pick #ask>*{grid-column:1/-1}
 .pick.play #map{margin-top:24px}
 .pick #ask>#form{grid-column:2;align-self:start}
-.pick #ask>#say{grid-column:1;align-self:center;margin-top:12px;padding-top:2px;line-height:var(--l-note)}
+.pick #ask>#say{grid-column:1;align-self:center;margin-top:12px;min-height:var(--h-button);padding-top:2px;line-height:var(--l-note);display:flex;align-items:center;gap:4px}
 }
 @media(orientation:landscape){[data-tight] #picks{margin-top:4px;gap:4px}[data-tight] #picks button{min-height:40px;font-size:var(--t-note);padding:6px 10px 4px}[data-tight] .pick.play #form{margin-top:4px}}
 @media(max-width:359px){#picks button{padding-inline:8px}}

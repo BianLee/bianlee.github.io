@@ -5,6 +5,7 @@ const SYMBOLS = {
   cities: '<path class="f" d="M12 4h9v24h-9z"/><path d="M4 28V14h8M21 11h7v17M2 28h28M7.5 18.5v.01M7.5 23v.01M24.5 15.5v.01M24.5 20v.01M24.5 24.5v.01"/><path class="c" d="M16.5 8.5v.01M16.5 13v.01M16.5 17.5v.01M16.5 23v5"/>',
   skylines: '<rect x="3" y="6" width="26" height="20" rx="2.5"/><path class="f" d="M7 26V17h4v-4h4v13zM17 26V10h4v5h4v11z"/>',
   sights: '<rect x="3" y="6" width="26" height="20" rx="2.5"/><path class="f" d="m4 25 7.5-10 5 6 4-4.5L28 25z"/><circle class="f" cx="21.5" cy="11.5" r="1.8"/>',
+  parks: '<path class="f" d="M12 2.5 18 11h-3l5 7h-3.5l5 7H2.5l5-7H4l5-7H6z"/><path d="M12 25v4.5M24.5 29.5V20"/><path class="f" d="M24.5 10.5 29.5 24h-6.300l-3.700-5.300h1.900z"/>',
   airports: '<path class="f" d="M16 2.5c1.5 0 2.3 1.7 2.3 3.5v6L29 18.5v3l-10.7-3.2v6L21.5 27v2.2L16 27.7l-5.5 1.5V27l3.2-2.7v-6L3 21.5v-3L13.7 12V6c0-1.8.8-3.5 2.3-3.5z"/>',
   'vs-people': '<circle class="f" cx="10.5" cy="9" r="4.5"/><path class="f" d="M2.5 27c0-6 3-10 8-10s8 4 8 10z"/><path d="M20 5.5a4.3 4.3 0 0 1 0 8.2M23 18.5c4 1.2 6 4.2 6 8.5"/>',
   'vs-growth': '<path d="M3 24l8-8 5.5 5L28 9"/><path class="f" d="M20 7.5h9.5V17z"/><path d="M3 29h26"/>',

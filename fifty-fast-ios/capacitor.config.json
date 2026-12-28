@@ -2,7 +2,7 @@
   "appId": "io.github.bianlee.knowmy50",
   "appName": "KnowMy50",
   "webDir": "www",
-  "backgroundColor": "#ffffff",
+  "backgroundColor": "#f1f1f2",
   "ios": { "contentInset": "never" },
   "plugins": {
     "Keyboard": { "resize": "native" },

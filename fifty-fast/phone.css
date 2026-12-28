@@ -16,7 +16,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .play #app{height:var(--seen,100%);min-height:0}
 [data-tight] .play #app{padding-bottom:8px}
 [data-tight] .play header{min-height:44px}
-[data-tight] .play #clock{height:12px;margin:0 0 8px;flex:none}
+[data-tight] .play #clock{height:8px;margin:0 0 8px;flex:none}
 [data-tight] .play #q{min-height:0}
 [data-tight] .play #form{margin-top:8px}
 [data-tight] .play #skip{padding:var(--p-small)}

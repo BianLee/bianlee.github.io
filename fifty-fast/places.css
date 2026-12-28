@@ -24,7 +24,7 @@
 .log-go b{display:block;font-weight:500}
 .log-go small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--t-note);margin-top:8px;color:color-mix(in srgb,currentColor 68%,var(--sea))}
 .more{text-decoration:underline;text-underline-offset:4px}
-#places-list{margin-top:16px}#places-list summary{cursor:pointer;font-size:var(--t-note);padding:16px 0;text-decoration:underline;text-underline-offset:4px}
+#places-list{margin-top:16px}#places-list summary{cursor:pointer;font-size:var(--t-note);padding:14px 0;text-decoration:underline;text-underline-offset:4px}
 #places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
 #places-back{margin-top:16px}
 @media(max-width:600px){.places #map{width:calc(100% + 24px);margin-inline:-12px}}   /* nearly to the edges of the screen */

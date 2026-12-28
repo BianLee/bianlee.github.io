@@ -29,7 +29,7 @@ if (view) { view.addEventListener('resize', fit); view.addEventListener('scroll'
 /* ---------- the bar around the game ---------- */
 // Phones colour their own bars to match the page, including after the light and dark switch.
 const bars = [...document.querySelectorAll('meta[name=theme-color]')], usual = bars.map(m => m.content);
-const colour = () => bars.forEach((m, i) => { m.content = {light: '#ffffff', dark: '#000000'}[root.dataset.theme] || usual[i]; });
+const colour = () => bars.forEach((m, i) => { m.content = {light: '#f1f1f2', dark: '#000000'}[root.dataset.theme] || usual[i]; });
 new MutationObserver(colour).observe(root, {attributeFilter: ['data-theme']}); colour();
 
 /* ---------- home screen ---------- */
