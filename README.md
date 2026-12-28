@@ -15,6 +15,7 @@ The site at https://bianlee.github.io/
   - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.
   - `app.js` and `phone.css` handle the home screen, the phone keyboard and small screens. `manifest.webmanifest` and `icons/` describe the installed app.
   - `fonts/` holds Overpass, under the SIL Open Font License.
+- `fifty-fast-ios/` wraps the same game as an iPhone app. Its own README says how to build it.
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
   - `index.html` is the page.
   - `engine.js` holds the poker rules, charts, bots and the coach's maths.

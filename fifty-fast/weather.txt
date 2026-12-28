@@ -1,0 +1,79 @@
+# Typical weather in well-known cities, as City, State code | inches of snow a year | average summer high in Fahrenheit | inches of rain and melted snow a year
+# NOAA climate normals for 1991 to 2020 at each city's main weather station, usually the airport. A ? means no figure, or one best not asked about.
+
+[Cities]
+Anchorage, AK | 77.9 | 64.5 | 16.42
+Phoenix, AZ | 0.0 | 105.2 | 7.22
+Tucson, AZ | 0.1 | 100.0 | 10.61
+Los Angeles, CA | 0.0 | 74.6 | 12.23
+San Francisco, CA | 0.0 | 72.5 | 19.64
+San Diego, CA | 0.0 | 74.8 | 9.79
+Sacramento, CA | 0.0 | 90.8 | 18.14
+Fresno, CA | 0.0 | 95.2 | 10.99
+Denver, CO | ? | 86.9 | 14.48
+Hartford, CT | 51.7 | 82.8 | 47.05
+Washington, DC | 13.7 | 87.5 | 41.82
+Miami, FL | 0.0 | 90.2 | 67.41
+Orlando, FL | 0.0 | 91.5 | 51.45
+Jacksonville, FL | 0.0 | 90.9 | 53.40
+Atlanta, GA | 2.2 | 88.7 | 50.43
+Honolulu, HI | 0.0 | 87.9 | 16.41
+Boise, ID | 17.6 | 88.3 | 11.51
+Chicago, IL | 38.4 | 82.5 | 37.86
+Indianapolis, IN | 25.5 | 83.9 | 43.63
+Des Moines, IA | 36.5 | 83.7 | 36.55
+Wichita, KS | 12.7 | 90.5 | 34.31
+Louisville, KY | 13.4 | 87.7 | 48.34
+New Orleans, LA | 0.0 | 90.9 | 63.35
+Portland, ME | 68.7 | 77.3 | 48.12
+Baltimore, MD | 19.3 | 86.6 | 45.00
+Boston, MA | 49.2 | 79.6 | 43.59
+Detroit, MI | 45.0 | 81.6 | 34.32
+Grand Rapids, MI | 77.6 | 81.2 | 39.40
+Minneapolis, MN | 51.2 | 81.0 | 31.62
+Jackson, MS | 1.0 | 91.4 | 57.35
+St. Louis, MO | 16.6 | 87.9 | 41.70
+Kansas City, MO | 18.2 | 86.5 | 39.30
+Billings, MT | 57.4 | 83.4 | 14.31
+Omaha, NE | 27.1 | 86.1 | 31.86
+Las Vegas, NV | 0.2 | 102.2 | 4.18
+Reno, NV | 20.9 | 90.2 | 7.35
+Concord, NH | 67.7 | 80.8 | 41.95
+Newark, NJ | 31.5 | 84.5 | 46.60
+Albuquerque, NM | 7.9 | 90.1 | 8.84
+Buffalo, NY | 95.4 | 78.3 | 40.68
+Syracuse, NY | 127.8 | 79.8 | 39.88
+New York, NY | 29.8 | 82.6 | 49.52
+Charlotte, NC | 3.5 | 88.6 | 43.60
+Raleigh, NC | 5.2 | 88.9 | 46.07
+Fargo, ND | 51.4 | 80.3 | 23.95
+Cleveland, OH | 63.8 | 81.8 | 41.03
+Columbus, OH | 28.2 | 83.9 | 41.57
+Cincinnati, OH | 23.3 | 84.6 | 45.26
+Oklahoma City, OK | 6.7 | 91.0 | 36.39
+Tulsa, OK | 8.7 | 91.7 | 40.96
+Portland, OR | 4.2 | 79.5 | 36.92
+Philadelphia, PA | 23.1 | 85.6 | 44.11
+Pittsburgh, PA | 44.1 | 81.3 | 39.61
+Providence, RI | 36.6 | 81.2 | 47.54
+Charleston, SC | 0.3 | 89.9 | 52.51
+Sioux Falls, SD | 45.3 | 83.0 | 27.85
+Nashville, TN | 4.7 | 89.7 | 50.51
+Memphis, TN | 2.7 | 90.9 | 54.94
+Dallas, TX | 1.6 | 94.3 | 37.01
+Houston, TX | 0.1 | 93.9 | 51.84
+San Antonio, TX | 0.2 | 94.4 | 32.38
+Austin, TX | 0.2 | 95.4 | 35.57
+El Paso, TX | 2.8 | 95.6 | 8.78
+Salt Lake City, UT | 51.9 | 89.9 | 15.52
+Burlington, VT | 87.5 | 80.2 | 37.53
+Richmond, VA | 8.8 | 87.5 | 45.50
+Norfolk, VA | 6.2 | 87.2 | 49.18
+Seattle, WA | 6.3 | 75.4 | 39.34
+Spokane, WA | 45.4 | 80.6 | 16.45
+Milwaukee, WI | 48.7 | 79.7 | 34.57
+Charleston, WV | 31.5 | 84.8 | 46.24
+Cheyenne, WY | 62.9 | 80.9 | 15.41
+Birmingham, AL | 1.4 | 89.9 | 56.62
+Little Rock, AR | 3.8 | 90.5 | 50.42
+Colorado Springs, CO | 32.5 | 83.9 | 15.91

@@ -1,0 +1,201 @@
+// Three practice rounds: driving distances, interstates, and cities in order of size.
+// Drives and interstates come from drives.txt, city sizes from populations.txt. game.js reads both and hands over the rows.
+// drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
+function Rounds({drives, people, state, shuffle, seeded, look, whole, say, settle, waiting}) {
+  const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';
+  const fmt = n => n.toLocaleString('en-US'), sum = list => list.reduce((a, b) => a + b, 0);
+
+  /* ---------- questions ---------- */
+  const DRIVE = new Map(), RANK = new Map();   // the row or cities behind each question
+  const tie = name => name.replace(/ (?=\w\w$)/, '\u00a0');   // keeps a city and its state on one line
+  const driveQ = d => { const q = `How many miles is the drive from ${tie(d.from)} to ${tie(d.to)}?`; DRIVE.set(q, d); return {q, a: `${fmt(d.miles)} miles`, st: [], miles: d.miles}; };
+  const roadQ = d => { const q = `Which interstate takes you from ${tie(d.from)} to ${tie(d.to)}?`; DRIVE.set(q, d); return {q, a: d.road, st: [], pick: 1}; };
+
+  // Sets of four cities. Each city starts a few sets, and the other three follow from the names alone, so adding a city
+  // to the file leaves most sets, and the friend links that hold them, as they were.
+  function sets(cities, each, fits) {
+    const found = new Map();
+    for (const c of cities) for (let i = 0; i < each; i++) {
+      const four = [c], score = new Map(cities.map(o => [o, seeded(`${c.city} ${c.st} ${o.city} ${o.st}`, i)()]));
+      for (const o of [...cities].sort((a, b) => score.get(a) - score.get(b))) {
+        if (four.length < 4 && four.every(x => x.city !== o.city && fits(Math.max(x.now, o.now) / Math.min(x.now, o.now)))) four.push(o);
+      }
+      if (four.length < 4) continue;
+      four.sort((a, b) => b.now - a.now);
+      const a = four.map(x => `${x.city}, ${x.st}`).join('; ');
+      RANK.set(a, four); found.set(a, {q: 'Tap these cities in order, most people first', a, st: [], pick: 1, rank: 1});
+    }
+    return [...found.values()];
+  }
+  const Q = {
+    drive: [...drives.drives, ...drives.well, ...drives.harder].map(driveQ),
+    road: drives.well.map(roadQ), roadHard: drives.harder.map(roadQ),
+    rank: sets(people.well.slice(0, 60), 4, r => r >= 1.3),                               // big names, sizes well apart
+    rankHard: sets([...people.well, ...people.harder], 2, r => r >= 1.08 && r <= 1.8)     // close calls
+  };
+  const some = (list, n) => shuffle(list, Math.random).slice(0, n);
+  // Ten drives of all lengths: the list is in order of miles, and each tenth of it gives one.
+  function tenDrives() {
+    const list = [...Q.drive].sort((a, b) => a.miles - b.miles), n = list.length;
+    return shuffle([...Array(10).keys()].map(i => some(list.slice(i * n / 10, (i + 1) * n / 10), 1)[0]), Math.random);
+  }
+  // Ten sets, with no city twice where that can be managed.
+  function tenSets(list) {
+    const used = new Set(), out = [], rest = [];
+    for (const c of shuffle(list, Math.random)) {
+      const four = RANK.get(c.a);
+      if (four.some(x => used.has(x))) rest.push(c); else { four.forEach(x => used.add(x)); out.push(c); }
+    }
+    return [...out, ...rest].slice(0, 10);
+  }
+  const ready = Q.drive.length && Q.road.length, sized = Q.rank.length && Q.rankHard.length;
+  const modes = {
+    ...ready && {
+      drives: ['Driving distance', '10 drives, closer scores more', tenDrives],
+      roads: ['Interstates, easy', '15 between big cities', () => some(Q.road, 15)],
+      highways: ['Interstates, hard', `15 from all ${Q.road.length + Q.roadHard.length} drives`, () => some([...Q.road, ...Q.roadHard, ...Q.roadHard], 40).filter((c, i, all) => all.indexOf(c) === i).slice(0, 15)]
+    },
+    ...sized && {
+      ranks: ['Biggest to smallest, easy', '10 sets of big cities', () => tenSets(Q.rank)],
+      sizes: ['Biggest to smallest, hard', '10 sets of close calls', () => tenSets(Q.rankHard)]
+    }
+  };
+
+  /* ---------- map ---------- */
+  // The projection map.js was drawn in: three conic equal-area maps, with Alaska and Hawaii moved in under the West.
+  const rad = Math.PI / 180;
+  function conic(p0, p1, turn, lon0, lat0, k, x0, y0) {
+    const s = Math.sin(p0 * rad), n = (s + Math.sin(p1 * rad)) / 2, c = 1 + s * (2 * n - s);
+    const raw = (lon, lat) => { const r = Math.sqrt(c - 2 * n * Math.sin(lat * rad)) / n, t = lon * rad * n; return [r * Math.sin(t), Math.sqrt(c) / n - r * Math.cos(t)]; };
+    const mid = raw(lon0, lat0);
+    return (lon, lat) => { const p = raw(lon + turn, lat); return [x0 + k * (p[0] - mid[0]), y0 - k * (p[1] - mid[1])]; };
+  }
+  const lower = conic(29.5, 45.5, 96, -.6, 38.7, 1300, 487.5, 305), AT = {AK: conic(55, 65, 154, -2, 58.5, 455, 88.4, 566.3), HI: conic(8, 18, 157, -3, 19.9, 1300, 221, 580.6)};
+  const spot = c => (AT[c.st] || lower)(c.lon, c.lat);
+
+  const make = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; fx.append(e); return e; };
+  let u = 1;   // map units per screen pixel
+  function scale(box) { u = Math.max(box[2] / (svg.clientWidth || 1), box[3] / (svg.clientHeight || 1)); fx.style.setProperty('--px', u); }
+  // Pins with their names, each name on the first side with room for it, clear of the road.
+  function pins(list, box, road = []) {
+    const taken = [...road.map(([x, y]) => ({x: x - 3 * u, y: y - 3 * u, width: 6 * u, height: 6 * u})), ...list.map(([[x, y], , r = 6]) => ({x: x - r * u, y: y - r * u, width: 2 * r * u, height: 2 * r * u}))];
+    const hits = (b, t) => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height;
+    // The box is what must be seen; the screen may show more on either side of it.
+    const wide = Math.max(box[2], u * svg.clientWidth), left = box[0] - (wide - box[2]) / 2;
+    for (const [[x, y], , r = 6] of list) make('circle', {cx: x, cy: y, r: r * u, class: 'town'});
+    for (const [[x, y], name, r = 6] of list) {
+      const e = make('text', {class: 'town-name', 'font-size': 14 * u}, name), d = (r + 5) * u;
+      const spots = [[x + d, y + 5 * u, 'start'], [x - d, y + 5 * u, 'end'], [x, y - d, 'middle'], [x, y + d + 10 * u, 'middle']];
+      const fits = spots.some(([x, y, side]) => {
+        e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', side);
+        const b = e.getBBox();
+        if (b.x < left || b.x + b.width > left + wide || b.y < box[1] || b.y + b.height > box[1] + box[3] || taken.some(t => hits(b, t))) return false;
+        taken.push(b); return true;
+      });
+      if (!fits) e.remove();
+    }
+  }
+  const line = (d, cls = '') => { make('path', {d, class: 'way case ' + cls, pathLength: 1}); return make('path', {d, class: 'way ' + cls, pathLength: 1}); };
+  // Both ends of a drive, and the part of the country around them.
+  function ends(d) {
+    const p = make('path', {d: d.path, visibility: 'hidden'}), b = p.getBBox(), n = p.getTotalLength(), road = [...Array(81).keys()].map(i => p.getPointAtLength(n * i / 80)).map(p => [p.x, p.y]), at = [road[0], road[80]];
+    p.remove();
+    const w = Math.min(whole[2], Math.max(b.width * 1.8, b.height * 1.8 * whole[2] / whole[3], 340)), h = w * whole[3] / whole[2];
+    const keep = (v, size, from, all) => Math.min(Math.max(v - size / 2, from), from + all - size);
+    return {at, road, box: [keep(b.x + b.width / 2, w, whole[0], whole[2]), keep(b.y + b.height / 2, h, whole[1], whole[3]), w, h]};
+  }
+  const town = name => name.split(',')[0];
+  function drawDrive(d, answered) {
+    const {at, road, box} = ends(d);
+    look(box); scale(box); fx.replaceChildren();
+    if (answered) line(d.path, 'drawn');
+    pins([[at[0], town(d.from)], [at[1], town(d.to)]], box, road);
+  }
+  function drawCities(four, answered) {
+    look(whole); scale(whole); fx.replaceChildren();
+    const top = Math.sqrt(four[0].now);
+    pins(four.map(c => [spot(c), c.city, answered ? Math.max(4, 22 * Math.sqrt(c.now) / top) : 5]), whole);
+  }
+
+  /* ---------- playing ---------- */
+  let now = null, over = false, order = [], guess = 0;
+  const draw = () => { if (now) RANK.has(now.a) ? drawCities(RANK.get(now.a), over) : drawDrive(DRIVE.get(now.q), over); };
+  const mine = c => !!c && (DRIVE.has(c.q) || RANK.has(c.a) && !!c.rank);
+
+  // Called for every question, these or not.
+  function ask(c) {
+    now = mine(c) ? c : null; over = false; order = []; guess = 0;
+    document.body.classList.toggle('rank', !!c.rank);
+    document.body.classList.toggle('drive', !!now && !c.rank);
+    if (!now) return;
+    draw();
+    if (c.rank) { $('source').hidden = false; $('source').className = 'seen'; $('source').textContent = 'Inside the city limits, without suburbs. Census Bureau, July 2025'; }
+  }
+  function numbers() {
+    [...$('picks').children].forEach(b => { const i = order.indexOf(b.city); b.firstChild.textContent = i < 0 ? '' : i + 1; b.classList.toggle('on', i >= 0); b.setAttribute('aria-pressed', i >= 0); });
+  }
+  // The four cities as buttons. The last one falls into place by itself, and tapping a city again takes it back out.
+  function cityButtons(c, day, next) {
+    const four = RANK.get(c.a);
+    return shuffle(four, seeded(c.a, day)).map(city => {
+      const b = document.createElement('button'), name = document.createElement('span'), small = document.createElement('small');
+      b.type = 'button'; b.city = city; name.textContent = city.city; small.textContent = state(city.st); name.append(small); b.append(document.createElement('i'), name);
+      b.addEventListener('click', () => {
+        if (waiting()) return next();
+        order = order.includes(city) ? order.filter(x => x !== city) : [...order, city];
+        if (order.length === 3) order.push(four.find(x => !order.includes(x)));
+        numbers();
+        if (order.length < 4) return;
+        // Of the six pairs among four cities, how many are the right way round? One pair wrong still earns half.
+        const right = sum(order.map((x, i) => order.slice(i + 1).filter(y => x.now > y.now).length));
+        settle(right === 6, right === 6 ? 1 : right === 5 ? .5 : 0);
+      });
+      return b;
+    });
+  }
+  // A typed number of miles. Right means within 20%. Points fall from all of them at 5% off to none at 50% off.
+  function miles(c, text) {
+    const n = +text.replace(/,/g, '').match(/\d+(\.\d+)?/)?.[0];
+    if (!n) return say('bad', 'Type a number of miles');
+    guess = Math.round(n);
+    const off = Math.abs(guess - c.miles) / c.miles;
+    settle(off <= .2, Math.max(0, Math.min(1, 1 - (off - .05) / .45)));
+  }
+  // The answer is in: show it on the map, say how it went, and leave a line for the results.
+  function done(c, r, right) {
+    if (!mine(c)) return;
+    over = true; draw();
+    const points = r.pts ? `, +${r.pts}` : '';
+    if (c.rank) {
+      const four = RANK.get(c.a), said = order.length === 4 ? order.map(x => x.city) : null;
+      for (const b of [...$('picks').children].sort((a, b) => b.city.now - a.city.now)) {
+        const i = four.indexOf(b.city), was = order.indexOf(b.city);
+        b.firstChild.textContent = i + 1; b.classList.remove('on'); b.classList.toggle('right', was === i);
+        b.querySelector('small').textContent = `${fmt(b.city.now)} people`; $('picks').append(b);
+      }
+      say(right ? 'ok' : 'bad', right ? `All four in order in ${r.t.toFixed(1)} seconds${points}` : r.pts ? `Two neighbors were swapped${points}` : 'This is the right order');
+      r.note = right ? 'All in order' : said ? `You said ${said.join(', ')}` : 'Not finished';
+      return;
+    }
+    const d = DRIVE.get(c.q);
+    if (c.miles) {
+      const off = Math.round(100 * Math.abs(guess - c.miles) / c.miles), how = !guess ? '' : guess === c.miles ? 'exactly right' : `${off < 1 ? 'less than 1' : off}% too ${guess > c.miles ? 'high' : 'low'}`;
+      say(right ? 'ok' : 'bad', `${right ? '' : 'It’s '}about ${c.a}${how && `. You were ${how}`}${points}`.replace(/^a/, 'A'));
+      r.note = `${d.from} to ${d.to}. ${guess ? `You said ${fmt(guess)}` : 'No guess'}`;
+    } else say(right ? 'ok' : 'bad', `${right ? '' : 'It was '}${c.a}, about ${fmt(d.miles)} miles${points}`);
+  }
+  // At the end, everything from the round on one map.
+  function recap(set) {
+    now = null;
+    const all = set.filter(mine); if (!all.length) return;
+    look(whole); scale(whole);
+    for (const c of all) if (!c.rank) line(DRIVE.get(c.q).path, 'thin');
+    for (const c of all) for (const x of c.rank ? RANK.get(c.a) : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
+  }
+  // The space for the map changes when a phone's keyboard opens.
+  new ResizeObserver(() => { if (now && document.body.classList.contains('play')) draw(); }).observe(svg);
+
+  const wrong = c => c.miles ? null : DRIVE.get(c.q)?.wrong;
+  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], rank: [...Q.rank, ...Q.rankHard]};
+  return {modes, topics, all: Object.values(topics).flat(), mine, ask, cityButtons, miles, done, recap, wrong};
+}
