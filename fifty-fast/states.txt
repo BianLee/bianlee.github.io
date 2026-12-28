@@ -1,0 +1,56 @@
+# Figures for each state, as State | Harris % | Trump % | price level | household income
+# Votes: 2024 presidential election, American Presidency Project, UC Santa Barbara.
+# Price level: regional price parity for 2025, where 100 is the US average. Bureau of Economic Analysis, December 2026.
+# Income: median household income in 2025 dollars. Census Bureau, American Community Survey 2025, table B19013.
+
+[States]
+Alabama | 34.10 | 64.57 | 89.9 | 67663
+Alaska | 41.41 | 54.54 | 104.0 | 95220
+Arizona | 46.69 | 52.22 | 101.3 | 82940
+Arkansas | 33.56 | 64.20 | 86.1 | 65588
+California | 58.47 | 38.33 | 111.3 | 102159
+Colorado | 54.13 | 43.14 | 103.6 | 99729
+Connecticut | 56.40 | 41.89 | 104.1 | 100056
+Delaware | 56.63 | 41.89 | 98.3 | 92520
+Florida | 42.99 | 56.09 | 102.1 | 80846
+Georgia | 48.53 | 50.73 | 95.4 | 81847
+Hawaii | 60.59 | 37.48 | 109.8 | 105013
+Idaho | 30.39 | 66.89 | 97.4 | 84234
+Illinois | 54.37 | 43.47 | 99.7 | 86676
+Indiana | 39.62 | 58.58 | 92.5 | 74516
+Iowa | 42.52 | 55.73 | 89.6 | 76483
+Kansas | 41.04 | 57.16 | 91.4 | 77824
+Kentucky | 33.94 | 64.47 | 90.8 | 66447
+Louisiana | 38.21 | 60.22 | 87.8 | 65139
+Maine | 52.44 | 45.50 | 97.1 | 81760
+Maryland | 62.62 | 34.08 | 104.0 | 107700
+Massachusetts | 61.22 | 36.02 | 106.7 | 106539
+Michigan | 48.31 | 49.73 | 95.1 | 75832
+Minnesota | 50.92 | 46.68 | 99.6 | 92297
+Mississippi | 38.00 | 60.89 | 88.0 | 59346
+Missouri | 40.08 | 58.49 | 91.1 | 75485
+Montana | 38.46 | 58.39 | 96.8 | 77099
+Nebraska | 39.06 | 59.63 | 92.2 | 81614
+Nevada | 47.49 | 50.59 | 101.5 | 85198
+New Hampshire | 50.65 | 47.87 | 104.4 | 106759
+New Jersey | 51.97 | 46.06 | 109.9 | 107797
+New Mexico | 51.85 | 45.85 | 93.6 | 70342
+New York | 55.91 | 43.31 | 108.8 | 89210
+North Carolina | 47.65 | 50.86 | 92.2 | 77638
+North Dakota | 30.51 | 66.96 | 91.3 | 81545
+Ohio | 43.93 | 55.14 | 92.1 | 74804
+Oklahoma | 31.90 | 66.16 | 87.2 | 68441
+Oregon | 55.27 | 40.97 | 105.3 | 86953
+Pennsylvania | 48.66 | 50.37 | 97.7 | 81473
+Rhode Island | 55.54 | 41.76 | 102.0 | 91039
+South Carolina | 40.36 | 58.23 | 92.0 | 73672
+South Dakota | 34.24 | 63.43 | 91.0 | 80506
+Tennessee | 34.47 | 64.19 | 93.1 | 75875
+Texas | 42.46 | 56.14 | 96.7 | 82625
+Utah | 37.79 | 59.38 | 101.7 | 99311
+Vermont | 63.83 | 32.32 | 98.0 | 86018
+Virginia | 51.83 | 46.05 | 99.3 | 99322
+Washington | 57.23 | 39.01 | 108.4 | 101946
+West Virginia | 28.11 | 69.98 | 87.4 | 61340
+Wisconsin | 48.84 | 49.70 | 93.5 | 80213
+Wyoming | 25.84 | 71.60 | 93.8 | 80894

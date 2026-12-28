@@ -1,0 +1,153 @@
+# Counties around well-known cities, as Name (its main city) | Harris % | Trump % in the 2024 presidential election
+# From county totals at github.com/tonmcg/US_County_Level_Election_Results_08-24, whose state sums match the American Presidency Project.
+
+[Counties]
+Jefferson County, AL (Birmingham) | 54.6 | 44.2
+Mobile County, AL | 41.3 | 57.7
+Madison County, AL (Huntsville) | 44.7 | 53.7
+Maricopa County, AZ (Phoenix) | 47.7 | 51.2
+Pima County, AZ (Tucson) | 57.0 | 41.8
+Pulaski County, AR (Little Rock) | 59.8 | 37.7
+Benton County, AR (Bentonville) | 35.2 | 62.1
+Los Angeles County, CA | 64.8 | 31.9
+San Francisco County, CA | 80.3 | 15.5
+San Diego County, CA | 56.9 | 40.1
+Orange County, CA (Anaheim) | 49.7 | 47.1
+Sacramento County, CA | 58.1 | 38.4
+Fresno County, CA | 46.5 | 50.9
+Kern County, CA (Bakersfield) | 38.2 | 59.3
+Alameda County, CA (Oakland) | 74.6 | 21.0
+Santa Clara County, CA (San Jose) | 68.1 | 28.1
+Santa Barbara County, CA | 61.8 | 35.1
+Riverside County, CA | 48.0 | 49.3
+Shasta County, CA (Redding) | 30.5 | 67.0
+Denver County, CO | 76.7 | 20.6
+El Paso County, CO (Colorado Springs) | 43.7 | 53.6
+Boulder County, CO | 76.5 | 20.8
+Mesa County, CO (Grand Junction) | 36.7 | 61.0
+Pueblo County, CO | 46.2 | 51.3
+New Castle County, DE (Wilmington) | 65.5 | 32.9
+Miami-Dade County, FL (Miami) | 43.9 | 55.4
+Broward County, FL (Fort Lauderdale) | 58.0 | 41.0
+Palm Beach County, FL (West Palm Beach) | 50.0 | 49.2
+Orange County, FL (Orlando) | 56.1 | 42.5
+Hillsborough County, FL (Tampa) | 47.8 | 50.9
+Pinellas County, FL (St. Petersburg) | 46.9 | 52.1
+Duval County, FL (Jacksonville) | 48.7 | 50.1
+Leon County, FL (Tallahassee) | 60.3 | 38.5
+Lee County, FL (Fort Myers) | 35.5 | 63.9
+Escambia County, FL (Pensacola) | 39.7 | 59.2
+Volusia County, FL (Daytona Beach) | 38.7 | 60.4
+Monroe County, FL (Key West) | 40.5 | 58.8
+Fulton County, GA (Atlanta) | 71.9 | 27.0
+Chatham County, GA (Savannah) | 58.6 | 40.6
+Honolulu County, HI | 59.9 | 38.3
+Ada County, ID (Boise) | 43.4 | 53.8
+Kootenai County, ID (Coeur d’Alene) | 23.0 | 74.8
+Cook County, IL (Chicago) | 70.4 | 28.4
+Sangamon County, IL (Springfield) | 46.6 | 51.6
+Marion County, IN (Indianapolis) | 63.0 | 35.3
+Allen County, IN (Fort Wayne) | 42.9 | 55.4
+Polk County, IA (Des Moines) | 54.8 | 43.9
+Sedgwick County, KS (Wichita) | 42.3 | 56.1
+Shawnee County, KS (Topeka) | 49.3 | 48.8
+Jefferson County, KY (Louisville) | 57.4 | 40.9
+Fayette County, KY (Lexington) | 58.0 | 39.9
+Orleans Parish, LA (New Orleans) | 82.2 | 15.2
+East Baton Rouge Parish, LA (Baton Rouge) | 54.5 | 43.4
+Lafayette Parish, LA | 33.5 | 64.8
+Cumberland County, ME (Portland) | 66.9 | 30.6
+Penobscot County, ME (Bangor) | 43.6 | 54.5
+Baltimore, MD | 85.2 | 12.2
+Suffolk County, MA (Boston) | 74.8 | 22.4
+Worcester County, MA | 53.9 | 43.9
+Wayne County, MI (Detroit) | 62.7 | 33.7
+Kent County, MI (Grand Rapids) | 51.8 | 46.5
+Washtenaw County, MI (Ann Arbor) | 71.0 | 26.6
+Hennepin County, MN (Minneapolis) | 70.2 | 27.5
+Ramsey County, MN (St. Paul) | 70.5 | 27.2
+St. Louis County, MN (Duluth) | 55.9 | 42.2
+Hinds County, MS (Jackson) | 72.4 | 26.3
+Harrison County, MS (Biloxi) | 35.0 | 63.9
+St. Louis city, MO | 81.4 | 16.7
+Jackson County, MO (Kansas City) | 58.9 | 39.5
+Greene County, MO (Springfield) | 38.9 | 59.7
+Yellowstone County, MT (Billings) | 34.9 | 62.0
+Missoula County, MT | 59.0 | 37.5
+Douglas County, NE (Omaha) | 54.4 | 44.2
+Lancaster County, NE (Lincoln) | 51.4 | 47.1
+Clark County, NV (Las Vegas) | 50.4 | 47.8
+Washoe County, NV (Reno) | 49.3 | 48.3
+Hillsborough County, NH (Manchester) | 50.9 | 48.0
+Essex County, NJ (Newark) | 71.7 | 26.8
+Ocean County, NJ (Toms River) | 31.4 | 67.4
+Bernalillo County, NM (Albuquerque) | 59.2 | 38.2
+Santa Fe County, NM | 73.3 | 24.4
+Manhattan, NY | 82.4 | 17.6
+Brooklyn, NY | 72.0 | 28.0
+Queens, NY | 62.3 | 37.7
+The Bronx, NY | 72.7 | 27.3
+Staten Island, NY | 35.1 | 64.9
+Erie County, NY (Buffalo) | 54.8 | 45.2
+Monroe County, NY (Rochester) | 59.5 | 40.5
+Onondaga County, NY (Syracuse) | 58.6 | 41.4
+Albany County, NY | 62.9 | 37.1
+Mecklenburg County, NC (Charlotte) | 65.6 | 32.7
+Wake County, NC (Raleigh) | 61.9 | 36.4
+Guilford County, NC (Greensboro) | 60.2 | 38.4
+Buncombe County, NC (Asheville) | 61.7 | 36.9
+New Hanover County, NC (Wilmington) | 49.8 | 49.2
+Cass County, ND (Fargo) | 44.9 | 53.3
+Burleigh County, ND (Bismarck) | 27.5 | 70.7
+Cuyahoga County, OH (Cleveland) | 65.4 | 33.9
+Franklin County, OH (Columbus) | 63.7 | 35.3
+Hamilton County, OH (Cincinnati) | 57.0 | 42.1
+Montgomery County, OH (Dayton) | 49.8 | 49.3
+Lucas County, OH (Toledo) | 55.8 | 43.2
+Oklahoma County, OK (Oklahoma City) | 48.0 | 49.7
+Tulsa County, OK | 41.3 | 56.5
+Multnomah County, OR (Portland) | 79.3 | 17.2
+Lane County, OR (Eugene) | 60.0 | 36.9
+Philadelphia County, PA | 78.8 | 20.0
+Allegheny County, PA (Pittsburgh) | 59.7 | 39.4
+Erie County, PA | 49.0 | 50.0
+Lackawanna County, PA (Scranton) | 51.0 | 48.3
+Lancaster County, PA | 41.5 | 57.5
+Providence County, RI | 56.1 | 41.7
+Charleston County, SC | 51.9 | 46.3
+Richland County, SC (Columbia) | 66.4 | 31.8
+Greenville County, SC | 38.0 | 60.2
+Horry County, SC (Myrtle Beach) | 30.3 | 68.8
+Minnehaha County, SD (Sioux Falls) | 42.5 | 55.2
+Pennington County, SD (Rapid City) | 35.4 | 61.9
+Davidson County, TN (Nashville) | 62.7 | 35.3
+Shelby County, TN (Memphis) | 61.8 | 36.4
+Knox County, TN (Knoxville) | 39.4 | 59.0
+Hamilton County, TN (Chattanooga) | 42.7 | 55.7
+Harris County, TX (Houston) | 52.0 | 46.4
+Dallas County, TX | 60.2 | 38.0
+Tarrant County, TX (Fort Worth) | 46.7 | 51.9
+Bexar County, TX (San Antonio) | 54.3 | 44.6
+Travis County, TX (Austin) | 68.8 | 29.4
+El Paso County, TX | 57.0 | 41.8
+Lubbock County, TX | 29.7 | 69.3
+Potter County, TX (Amarillo) | 27.3 | 71.7
+Nueces County, TX (Corpus Christi) | 43.8 | 55.3
+McLennan County, TX (Waco) | 34.0 | 64.9
+Webb County, TX (Laredo) | 48.5 | 50.7
+Salt Lake County, UT (Salt Lake City) | 53.7 | 43.5
+Utah County, UT (Provo) | 28.5 | 68.3
+Chittenden County, VT (Burlington) | 75.4 | 21.7
+Richmond, VA | 82.0 | 15.8
+Virginia Beach, VA | 50.7 | 48.0
+Fairfax County, VA | 66.1 | 31.1
+King County, WA (Seattle) | 74.1 | 22.5
+Pierce County, WA (Tacoma) | 53.9 | 43.1
+Spokane County, WA | 46.0 | 51.0
+Kanawha County, WV (Charleston) | 40.2 | 57.6
+Milwaukee County, WI | 68.3 | 29.8
+Dane County, WI (Madison) | 75.1 | 23.4
+Brown County, WI (Green Bay) | 45.6 | 53.1
+Laramie County, WY (Cheyenne) | 33.0 | 65.4
+Natrona County, WY (Casper) | 24.8 | 73.4
+Washington, DC | 90.3 | 6.5

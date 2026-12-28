@@ -188,7 +188,7 @@
 1 | Thomas Edison had his famous laboratories here. | New Jersey
 1 | The Hindenburg airship crashed here in 1937. | Hindenburg disaster
 2 | It has more people per square mile than any other state. | New Jersey
-2 | Drivers here aren’t allowed to pump their own gas. | Filling station attendant
+2 | Drivers here aren’t allowed to pump their own gas. | https://www.cbsnews.com/amp/newyork/news/can-you-pump-your-own-gas-in-new-jersey-oregon-gas-pumping-law
 
 [NM]
 1 | The real Smokey Bear was a cub rescued from a fire here. | Smokey Bear
@@ -246,7 +246,7 @@
 2 | Brown University is here. | Rhode Island
 
 [SC]
-1 | It grows more peaches than Georgia. | https://www.npr.org/2018/07/06/626488218/peach-wars-southern-states-spar-over-which-has-the-most-juice
+1 | It grows more peaches than Georgia. | https://www.wrhi.com/2025/03/palmetto-state-reigns-supreme-in-peach-production-outstripping-georgia-198399
 1 | The first submarine to sink a warship did it off this coast in 1864. | H. L. Hunley (submarine)
 2 | It was the first state to leave the Union before the Civil War. | South Carolina
 2 | The first shots of the Civil War were fired here. | Battle of Fort Sumter
