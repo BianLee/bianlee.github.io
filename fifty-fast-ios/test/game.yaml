@@ -1,5 +1,5 @@
 # Plays a daily game and shares it.
-appId: io.github.bianlee.fiftyfast
+appId: io.github.bianlee.knowmy50
 ---
 - launchApp:
     clearState: true

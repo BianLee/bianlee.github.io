@@ -96,7 +96,7 @@ async function sync() {
   }
   draw();
 }
-const soon = () => { clearTimeout(timer); timer = setTimeout(sync, 1500); };
+const soon = (wait = 1500) => { clearTimeout(timer); timer = setTimeout(sync, wait); };
 // Shows progress that came from another device, unless the player is busy with something.
 function refresh() {
   if (document.querySelector('dialog[open]:not(#account-box)')) return;
@@ -154,6 +154,7 @@ const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html';
 
 const panel = make('div'); panel.id = 'account'; $('stats-rest').prepend(panel);
 const offer = press('Save your progress', 'bare', () => open('in')); offer.id = 'account-offer'; $('menu').after(offer);
+const log = press('Save it to an account', 'bare', () => open('in')); log.id = 'account-places'; $('places-note').before(log);
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 
@@ -161,6 +162,8 @@ function draw() {
   const a = get('account'), on = !!a && !a.out && !a.deleting, row = make('div', '', 'row'), said = make('p', note); said.setAttribute('role', 'status');
   // After a round this shows only for the daily game, which is where a streak is at stake.
   offer.hidden = !!a && !a.out || !/^Game /.test($('which').textContent);
+  log.hidden = !!a && !a.out;
+  $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
   if (on) {
     const who = auth?.currentUser?.email, late = state === 'failed' ? ' It will be saved when you’re back online.' : '';
     row.append(press('Sign out', 'bare', leave), press('Delete account', 'bare', () => open('delete')), privacy());
@@ -171,7 +174,7 @@ function draw() {
     panel.replaceChildren(make('h3', 'Your account'), make('p', 'Your account is only partly deleted.'), row);
   } else {
     row.append(press('Sign in to save', '', () => open('in')), privacy());
-    panel.replaceChildren(make('h3', 'Save your progress'), make('p', 'Sign in to keep your streak, scores and Learn progress on all your devices.'), said, row);
+    panel.replaceChildren(make('h3', 'Save your progress'), make('p', 'Sign in to keep your streak, scores, Learn progress and places on all your devices.'), said, row);
   }
   said.hidden = !note;
 }
@@ -203,7 +206,7 @@ function open(kind) {
   });
   const label = del ? 'Delete account' : 'Continue with Google';
   inner.append(title, make('p', del ? 'This erases the progress saved in your account. Google will ask you to confirm it’s you. Progress on this device stays.'
-    : 'Your streak, scores and Learn progress will be the same on every device where you sign in. What you’ve done here is included.'), go, say, press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
+    : 'Your streak, scores, Learn progress and places will be the same on every device where you sign in. What you’ve done here is included.'), go, say, press(del ? 'Keep it' : 'Not now', 'bare', () => box.close()));
   if (!del) inner.append(privacy());
   box.replaceChildren(inner); box.showModal();
   // The library has to be ready before the tap, or browsers block the Google window.
@@ -212,6 +215,7 @@ function open(kind) {
 }
 
 document.addEventListener('round-over', () => { draw(); soon(); });
+document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
 document.addEventListener('stats-open', () => { draw(); if (active() && !(Date.now() - active().at < STALE)) soon(); });
 document.addEventListener('visibilitychange', () => {
   const a = active(); if (!a) return;

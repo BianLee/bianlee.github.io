@@ -2,9 +2,9 @@
 //
 // merge(cloud, here, base) starts from what is in the account and adds what changed on this device since `base`,
 // the progress both had when they last matched. Counts add up, so 5 answers here and 3 on a phone make 8.
-// Everything else keeps the better or newer of the two. The shapes are described in stats.js and game.js.
+// Everything else keeps the better or newer of the two. The shapes are described in stats.js, places.js and game.js.
 const Progress = (() => {
-const KEYS = ['stats', 'streak', 'best', 'learn', 'daily'];
+const KEYS = ['stats', 'streak', 'best', 'learn', 'daily', 'places'];
 const each = (a = {}, b = {}, f) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, f(k)]));
 const tidy = n => Math.round(n * 100) / 100;
 const added = (cloud = 0, here = 0, base = 0) => tidy(cloud + Math.max(0, here - base));
@@ -39,6 +39,10 @@ function daily(c, h) {
 // Where Learn was left: the device that moved wins. If both did, the one further along.
 const place = (c, h, b) => h === undefined || h === b ? c ?? h : c === undefined || c === b ? h : Math.max(c, h);
 
+// Places the player has been: the later change to each one wins, and taking one back is a change too.
+const visit = (c, h) => !c || !h ? c || h : c[1] === h[1] ? [Math.max(c[0], h[0]), c[1]] : c[1] > h[1] ? c : h;
+const visits = (c = {}, h = {}) => ({v: 1, ...Object.fromEntries(['states', 'cities', 'airports'].map(kind => [kind, each(c[kind], h[kind], id => visit(c[kind]?.[id], h[kind]?.[id]))]))});
+
 function merge(cloud, here, base) {
   const [c, h, b] = [cloud, here, base].map(p => p || {}), [cs, hs, bs] = [c, h, b].map(p => p.stats || {});
   const days = most(cs.days, hs.days), {now, long} = streaks(c.streak, h.streak, days), out = {};
@@ -49,6 +53,7 @@ function merge(cloud, here, base) {
   if (now) out.streak = now;
   if (c.best || h.best) out.best = most(c.best, h.best);
   if (c.learn || h.learn) out.learn = each(c.learn, h.learn, k => place(c.learn?.[k], h.learn?.[k], b.learn?.[k]));
+  if (c.places || h.places) out.places = visits(c.places, h.places);
   const d = daily(c.daily, h.daily); if (d) out.daily = d;
   return out;
 }

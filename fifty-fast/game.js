@@ -6,7 +6,7 @@ const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
 const EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
 
 // The iPhone app (../fifty-fast-ios) sets FiftyFastApp, so links still point at the website and results open the share sheet.
-const APP = window.FiftyFastApp, SITE = APP ? APP.site : location.origin + location.pathname;
+const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/', location).href;   // the address players share, which opens this page
 
 /* ---------- questions ---------- */
 // The .txt files. Calls add(group, row) for each row, where group is the first word of the heading above it.
@@ -310,10 +310,11 @@ const keep = () => { if (G?.mode === 'daily') save('daily', G); };
 function show(view) {
   document.body.className = view === 'ask' ? 'play' : view;
   $('home').hidden = $('modes').hidden = view !== 'home';
-  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && view !== 'learn' && view !== 'stats';
+  $('ask').hidden = view !== 'ask'; $('back').hidden = view !== 'ask' && !['learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare';
   $('stats-top').hidden = $('stats-key').hidden = $('stats-rest').hidden = view !== 'stats';
+  $('places-top').hidden = $('places-rest').hidden = view !== 'places';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') L = null;
   if (view !== 'ask') scrollTo(0, 0);
 }
@@ -544,7 +545,7 @@ function finish() {
 }
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
-  const lines = [`Fifty Fast ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.tier !== 'miss').length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
+  const lines = [`KnowMy50 ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${RUNS[G.mode] ? `${G.done.filter(r => r.tier !== 'miss').length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
   const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
   lines.push(SITE);
@@ -565,7 +566,7 @@ function challengeLink() {
   if (!odd.every(c => known.has(Challenge.code(c)))) return '';   // a kind of question that links can't carry yet
   return SITE + Challenge.write(G.set, G.done.map(r => r.pts), G.mode === 'daily' ? G.day : 0);
 }
-const challengeText = () => `I scored ${fmt(total())} on Fifty Fast. You get the same ${things(G.set)}. Beat me: ${challengeLink()}`;
+const challengeText = () => `I scored ${fmt(total())} on KnowMy50. You get the same ${things(G.set)}. Beat me: ${challengeLink()}`;
 // Opens the challenge in the address, if there is one.
 function dare() {
   const d = Challenge.read(location.hash, everyQuestion());
@@ -785,9 +786,11 @@ addEventListener('pagehide', keep);
 // account.js brought in progress from another device. Only screens that show it are drawn again.
 document.addEventListener('progress-changed', e => {
   const y = scrollY;
-  if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); }
+  if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
 Stats.init({load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: COLLEGES, flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...Object.keys(DECKS).filter(k => k !== 'states' && k !== 'routes').flatMap(k => MODES['test-' + k][2]())]})});
+Places.init({load, save, wipe, paint, show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
+  dot: at => dot(at, 3.2 * box[2] / ($('map').clientWidth || 1), 'place')});
 dare() || home();
 })();

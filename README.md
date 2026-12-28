@@ -3,7 +3,9 @@
 The site at https://bianlee.github.io/
 
 - `index.html` is the homepage, which links to the games.
-- `fifty-fast/` is a US geography and sports speed game: https://bianlee.github.io/fifty-fast/
+- `fifty-fast/` is KnowMy50, a US geography and sports speed game: https://bianlee.github.io/knowmy50/
+  - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
+  - `../knowmy50/` only forwards to this folder, with any challenge in the link.
   - `data.js` holds the questions, lists, schools and teams.
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
@@ -13,6 +15,7 @@ The site at https://bianlee.github.io/
   - `outlines.js` holds each state's shape on its own, from the same data as `map.js`.
   - `learn.js` holds the Learn cards, and `learn-map.js` the rivers, roads and places drawn on them, from Natural Earth.
   - `flags/` holds the state flags, `photos/` the Learn photos, and `pictures.js` their credits.
+  - `places.js` and `places.css` run Places you've been, the player's own log of states, cities and airports. `places.txt` holds the cities (from GeoNames, CC BY 4.0) and airports (from OurAirports) to choose from.
   - `map.js` holds the state shapes, from US Census Bureau data via us-atlas.
   - `account.js` and `account.css` run the optional sign-in, `progress.js` puts progress from two devices together, and `privacy.html` says what is kept. `firebase-config.js` turns it on, and `firebase.js` is Google's library, built in `firebase/`.
   - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.

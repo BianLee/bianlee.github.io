@@ -1,5 +1,5 @@
 # Sets a daily reminder in the built app on a simulated iPhone, with Maestro.
-appId: io.github.bianlee.fiftyfast
+appId: io.github.bianlee.knowmy50
 ---
 - launchApp:
     clearState: true

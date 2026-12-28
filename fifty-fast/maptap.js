@@ -31,10 +31,16 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
   }
   const settled = s => /fast|mid|slow|miss/.test(path[s.id].getAttribute('class'));
 
+  // Where on the map an event landed, and how much of the map one screen pixel covers.
+  function spot(e) {
+    boxes ||= Object.fromEntries(states.map(s => [s.id, path[s.id].getBBox()]));
+    const m = e.currentTarget.getScreenCTM(), {x, y} = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return {m, x, y, px: 1 / m.a};
+  }
+
   function tap(e) {
     if (!document.body.classList.contains('tap') || waiting()) return;
-    boxes ||= Object.fromEntries(states.map(s => [s.id, path[s.id].getBBox()]));
-    const el = e.currentTarget, m = el.getScreenCTM(), {x, y} = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), px = 1 / m.a;
+    const el = e.currentTarget, {m, x, y, px} = spot(e);
     const goal = c.st[0];
     // A fingertip covers more than a point, so a touch that only just misses still counts.
     if (within(goal, x, y, touch ? Math.min(7 * px, 8) : 0)) return answer(true);
@@ -59,6 +65,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
     el.addEventListener('click', tap);
   }
   return {
+    at(e) { const {x, y, px} = spot(e); return pick(x, y, (touch ? 14 : 5) * px)?.id; },   // for Places you've been
     ask(q) { c = q; tries = []; document.body.classList.toggle('tap', !!q.tap); close.classList.remove('nudge'); },
     note: r => !tries.length ? r ? 'Right the first time' : 'Not found' : `${r ? 'After tapping' : 'Not found. Tapped'} ${tries.join(' and ')}`
   };

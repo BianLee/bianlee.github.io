@@ -1,7 +1,7 @@
 {
   "id": "/fifty-fast/",
-  "name": "Fifty Fast",
-  "short_name": "Fifty Fast",
+  "name": "KnowMy50",
+  "short_name": "KnowMy50",
   "description": "Type the answer before the clock runs out. A new US geography and sports speed game every day.",
   "lang": "en",
   "start_url": "./",
