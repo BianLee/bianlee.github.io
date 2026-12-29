@@ -1,6 +1,6 @@
 /* Questions with choices to pick from. .pick is on the body while one is up. */
-#picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;counter-reset:n}
-#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:8px 12px 6px;touch-action:manipulation;background:var(--fill);box-shadow:var(--lift)}
+#picks{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px;counter-reset:n}
+#picks button{min-height:var(--h-choice);font-size:var(--t-body);padding:8px 16px 6px;text-align:left;touch-action:manipulation;background:var(--fill);box-shadow:var(--lift)}
 #picks .right{background:var(--accent);color:var(--sea)}
 #picks .wrong{background:var(--fill);color:var(--ink);text-decoration:line-through;text-decoration-thickness:2px}
 /* Keys 1 to 4 work too, so number the choices where there is a mouse. */
@@ -11,8 +11,7 @@
 /* The answer goes on the same line as Skip. */
 .pick #ask{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:dense;column-gap:16px}
 .pick #ask>*{grid-column:1/-1}
-.pick.play :is(#map,#stage){margin-top:24px}
 .pick #ask>#form{grid-column:2;align-self:start}
 .pick #ask>#say{grid-column:1;align-self:center;margin-top:12px;min-height:var(--h-button);padding-top:2px;line-height:var(--l-note);display:flex;align-items:center;gap:4px}
-@media(orientation:landscape){[data-tight] .pick.play :is(#map,#stage){margin-top:0}[data-tight] #picks{margin-top:4px;gap:8px}[data-tight] #picks button{min-height:40px;font-size:var(--t-note);padding:6px 10px 4px}[data-tight] .pick.play #ask>:is(#form,#say){margin-top:8px}[data-tight] .pick.play #skip{height:auto}}
+@media(orientation:landscape){[data-tight] #picks{margin-top:4px;gap:8px}[data-tight] #picks button{min-height:40px;font-size:var(--t-note);padding:6px 10px 4px}[data-tight] .pick.play #ask>:is(#form,#say){margin-top:8px}[data-tight] .pick.play #skip{height:auto}}
 @media(max-width:359px){#picks button{padding-inline:8px}}

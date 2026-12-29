@@ -249,7 +249,7 @@ function show(view) {
   $('home').hidden = $('modes').hidden = view !== 'home';
   $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
-  $('dare').hidden = view !== 'dare';
+  $('dare').hidden = view !== 'dare'; $('map').setAttribute('preserveAspectRatio', 'xMidYMin meet');
   for (const id of ['top', 'board', 'rest', 'states', 'key', 'note']) $('stats-' + id).hidden = view !== 'stats';
   $('places-top').hidden = $('places-side').hidden = $('places-rest').hidden = view !== 'places';
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') learnPage.close();
@@ -287,6 +287,7 @@ function next() {
   if (G.i >= G.set.length) return finish();
   const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
   if (!c.tap) unzoom();
+  $('map').setAttribute('preserveAspectRatio', `xMidYM${c.tap ? 'in' : 'id'} meet`);   // in the middle of its panel, which is as tall as the question leaves room for
   repaint(); mapGame.ask(c); stage.ask(c); offer(c); $('guess').inputMode = c.miles ? 'numeric' : 'text'; cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
   if (c.lit) wipe();   // the highlighted state is the only one filled in

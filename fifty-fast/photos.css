@@ -1,38 +1,4 @@
-/* Photos to name (body class "shown"). The photo takes the place of the map. */
-#shot{margin:16px 0 0}
-#view{display:block;width:100%;aspect-ratio:3/2;height:auto;max-height:max(120px,calc(var(--seen,100dvh) - 420px));object-fit:cover;border-radius:var(--r-box);background:var(--sea)}
-#maker{min-height:2.6em;line-height:var(--l-note)}
+/* Photos to name (body class "shown"). The photo takes the place of the map; where it goes is in play.css. */
+#view{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:var(--r-box);background:var(--sea)}
+#maker{line-height:var(--l-note)}
 .shown.play #map{display:none}
-@media(min-width:900px){
-.shown.play #app{max-width:1100px}
-#maker{min-height:1.3em}
-}
-/* Wide screens: the choices beside the photo, which is as large as the height allows without cropping. */
-@media(min-width:900px) and (min-height:521px){
-.shown #ask{grid-template-columns:minmax(0,calc((var(--seen,100dvh) - 210px)*1.5)) minmax(170px,1fr) auto;grid-template-rows:auto auto auto auto auto 1fr;column-gap:24px}
-.shown #ask>#shot{grid-column:1;grid-row:3/7}
-.shown #ask>#picks{grid-column:2/4;grid-row:3;grid-template-columns:minmax(0,1fr);margin-top:16px}
-.shown #ask>#form{grid-column:3;grid-row:4}
-.shown #ask>#say{grid-column:2;grid-row:4}
-.shown #view{max-height:none}
-}
-/* On its side, a phone shows the photo next to the choices. */
-@media(orientation:landscape) and (max-height:520px){
-[data-tight] .shown.play #app{display:block}
-.shown #ask{display:grid;grid-template-columns:calc(50% - 12px) minmax(0,1fr) auto;grid-template-rows:auto auto auto auto 1fr;column-gap:24px}
-.shown #ask>*{grid-column:2/-1}
-.pick.shown #ask>#form{grid-column:3}.pick.shown #ask>#say{grid-column:2}
-.shown #clock{grid-column:1/-1}
-.shown #shot{grid-column:1;grid-row:2/6;margin:0}
-.shown #view{max-height:calc(var(--seen,100dvh) - 110px);width:100%}
-.shown #picks{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-/* Wide screens: a flag has the answer box beside it, so that it can be large and the map keeps its size. */
-@media(min-width:900px) and (min-height:521px){
-#ask:has(>#flag:not([hidden])){display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}
-#ask:has(>#flag:not([hidden]))>*{grid-column:1/-1}
-#ask>#flag:not([hidden]){grid-column:1;grid-row:3/5;width:100%;height:clamp(150px,34vh,260px);object-position:left top}
-#ask:has(>#flag:not([hidden]))>#form{grid-column:2;grid-row:3;margin-top:16px}
-#ask:has(>#flag:not([hidden]))>#say{grid-column:2;grid-row:4}
-}
-@media(min-width:601px) and (max-width:899px) and (min-height:900px){#flag{height:260px}}

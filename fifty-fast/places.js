@@ -57,35 +57,32 @@ const fetchPlaces = () => loading ||= fetch($('places').href).then(r => { if (!r
 
 const inState = p => !st || (p.sts ? p.sts.includes(st) : p.st === st || p.site === st);
 const airportName = a => a.name.includes(a.city) ? a.name : `${a.name}, ${a.city}`;
-const label = p => p.kind === 'states' ? `${g.name(p.id)}, the state` : p.kind === 'airports' ? `${p.id} ${airportName(p)}` : p.kind === 'parks' ? p.long : st ? p.name : p.id;
+const label = p => p.kind === 'states' ? g.name(p.id) : p.kind === 'airports' ? `${p.id} ${airportName(p)}` : p.kind === 'parks' ? p.long : st ? p.name : p.id;
 
 const stateNames = {}, stateName = st => stateNames[st] ??= plain(g.name(st) || '');
 // What people call the biggest places, where the list has only the full name.
 const CALLED = {nyc: 'new york', 'new york city': 'new york', la: 'los angeles', sf: 'san francisco', 'san fran': 'san francisco', philly: 'philadelphia', nola: 'new orleans', okc: 'oklahoma city', slc: 'salt lake city', indy: 'indianapolis', bronx: 'the bronx'};
-// A state's own name offers the state, ahead of the small towns called the same.
-const BIG = 50;   // cities this large come before a state of the same name: New York, Washington
-function stateFor(text) {
-  const q = plain(text); if (st || q.length < 4) return null;
-  const s = g.states.find(s => stateName(s.id) === q) || g.states.find(s => stateName(s.id).startsWith(q));
-  return s && {kind: 'states', id: s.id, whole: stateName(s.id) === q};
-}
+// The search box finds only what the open list holds. Inside a state it finds everything there.
+const wants = kind => st ? kind !== 'states' : kind === tab;
 // Names that start with what was typed come first, then names with a later word that does. Cities are already in order of size.
 function search(text) {
   const typed = plain(text).replace(/(.) airport$/, '$1'), city = CITIES.some(c => c.key === CALLED[typed] && inState(c)) && CALLED[typed], q = city || typed; if (!q) return [];
   const full = p => p.full ??= `${p.key} ${p.st.toLowerCase()}`, long = p => p.long ??= `${p.key} ${stateName(p.st)}`;   // kept: there are 16,000 to look through at each key press
   const starts = p => full(p).startsWith(q) || long(p).startsWith(q), later = p => full(p).includes(' ' + q) || long(p).includes(' ' + q) && p.key.includes(' ' + q.split(' ')[0]);
-  const code = AIRPORTS.filter(a => inState(a) && a.id.toLowerCase() === typed), exact = [], first = [], rest = [];
-  for (const c of CITIES) if (inState(c)) { if (c.key === q) exact.push(c); else if (starts(c)) first.push(c); else if (later(c)) rest.push(c); }
-  const flights = AIRPORTS.filter(a => inState(a) && !code.includes(a) && (starts(a) || later(a)));
+  if (wants('states')) {
+    const named = s => stateName(s.id), hits = g.states.filter(s => s.id.toLowerCase() === typed || named(s).startsWith(typed) || named(s).includes(' ' + typed));
+    return hits.map(s => ({kind: 'states', id: s.id, key: named(s)})).sort((a, b) => b.key.startsWith(typed) - a.key.startsWith(typed)).slice(0, 8);
+  }
+  const airports = wants('airports') ? AIRPORTS.filter(inState) : [];
+  const code = airports.filter(a => a.id.toLowerCase() === typed), exact = [], first = [], rest = [];
+  if (wants('cities')) for (const c of CITIES) if (inState(c)) { if (c.key === q) exact.push(c); else if (starts(c)) first.push(c); else if (later(c)) rest.push(c); }
+  const flights = airports.filter(a => !code.includes(a) && (starts(a) || later(a)));
   // Room for airports even when many cities match.
   const cities = [...exact, ...first, ...rest].slice(0, flights.length ? 6 : 8);
-  const all = [...city ? [...cities.slice(0, 1), ...code, ...cities.slice(1)] : [...code, ...cities], ...flights.slice(0, 3)], state = stateFor(text);
-  if (state) all.splice(!state.whole ? all.length : exact[0]?.rank < BIG ? 1 : 0, 0, state);
-  const pq = typed.replace(/ (national )?parks?$/, ''), parks = PARKS.filter(p => inState(p) && (p.key.startsWith(pq) || p.key.includes(' ' + pq))).slice(0, 5), whole = parks.filter(p => p.key === pq);
+  const all = [...city ? [...cities.slice(0, 1), ...code, ...cities.slice(1)] : [...code, ...cities], ...flights.slice(0, st ? 3 : 8)];
+  const pq = typed.replace(/ (national )?parks?$/, ''), parks = !wants('parks') ? [] : PARKS.filter(p => inState(p) && (p.key.startsWith(pq) || p.key.includes(' ' + pq))).slice(0, st ? 5 : 8), whole = parks.filter(p => p.key === pq);
   all.unshift(...whole); all.push(...parks.filter(p => !whole.includes(p)));
-  // Exactly what was typed comes first, and then what the open list holds.
-  const order = p => (p.key === q || p.whole || code.includes(p) || whole.includes(p) ? 0 : 2) + (p.kind === tab ? 0 : 1);
-  return (st ? all : all.map(p => [order(p), p]).sort((a, b) => a[0] - b[0]).map(x => x[1])).slice(0, 8);
+  return all.slice(0, 8);
 }
 
 // How many letters are wrong, missing, extra or swapped in q, against the whole of a name or, half a point worse, its beginning, while
@@ -108,18 +105,17 @@ function slips(q, name, most) {
 // For a misspelled name, what it is closest to: "San Fransisco", "Albequerque NM", "Yosimite", "Pensylvania".
 // With `known`, the names that do start with what was typed, only a far bigger city counts: "Phenix" is Phenix City, but maybe Phoenix.
 function guesses(text, known) {
-  if (known?.some(p => p.whole || p.key === plain(text) || p.rank < 200 || p.id.toLowerCase() === text.toLowerCase())) return [];
+  if (known?.some(p => p.key === plain(text) || p.rank < 200 || p.id.toLowerCase() === text.toLowerCase())) return [];
   let q = plain(text).replace(/ airport$| (national )?parks?$/, '');
   const where = g.states.find(s => q.endsWith(' ' + s.id.toLowerCase()) || q.endsWith(' ' + stateName(s.id)));
   if (where) q = q.slice(0, q.endsWith(' ' + stateName(where.id)) ? -stateName(where.id).length - 1 : -3);
   if (q.length < 5) return [];
   const most = q.length < 8 ? 1 : 2, near = p => inState(p) && (!where || p.st === where.id || p.sts?.includes(where.id));
-  const states = st || where ? [] : g.states.map(s => ({kind: 'states', id: s.id, key: stateName(s.id)}));
-  const all = [...states, ...PARKS.filter(near), ...CITIES.filter(near), ...AIRPORTS.filter(near).map(a => ({...a, key: plain(a.city)}))].map(p => ({p, n: slips(q, p.key, most)}));
+  const states = where ? [] : g.states.map(s => ({kind: 'states', id: s.id, key: stateName(s.id)}));
+  const all = [...states, ...PARKS.filter(near), ...CITIES.filter(near), ...AIRPORTS.filter(near).map(a => ({...a, key: plain(a.city)}))].filter(p => wants(p.kind)).map(p => ({p, n: slips(q, p.key, most)}));
   if (known) return all.filter(x => x.n <= most && Number.isInteger(x.n) && x.p.rank < 200 && !known.includes(x.p)).map(x => x.p).slice(0, 1);
   const best = Math.min(9, ...all.map(x => x.n)); if (best > most) return [];
-  const order = p => p.kind === tab && !st ? 0 : 1;   // what the open list holds first, then the biggest
-  return all.filter(x => x.n === best).map(x => x.p).sort((a, b) => order(a) - order(b) || (a.rank ?? 1e6) - (b.rank ?? 1e6)).slice(0, 5);
+  return all.filter(x => x.n === best).map(x => x.p).sort((a, b) => (a.rank ?? 1e6) - (b.rank ?? 1e6)).slice(0, 5);
 }
 
 /* ---------- the page ---------- */
@@ -262,8 +258,10 @@ function found(now = been()) {
     chips.push(chip(`Add “${name}”`, false, () => pick('cities', `${name}, ${st}`, true)));
   }
   $('places-found').replaceChildren(...chips); $('places-all').hidden = !!st || !!text;   // what was found takes the list's place
-  $('places-none').hidden = !text || !!sure.length || !!st && !!chips.length;
-  $('places-none').textContent = close.length ? 'Not one of these? Open its state to add it yourself.' : CITIES.length ? 'Nothing by that name. Open its state to add it yourself.' : 'The list of cities didn’t load. Check your connection and open this page again.';
+  $('places-none').hidden = !text || !!sure.length || !!chips.length && (!!st || tab !== 'cities');
+  const open = st || tab === 'cities' ? ' Open its state to add it yourself.' : '', what = {states: 'state', airports: 'airport', parks: 'national park'}[!st && tab];
+  $('places-none').textContent = !CITIES.length && !wants('states') && tab !== 'parks' ? 'The list of cities and airports didn’t load. Check your connection and open this page again.'
+    : close.length ? `Not one of these?${open}` : what ? `No ${what} by that name.` : `Nothing by that name.${open}`;
 }
 
 const toggle = (kind, id, yes) => { lost = null; set(kind, id, yes); draw(); };
@@ -301,7 +299,7 @@ function init(game) {
   PARKS = g.parks.map(p => ({kind: 'parks', id: p.name, name: p.name, long: p.name === 'American Samoa' ? 'National Park of American Samoa' : `${p.name} National Park`, 
     sts: p.st, at: p.at, key: plain(p.name)})).sort((a, b) => byName(a.name, b.name));
   PARK = new Map(PARKS.map(p => [p.id, p]));
-  $('places-tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; turn(b.dataset.kind); lost = null; $('places-find').value = ''; draw(); });
+  $('places-tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; turn(b.dataset.kind); lost = null; draw(); });   // what was typed stays, and is looked for among these
   $('places-more').addEventListener('click', () => { whole.has(tab) ? whole.delete(tab) : whole.add(tab); kept.clear(); draw(); });
   $('places-open').addEventListener('click', page);
   $('places-find').addEventListener('input', () => found());

@@ -1,5 +1,5 @@
 /* This or that: two choices that show their figures once one is picked. */
-.duel #picks button{display:flex;flex-direction:column;justify-content:center;position:relative;text-align:center;align-items:center}
+.duel #picks button{display:flex;flex-direction:column;justify-content:center;position:relative;align-items:flex-start}
 @media(hover:hover){.duel #picks button::before{content:none}.duel #picks span::before{counter-increment:n;content:counter(n);display:inline-block;margin-right:12px;font-size:var(--t-note)}}
 .duel #picks small{font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px;visibility:hidden;font-variant-numeric:tabular-nums}
 .duel #ask>#source{order:1}
@@ -8,5 +8,4 @@
 .duel #picks:not(.seen) span{transform:translateY(11px)}
 .duel #picks.seen small,#source.seen{visibility:visible}
 .duel #picks .wrong{text-decoration:none}.duel #picks .wrong span{text-decoration:line-through;text-decoration-thickness:2px}
-@media(max-width:600px){.duel #picks{grid-template-columns:minmax(0,1fr)}}
 @media(orientation:landscape){[data-tight] .duel #picks{grid-template-columns:minmax(0,1fr)}[data-tight] .duel #picks small{font-size:var(--t-note);margin-top:0}[data-tight] .duel #picks:not(.seen) span{transform:translateY(9px)}[data-tight] #source{font-size:var(--t-tiny);margin-top:4px}}

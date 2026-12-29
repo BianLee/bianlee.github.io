@@ -33,7 +33,7 @@
 };
 addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=stylesheet]")) LOST(); }, true); }
 </script>
-<link rel="stylesheet" href="sizes.css?v=66845963"><style>
+<link rel="stylesheet" href="sizes.css?v=073472bb"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 /* No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press: the page is a very light gray, things to
    pick or type in and lists are white on it (--fill), a screen's main button is black, and small extra buttons are a darker gray (--quiet).
@@ -46,7 +46,7 @@ addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=st
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;overflow-x:clip}
 #app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:0 max(16px,3vw) 24px}
-.play #app{height:100%;max-width:900px}
+.play #app{height:100%}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
 h1{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.03em;margin:0 0 0 -.04em}
 h2{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
@@ -83,7 +83,6 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #map{display:block;width:100%;margin-block:24px;overflow:visible}
 /* The states are white land on the gray page. In the dark look they are gray land on black. */
 :root[data-theme=dark] body:not(.home) :is(#map,#close){--sea:#242426}
-.play #map{flex:0 1 auto;aspect-ratio:1021/640;min-height:120px;margin-block:12px 0}
 /* Every map sits in the same gray panel, the water around the land. Zoomed in, the land goes to its edges. */
 :is(.play,.end,.stats,.places,.dare) #map{background:var(--water);border-radius:var(--r-box);padding:12px}:is(.end,.stats,.places,.dare) #map{aspect-ratio:1021/610}
 :is(.tap,.stats,.places) #map{padding:4px}:is(.tap,.stats,.places) #map.zoomed,.drive.play #map{padding:0}
@@ -97,7 +96,8 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #map circle.bit{fill:var(--accent);stroke:var(--sea);animation:fly .6s ease-out forwards}
 @keyframes pop{from{transform:scale(.6)}50%{transform:scale(1.14)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
-#clock{height:8px;border-radius:var(--r-pill);overflow:hidden;margin:8px 0 24px;background:var(--quiet)}
+#clock{flex:none;height:8px;border-radius:var(--r-pill);overflow:hidden;margin:8px 0 16px;background:var(--quiet)}
+body:not(.play) #clock{display:none}
 #clock i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
 #clock.low i{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px)}
 form{display:flex;gap:12px;margin-top:16px}
@@ -136,7 +136,7 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--rule);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}
 #fx{pointer-events:none}
-@media(max-width:600px){#levels button{padding:24px 12px 16px}#levels .sym{width:64px;height:64px;margin-bottom:12px}#modes button{padding:var(--p-row)}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 16px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
+@media(max-width:600px){#levels button{padding:24px 12px 16px}#levels .sym{width:64px;height:64px;margin-bottom:12px}#modes button{padding:var(--p-row)}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 12px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
 @media(min-width:900px){
 .dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
@@ -152,14 +152,15 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="home.css?v=5a6ee1c5">
 <link rel="stylesheet" href="stats.css?v=9483f1c3">
 <link rel="stylesheet" href="board.css?v=a001dad2">
-<link rel="stylesheet" href="phone.css?v=e9c82a5c">
-<link rel="stylesheet" href="maptap.css?v=90823703">
-<link rel="stylesheet" href="picks.css?v=919bfcc9">
-<link rel="stylesheet" href="versus.css?v=9aa3da51">
-<link rel="stylesheet" href="rounds.css?v=d631bca2">
-<link rel="stylesheet" href="mystery.css?v=d32f88e6">
+<link rel="stylesheet" href="phone.css?v=8e0dcbd7">
+<link rel="stylesheet" href="maptap.css?v=56a60e79">
+<link rel="stylesheet" href="picks.css?v=19aa0930">
+<link rel="stylesheet" href="versus.css?v=e88e93bb">
+<link rel="stylesheet" href="rounds.css?v=96515677">
+<link rel="stylesheet" href="mystery.css?v=470d915c">
 <link rel="stylesheet" href="places.css?v=50f95347">
-<link rel="stylesheet" href="photos.css?v=88b6e1a2">
+<link rel="stylesheet" href="photos.css?v=83e47f79">
+<link rel="stylesheet" href="play.css?v=07732dce">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=029c724f">
@@ -185,9 +186,10 @@ header{grid-column:1/-1}
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
+<div id="clock"><i></i></div>
 <section id="home"><div><h1>KnowMy50</h1></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
-<section id="ask" hidden><div id="clock"><i></i></div><h2 aria-level="1" id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
+<section id="ask" hidden><h2 aria-level="1" id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
 <div id="picks" hidden></div><p id="source" hidden></p><form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
 <p id="say" role="status"></p></section>
 <section id="top" hidden><h3 aria-level="1" id="which"></h3><div id="total"></div><p id="versus" hidden></p><p id="sum"></p><div class="row"><button id="again" class="go">Play again</button><button id="copy">Share</button><button id="menu" hidden>Start page</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
@@ -223,20 +225,20 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="questions.js?v=5785af2a"></script>
 <script fetchpriority="low" src="colleges.js?v=f863a0d6"></script>
 <script fetchpriority="low" src="learn-map.js?v=90fc0ee9"></script>
-<script fetchpriority="low" src="learn.js?v=6c1d3707"></script>
-<script fetchpriority="low" src="pictures.js?v=91119208"></script>
-<script fetchpriority="low" src="stats.js?v=5193d74e"></script>
+<script fetchpriority="low" src="learn.js?v=4ff3e135"></script>
+<script fetchpriority="low" src="pictures.js?v=5cf289bc"></script>
+<script fetchpriority="low" src="stats.js?v=34a84cd3"></script>
 <script fetchpriority="low" src="challenge.js?v=fba09200"></script>
 <script fetchpriority="low" src="maptap.js?v=37e902d0"></script>
 <script fetchpriority="low" src="zoom.js?v=672ba3ec"></script>
 <script fetchpriority="low" src="versus.js?v=623c8aa5"></script>
 <script fetchpriority="low" src="rounds.js?v=07d0b62d"></script>
-<script fetchpriority="low" src="mystery.js?v=3f25e1d8"></script>
+<script fetchpriority="low" src="mystery.js?v=1d5bfd83"></script>
 <script fetchpriority="low" src="story.js?v=8cc1a408"></script>
-<script fetchpriority="low" src="places.js?v=52514708"></script>
+<script fetchpriority="low" src="places.js?v=abe41521"></script>
 <script fetchpriority="low" src="learn-page.js?v=ee3b475e"></script>
 <script fetchpriority="low" src="bank.js?v=4c83d0cc"></script>
-<script fetchpriority="low" src="game.js?v=70a34c08"></script>
+<script fetchpriority="low" src="game.js?v=8c50ea49"></script>
 <script fetchpriority="low" src="app.js?v=9452d1eb"></script>
 <script fetchpriority="low" src="progress.js?v=d77fc09f"></script>
 <script fetchpriority="low" src="cloud-config.js?v=e56e9f8e"></script>

@@ -33,5 +33,6 @@
 /* Weights: 800 the game's name and the final score; 600 headings, questions, photo titles and big numbers; 500 a screen's main button,
    mode names, the tab that is open and the first line in a list of answers; 400 everything else. */
 /* Phones are held closer, so text, buttons and boxes are a little smaller there. Buttons look 36px high, and take taps 44px high (phone.css). Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
+@media(max-width:899px) and (min-height:700px){:root{--h-choice:52px}}   /* one to a line, where there is room */
 @media(max-width:600px){:root{--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;
 --p-main:10px 16px 8px;--p-row:10px 14px 8px}}
