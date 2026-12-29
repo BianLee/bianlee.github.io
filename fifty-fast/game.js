@@ -86,8 +86,7 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
     return {q: two ? `Name ${'AEIOFHLMNRSX'.includes(league[0]) ? 'an' : 'a'} ${place} ${league} team` : `What is the ${place} ${league} team called?`,
       a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
   })),
-  // Flags with the state's name written across them stay in the flag round, where everything is asked.
-  flag: FIFTY.filter(s => !NAMED_FLAGS.includes(s.id)).map(s => flagQ(s.id)),
+  flag: FIFTY.map(s => flagQ(s.id)),
   // Add new kinds at the end, since the daily game's order depends on each kind's place here.
   past: more('past', b => b.map(fact)),
   food: [...more('food', b => b.map(fact)), ...more('most', b => b.map(([does, x, st]) => ({q: `Which state ${does} the most ${x}?`, a: S[st].n, st: [st]}))),
@@ -398,11 +397,13 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 /* ---------- pictures ---------- */
 const flagUrl = id => `flags/${id}.webp`;
 const photoUrl = key => `photos/${key}.webp?color=2`;   // browsers keep a photo they have seen: raise the number here, in start.js and in sw.js when a photo changes
-const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
+// A flag that is a question (it has a q) doesn't show its state's name until it is answered; see reveal().
+const named = c => !!(c?.flag && c.q && NAMED_FLAGS.includes(c.flag));
+const pictureOf = c => c?.flag ? flagUrl(named(c) ? `plain/${c.flag}` : c.flag) : c?.photo ? photoUrl(c.photo) : '';
 // Loads pictures in the background, two at a time and the latest asked for first, and holds on to them so they show at once.
 const held = {}; let queue = [], busy = 0;
 function ahead(cards) {
-  const urls = cards.map(pictureOf).filter(u => u && !held[u]);
+  const urls = cards.flatMap(c => [pictureOf(c), named(c) && flagUrl(c.flag)]).filter(u => u && !held[u]);
   queue = [...new Set([...urls, ...queue])]; pump();
 }
 function pump() {
@@ -417,7 +418,7 @@ function pump() {
 function preload() {
   if (navigator.connection?.saveData) return;
   const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
-  ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => ({flag: s.id})), ...firsts(3), ...learnPage.firsts()] : [])]);
+  ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => flagQ(s.id)), ...firsts(3), ...learnPage.firsts()] : [])]);
   learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
@@ -694,10 +695,9 @@ function showPicture(c) {
   const begin = () => {
     waiting = false; img.style.visibility = ''; go();
     held[pictureOf(G.set[G.i + 1])]?.decode?.().catch(() => {});   // unpacked now, so the next one is only drawn
-    ahead(G.set.slice(G.i + 1, navigator.connection?.saveData ? G.i + 3 : undefined));   // the rest of the round, next one first
+    ahead(G.set.slice(G.i, navigator.connection?.saveData ? G.i + 3 : undefined));   // this flag with its name, then the rest of the round, next one first
   };
-  img.alt = old.alt; img.decoding = 'sync'; img.hidden = false;
-  if (img !== old) { old.removeAttribute('id'); img.id = c.flag ? 'flag' : 'view'; old.replaceWith(img); }
+  swap(old, img);
   if (ready) return begin();
   waiting = true; queue = [];   // nothing else should slow this one down
   if (!G.timer) $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
@@ -707,6 +707,12 @@ function showPicture(c) {
   img.src = u;
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
 }
+function swap(old, img) {
+  img.alt = old.alt; img.decoding = 'sync'; img.hidden = false;
+  if (img !== old) { img.id = old.id; old.removeAttribute('id'); old.replaceWith(img); }
+}
+// Once a flag is answered, the real one with the state's name takes its place, if it has loaded.
+function reveal(c) { const img = named(c) && held[flagUrl(c.flag)]; if (img?.complete && img.naturalWidth && !waiting) { img.style.visibility = ''; swap($('flag'), img); } }
 function dropPicture() { waiting = false; G.of--; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
@@ -755,6 +761,7 @@ function settle(right, share = +right) {
     if (c.tap && !right && !inView(S[c.st[0]].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
+  reveal(c);
   if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (isRight(c, b.value)) b.className = 'right';
   const port = AIRPORT_OF.get(c.q);

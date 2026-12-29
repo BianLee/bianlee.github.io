@@ -1,8 +1,8 @@
 // The state flags are in flags/, named by state. They were made from the public domain drawings on Wikimedia Commons
 // ("Flag of <state>.svg"; Mississippi's is free to use, by its designers), at 500 pixels wide.
 // Browsers keep a flag they have seen, so give a changed flag a new file name.
-// Flags with the state's name in big letters, which are too easy for the quick questions.
-const NAMED_FLAGS = 'AR CA ID IL IN IA KS KY MT NV ND NH OK OR SD WI WV'.split(' ');
+// Flags that say which state they belong to, if only in a seal. While one is the question, flags/plain/ has it with those words painted out.
+const NAMED_FLAGS = 'AR CA FL IA ID IL IN KS KY ME MT NC ND NE NH NV OK OR SD VA VT WA WI WV WY'.split(' ');
 // Photos for the Learn cards, in photos/ as <key>.webp: [what it shows, who made it, licence, file name on Wikimedia Commons].
 // Each was cropped and shrunk, and keeps its original color. The credit has to stay on the page wherever a photo is shown.
 const PHOTOS = {
