@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-const PAGES = ['index.html', 'privacy.html', '../index.html'], check = process.argv.includes('--check'), old = new Set();
+const PAGES = ['index.html', 'privacy.html', 'help.html', '../index.html'], check = process.argv.includes('--check'), old = new Set();
 const stamp = url => createHash('sha256').update(readFileSync(url)).digest('hex').slice(0, 8);
 // spots.txt is the part of places.txt that the questions need for the dots on the map: every city they name. The whole list is
 // ten times as big, and only Places you've been uses it.
