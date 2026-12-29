@@ -1,0 +1,36 @@
+name: KnowMy50 App Store page
+on:
+  # Started by hand. Shows or fills in the App Store page. It never sends anything to review.
+  workflow_dispatch:
+    inputs:
+      do:
+        description: show changes nothing
+        type: choice
+        options: [show, fill]
+      build:
+        description: the build to choose, for fill
+        default: ''
+permissions:
+  contents: read
+concurrency: store
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        if: inputs.do == 'fill'
+        with:
+          ref: store-pictures
+          path: pictures
+      - run: node fifty-fast-ios/store.mjs "$DO" "$BUILD" pictures
+        env:
+          DO: ${{ inputs.do }}
+          BUILD: ${{ inputs.build }}
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
