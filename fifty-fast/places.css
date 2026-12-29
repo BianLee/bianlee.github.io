@@ -19,11 +19,17 @@
 #places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-drop{margin-top:12px}#places-undo{margin-bottom:12px}
 #places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:var(--h-input)}
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
-/* The log: a box for each state with cities, then chips. */
-#places-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.log-go{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:var(--p-row);line-height:var(--l-note);background:var(--fill);box-shadow:var(--lift)}
+/* The log: each state's name over all of its cities as small plain text, since a state can have many of them. No boxes. */
+#places-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 32px}
+.log-go{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:0;min-height:0;line-height:var(--l-note);background:none;box-shadow:none}
 .log-go b{display:block;font-weight:500}
-.log-go small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--t-note);margin-top:8px;color:color-mix(in srgb,currentColor 68%,var(--sea))}
+.log-go small{display:block;font-size:var(--t-tiny);line-height:var(--l-text);margin-top:8px;color:color-mix(in srgb,currentColor 68%,var(--page))}
+/* Cities and airports to tap, as the same small text. Each keeps to its own line's height, so that a tap can't land on the one below. */
+.names{gap:0 16px;margin-top:-8px}
+.names .chip{font-size:var(--t-tiny);line-height:var(--l-note);padding:var(--p-text);min-height:0;background:none;box-shadow:none;color:color-mix(in srgb,var(--ink) 68%,var(--page))}
+.names .chip::after{content:none}
+.names .chip[aria-pressed=true]{background:none;color:var(--ink)}
+.names .chip[aria-pressed=false]::before{content:'+ '}
 .more{text-decoration:underline;text-underline-offset:4px}
 #places-list{margin-top:16px}#places-list summary{cursor:pointer;font-size:var(--t-note);padding:14px 0;text-decoration:underline;text-underline-offset:4px}
 #places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
@@ -35,7 +41,7 @@
 .places #map{grid-area:2/1/5/2;align-self:start;margin-block:8px 0}
 #places-top{grid-area:2/2}#places-side{grid-area:3/2;margin-top:24px}#places-rest{grid-area:5/1/6/3}
 .places.inside #back{left:auto;right:max(16px,3vw);width:320px;text-align:left}
-#places-rows{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#places-rows{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 }
 /* The story picture, seen before it is shared; see story.js. */
 #story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border-radius:var(--r-box)}

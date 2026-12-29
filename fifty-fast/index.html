@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
-<link rel="stylesheet" href="sizes.css?v=e9832dab"><style>
+<link rel="stylesheet" href="sizes.css?v=a7e4a3e7"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 /* No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press: the page is a very light gray, things to
    pick or type in and lists are white on it (--fill), a screen's main button is black, and small extra buttons are a darker gray (--quiet).
@@ -137,14 +137,14 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="versus.css?v=db6a5ba7">
 <link rel="stylesheet" href="rounds.css?v=d631bca2">
 <link rel="stylesheet" href="mystery.css?v=d32f88e6">
-<link rel="stylesheet" href="places.css?v=1939542a">
+<link rel="stylesheet" href="places.css?v=a99bacf0">
 <link rel="stylesheet" href="photos.css?v=d521fe43">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=ec62865b">
 <link rel="stylesheet" href="tabs.css?v=465513be">
 <link rel="stylesheet" href="welcome.css?v=dd5d6579">
-<link rel="stylesheet" href="hover.css?v=880522eb">
+<link rel="stylesheet" href="hover.css?v=716e17e5">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=26434c6a">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=8efa60a0">
 <link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=38d88b2c">
@@ -185,9 +185,9 @@ header{grid-column:1/-1}
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
 <p id="stats-note" hidden><span id="stats-where">Your stats are saved on this device only.</span> <a href="privacy.html" target="_blank">Privacy</a></p>
 <section id="places-side" hidden><div id="places-here" hidden><h2 aria-level="1" id="places-name"></h2><button id="places-been" type="button"></button><p id="places-why" hidden></p><button id="places-drop" type="button" hidden></button></div><button id="places-undo" type="button" hidden></button><form id="places-form"><input id="places-find" maxlength="60" aria-label="Find a city or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form><div id="places-found" class="chips"></div><p id="places-none" role="status" hidden></p>
-<div id="places-state" hidden><h3 aria-level="2">Cities</h3><div id="places-cities" class="chips"></div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-airports" class="chips"></div><button id="places-back" class="bare arrow" type="button">Back</button></div>
+<div id="places-state" hidden><h3 aria-level="2">Cities</h3><div id="places-cities" class="chips names"></div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-airports" class="chips names"></div><button id="places-back" class="bare arrow" type="button">Back</button></div>
 <button id="places-share" type="button">Share your map</button></section>
-<section id="places-rest" hidden><div id="places-all"><div><h3 aria-level="2">Your cities</h3><div id="places-rows"></div></div><div><h3 aria-level="2">Add cities to a state</h3><div id="places-bare" class="chips"></div></div><div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-codes" class="chips"></div></div>
+<section id="places-rest" hidden><div id="places-all"><div><h3 aria-level="2">Your cities</h3><div id="places-rows"></div></div><div><h3 aria-level="2">Add cities to a state</h3><div id="places-bare" class="chips"></div></div><div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-codes" class="chips names"></div></div>
 <details id="places-list"><summary>Mark states from a list</summary><div id="places-states" class="chips"></div></details></div>
 <p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
 <section id="end" hidden><div id="answers"><h3 aria-level="2">Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
