@@ -28,7 +28,7 @@ body:not(.places) #place-flags{display:none}
 #places-share{display:flex;align-items:center;gap:8px;flex:none}
 #places-share svg{width:18px;height:18px;margin-top:-4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* What the search found, one to a line. */
-#places-found:empty{display:none}#places-found .chip{padding:var(--p-found)}#places-none{margin-bottom:16px}
+#places-found:empty{display:none}#places-found .chip{padding:var(--p-found)}#places-none{margin:12px 0 16px;font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--page))}
 /* The open list, or what the search found, in one white box. */
 #places-say{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--page));margin:0 0 8px}
 #places-rows,#places-found{display:grid;margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
@@ -47,9 +47,11 @@ body:not(.places) #place-flags{display:none}
 .names .chip::after{content:none}
 .names .chip[aria-pressed=true]{background:none;color:var(--ink)}
 .names .chip[aria-pressed=false]::before{content:'+ '}
+#places-state .names{margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #places-rest{margin-top:24px}
 #places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
-#places-back{margin-top:16px}
+#places-back{display:block;margin-bottom:8px}
+#account-places{font-size:var(--t-note)}
 /* Wide screens: the map takes the room, and everything that goes with it is beside it. */
 @media(min-width:900px){
 .places #app{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) 320px;column-gap:32px;min-height:0}

@@ -40,7 +40,7 @@ addEventListener('popstate', () => {
   if (!history.state.deep && !atStart()) {
     noLink();   // or the friend's link that this round came from would open again
     const box = document.querySelector('dialog[open]');
-    if (box) box.close(); else ([$('group-back'), $('back')].find(b => b.checkVisibility()) || $('menu')).click();
+    if (box) box.close(); else ([$('group-back'), $('back'), $('places-back')].find(b => b.checkVisibility()) || $('menu')).click();
   }
   steps();
 });

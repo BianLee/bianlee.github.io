@@ -250,7 +250,7 @@ function open(kind, address = '') {
 
 // What the leaderboard (board.js) needs. Reading it takes no account, so Supabase's library loads only for players who have one.
 window.KnowMy50Account = {
-  who: () => active()?.uid || '', signUp: () => open('up'), signIn: () => open('in'), rename, sync,
+  who: () => active()?.uid || '', signUp: () => open('up'), signIn: () => open('in'), rename, sync, soon,
   async report(tag, seen) { await connect(); return ask(db.rpc('report_name', {tag, seen})); },   // 'ok', 'changed', 'limit' or 'invalid'
   behind: () => !!active() && !Progress.same(progress(), active().base),   // something here isn't in the account yet
   async board(day, skip) {

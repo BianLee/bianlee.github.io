@@ -57,14 +57,14 @@ function show(failed) {
   if (text !== drawn) {
     drawn = text;
     const table = $('stats-board').querySelector('table'); table.hidden = !rows.length; table.classList.toggle('day', span === 'today');   // one day is one game, so that column goes
-    $('board-rows').replaceChildren(...rows.filter(r => !hidden[r.tag] || r.you).map(r => {
+    $('board-rows').replaceChildren(...rows.filter(r => !hides(r)).map(r => {
       const e = make('tr', null, r.you ? 'you' : ''), name = make('th'); name.scope = 'row';
       if (r.you || !r.tag) name.append(r.you ? r.name + ' (you)' : r.name); else name.append(press(r.name, 'bare', () => about(r)));
       e.append(make('td', plain(r.place)), name, make('td', plain(r.games)), make('td', plain(r.points))); return e;
     }));
   }
-  const gone = rows.filter(r => hidden[r.tag] && !r.you).length;
-  $('board-hint').hidden = !rows.some(r => r.tag && !r.you && !hidden[r.tag]); $('board-back').hidden = !gone;
+  const gone = rows.filter(hides).length;
+  $('board-hint').hidden = !rows.some(r => r.tag && !r.you && !hides(r)); $('board-back').hidden = !gone;
   $('board-back').textContent = `Show ${gone === 1 ? 'the player' : `${gone} players`} you hid`;
   $('board-say').textContent = failed ? !navigator.onLine ? `You’re offline. ${d ? 'This may be out of date.' : 'The leaderboard needs a connection.'}` : d ? 'The latest scores didn’t load. This may be out of date.' : 'The leaderboard didn’t load. Please try again later.'
     : !d ? 'Loading…' : rows.length ? '' : span === 'today' ? 'Nobody on the leaderboard has played today’s game yet.' : 'Nobody is on the leaderboard yet.';
@@ -100,17 +100,27 @@ function form(name, text) {
   f.addEventListener('submit', e => { e.preventDefault(); if (box.value.trim()) save(box.value, f); else box.focus(); });
   return f;
 }
-// The box for another player: report the name, or hide the player here. Hiding is kept in this browser as fifty-fast-hidden: {tag: name}.
+// The box for another player: report the name, or hide the player. Who is hidden is saved in the browser as
+// fifty-fast-hidden: {tag: [hidden (1) or shown again (0), changed, in seconds]}, and in the account with the rest of the progress.
 // A tag stays the same when the player changes their name.
 const HIDDEN = 'fifty-fast-hidden';
-let hidden = {}; try { hidden = JSON.parse(localStorage.getItem(HIDDEN)) || {}; } catch {}
-const hide = next => { hidden = next; try { localStorage.setItem(HIDDEN, JSON.stringify(hidden)); } catch {} show(); };
+let hidden = {};
+function recall() {
+  try { hidden = JSON.parse(localStorage.getItem(HIDDEN)) || {}; } catch {}
+  for (const tag in hidden) if (!Array.isArray(hidden[tag])) hidden[tag] = [1, 1];   // a name, as it was saved until 2026-12-29
+}
+const hides = r => hidden[r.tag]?.[0] && !r.you;
+function hide(tags, yes) {
+  recall(); for (const tag of tags) hidden[tag] = [yes, Math.round(Date.now() / 1000)];
+  store(); show(); account.soon();
+}
+const store = () => { try { localStorage.setItem(HIDDEN, JSON.stringify(hidden)); } catch {} };
 const box = make('dialog'); box.id = 'board-box'; box.setAttribute('aria-labelledby', 'board-who'); document.body.append(box);
 const x = START.closer(box); box.addEventListener('click', e => { if (e.target === box) box.close(); });
 function about(r) {
   const inner = make('div'), title = make('h3', r.name), say = make('p', r.masked ? 'Players reported this name, so nobody can see it.' : 'Report a name that is rude, hateful or pretends to be someone else.');
   title.id = 'board-who'; say.setAttribute('role', 'status');
-  const off = press('Hide this player', 'other', () => { box.close(); hide({...hidden, [r.tag]: r.name}); });
+  const off = press('Hide this player', 'other', () => { box.close(); hide([r.tag], 1); });
   const go = r.masked ? '' : !account.who() ? press('Sign in to report', 'other', () => { box.close(); account.signIn(); }) : press('Report this name', 'other', async () => {
     go.disabled = true;
     try {
@@ -136,12 +146,14 @@ async function save(name, f) {
 }
 
 try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+recall(); if (Object.keys(hidden).length) store();
 $('stats-tabs').hidden = false; draw();
 $('stats-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; on = b.dataset.show === 'board'; draw(); if (on) { show(); refresh(); } });
 $('board-span').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.span === span) return; span = b.dataset.span; draw(); show(); refresh(); });
 $('board-more').addEventListener('click', more);
-$('board-back').addEventListener('click', () => hide({}));
+$('board-back').addEventListener('click', () => hide(Object.keys(hidden).filter(tag => hidden[tag][0]), 0));
 document.addEventListener('stats-open', () => { draw(); show(); open(); });   // opening the page clears the body's classes
+document.addEventListener('progress-changed', () => { recall(); show(); });   // hidden or shown again on another device
 // Someone signed in or out: what is kept marks the last player's own line, so it goes.
 document.addEventListener('account-changed', () => {
   data = {}; coming = {}; said = drawn = ''; turns.all++; turns.today++; localStorage.removeItem(KEY);

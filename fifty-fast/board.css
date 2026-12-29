@@ -6,7 +6,7 @@
 #stats-tabs [aria-pressed=true],#board-span [aria-pressed=true]{background:var(--accent);color:var(--sea)}
 #stats-board{max-width:720px;margin-top:16px}
 #board-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
-#board-head p{flex:1 1 280px;font-size:var(--t-note);text-wrap:pretty}
+#board-head p{flex:1 1 100%;font-size:var(--t-note);text-wrap:pretty}
 #board-span{display:flex;gap:8px}#board-span button{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button)}
 #board-join:not(:empty){border-radius:var(--r-box);padding:14px 16px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;background:var(--fill);box-shadow:var(--lift)}
 #board-join>p{flex:1 1 280px;text-wrap:pretty}

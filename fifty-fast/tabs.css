@@ -5,7 +5,8 @@
 .home #step,.home #score,#home .row button:not(.go){display:none}   /* the tabs press these buttons */
 .stats #back,.places:not(.inside) #back,.topics #back{display:none}   /* the tabs lead here, so there is no way back to show */
 .home header,.stats header,.places header,.topics header{justify-content:flex-end}
-.inside #places-top h2{visibility:hidden}   /* Back takes its place while one state is open */
+@media(min-width:900px){.inside #places-top h2{visibility:hidden}}   /* Back takes its place while one state is open */
+@media(max-width:899px){.inside #back{display:none}}   /* the way back is by the state's name, under the map */
 #tabs button{border-radius:0;background:none;color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
 #tabs button[aria-current]{color:var(--accent)}
 
@@ -86,7 +87,6 @@
 /* The heading of a page takes the place of the way back, beside the light and dark switch. */
 .stats header,.places header,.topics header{margin-bottom:-54px;min-height:60px;position:relative;pointer-events:none}
 .stats header button,.places header button,.topics header button{pointer-events:auto}
-.inside #back{margin-bottom:4px}   /* the same height on the screen as on every other page */
 #stats-top,#places-top,.topics #topics{padding-top:13px}
 .stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:140px}
 

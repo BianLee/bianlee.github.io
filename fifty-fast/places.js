@@ -84,6 +84,37 @@ function search(text) {
   return (st ? all : all.map(p => [order(p), p]).sort((a, b) => a[0] - b[0]).map(x => x[1])).slice(0, 8);
 }
 
+// How many letters are wrong, missing, extra or swapped in q, against the whole of a name or, half a point worse, its beginning, while
+// the player is still typing. Gives up past most.
+function slips(q, name, most) {
+  if (name[0] !== q[0] || q.length > name.length + most) return 9;
+  const end = Math.min(name.length, q.length + most); let old = [], row = Array.from({length: end + 1}, (_, j) => j);
+  for (let i = 1; i <= q.length; i++) {
+    const next = [i]; let least = i;
+    for (let j = 1; j <= end; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (q[i - 1] !== name[j - 1]));
+      if (i > 1 && j > 1 && q[i - 1] === name[j - 2] && q[i - 2] === name[j - 1]) next[j] = Math.min(next[j], old[j - 2] + 1);
+      least = Math.min(least, next[j]);
+    }
+    if (least > most) return 9;
+    old = row; row = next;
+  }
+  return Math.min(end === name.length ? row[end] : 9, Math.min(...row) + .5);
+}
+// For a misspelled name, what it is closest to: "San Fransisco", "Albequerque NM", "Yosimite", "Pensylvania".
+function guesses(text) {
+  let q = plain(text).replace(/ airport$| (national )?parks?$/, '');
+  const where = g.states.find(s => q.endsWith(' ' + s.id.toLowerCase()) || q.endsWith(' ' + stateName(s.id)));
+  if (where) q = q.slice(0, q.endsWith(' ' + stateName(where.id)) ? -stateName(where.id).length - 1 : -3);
+  if (q.length < 5) return [];
+  const most = q.length < 8 ? 1 : 2, near = p => inState(p) && (!where || p.st === where.id || p.sts?.includes(where.id));
+  const states = st || where ? [] : g.states.map(s => ({kind: 'states', id: s.id, key: stateName(s.id)}));
+  const all = [...states, ...PARKS.filter(near), ...CITIES.filter(near), ...AIRPORTS.filter(near).map(a => ({...a, key: plain(a.city)}))].map(p => ({p, n: slips(q, p.key, most)}));
+  const best = Math.min(9, ...all.map(x => x.n)); if (best > most) return [];
+  const order = p => p.kind === tab && !st ? 0 : 1;   // what the open list holds first, then the biggest
+  return all.filter(x => x.n === best).map(x => x.p).sort((a, b) => order(a) - order(b) || (a.rank ?? 1e6) - (b.rank ?? 1e6)).slice(0, 5);
+}
+
 /* ---------- the page ---------- */
 function chip(text, pressed, tap) {
   const b = make('button', text, 'chip'); b.type = 'button'; b.setAttribute('aria-pressed', pressed); b.addEventListener('click', tap); return b;
@@ -124,11 +155,12 @@ const flagOf = id => flags[id] ||= new Promise(done => {
   img.onerror = () => { delete flags[id]; done(null); };   // tried again at the next drawing
   img.src = g.flagUrl(id);
 });
-// Until its flag is there, a state is plain black. The flags lie under the states, each cut to its state's shape, and a state lets its
+// Until its flag is there, a state is gray, and plain black if it doesn't load. The flags lie under the states, each cut to its state's shape, and a state lets its
 // own show through. (As a pattern filling the state, each took the browser about four times the work to draw while the map zooms.)
 async function fly(id) {
   const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
-  const f = await flagOf(id); if (!f || $('flag-' + id)) return;
+  shape.style.setProperty('--flag', 'var(--knob)');
+  const f = await flagOf(id); if (!f) return shape.style.removeProperty('--flag');
   const {x, y, width, height} = f.box;
   if (!$('place-flags')) $('land').insertAdjacentHTML('beforebegin', '<g id="place-flags"></g>');
   $('place-flags').insertAdjacentHTML('beforeend', `<g id="flag-${id}"><clipPath id="cut-${id}"><path d="${shape.getAttribute('d')}"/></clipPath><g clip-path="url(#cut-${id})">${f.color ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></g></g>`);
@@ -209,7 +241,7 @@ const turn = to => { tab = to; kept = new Set(); };
 
 // What matches the search box, under it.
 function found(now = been()) {
-  const text = $('places-find').value.trim().replace(/\s+/g, ' '), list = search(text), yes = p => p.kind === 'states' ? now.states.has(p.id) : now[p.kind].includes(p.id);
+  const text = $('places-find').value.trim().replace(/\s+/g, ' '), sure = search(text), close = sure.length ? [] : guesses(text), list = [...sure, ...close], yes = p => p.kind === 'states' ? now.states.has(p.id) : now[p.kind].includes(p.id);
   const chips = list.map(p => chip(label(p), yes(p), () => p.kind === 'states' && yes(p) ? visit(p.id) : pick(p.kind, p.id, !yes(p))));
   // Somewhere too small for the list can be added as typed, in the state that is open.
   const own = text.replace(/[,|].*/, '').trim().slice(0, 60);
@@ -218,8 +250,8 @@ function found(now = been()) {
     chips.push(chip(`Add “${name}”`, false, () => pick('cities', `${name}, ${st}`, true)));
   }
   $('places-found').replaceChildren(...chips); $('places-all').hidden = !!st || !!text;   // what was found takes the list's place
-  $('places-none').hidden = !text || !!chips.length;
-  $('places-none').textContent = CITIES.length ? 'Nothing by that name. Open its state to add it yourself.' : 'The list of cities didn’t load. Check your connection and open this page again.';
+  $('places-none').hidden = !text || !!sure.length || !!st && !!chips.length;
+  $('places-none').textContent = close.length ? 'Not one of these? Open its state to add it yourself.' : CITIES.length ? 'Nothing by that name. Open its state to add it yourself.' : 'The list of cities didn’t load. Check your connection and open this page again.';
 }
 
 const toggle = (kind, id, yes) => { lost = null; set(kind, id, yes); draw(); };

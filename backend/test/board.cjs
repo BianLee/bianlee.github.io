@@ -76,6 +76,15 @@ const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress
   await p.evaluate(()=>{const n=Date.now;Date.now=()=>n()+60e3}); await p.click('[data-show=you]'); await p.click('[data-show=board]'); await p.waitForSelector('text=This may be out of date'); assert.equal(await lines(p),100); await p.context().setOffline(false);
   await p.click('#login'); await p.click('text=Sign out'); await p.waitForSelector('#board-join:has-text("Make an account")'); assert(!/"you":true|"who":"\w/.test(await p.evaluate(()=>localStorage['fifty-fast-board']||'')));
  }));
+ // players hidden on one device are hidden on the other, also those hidden before the list moved to the account
+ { sql('insert into public.tags (player) select player from public.players on conflict do nothing'); const mail='hides@example.com',hid=p=>p.evaluate(()=>[...document.querySelectorAll('#board-rows .bare')].map(b=>b.textContent)),has=async(p,name,yes)=>{await p.waitForFunction(([n,y])=>[...document.querySelectorAll('#board-rows .bare')].some(b=>b.textContent===n)===y,[name,yes])};
+  const wake=p=>p.evaluate(()=>dispatchEvent(new Event('online'))),sign=async(p,up)=>{await p.click('#login');if(up===await p.locator('text=I have an account').isVisible().then(v=>!v))await p.click(up?'#account-box .other':'text=I have an account');await p.fill('#account-box [type=email]',mail);await p.fill('#account-box [type=password]','pass-word-1');await p.click('#account-box .go');await p.waitForFunction(()=>!document.querySelector('#account-box').open)};
+  const x=await dev(393,760),y=await dev(1280,800);await show(x);const [n1,n2]=await hid(x),tag=await x.evaluate(n=>JSON.parse(localStorage['fifty-fast-board']).all.rows.find(r=>r.name===n).tag,n1);
+  await x.evaluate(([t,n])=>{localStorage['fifty-fast-hidden']=JSON.stringify({[t]:n})},[tag,n1]);await x.reload({waitUntil:'networkidle'});await show(x);await has(x,n1,false);
+  await x.click('[data-tab=home]');await sign(x,true);await sign(y,false);await show(y);await has(y,n1,false);await show(x);
+  await y.click(`#board-rows button:text-is("${n2}")`);await y.click('text=Hide this player');await y.waitForTimeout(3000);await wake(x);await has(x,n2,false);
+  await x.click('text=Show 2 players you hid');await x.waitForTimeout(3000);await wake(y);await has(y,n1,true);await has(y,n2,true);assert(!await y.isVisible('#board-back'));
+  await x.context().close();await y.context().close();console.log('hidden players on both devices'); }
  // how long the leaderboard takes to show, when every trip to the server takes 400 ms (300 to 750 on the real one)
  const slow=n=>fetch(C+'/wait/'+n),times={},open=async(p,rest)=>{await p.click('[data-tab=stats]');await p.waitForTimeout(rest);return p.evaluate(async()=>{const t=performance.now();document.querySelector('[data-show=board]').click();while(!document.querySelector('#board-rows tr'))await new Promise(requestAnimationFrame);return Math.round(performance.now()-t)})};
  for(const [from,url] of Object.entries({now:U,...(process.env.OLD&&{before:process.env.OLD})})){

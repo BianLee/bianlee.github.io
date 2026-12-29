@@ -22,9 +22,9 @@ async function sharePicture(blob, name) {   // no text with it, because some app
 }
 window.FiftyFastApp = {site: SITE, accounts: true, share: text => quiet(Share.share({text})), sharePicture: (blob, name) => quiet(sharePicture(blob, name))};
 
-// A page of the app itself can't open in Safari, so the privacy page opens from the website.
+// A page of the app itself can't open in Safari, so the help and privacy pages open from the website.
 document.addEventListener('click', e => {
-  const a = e.target.closest?.('a[href="privacy.html"]'); if (a) a.href = 'https://bianlee.github.io/fifty-fast/privacy.html';
+  const a = e.target.closest?.('a[href="help.html"], a[href="privacy.html"]'); if (a) a.href = 'https://bianlee.github.io/fifty-fast/' + a.getAttribute('href');
 }, true);
 
 /* ---------- progress ---------- */
