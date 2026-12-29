@@ -62,8 +62,12 @@ function merge(cloud, here, base) {
   return out;
 }
 
-// Two copies hold the same progress, whatever order their entries are in.
-const plain = v => Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, plain(v[k])])) : v;
-const same = (a, b) => JSON.stringify(plain(a)) === JSON.stringify(plain(b));
+// Two copies hold the same progress, whatever order their entries are in: the account gives them back in an order of its own.
+function same(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const filled = o => Object.keys(o).filter(k => o[k] !== undefined), keys = filled(a);   // saving leaves out what is undefined
+  return keys.length === filled(b).length && keys.every(k => same(a[k], b[k]));
+}
 return {KEYS, merge, same};
 })();

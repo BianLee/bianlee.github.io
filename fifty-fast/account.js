@@ -6,6 +6,7 @@
 //
 // Saved in the browser as fifty-fast-account:
 //   {uid, who: the email address, device: a random name for this browser, base: the progress this device and the account last shared,
+//    version: which save in the account that was, so it is downloaded again only when another device has saved since,
 //    pending: {id, snap}: a save that was sent but not confirmed, out: signed out (true) or the sign-in ran out ('expired'), at: last saved}
 // `pending` is why nothing counts twice: the account remembers the last save from each device, so after a lost
 // connection the next sync can tell whether that save arrived.
@@ -43,30 +44,44 @@ class Newer extends Error {}     // the account was saved by a later version of 
 const VERSION = 1;
 let state = '', timer = 0;       // state: '', 'saving', 'failed', 'newer'
 
+// Saves what differs from what is on this device. True if anything did.
 function write(next) {
+  let changed = false;
   for (const k of Progress.KEYS) {
     if (k === 'daily' && playing()) continue;   // the game on screen saves itself
-    if (next[k] !== undefined) put(k, next[k]);
+    if (next[k] !== undefined && !Progress.same(next[k], get(k))) { put(k, next[k]); changed = true; }
   }
+  return changed;
 }
+// What is in the account: {version, data}, or null. The progress in it can be long, and is most often what this device saved last.
+async function fetched(uid) {
+  const from = what => ask(db.from('progress').select(what).eq('player', uid).maybeSingle()), {base, version} = get('account') || {};
+  if (base && version) {
+    const row = await from('version,v:data->v,saves:data->saves');
+    if (!row) return null;
+    if (row.version === version) return {version, data: {v: row.v, saves: row.saves, progress: base}};
+  }
+  return from('version,data');
+}
+// Brings the account and this device together. True if this device got something new.
 async function exchange(uid) {
-  let sent, result;
+  let sent, result, version;
   for (let tries = 0; ; tries++) {
     if (tries > 4) throw new Error('Too many devices saving at once');
-    const row = await ask(db.from('progress').select('data,version').eq('player', uid).maybeSingle()), cloud = row?.data, a = get('account');
+    const row = await fetched(uid), cloud = row?.data, a = get('account');
     if (a?.uid !== uid) throw new Error('Another account is signed in');
     if (!cloud && a.base) throw new Gone();
     if (cloud?.v > VERSION) throw new Newer();
     const base = a.pending && cloud?.saves[a.device] === a.pending.id ? a.pending.snap : a.base;
     sent = progress(); result = Progress.merge(cloud?.progress, sent, base);
-    if (cloud && Progress.same(result, cloud.progress)) break;
+    if (cloud && Progress.same(result, cloud.progress)) { version = row.version; break; }
     const id = name(), {[a.device]: _, ...others} = cloud?.saves || {};
     const saves = Object.fromEntries([...Object.entries(others).slice(1 - DEVICES), [a.device, id]]);
     put('account', {...a, base, pending: {id, snap: sent}});
     const data = {v: VERSION, saves, progress: result}, table = db.from('progress');
     try {
       const done = await ask(row ? table.update({data}).eq('player', uid).eq('version', row.version).select('version') : table.insert({player: uid, data}).select('version'));
-      if (done.length) break;   // nothing changed means another device saved first, so look again
+      if (done.length) { version = done[0].version; break; }   // nothing changed means another device saved first, so look again
     } catch (e) {
       if (e.code === '23503') throw new Gone();   // this sign-in belongs to a player who no longer exists
       if (e.code !== '23505') throw e;            // another device made the first save
@@ -74,8 +89,8 @@ async function exchange(uid) {
   }
   // Answers given while that was on its way are added on top. The base goes first: if storage fills up in between, nothing counts twice.
   const next = Progress.merge(result, progress(), sent), {pending, ...a} = get('account');
-  put('account', {...a, base: result, at: Date.now()});
-  write(next);
+  put('account', {...a, base: result, version, at: Date.now()});
+  return write(next);
 }
 async function sync() {
   clearTimeout(timer);
@@ -86,9 +101,7 @@ async function sync() {
     await alone(async () => {
       const a = active(); if (!a) return;
       if ((await player())?.id !== a.uid) { put('account', {...a, out: 'expired'}); return; }
-      const before = JSON.stringify(progress());
-      await exchange(a.uid);
-      if (JSON.stringify(progress()) !== before) refresh();
+      if (await exchange(a.uid)) refresh();
     });
     state = '';
   } catch (e) {

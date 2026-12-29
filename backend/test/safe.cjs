@@ -71,6 +71,13 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
   const c=await dev();await c.evaluate(()=>{const q={};for(let i=0;i<14100;i++)q[('Which city has more people: Fort Wayne, IN or Charlotte, NC? '+i+'|Charlotte, NC')]=[12,10,45.67,1.23,1798412345678,0];localStorage['fifty-fast-stats']=JSON.stringify({v:1,q,lists:{},days:{},long:0})});
   await sign(c,'max'+id%1e8,true);await c.context().close();
  });
+ await check('saving downloads the progress again only after another device saved, and redraws nothing when there is no news',async()=>{
+  await sync(a);await sync(a);let full=0;const seen=r=>{if(/select=version%2Cdata($|&)/.test(r.url()))full++};a.on('request',seen);
+  await a.evaluate(()=>{window.drawn=0;document.addEventListener('progress-changed',()=>drawn++)});
+  for(let i=0;i<3;i++){await answer(a,'traffic '+'cab'[i]+'|y');await sync(a)}assert.deepEqual([full,await a.evaluate(()=>drawn)],[0,0]);
+  const c=await dev();await sign(c,ann);await answer(c,'traffic c|y',4);await sync(c);await sync(a);assert.deepEqual([full,await a.evaluate(()=>drawn),await count(a,'traffic c|y')],[1,1,5]);
+  assert.equal(sql(`select data#>>'{progress,stats,q,traffic b|y,0}' from public.progress where player='${ua}'`),'1');await c.context().close();a.off('request',seen);
+ });
  await check('deleting an account leaves nothing of it',async()=>{
   await rpc('leaderboard',B);const tag=sql(`select tag from public.tags where player='${ua}'`);assert.equal((await rpc('report_name',B,{tag,seen:ann}))[1],'ok');
   const tagB=sql(`select tag from public.tags where player='${ub}'`);assert.equal((await rpc('report_name',await token(a),{tag:tagB,seen:bob}))[1],'ok');
