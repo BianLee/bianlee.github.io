@@ -14,5 +14,7 @@ appId: io.github.bianlee.knowmy50
 - tapOn: {text: "Allow", optional: true, retryTapIfNoChange: false}
 - waitForAnimationToEnd
 - takeScreenshot: 2c-saved
-- extendedWaitUntil: {visible: "Daily reminder: .*", timeout: 10000}
+# The tap on Allow sometimes counts twice here and opens the group behind the box.
+- tapOn: {text: "Back", optional: true}
+- scrollUntilVisible: {element: "Daily reminder: .*"}
 - takeScreenshot: 3-reminder-on

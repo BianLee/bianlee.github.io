@@ -9,11 +9,12 @@ appId: io.github.bianlee.knowmy50
 - extendedWaitUntil: {visible: "1 of 8", timeout: 60000}
 - takeScreenshot: 4-question
 - repeat:
-    while: {notVisible: "Share"}
+    while: {notVisible: "Your answers"}
     times: 40
     commands:
       - tapOn: {text: "Skip|Next|Give up", optional: true}
-- extendedWaitUntil: {visible: "Share", timeout: 10000}
+- extendedWaitUntil: {visible: "Your answers", timeout: 20000}
+- waitForAnimationToEnd
 - takeScreenshot: 5-result
 - tapOn: "Share"
 - waitForAnimationToEnd
