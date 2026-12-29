@@ -1,0 +1,26 @@
+name: KnowMy50 App Store page
+on:
+  # Started by hand. Shows what is on the App Store page. It never sends anything to review.
+  workflow_dispatch:
+    inputs:
+      do:
+        description: show changes nothing
+        type: choice
+        options: [show]
+permissions:
+  contents: read
+concurrency: store
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node fifty-fast-ios/store.mjs ${{ inputs.do }}
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
