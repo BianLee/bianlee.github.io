@@ -49,8 +49,11 @@ function near(guess, target, own = [target]) {
   return true;
 }
 const accepts = c => [c.a, ...(c.also || [])].map(norm);
-// The same letters without the spaces are right too: "snakeriver", "bluejays".
-const joined = s => norm(s.replace(/[\s-]+/g, '')), spaceless = (c, text) => [c.a, ...(c.also || [])].some(a => joined(a) === joined(text));
+// Also right once Enter is pressed: the same letters without the spaces ("snakeriver"), a slip in the word before the name ("Laek Michigan"),
+// and a city without its "City" ("Salt Lake"), unless that is an answer of its own, like Oklahoma.
+const joined = s => norm(s.replace(/[\s-]+/g, '')), forms = c => [c.a, ...(c.also || [])];
+const spaceless = (c, text) => forms(c).some(a => joined(a) === joined(text) || joined(a) === joined(text + 'city') && !KNOWN().has(norm(text)))
+  || accepts(c).includes(norm(text.trim().toLowerCase().replace(/^\S+(?= )/, w => ['lake', 'mount'].find(k => dist(w, k) === 1) || w)));
 
 /* ---------- storage ---------- */
 const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fast-' + k)) ?? or; } catch { return or; } };

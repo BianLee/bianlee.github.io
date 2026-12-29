@@ -51,8 +51,11 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
     const top = !tapped || home[1] <= tapped[1] ? 'home' : 'yours';
     for (const [[x, y], name, cls] of ends) {
       const e = put('text', {'text-anchor': 'middle', 'font-size': 13 * u, x, y}, name), half = e.getComputedTextLength() / 2 + 6 * u;
-      let up = cls === top; if (up && y - 26 * u < corner.y) up = false; else if (!up && y + 26 * u > far.y) up = true;
-      e.setAttribute('x', Math.max(corner.x + half, Math.min(far.x - half, x))); e.setAttribute('y', up ? y - 11 * u : y + 20 * u);
+      const wants = cls === top, up = wants ? y - 26 * u >= corner.y : y + 26 * u > far.y;
+      e.setAttribute('x', Math.max(corner.x + half, Math.min(far.x - half, x)));
+      // At the map's edge a name moves to the other side of its spot, past the other name.
+      const ys = ends.map(([[, v]]) => v), past = up !== wants && tapped ? 16 * u : 0;
+      e.setAttribute('y', up ? (past ? Math.min(...ys) : y) - 11 * u - past : (past ? Math.max(...ys) : y) + 20 * u + past);
     }
   }
   const redraw = () => { if (now && over) { draw(svg, $('fx'), !phone()); if (phone()) draw($('close'), $('close'), true); } };
