@@ -62,9 +62,14 @@
 #decks small{font-size:var(--t-note)}
 #decks button:not(:first-child:nth-last-child(odd)) .about{display:none}
 }
-/* The shortest phones: a lower picture, so the facts end above the buttons. */
+/* Phones: what the fills mean comes right under the map, not after the text. */
+@media(max-width:699px){
+#facts{display:flex;flex-direction:column}#fills{order:-1;margin:0 0 8px}#fills:empty{display:none}
+}
+/* Shorter phones: a lower picture, so the facts end above the buttons. */
+@media(max-width:600px) and (max-height:700px){#hero{aspect-ratio:1021/530}}
 @media(max-width:600px) and (max-height:600px){
-#hero{aspect-ratio:1021/460}
+#hero{aspect-ratio:1021/440}
 #hero:has(>#flags:not(.one,[hidden])){aspect-ratio:1021/500}
 }
 /* Wider: the photo beside the map, the same size, and the buttons under the map so they stay in one place. */
