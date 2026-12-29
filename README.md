@@ -11,6 +11,7 @@ The site at https://bianlee.github.io/
   - `game.js` holds the rules, scoring and screens.
   - `challenge.js` reads and writes challenge links, which hold the questions and the score to beat.
   - `maptap.js` and `maptap.css` run Find it on the map, where the player taps the state asked for.
+  - `pin.js` and `pin.css` run Pin the city, where the player taps where a city is and closer taps earn more. Its cities come from `populations.txt`.
   - `mystery.txt` holds the written clues for Mystery state, with their sources, and `mystery.js` makes the rest and runs that round and State outlines.
   - `outlines.js` holds each state's shape on its own, from the same data as `map.js`.
   - `zoom.js` and `zoom.css` zoom the maps that players tap: pinch, drag, wheel, and the + and − buttons.

@@ -41,6 +41,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
   function tap(e) {
     if (!document.body.classList.contains('tap') || waiting()) return;
     const el = e.currentTarget, {m, x, y, px} = spot(e);
+    if (c.pin) return;   // see pin.js
     const goal = c.st[0];
     // A fingertip covers more than a point, so a touch that only just misses still counts.
     if (within(goal, x, y, touch ? Math.min(7 * px, 8) : 0)) return answer(true);
@@ -73,7 +74,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
     const next = states.reduce((a, b) => far(b) < far(a) ? b : a); if (far(next) < Infinity) aimAt(next);
   }
   document.addEventListener('keydown', e => {
-    if (!document.body.classList.contains('tap') || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+    if (!document.body.classList.contains('tap') || c.pin || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
     if (WAYS[e.key]) { e.preventDefault(); on ? step(WAYS[e.key]) : aimAt(states.find(s => s.id === 'KS')); }
     else if (e.key === 'Enter' && on && !waiting() && !e.target.closest('button,[role=button]')) { e.preventDefault(); choose(on); }
   });
@@ -83,7 +84,7 @@ function mapTap({svg, land, path, states, paint, waiting, answer, lose, say}) {
   }
   return {
     at(e) { const {x, y, px} = spot(e); return pick(x, y, (touch ? 14 : 5) * px)?.id; },   // for Places you've been
-    ask(q) { c = q; tries = []; if (!q.tap) aimAt(null); svg.setAttribute('aria-label', 'Map of the United States' + (q.tap ? '. The arrow keys move from state to state, and Enter picks one' : '')); document.body.classList.toggle('tap', !!q.tap); close.classList.remove('nudge'); },
+    ask(q) { c = q; tries = []; if (!q.tap || q.pin) aimAt(null); svg.setAttribute('aria-label', 'Map of the United States' + (q.tap ? '. The arrow keys move from state to state, and Enter picks one' : '')); document.body.classList.toggle('tap', !!q.tap); close.classList.remove('nudge'); },
     note: r => !tries.length ? r ? 'Right the first time' : 'Not found' : `${r ? 'After tapping' : 'Not found. Tapped'} ${tries.join(' and ')}`
   };
 }

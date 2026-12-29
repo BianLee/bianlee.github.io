@@ -1,7 +1,7 @@
-// Three practice rounds: driving distances, interstates, and cities in order of size.
+// Practice rounds: driving distances, interstates, cities in order of size, and Pin the city, which is in pin.js.
 // Drives and interstates come from drives.txt, city sizes from populations.txt. bank.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
-function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting}) {
+function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting, busy, closeAt, overview}) {
   const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';
   const fmt = n => n.toLocaleString('en-US'), sum = list => list.reduce((a, b) => a + b, 0);
 
@@ -74,10 +74,16 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     const s = Math.sin(p0 * rad), n = (s + Math.sin(p1 * rad)) / 2, c = 1 + s * (2 * n - s);
     const raw = (lon, lat) => { const r = Math.sqrt(c - 2 * n * Math.sin(lat * rad)) / n, t = lon * rad * n; return [r * Math.sin(t), Math.sqrt(c) / n - r * Math.cos(t)]; };
     const mid = raw(lon0, lat0);
-    return (lon, lat) => { const p = raw(lon + turn, lat); return [x0 + k * (p[0] - mid[0]), y0 - k * (p[1] - mid[1])]; };
+    const there = (lon, lat) => { const p = raw(lon + turn, lat); return [x0 + k * (p[0] - mid[0]), y0 - k * (p[1] - mid[1])]; };
+    there.back = (x, y) => {   // a point on the map as [lon, lat]
+      const a = (x - x0) / k + mid[0], b = Math.sqrt(c) / n - (y0 - y) / k - mid[1];
+      return [Math.atan2(a, b) / n / rad - turn, Math.asin(Math.max(-1, Math.min(1, (c - (a * a + b * b) * n * n) / (2 * n)))) / rad];
+    };
+    return there;
   }
   const lower = conic(29.5, 45.5, 96, -.6, 38.7, 1300, 487.5, 305), AT = {AK: conic(55, 65, 154, -2, 58.5, 455, 88.4, 566.3), HI: conic(8, 18, 157, -3, 19.9, 1300, 221, 580.6)};
   const spot = c => (AT[c.st] || lower)(c.lon, c.lat);
+  const pin = PinCity({cities: people, spot, place: lower.back, state, some, whole, say, settle, busy, closeAt, overview}); Object.assign(modes, pin.modes);
 
   let to = fx;   // where make() puts what it draws
   const make = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; to.append(e); return e; };
@@ -168,11 +174,11 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
   /* ---------- playing ---------- */
   let now = null, over = false, order = [], guess = 0;
   const draw = () => { if (now) RANK.has(now.a) ? drawCities(RANK.get(now.a), over) : drawDrive(DRIVE.get(now.q), over); };
-  const mine = c => !!c && (DRIVE.has(c.q) || RANK.has(c.a) && !!c.rank);
+  const mine = c => !!c && (pin.mine(c) || DRIVE.has(c.q) || RANK.has(c.a) && !!c.rank);
 
   // Called for every question, these or not.
   function ask(c) {
-    now = mine(c) ? c : null; over = false; order = []; guess = 0;
+    pin.ask(c); now = mine(c) && !c.pin ? c : null; over = false; order = []; guess = 0;
     document.body.classList.toggle('rank', !!c.rank);
     document.body.classList.toggle('drive', !!now && !c.rank);
     if (!now) return;
@@ -212,6 +218,7 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
   // The answer is in: show it on the map, say how it went, and leave a line for the results.
   function done(c, r, right) {
     if (!mine(c)) return;
+    if (c.pin) return pin.done(c, r, right);
     over = true; draw();
     const points = r.pts ? `, +${fmt(r.pts)}` : '';
     if (c.rank) {
@@ -237,13 +244,13 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     now = null;
     const all = set.filter(mine); if (!all.length) return;
     look(whole); scale(whole);
-    for (const c of all) if (!c.rank) line(DRIVE.get(c.q).path, 'thin');
-    for (const c of all) for (const x of c.rank ? RANK.get(c.a) : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
+    for (const c of all) if (!c.rank && !c.pin) line(DRIVE.get(c.q).path, 'thin');
+    for (const c of all) for (const x of c.rank ? RANK.get(c.a) : c.pin ? [pin.cityOf(c)] : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
   }
   // The space for the map changes when a phone's keyboard opens.
   new ResizeObserver(() => { if (cities && fx.contains(cities.group)) showCities(cities.all, cities.named); if (now && document.body.classList.contains('play')) draw(); }).observe(svg);
 
   const wrong = c => c.miles ? null : DRIVE.get(c.q)?.wrong;
-  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get rank() { return [...Q.rank(), ...Q.rankHard()]; }};
-  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities};
+  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get pin() { return pin.all; }, get rank() { return [...Q.rank(), ...Q.rankHard()]; }};
+  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf};
 }

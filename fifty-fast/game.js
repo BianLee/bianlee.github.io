@@ -8,7 +8,8 @@ const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/',
 const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
   isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD} = await Bank({
-  look: b => look(b), say: (cls, text) => say(cls, text), settle: (right, share) => settle(right, share), waiting: () => wait
+  look: b => look(b), say: (cls, text) => say(cls, text), settle: (right, share) => settle(right, share), waiting: () => wait, busy: () => wait || waiting || tooSoon(),
+  closeAt: b => { CLOSE.splice(0, 4, ...b || NORTHEAST); closeUp(null); }, overview: () => zoomTo(null)
 });
 
 // The answer to a question, as a link to its Learn card where there is one. back shows the screen it is on again.
@@ -229,7 +230,7 @@ const fade = (late, half, least) => Math.max(least, .5 ** (Math.max(0, late) / h
 function worth(c, t) {
   if (G.timer) return 0;
   if (!speedy()) return 1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5);
-  const [free, half] = c.rank ? [5, 4] : c.miles ? [4, 2.5] : c.pick || c.tap ? [2, 2.5] : [2 + .25 * Math.min(12, c.a.length), 2.5];   // longer answers take longer to type
+  const [free, half] = c.rank ? [5, 4] : c.pin ? [4, 3] : c.miles ? [4, 2.5] : c.pick || c.tap ? [2, 2.5] : [2 + .25 * Math.min(12, c.a.length), 2.5];   // longer answers take longer to type
   return 1000 * fade(t - free, half, .05);
 }
 // A list is worth 3,000. Each name on it has its own time: the first is worth everything for 4.5 seconds, the next for 2.5 more, and so on.
@@ -296,11 +297,11 @@ function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
   const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
-  if (!c.tap) unzoom();
+  if (!c.tap || c.pin) unzoom();
   $('map').setAttribute('preserveAspectRatio', `xMidYM${c.tap ? 'in' : 'id'} meet`);   // in the middle of its panel, which is as tall as the question leaves room for
   repaint(); mapGame.ask(c); stage.ask(c); offer(c); $('guess').inputMode = c.miles ? 'numeric' : 'text'; cursor();
   if (c.list) { wipe(); G.got.forEach(id => paint(id, 'got')); }
-  if (c.lit) wipe();   // the highlighted state is the only one filled in
+  if (c.lit || c.pin) wipe();   // the highlighted state is the only one filled in
   if (c.lit) c.st.forEach(id => { paint(id, 'ask'); if (S[id].a < 1500) dot(S[id].c, 30, 'ring'); });
   if (c.q === 'Which state is lit up in red?') c.q = BANK.map[0].q;   // daily games saved before the restyle say red
   document.body.classList.toggle('clued', !!c.clues);
@@ -369,7 +370,7 @@ function nextClue(after) {
 const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait || tooSoon(), answer: settle,
   lose: s => { t0 -= s * 1000; }, say: text => say('bad', text)});
 // The close-up of the northeast zooms by itself.
-const CLOSE = $('close').getAttribute('viewBox').split(' ').map(Number);
+const NORTHEAST = $('close').getAttribute('viewBox').split(' ').map(Number), CLOSE = [...NORTHEAST];   // Pin the city shows other parts in it
 let closeBox = CLOSE;
 function closeUp(b) { closeBox = b || CLOSE; $('close').setAttribute('viewBox', closeBox.join(' ')); $('close').style.setProperty('--line', .8 * Math.max(.5, closeBox[2] / CLOSE[2]) + 'px'); }
 mapZoom({svg: $('close'), whole: CLOSE, most: 5, get: () => closeBox, set: closeUp, zoomed: () => closeBox !== CLOSE, on: () => document.body.classList.contains('tap'), fixed: () => true});
@@ -455,7 +456,7 @@ function settleOne(c, t, right, share) {
   else say('ok', clue ? `${c.a} on clue ${clue}, +${fmt(r.pts)}` : `${c.a} in ${t.toFixed(1)} seconds${G.timer ? '' : `, +${fmt(r.pts)}`}`);
   if (clue) r.note = `${right ? `Clue ${clue}:` : 'Not found.'} ${stage.clue(clue)}`;
   if ((c.clues || c.shape) && small) dot(S[state].c, 30, 'ring');
-  if (c.tap && !right && !inView(S[state].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
+  if (c.tap && state && !right && !inView(S[state].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
   if (c.tap) { r.note = mapGame.note(right); if (!right && small) dot(S[state].c, 30, 'ring'); }
   return r;
 }
@@ -479,8 +480,8 @@ function settle(right, share = +right) {
   G.el = G.at = 0; G.got = []; G.when = [];
   score(true); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
   // A right answer moves straight on: just long enough to see it change color, or for the last letters of a typed answer to land.
-  // A wrong answer or a guessed distance stays long enough to read the right one, and longer where there are several things to read.
-  const pause = right && !c.miles ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank ? 1800 : 1200;
+  // A wrong answer or a guessed distance or spot stays long enough to read the right one, and longer where there are several things to read.
+  const pause = right && !c.miles && !c.pin ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank || c.pin && !right ? 1800 : 1200;
   keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
 }
 // A second tap meant for the last question, or for its Next button, must not answer or skip the new one.

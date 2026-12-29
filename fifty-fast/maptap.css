@@ -12,7 +12,7 @@
 #land path.oops{fill:var(--ink)}
 #map #aim{fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;pointer-events:none}   /* the state the arrow keys are on */
 #close.nudge{outline:4px solid var(--ink)}
-@media(hover:hover){.tap #land path[class=""]:hover{fill:url(#p-soft)}}
+@media(hover:hover){.tap:not(.pin) #land path[class=""]:hover{fill:url(#p-soft)}}
 @media(min-aspect-ratio:1/1){
 .tap #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27%);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:24px}
 .tap :is(header,#clock,#ask){grid-column:1/-1}
