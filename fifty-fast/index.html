@@ -18,6 +18,21 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<script>
+// On a poor connection one of the game's files can fail to arrive, and the buttons would do nothing. Then LOST() says so.
+// game.js calls it too, for the .txt files.
+{ let lost = false; window.LOST = () => {
+  if (lost) return document.querySelector("#lost button")?.focus();
+  lost = true;
+  const show = () => {
+    const box = document.createElement("div"), again = document.createElement("button");
+    box.id = "lost"; box.setAttribute("role", "alert"); box.append("Part of the game didn’t load. Check your connection.", again);
+    again.type = "button"; again.textContent = "Try again"; again.addEventListener("click", () => location.reload()); document.body.prepend(box);
+  };
+  document.body ? show() : addEventListener("DOMContentLoaded", show);
+};
+addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=stylesheet]")) LOST(); }, true); }
+</script>
 <link rel="stylesheet" href="sizes.css?v=66845963"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 /* No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press: the page is a very light gray, things to
@@ -48,6 +63,7 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 #theme{background:none;flex:none;width:44px;min-height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
 :is(#theme,#login) svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}#theme path{fill:currentColor;stroke:none}   /* the two icons at the top, in one light weight */
 [hidden]{display:none!important}
+#lost{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:var(--ink);color:var(--page)}#lost button{flex:none}
 #modes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #modes button:last-child:nth-child(odd){grid-column:1/-1}
 /* A mode's two ways to play: two big choices side by side, each with its symbol from symbols.js. */
@@ -217,7 +233,7 @@ header{grid-column:1/-1}
 <script src="story.js?v=8cc1a408"></script>
 <script src="places.js?v=937907f4"></script>
 <script src="learn-page.js?v=c89f85fb"></script>
-<script src="game.js?v=510f989e"></script>
+<script src="game.js?v=ecb41fda"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
 <script src="app.js?v=9452d1eb"></script>
 <script src="progress.js?v=d77fc09f"></script>

@@ -10,7 +10,10 @@ const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/',
 
 /* ---------- questions ---------- */
 // The .txt files. Calls add(group, row) for each row, where group is the first word of the heading above it.
-const read = (id, add) => fetch($(id).href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => {
+// One that doesn't arrive is asked for once more. `short` means that questions are missing, so today's game would not be everyone's.
+let short = false;
+const file = id => fetch($(id).href).then(r => r.ok ? r.text() : Promise.reject());
+const read = (id, add) => file(id).catch(() => file(id)).catch(() => { short = true; LOST(); return ''; }).then(text => {
   let group;
   for (const row of text.split('\n').map(r => r.trim())) {
     if (row[0] === '[') group = row.match(/\w+/)[0].toLowerCase(); else if (row && row[0] !== '#') add(group, row);
@@ -501,7 +504,7 @@ function repaint() {   // everything answered so far
 // city and This or That has two; those about something else have none. The spots come from spots.txt, the part of
 // places.txt that the questions need (version.mjs makes it). Until it is here there are no dots.
 let SPOTS = '';
-const loadSpots = () => { fetch($('spots').href).then(r => r.ok ? r.text() : '').catch(() => '').then(text => { SPOTS = text; }); };
+const loadSpots = () => { file('spots').catch(() => '').then(text => { SPOTS = text; }); };
 const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
 function spotOf(name, st) {
   const known = CALLED[name] || name;
@@ -594,7 +597,10 @@ function countMissed() {
 }
 function start(mode, timer = false) {
   const old = mode === 'daily' && load('daily', null);
-  G = old && old.day === today() ? old : {mode, day: today(), set: mode === 'daily' ? dailySet(today()) : apart(MODES[mode][2]()), i: 0, el: 0, got: [], done: []};
+  const same = old && old.day === today(); let set;
+  if (!same) try { set = mode === 'daily' ? !short && dailySet(today()) : apart(MODES[mode][2]()); } catch (e) { if (!short) throw e; }
+  if (short && !same && !set?.length) return LOST();
+  G = same ? old : {mode, day: today(), set, i: 0, el: 0, got: [], done: []};
   if (timer) Object.assign(G, {timer: true, spent: 0, back: [], of: G.set.length});   // spent: seconds on the questions so far; back: those skipped
   run();
 }
