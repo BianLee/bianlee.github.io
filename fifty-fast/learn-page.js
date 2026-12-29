@@ -200,5 +200,5 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   addEventListener('resize', () => { if ($('map').classList.contains('zoomed') && innerWidth === wide) return; wide = innerWidth; if (open()) drawCard(open(), true); });
   // The player has zoomed the map: the names are placed again to suit what is now on show.
   function zoomed(box) { if (open()) { $('fx').replaceChildren(); annotate(open(), box); } }
-  return {open: topics, coversAhead, firsts, reading: () => !!L, back: () => L.back ? L.back() : topics(), close: () => { L = null; }, card: learn, zoomed};
+  return {open: topics, coversAhead, firsts, reading: () => !!L, back: () => L.back ? L.back() : topics(), close: () => { L = null; }, card: learn, zoomed, parkSpots: parks => parks.map(p => ({name: p.name, st: p.st, at: SPOTS[p.pin]}))};
 }

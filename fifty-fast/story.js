@@ -1,7 +1,7 @@
 // The picture of a player's map, sized for an Instagram story. places.js opens it from Places you've been.
 // It is drawn on the device and goes only where the player sends it: phones open their own share menu, computers save a file.
 //
-// Story.open({states: Set of state codes, flags: {CA: {img, x, y, w, h}}, cities: how many, airports: how many, dots: [[x, y], ...], flights: the same for airports}), with spots as on the map in map.js.
+// Story.open({states: Set of state codes, flags: {CA: {img, x, y, w, h}}, cities: how many, airports, parks: the same, dots: [[x, y], ...], flights and trees: the same for airports and parks}), with spots as on the map in map.js.
 // The iPhone app has to provide FiftyFastApp.sharePicture(blob, name), since its web view can't share or save files. Without it there is no button.
 const Story = (() => {
 const W = 1080, H = 1920, EDGE = 72, NAME = 'knowmy50-map.png';
@@ -9,7 +9,7 @@ const APP = window.FiftyFastApp, $ = id => document.getElementById(id);
 const font = (weight, size) => `${weight} ${size}px Overpass, "Segoe UI", sans-serif`;
 
 // Instagram covers about 250 pixels at the top and 340 at the bottom with its own buttons, so everything stays between.
-function paint({states, flags, cities, airports, dots, flights}) {
+function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   const write = (text, x, y, style, colour = '#fff') => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); return c.measureText(text).width; };
@@ -17,7 +17,7 @@ function paint({states, flags, cities, airports, dots, flights}) {
 
   const count = [...states].filter(id => id !== 'DC').length, many = (n, one, more) => n ? [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`] : [];
   write('Places I’ve been', EDGE, 372, font(600, 68));
-  const lines = [`of 50 states${states.has('DC') ? ' + DC' : ''}`, ...many(cities, 'city', 'cities'), ...many(airports, 'airport', 'airports')];
+  const lines = [`of 50 states${states.has('DC') ? ' + DC' : ''}`, ...many(cities, 'city', 'cities'), ...many(airports, 'airport', 'airports'), ...many(parks, 'national park', 'national parks')];
   c.font = font(400, 60);
   const beside = Math.max(...lines.map(text => c.measureText(text).width)), room = W - 2 * EDGE - 26 - beside;
   c.font = font(800, 400);   // as large as fits next to the longest line
@@ -33,8 +33,8 @@ function paint({states, flags, cities, airports, dots, flights}) {
   for (const [been, d, flag] of shapes) if (been) { if (flag) { c.save(); c.clip(d); if (flag.color) { c.fillStyle = flag.color; c.fill(d); } c.drawImage(flag.img, flag.x, flag.y, flag.w, flag.h); c.restore(); } else c.fill(d); }
   for (const [been, d] of shapes) if (been) c.stroke(d);
   for (const [dx, dy] of dots) { c.beginPath(); c.arc(dx, dy, 4.2, 0, 7); c.fillStyle = '#000'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#fff'; c.stroke(); }
-  const plane = new Path2D(Places.PLANE);
-  for (const [px, py] of flights) { c.save(); c.translate(px, py); c.scale(.6, .6); c.translate(-16, -16); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(plane); c.fillStyle = '#000'; c.fill(plane); c.restore(); }
+  for (const [spots, shape] of [[trees, new Path2D(Places.TREE)], [flights, new Path2D(Places.PLANE)]])
+    for (const [px, py] of spots) { c.save(); c.translate(px, py); c.scale(.6, .6); c.translate(-16, -16); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(shape); c.fillStyle = '#000'; c.fill(shape); c.restore(); }
   c.restore();
 
   write('KnowMy50', EDGE, 1560, font(800, 60));

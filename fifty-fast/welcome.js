@@ -7,7 +7,7 @@ const welcome = (() => {
     ['Which state is the Magnolia State?', 'MS', 'Mississippi', ['Georgia', 'Mississippi', 'Alabama', 'Louisiana']],
     ['What is the capital of Nevada?', 'NV', 'Carson City', ['Las Vegas', 'Reno', 'Henderson', 'Carson City']]
   ];
-  const PLAYED = ['welcomed', 'stats', 'daily', 'streak', 'best', 'times', 'learn', 'places', 'account'];
+  const PLAYED = ['welcomed', 'stats', 'daily', 'streak', 'best', 'times', 'learn', 'places', 'parks', 'account'];
   const $ = id => document.getElementById(id), root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const known = () => { try { return PLAYED.some(k => localStorage.getItem('fifty-fast-' + k)); } catch { return true; } };
   let i = 0, right = 0, began = 0, wait = 0, over = false;

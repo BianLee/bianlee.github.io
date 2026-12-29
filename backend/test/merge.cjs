@@ -18,6 +18,7 @@ const D=(day,i,pts)=>({day,i,set:[1,2],got:[],done:Array(i).fill({pts})});
 assert.equal(P.merge({daily:D(3,1,900)},{daily:D(3,2,1)}).daily.i,2); assert.equal(P.merge({daily:D(3,2,5)},{daily:D(4,0,0)}).daily.day,4);
 // places: the later change wins, and a place taken back stays gone
 const V=(cities)=>({places:{v:1,states:{},cities,airports:{}}});
+r=P.merge({parks:{Zion:[1,10],Acadia:[1,30]}},{parks:{Zion:[0,20],Acadia:[0,20]}},{}); assert.deepEqual(r.parks,{Zion:[0,20],Acadia:[1,30]}); assert(P.KEYS.includes('parks'));
 r=P.merge(V({'Reno, NV':[1,10],'Austin, TX':[1,30]}),V({'Reno, NV':[0,20],'Austin, TX':[0,20],'Waco, TX':[1,5]}),V({'Reno, NV':[1,10]}));
 assert.deepEqual(r.places.cities,{'Reno, NV':[0,20],'Austin, TX':[1,30],'Waco, TX':[1,5]}); assert(P.same(P.merge(r,r,r),r));
 // random: 3 devices, any order, lost acknowledgements, answers during a save

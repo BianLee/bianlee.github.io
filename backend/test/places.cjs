@@ -12,12 +12,14 @@ const log=(states,cities,airports)=>{const o=a=>Object.fromEntries(a.map(x=>[x,[
  const sign=async(p,up)=>{await p.click(up?'#account-places':'#login');if(!up&&await p.locator('text=I have an account').isVisible())await p.click('text=I have an account');await p.fill('#account-box [type=email]',email);await p.fill('#account-box [type=password]','a-long-password');await p.click('#account-box .go');await p.waitForSelector('#places-note:has-text("saved to your account")')};
  const a=await dev({width:390,height:760},log(['WY','MT'],['Los Angeles, CA','San Diego, CA','San Jose, CA','Reno, NV','Zzyzx, CA'],['LAX','JFK']));
  const c=await dev({width:1280,height:800},log(['UT'],['Los Angeles, CA','Miami, FL','Manchester-by-the-Sea, MA'],['MIA','LAX']));
- assert.equal(await tiles(a),'4,5,2');await sign(a,true);await sign(c,false);await wait(c,'7,7,3');await wake(a);await wait(a,'7,7,3');console.log('two logs joined');
+ assert.equal(await tiles(a),'4,5,2,0');await sign(a,true);await sign(c,false);await wait(c,'7,7,3,0');await wake(a);await wait(a,'7,7,3,0');console.log('two logs joined');
  // a whole state taken out on the phone, while the computer has it open
- await c.click('.log-go:has-text("California")');await a.click('.log-go:has-text("California")');await a.click('#places-drop');await wait(a,'6,3,3');await a.waitForTimeout(6500);
- await wake(c);await wait(c,'6,3,3');assert.equal(await c.textContent('#places-name'),'California');assert.equal(await c.locator('#places-cities [aria-pressed=true]').count(),0);assert(await c.isVisible('#places-been'));console.log('taken out on both');
- await a.click('#places-undo');await wait(a,'7,7,3');await a.waitForTimeout(6500);await wake(c);await wait(c,'7,7,3');console.log('put back on both');
+ for(const p of [a,c])await p.click('#places-tiles [data-kind=cities]');await c.click('.log-go:has-text("California")');await a.click('.log-go:has-text("California")');await a.click('#places-drop');await wait(a,'6,3,3,0');await a.waitForTimeout(6500);
+ await wake(c);await wait(c,'6,3,3,0');assert.equal(await c.textContent('#places-name'),'California');assert.equal(await c.locator('#places-cities [aria-pressed=true]').count(),0);assert(await c.isVisible('#places-been'));console.log('taken out on both');
+ await a.click('#places-undo');await wait(a,'7,7,3,0');await a.waitForTimeout(6500);await wake(c);await wait(c,'7,7,3,0');console.log('put back on both');
  // both change something before either has heard from the other: the newest wins for each place
- await c.click('#places-cities .chip:has-text("Zzyzx")');await a.fill('#places-find','NYC');await a.click('#places-found button');await a.waitForTimeout(6500);await wake(a);await wake(c);await a.waitForTimeout(1500);await wake(a);await wait(a,'8,7,3');await wait(c,'8,7,3');console.log('changes on both at once');
+ await c.click('#places-cities .chip:has-text("Zzyzx")');await a.fill('#places-find','NYC');await a.click('#places-found button');await a.waitForTimeout(6500);await wake(a);await wake(c);await a.waitForTimeout(1500);await wake(a);await wait(a,'8,7,3,0');await wait(c,'8,7,3,0');console.log('changes on both at once');
+ // national parks
+ await c.click('#back');await c.click('#places-tiles [data-kind=parks]');await c.click('#places-more');await c.click('#places-rows .chip:text-is("Yosemite")');await c.click('#places-rows .chip:text-is("Virgin Islands")');await c.waitForTimeout(6500);await wake(a);await wait(a,'8,7,3,2');await a.click('#places-tiles [data-kind=parks]');await a.click('#places-rows .chip:text-is("Yosemite")');await a.waitForTimeout(6500);await wake(c);await wait(c,'8,7,3,1');console.log('parks on both');
  assert.deepEqual(errs,[]);console.log('places log ok');await b.close();
 })().catch(e=>{console.error(e,errs);process.exit(1)});
