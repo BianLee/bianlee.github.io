@@ -24,7 +24,7 @@
 #places-share{display:flex;align-items:center;gap:8px;flex:none}#places-share[hidden]{display:none}
 #places-share svg{width:18px;height:18px;margin-top:-4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* What the search found, one to a line. */
-#places-found:empty{display:none}#places-found .chip{padding:var(--p-found)}#places-none{margin-bottom:16px}
+#places-found:empty{display:none}#places-found .chip{padding:var(--p-found)}#places-none{margin:12px 0 16px;font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--page))}
 /* The open list, or what the search found, in one white box. */
 #places-say{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--page));margin:0 0 8px}
 #places-rows,#places-found{display:grid;gap:0 16px;margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}#places-rows{grid-template-columns:repeat(2,minmax(0,1fr))}#places-rows[hidden]{display:none}
