@@ -47,7 +47,7 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 
 /* ---------- pictures ---------- */
 const flagUrl = id => `flags/${id}.webp`;
-const photoUrl = key => `photos/${key}.avif`;   // browsers keep a photo they have seen, so one that changes needs a new name
+const photoUrl = key => `photos/${key}.${PHOTO_TYPE}`;   // see index.html; browsers keep a photo they have seen, so one that changes needs a new name
 // A flag that is a question (it has a q) doesn't show its state's name until it is answered; see reveal().
 const named = c => !!(c?.flag && c.q && NAMED_FLAGS.includes(c.flag));
 const pictureOf = c => c?.flag ? flagUrl(named(c) ? `plain/${c.flag}` : c.flag) : c?.photo ? photoUrl(c.photo) : '';

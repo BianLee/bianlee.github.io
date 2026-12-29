@@ -19,6 +19,14 @@
 <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <script>
+// Photos are .avif. Browsers that can't show those, such as iPhones before iOS 16, get the .webp copies: PHOTO_TYPE says which.
+// One tiny photo tells, and the answer is kept for the next visit, whose first photos don't wait for it.
+{ const kept = "fifty-fast-photo-type", i = new Image(), is = t => { window.PHOTO_TYPE = t; try { localStorage.setItem(kept, t); } catch {} };
+  try { window.PHOTO_TYPE = localStorage.getItem(kept) || "avif"; } catch { window.PHOTO_TYPE = "avif"; }
+  i.onload = () => is("avif"); i.onerror = () => is("webp");
+  i.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAK21kYXQSAAoIGAAGiAhoNCAyFRTHh4ZlAgggnlAAAABIWtlc1jAXYA=="; }
+</script>
+<script>
 // On a poor connection one of the game's files can fail to arrive, and the buttons would do nothing. Then LOST() says so.
 // bank.js calls it too, for the .txt files.
 { let lost = false; window.LOST = () => {
@@ -181,7 +189,7 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=2fb4cf57"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=3df6e59a"></script>
+<script src="start.js?v=dfcdb471"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
@@ -226,7 +234,7 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="colleges.js?v=f863a0d6"></script>
 <script fetchpriority="low" src="learn-map.js?v=90fc0ee9"></script>
 <script fetchpriority="low" src="learn.js?v=4ff3e135"></script>
-<script fetchpriority="low" src="pictures.js?v=5cf289bc"></script>
+<script fetchpriority="low" src="pictures.js?v=098b6e5b"></script>
 <script fetchpriority="low" src="stats.js?v=34a84cd3"></script>
 <script fetchpriority="low" src="challenge.js?v=fba09200"></script>
 <script fetchpriority="low" src="maptap.js?v=37e902d0"></script>
@@ -238,7 +246,7 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="places.js?v=cde80e91"></script>
 <script fetchpriority="low" src="learn-page.js?v=ee3b475e"></script>
 <script fetchpriority="low" src="bank.js?v=4c83d0cc"></script>
-<script fetchpriority="low" src="game.js?v=8c50ea49"></script>
+<script fetchpriority="low" src="game.js?v=255c69e1"></script>
 <script fetchpriority="low" src="app.js?v=9452d1eb"></script>
 <script fetchpriority="low" src="progress.js?v=d77fc09f"></script>
 <script fetchpriority="low" src="cloud-config.js?v=e56e9f8e"></script>

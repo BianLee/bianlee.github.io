@@ -3,7 +3,7 @@
 // Browsers keep a flag they have seen, so give a changed flag a new file name.
 // Flags that say which state they belong to, if only in a seal. While one is the question, flags/plain/ has it with those words painted out.
 const NAMED_FLAGS = 'AR CA FL IA ID IL IN KS KY ME MT NC ND NE NH NV OK OR SD VA VT WA WI WV WY'.split(' ');
-// Photos for the Learn cards, in photos/ as <key>.avif: [what it shows, who made it, licence, file name on Wikimedia Commons].
+// Photos for the Learn cards, in photos/ as <key>.avif, and as <key>.webp for older browsers (PHOTO_TYPE in index.html): [what it shows, who made it, licence, file name on Wikimedia Commons].
 // Each was cropped and shrunk, and keeps its original color. The credit has to stay on the page wherever a photo is shown.
 const PHOTOS = {
   'missouri': ['The Missouri in Montana', 'Lankyrider', 'CC BY-SA 4.0', 'Scene by the Missouri River, Montana, 1991.jpg'],

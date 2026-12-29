@@ -17,10 +17,11 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropOld()])));
 
-// Photos were .webp until December 2026. Those saved then are never asked for again.
+// Photos were .webp until December 2026. A browser that has since saved .avif ones never asks for those again.
 async function dropOld() {
   const box = await caches.open(PICTURES);
-  for (const r of await box.keys()) if (r.url.startsWith(HOME + 'photos/') && !r.url.endsWith('.avif')) await box.delete(r);
+  const photos = (await box.keys()).filter(r => r.url.startsWith(HOME + 'photos/')), old = r => !r.url.endsWith('.avif');
+  if (!photos.every(old)) for (const r of photos.filter(old)) await box.delete(r);
 }
 
 self.addEventListener('fetch', e => {

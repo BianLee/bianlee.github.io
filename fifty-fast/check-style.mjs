@@ -47,6 +47,10 @@ for (const file of readdirSync(here).filter(f => f.endsWith('.js')))
 for (const file of readdirSync(here).filter(f => /\.(css|html|js|mjs)$/.test(f)))
   read(file).split('\n').forEach((line, i) => { if (/^(<{7} |={7}$|>{7} )/.test(line)) wrong.push(`${file}:${i + 1}  unfinished merge`); });
 
+// Every photo needs both kinds: older browsers can't show .avif (PHOTO_TYPE in index.html).
+const photos = new Set(readdirSync(join(here, 'photos')));
+for (const file of photos) { const twin = file.endsWith('.avif') ? file.replace(/avif$/, 'webp') : file.replace(/webp$/, 'avif'); if (!photos.has(twin)) wrong.push(`photos/${file} has no ${twin}`); }
+
 console.log(wrong.length ? wrong.join('\n') + `\n${wrong.length} to fix` : `Sizes match on all screens (${seen} checked)`);
 const old = spawnSync(process.execPath, [join(here, 'version.mjs'), '--check'], {stdio: 'inherit'}).status;
 process.exitCode = wrong.length || old ? 1 : 0;
