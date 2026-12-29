@@ -49,7 +49,7 @@ function roundStage({map, clues, outline}) {
       box.hidden = false; document.body.classList.add('stage');
       if (c.clues) { list = clues(c); shown = 0; box.className = 'clues'; return; }
       const [w, h, d] = outline(c); box.className = 'shape';
-      box.innerHTML = `<svg viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="The outline of a state"><path d="${d}"/></svg>`;
+      box.innerHTML = `<svg viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The outline of a state"><path d="${d}"/></svg>`;
     },
     show, off, count: () => list.length, clue: n => list[n - 1]
   };
