@@ -27,3 +27,12 @@
 .shown #view{max-height:calc(var(--seen,100dvh) - 110px);width:100%}
 .shown #picks{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Wide screens: a flag has the answer box beside it, so that it can be large and the map keeps its size. */
+@media(min-width:900px) and (min-height:521px){
+#ask:has(>#flag:not([hidden])){display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}
+#ask:has(>#flag:not([hidden]))>*{grid-column:1/-1}
+#ask>#flag:not([hidden]){grid-column:1;grid-row:3/5;width:100%;height:clamp(150px,34vh,260px);object-position:left top}
+#ask:has(>#flag:not([hidden]))>#form{grid-column:2;grid-row:3;margin-top:16px}
+#ask:has(>#flag:not([hidden]))>#say{grid-column:2;grid-row:4}
+}
+@media(min-width:601px) and (max-width:899px) and (min-height:900px){#flag{height:260px}}
