@@ -267,6 +267,10 @@ function found(now = been()) {
   const open = st || tab === 'cities' ? ' Open its state to add it yourself.' : '', what = {states: 'state', airports: 'airport', parks: 'national park'}[!st && tab];
   $('places-none').textContent = !CITIES.length && !wants('states') && tab !== 'parks' ? 'The list of cities and airports didn’t load. Check your connection and open this page again.'
     : close.length ? `Not one of these?${open}` : what ? `No ${what} by that name.` : `Nothing by that name.${open}`;
+  // The open list is the only one searched. When the name is on another list, that one is a tap away.
+  const here = tab, has = k => { tab = k; try { return search(text).length; } finally { tab = here; } };
+  const also = st || text.length < 2 || list.length ? [] : ['states', 'cities', 'airports', 'parks'].filter(k => k !== here && has(k));
+  if (also.length) $('places-none').append(' ', ...also.map(k => { const b = make('button', `Look in ${k}`, 'bare'); b.type = 'button'; b.addEventListener('click', () => { turn(k); lost = null; draw(); }); return b; }));
 }
 
 const toggle = (kind, id, yes) => { lost = null; set(kind, id, yes); draw(); };
@@ -310,6 +314,7 @@ function init(game) {
   $('places-find').addEventListener('input', () => found());
   $('places-form').addEventListener('submit', e => { e.preventDefault(); const b = $('places-found').querySelector('[aria-pressed=false]'); b ? b.click() : $('places-find').select(); });
   $('places-found').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
+  $('places-none').addEventListener('pointerdown', e => e.preventDefault());
   $('places-been').addEventListener('click', () => toggle('states', st, !been().states.has(st)));
   $('places-share').addEventListener('click', async () => {
     await fetchPlaces();   // it knows where everything is

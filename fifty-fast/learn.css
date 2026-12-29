@@ -46,6 +46,7 @@
 #prev span,#more:not(.worded) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #jump{white-space:nowrap}
 #jump-box{width:min(560px,calc(100vw - 32px));max-height:min(640px,calc(100dvh - 32px))}#jump-box h3{padding-right:32px;margin-bottom:12px}#jump-box>div{padding-bottom:20px}#jump-box .chip:not([aria-pressed=true]){box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,var(--sea))}:root[data-theme=dark] #jump-box .chip:not([aria-pressed=true]){background:var(--rule)}
+#jump-box .lines{display:grid;gap:4px}
 #tap{display:none;font-size:var(--t-note)}
 
 @media(max-width:899px){
@@ -60,6 +61,11 @@
 #decks .words{padding:44px 12px 9px}
 #decks small{font-size:var(--t-note)}
 #decks button:not(:first-child:nth-last-child(odd)) .about{display:none}
+}
+/* The shortest phones: a lower picture, so the facts end above the buttons. */
+@media(max-width:600px) and (max-height:600px){
+#hero{aspect-ratio:1021/460}
+#hero:has(>#flags:not(.one,[hidden])){aspect-ratio:1021/500}
 }
 /* Wider: the photo beside the map, the same size, and the buttons under the map so they stay in one place. */
 @media(min-width:700px){

@@ -177,7 +177,9 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   $('more').addEventListener('click', () => L.i < DECKS[L.k].cards.length ? learn(L.k, L.i + 1) : start('test-' + L.k));
   $('prev').addEventListener('click', () => learn(L.k, L.i - 1));
   $('restart').addEventListener('click', () => learn(L.k, 0));
-  // Long topics can be read in any order: a box with every card by name, from A to Z.
+  // Long topics can be read in any order: a box with every card. Topics about places list them by name, from A to Z.
+  // The others list their headlines, since a pin's name (Kent, Eads) doesn't say what such a card is about.
+  const BY_NAME = ['states', 'skylines', 'cities', 'parks', 'codes'];
   const LONGER = {'Great Smoky Mtns': 'Great Smoky Mountains', 'St. John': 'Virgin Islands'};   // what the map has no room for
   const pinned = c => c.away?.[0] || c.pins?.[0][1] || c.h, nameOf = (c, i, all) => c.state ? S[c.state].n : all.some(o => o !== c && pinned(o) === pinned(c)) ? c.h : LONGER[pinned(c)] || pinned(c);
   let box = null;
@@ -186,8 +188,10 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       box = document.createElement('dialog'); box.id = 'jump-box'; box.setAttribute('aria-labelledby', 'jump-name'); box.innerHTML = '<div><h3 id="jump-name"></h3><div class="chips"></div></div>'; document.body.append(box); START.closer(box);
       box.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) learn(L.k, +b.value); if (b || e.target === box) box.close(); });
     }
-    const d = DECKS[L.k]; box.querySelector('h3').textContent = d.name;
-    box.querySelector('.chips').replaceChildren(...d.cards.map((c, i, all) => [nameOf(c, i, all), i]).sort(([a], [b]) => a.localeCompare(b)).map(([name, i]) => {
+    const d = DECKS[L.k], names = BY_NAME.includes(L.k), list = d.cards.map((c, i, all) => [names ? nameOf(c, i, all) : c.h, i]); box.querySelector('h3').textContent = d.name;
+    if (names) list.sort(([a], [b]) => a.localeCompare(b));
+    box.querySelector('.chips').classList.toggle('lines', !names);
+    box.querySelector('.chips').replaceChildren(...list.map(([name, i]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.value = i; b.textContent = name; b.setAttribute('aria-pressed', i === L.i); return b;
     }));
     box.showModal(); box.firstChild.scrollTop = 0;
