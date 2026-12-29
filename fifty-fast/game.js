@@ -89,7 +89,7 @@ function preload() {
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
 const idle = () => whenIdle(preload);
 // The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
-function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
+function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, () => rounds.all, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
   if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
 }
 const opened = () => { START.shown().then(idle); prepare(); };
@@ -233,7 +233,7 @@ const fade = (late, half, least) => Math.max(least, .5 ** (Math.max(0, late) / h
 function worth(c, t) {
   if (G.timer) return 0;
   if (!speedy()) return 1000 - 800 * Math.max(0, t - 1.5) / (QUICK_SECS - 1.5);
-  const [free, half] = c.rank ? [5, 4] : c.pin ? [4, 3] : c.miles ? [4, 2.5] : c.pick || c.tap ? [2, 2.5] : [2 + .25 * Math.min(12, c.a.length), 2.5];   // longer answers take longer to type
+  const [free, half] = c.rank ? [5, 4] : c.pin ? [4, 2.5] : c.miles ? [4, 2.5] : c.pick || c.tap ? [2, 2.5] : [2 + .25 * Math.min(12, c.a.length), 2.5];   // longer answers take longer to type
   return 1000 * fade(t - free, half, .05);
 }
 // A list is worth 3,000. Each name on it has its own time: the first is worth everything for 4.5 seconds, the next for 2.5 more, and so on.
@@ -412,7 +412,11 @@ function swap(old, img) {
 }
 // Once a flag is answered, the real one with the state's name takes its place, if it has loaded.
 function reveal(c) { const img = named(c) && held[flagUrl(c.flag)]; if (img?.complete && img.naturalWidth && !waiting) { img.style.visibility = ''; swap($('flag'), img); } }
-function dropPicture() { waiting = false; G.of--; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
+function dropPicture() {
+  waiting = false;
+  if (G.mode === 'daily') { G.set[G.i] = {...BANK.map.find(c => c.st[0] === cur().st[0]), pick: 1}; return next(); }   // everyone answers eight, so another question about the same state takes its place
+  G.of--; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home();
+}
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
   cancelAnimationFrame(raf);
