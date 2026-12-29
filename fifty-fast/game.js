@@ -286,7 +286,7 @@ const MODES = {
   cities: ['Cities, easy', '15 well known, 5 less so', () => [...some(BANK.city, 15), ...some(HARDER_CITIES, 5)]],
   towns: ['Cities, hard', `20 from ${SMALL_CITIES.length} smaller ones`, () => some(SMALL_CITIES, 20)],
   skylines: ['Skylines, easy', '20 famous ones', () => drawn('skylines')],
-  horizons: ['Skylines, hard', `20 from ${OTHER_SKIES.length} smaller cities`, () => byPhoto(OTHER_SKIES, 20)],
+  horizons: ['Skylines, hard', `20 from ${new Set(OTHER_SKIES.map(c => c.a)).size} smaller cities`, () => byPhoto(OTHER_SKIES, 20)],
   sights: [...CARDS.sights, () => drawn('sights')],
   parks: [...CARDS.parks, () => drawn('parks')],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
@@ -339,7 +339,7 @@ const CARD_OF = once(() => {
   for (const k of FACT_DECKS) cards(k).forEach((c, i) => c.answers?.forEach(q => { const it = asked.get(q.endsWith('?') ? q : `Which state is ${q} in?`); if (it) put(it, k, i); }));
   SKIES.forEach((c, i) => put(c, 'skylines', i));
   // A city's skyline card also shows where it is.
-  SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && (c.q === `Which state is ${city} in?` || c.a === city && /^Which city is |^What is the biggest city in /.test(c.q))) put(c, 'skylines', i); });
+  SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && (c.q === `Which state is ${city} in?` || [city, `${city} City`].includes(c.a) && /^Which city is |^What is the (second-)?biggest city in /.test(c.q))) put(c, 'skylines', i); });
   PARKS.forEach((p, i) => { put(p.qs, 'parks', i); put(BANK.land.filter(c => c.q === homeTo(`${p.name} National Park`)), 'parks', i); });
   for (const p of AIRPORTS) put(airportQs(p), 'codes', cards('codes').findIndex(c => c.pins.some(x => x[1] === p.code)));
   const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
