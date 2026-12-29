@@ -60,13 +60,13 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
   /* ---------- tapping ---------- */
   const spotOf = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()); return [p.x, p.y]; };
   function guess(at) {
-    tapped = at; const off = milesOff(at);
+    tapped = at; const off = Math.round(milesOff(at));   // whole miles, as the player reads them
     settle(off <= RIGHT, off <= NEAR ? 1 : off >= FAR ? 0 : .5 ** ((off - NEAR) / 100));
   }
   function tap(e) {
     if (!now || over || busy()) return;
     const at = spotOf(e);
-    if (e.currentTarget === svg && phone()) { show([at]); return say('', 'Now tap the exact spot below'); }
+    if (e.currentTarget === svg && phone()) { show([at]); return hint(2); }
     guess(at);
   }
   /* By keyboard: the arrow keys move a cross over the map, faster with Shift, and Enter taps there. */
@@ -84,10 +84,12 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
     else if (e.key === 'Enter' && aimed && !e.target.closest('button,[role=button]')) { e.preventDefault(); guess(aimed); }
   });
   let ready = false;
+  let side = false;   // whether the close-up was there at the last look
   function listen() {   // the close-up is made after this file has run
     if (ready) return; ready = true;
     for (const el of [svg, $('close')]) el.addEventListener('click', tap);
-    const seen = new ResizeObserver(() => { if (!now || !document.body.classList.contains('pin')) return; if (!over && area) show([[area[0] + area[2] / 2, area[1] + area[3] / 2]]); redraw(); });
+    const seen = new ResizeObserver(() => { if (!now || !document.body.classList.contains('pin')) return; over ? frame() : aimHere(); redraw();
+      if (!over && phone() !== side) hint(); side = phone(); });
     seen.observe(svg); seen.observe($('close'));
   }
 
@@ -97,16 +99,23 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
     document.body.classList.toggle('pin', !!now);
     if (was || now) $('close').querySelector('.pins')?.remove();
     if (!now) { if (was) { area = null; closeAt(null); mark($('close').getAttribute('viewBox').split(' ')); } return; }
-    listen(); show([[487, 305]]);
+    listen(); area = null; aimHere();
     svg.setAttribute('aria-label', 'Map of the United States. The arrow keys move a cross, and Enter picks the spot');
-    say('', phone() ? 'Tap the map, then the exact spot below' : 'Tap the spot on the map');
+    hint(); side = phone();
+  }
+  const HINTS = ['Tap the spot on the map', 'Tap the map, then the exact spot below', 'Now tap the exact spot below'];
+  function hint(n = +phone()) { say('', HINTS[n]); }
+  // Before the answer the close-up keeps its place when the screen changes size or is turned.
+  function aimHere() { show([area ? [area[0] + area[2] / 2, area[1] + area[3] / 2] : [487, 305]]); }
+  // After it, the close-up has to hold both spots.
+  function frame() {
+    const home = spot(now), out = ([x, y]) => x < area[0] + area[2] * .06 || x > area[0] + area[2] * .94 || y < area[1] + area[3] * .06 || y > area[1] + area[3] * .94;
+    if (phone() && (!area || out(home) || tapped && out(tapped))) show(tapped ? [home, tapped] : [home], 1.35);
   }
   // The answer is in: both spots on the map, and how far apart they are.
   function done(c, r, right) {
     over = true; aim(null); overview();
-    const home = spot(now), out = ([x, y]) => x < area[0] + area[2] * .06 || x > area[0] + area[2] * .94 || y < area[1] + area[3] * .06 || y > area[1] + area[3] * .94;
-    if (phone() && (!area || out(home) || tapped && out(tapped))) show(tapped ? [home, tapped] : [home], 1.35);
-    redraw();
+    frame(); redraw();
     const off = tapped && Math.round(milesOff(tapped)), away = !tapped ? '' : off < 1 ? 'Less than a mile away' : `${fmt(off)} mile${off === 1 ? '' : 's'} away`;
     say(right ? 'ok' : 'bad', away ? `${away}, ${fmt(r.pts)} point${r.pts === 1 ? '' : 's'}` : `The dot is ${c.a}`);
     r.note = away || 'No tap';
