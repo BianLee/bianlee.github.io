@@ -29,6 +29,18 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
   const f=JSON.parse(sql(`select json_object_agg(proname,array(select r from unnest('{anon,authenticated}'::text[]) r where has_function_privilege(r,oid,'execute'))) from pg_proc where pronamespace='public'::regnamespace`));
   for(const[n,can]of Object.entries(f))assert.deepEqual(can,{leaderboard:['anon','authenticated'],set_name:['authenticated'],report_name:['authenticated'],delete_account:['authenticated']}[n]||[],n);
  });
+ await check('daily games finished offline all reach the leaderboard',async()=>{
+  const day=+sql("select (now() at time zone 'utc')::date - date '2026-12-26'"),who='lea'+id%1e8,p=await dev(),q=await dev(),has=u=>sql(`select string_agg(day||':'||points,',' order by day) from public.scores where player='${u}'`);
+  const play=(p,d,pts)=>p.evaluate(([day,pts])=>{localStorage['fifty-fast-daily']=JSON.stringify({mode:'daily',day,i:8,set:[...Array(7).fill({q:'x',a:'Ohio',st:['OH']}),{list:1,secs:45,st:[...'abcdefghij']}],done:[...Array(7).fill({pts,t:3,tier:'fast'}),{pts:3000,t:30,got:[...'abcdefghij']}]});document.dispatchEvent(new Event('round-over'))},[d,pts]);
+  await sign(p,who,true);await sign(q,who);const u=(await get(p,'account')).uid;sql(`update auth.users set created_at=now()-interval '9 days' where id='${u}'`);
+  await p.context().setOffline(true);for(const [d,n] of [[day-2,500],[day-1,600],[day,700]])await play(p,d,n);await p.waitForTimeout(2500);assert.equal(has(u),'');assert.equal((await get(p,'account')).late.length,3);
+  await p.context().setOffline(false);await sync(p);await p.waitForTimeout(800);assert.equal(has(u),`${day-2}:6500,${day-1}:7200,${day}:7900`);
+  assert.equal((await get(p,'account')).late,undefined);assert.equal(sql(`select data#>>'{progress,daily,day}' from public.progress where player='${u}'`),String(day));
+  // Finished offline here, while another device already saved a newer game: both count, and the newer one stays.
+  sql(`delete from public.scores where player='${u}'`);await p.context().setOffline(true);await play(p,day-1,400);await answer(p,'late|y',2);sql(`update public.progress set data=data #- '{progress,daily}' where player='${u}'`);await play(q,day,900);await sync(q);await p.context().setOffline(false);await sync(p);await p.waitForTimeout(800);
+  assert.equal(has(u),`${day-1}:5800,${day}:9300`);assert.equal(sql(`select data#>>'{progress,daily,day}' from public.progress where player='${u}'`),String(day));await sync(q);assert.equal(await count(q,'late|y'),2);
+  sql(`delete from auth.users where id='${u}'`);await p.context().close();await q.context().close();
+ });
  await check('nobody else\'s email, progress or places can be read',async()=>{
   for(const t of ['progress','players']){const[s,rows]=await api(`/rest/v1/${t}?select=*`,B);assert.equal(s,200);assert(rows.every(r=>r.player===ub),t)}
   for(const t of ['scores','tags','names_used','reports','refused_names','users'])assert((await api(`/rest/v1/${t}?select=*`,B))[0]>=400,t);

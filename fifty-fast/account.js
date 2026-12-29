@@ -7,6 +7,7 @@
 // Saved in the browser as fifty-fast-account:
 //   {uid, who: the email address, device: a random name for this browser, base: the progress this device and the account last shared,
 //    version: which save in the account that was, so it is downloaded again only when another device has saved since,
+//    late: finished daily games that haven't reached the account yet, oldest first,
 //    pending: {id, snap}: a save that was sent but not confirmed, out: signed out (true) or the sign-in ran out ('expired'), at: last saved}
 // `pending` is why nothing counts twice: the account remembers the last save from each device, so after a lost
 // connection the next sync can tell whether that save arrived.
@@ -63,22 +64,36 @@ async function fetched(uid) {
   }
   return from('version,data');
 }
+// A finished daily game waits here until it is in the account. The leaderboard counts a game when it is saved, and progress holds only
+// the newest one, so without this a game finished offline would be lost to the next day's.
+function finished() {
+  const a = get('account'), d = get('daily'); if (!a || !d || d.i < d.set.length) return;
+  try { put('account', {...a, late: [...(a.late || []).filter(g => g.day !== d.day), d].slice(-7)}); } catch {}   // the server takes games up to a week late
+}
+const landed = (days, late = []) => { const left = late.filter(g => !days.includes(g.day)); return left.length ? left : undefined; };
 // Brings the account and this device together. True if this device got something new.
 async function exchange(uid) {
   let sent, result, version;
   for (let tries = 0; ; tries++) {
     if (tries > 4) throw new Error('Too many devices saving at once');
-    const row = await fetched(uid), cloud = row?.data, a = get('account');
+    const row = await fetched(uid), cloud = row?.data, a = get('account'), table = db.from('progress');
     if (a?.uid !== uid) throw new Error('Another account is signed in');
     if (!cloud && a.base) throw new Gone();
     if (cloud?.v > VERSION) throw new Newer();
     const base = a.pending && cloud?.saves[a.device] === a.pending.id ? a.pending.snap : a.base;
     sent = progress(); result = Progress.merge(cloud?.progress, sent, base);
+    const late = row ? (a.late || []).filter(g => g.day < result.daily?.day) : [];
+    if (late.length) {   // each older game is saved once by itself, then what was there comes back, and the rest goes on as usual
+      let at = row.version;
+      for (const daily of [...late, cloud.progress.daily]) at = (await ask(table.update({data: {...cloud, progress: {...cloud.progress, daily}}}).eq('player', uid).eq('version', at).select('version')))[0]?.version;
+      if (at) { const now = get('account'); put('account', {...now, late: landed(late.map(g => g.day), now.late)}); }
+      continue;
+    }
     if (cloud && Progress.same(result, cloud.progress)) { version = row.version; break; }
     const id = name(), {[a.device]: _, ...others} = cloud?.saves || {};
     const saves = Object.fromEntries([...Object.entries(others).slice(1 - DEVICES), [a.device, id]]);
     put('account', {...a, base, pending: {id, snap: sent}});
-    const data = {v: VERSION, saves, progress: result}, table = db.from('progress');
+    const data = {v: VERSION, saves, progress: result};
     try {
       const done = await ask(row ? table.update({data}).eq('player', uid).eq('version', row.version).select('version') : table.insert({player: uid, data}).select('version'));
       if (done.length) { version = done[0].version; break; }   // nothing changed means another device saved first, so look again
@@ -89,7 +104,7 @@ async function exchange(uid) {
   }
   // Answers given while that was on its way are added on top. The base goes first: if storage fills up in between, nothing counts twice.
   const next = Progress.merge(result, progress(), sent), {pending, ...a} = get('account');
-  put('account', {...a, base: result, version, at: Date.now()});
+  put('account', {...a, late: landed([result.daily?.day], a.late), base: result, version, at: Date.now()});
   return write(next);
 }
 async function sync() {
@@ -278,7 +293,7 @@ window.KnowMy50Account = {
 START.login(() => {
   active() ? account() : open('in');
 });
-document.addEventListener('round-over', () => { draw(); soon(); });
+document.addEventListener('round-over', () => { finished(); draw(); soon(); });
 document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
 document.addEventListener('stats-open', () => { draw(); if (active() && !(Date.now() - active().at < STALE)) soon(); });
 document.addEventListener('visibilitychange', () => {
