@@ -4,6 +4,7 @@
 // To add a topic, add a file or a column and an entry to the list in topics().
 const Versus = (() => {
   const PARTNERS = 3;   // how many others each place meets in one level of one topic. Keeps the list short enough to look through
+  const MORE = 5;       // how many more each place meets in topics marked `more`, which have few places and only one way to ask
   const LONG = 20;      // questions in a round
   // Cities added to the files since the round came out. They pick partners after all the others have, so the pairs already in
   // friends' links and players' missed questions stay. Add new ones here as well, as another list at the end
@@ -42,10 +43,10 @@ const Versus = (() => {
         {q: 'Which city is farther north', source: 'Degrees north of the equator', by: p => p.v[2], show: p => degrees(p.v[2], 'north'), easy: [known, 4], hard: [known, .8, 3]},
         {q: 'Which city is farther west', source: 'Degrees west of London', by: p => -p.v[3], show: p => degrees(p.v[3], 'west'), easy: [known, 6], hard: [known, 1, 5]}]},
       prices: {name: 'Cost of living', run: 'question', asks: [
-        {q: 'Which state is more expensive to live in', source: 'Bureau of Economic Analysis, 2025', by: p => p.v[2], easy: [states, 8], hard: [states, 1.5, 6],
+        {q: 'Which state is more expensive to live in', source: 'Bureau of Economic Analysis, 2025', by: p => p.v[2], easy: [states, 8], hard: [states, 1.5, 6], more: 1,
           show: p => { const d = p.v[2] - 100; return `Prices ${one(Math.abs(d))}% ${d < 0 ? 'below' : 'above'} average`; }}]},
       income: {name: 'Household income', run: 'question', asks: [
-        {q: 'Which state has the higher typical household income', source: 'Census Bureau, median for 2025', by: p => p.v[3], show: p => `$${n(p.v[3])} a year`, easy: [states, 15000], hard: [states, 2500, 9000]}]},
+        {q: 'Which state has the higher typical household income', source: 'Census Bureau, median for 2025', by: p => p.v[3], show: p => `$${n(p.v[3])} a year`, easy: [states, 15000], hard: [states, 2500, 9000], more: 1}]},
       land: {name: 'State size and age', run: 'question', asks: [
         {q: 'Which state is bigger', source: 'Census Bureau, counting water', by: p => p.v[4], show: p => `${n(p.v[4])} square miles`, gap: ratio, easy: [states, 1.8, 8], hard: [states, 1.06, 1.4],
           not: (a, b) => a.v[5] < b.v[5]},   // bigger only because of its water, like Michigan
@@ -64,18 +65,20 @@ const Versus = (() => {
 
   // Every pair one ask gives at one level. The same files always give the same pairs, so a friend's link and the stats can find them again.
   function pairs(ask, level, rand, shuffle) {
-    const [places, least, most = Infinity] = ask[level], gap = ask.gap || ((a, b) => a - b), seen = new Set(), out = [];
-    for (let i = 0; places.some(p => p.batch >= i); i++) for (const a of places.filter(p => p.batch === i)) {
+    const [places, least, widest = Infinity] = ask[level], gap = ask.gap || ((a, b) => a - b), seen = new Set(), out = [];
+    const meet = (group, others, most) => { for (const a of group) {
       let met = 0;
-      for (const b of shuffle(places.filter(p => p.batch <= i), rand)) {
-        if (met === PARTNERS) break;
+      for (const b of shuffle(others, rand)) {
+        if (met === most) break;
         const [win, lose] = ask.by(a) > ask.by(b) ? [a, b] : [b, a], g = gap(ask.by(win), ask.by(lose));
-        if (a === b || !(g >= least && g <= most)) continue;
+        if (a === b || !(g >= least && g <= widest)) continue;
         const key = `${win.name}|${lose.name}`;
         if (seen.has(key) || ask.not?.(win, lose)) continue;
         seen.add(key); met++; out.push([win, lose]);
       }
-    }
+    } };
+    for (let i = 0; places.some(p => p.batch >= i); i++) meet(places.filter(p => p.batch === i), places.filter(p => p.batch <= i), PARTNERS);
+    if (ask.more) meet(places, places, MORE);   // last, so the pairs above stay as they were
     return out;
   }
 
@@ -110,12 +113,13 @@ const Versus = (() => {
     return {parts: list.map(() => () => { if (left.length) makeOne(); }), get all() { return get().all; }, of: {get: find, has: q => !!find(q)}, rounds};
   }
 
-  // A round: as many from each way of asking, with no place coming up more than it has to.
+  // A round: as many from each way of asking, with no place coming up more than it has to. It looks through only the first ones in
+  // each list, which the player has not had or had longest ago; otherwise a place's old question would win over another's new one.
   function deal(asks, of, shuffle, fresh) {
-    const used = {}, out = [], left = asks.map(list => fresh(list)), both = c => of.get(c.q).names, times = c => Math.max(...both(c).map(name => used[name] || 0));
+    const used = {}, out = [], left = asks.map(list => fresh(list)), both = c => of.get(c.q).names, times = c => Math.max(...both(c).map(name => used[name] || 0)), ahead = 2 * Math.ceil(LONG / asks.length);
     for (let i = 0; out.length < LONG && left.some(l => l.length); i++) {
       const list = left[i % left.length]; if (!list.length) continue;
-      const c = list.reduce((best, c) => times(c) < times(best) ? c : best);
+      const c = list.slice(0, ahead).reduce((best, c) => times(c) < times(best) ? c : best);
       list.splice(list.indexOf(c), 1); out.push(c);
       for (const name of both(c)) used[name] = (used[name] || 0) + 1;
     }
