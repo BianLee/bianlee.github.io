@@ -30,6 +30,10 @@ const REWORDED = {
   // These had more than one right answer
   'Interstate 495 is the loop around which city?': 'Which city does Interstate 495 circle in Maryland and Virginia?',
   'Which state flag shows an anchor?': 'Which state flag shows an anchor and the word Hope?',
+  'Which city was once called New Amsterdam?': 'Which city did the Dutch call New Amsterdam in the 1600s?',
+  'Which state is home to Fort Mandan, where Lewis and Clark spent their first winter?': 'Which state is home to Fort Mandan, where Lewis and Clark spent the winter of 1804?',
+  'Which state is the arsenal that John Brown raided in 1859 in?': 'Which state is the arsenal town that John Brown raided in 1859 now in?',
+  'Which state had land runs that gave settlers its nickname?': 'Which state got its nickname from settlers who sneaked in before a land run?',
   'Which lake is on the line between California and Nevada?': 'Which deep lake do California and Nevada share?',
   // These could be taken for a place in another state too
   'Which state is home to the Okefenokee Swamp?': 'Which state is most of the Okefenokee Swamp in?',
