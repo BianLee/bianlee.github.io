@@ -4,7 +4,7 @@
 // Saved in the browser as fifty-fast-stats:
 //   {v: 1,
 //    q: {"question|answer": [times asked, times right, seconds spent on right answers, fastest, last asked, still missed]},   still missed: 1 yes, 2 right since, so it is asked once more on a later day, 0 no
-//    lists: {"Name the ...": [times played, states found, states asked for, fastest full list, last played]},
+//    lists: {"Name the ...": [times played, states found, states asked for, fastest full list, last played]},   the states left out of one also become questions in q, asked 0 times and still missed
 //    days: {daily game number: points}, long: longest streak}
 // Every row is keyed by what it is about and carries the time it last changed, so two devices can be merged. progress.js does that, and a change to these shapes needs one there too.
 // Best scores and the streak stay where game.js has always kept them (fifty-fast-best, fifty-fast-streak).
@@ -72,11 +72,14 @@ function add(s, c, r) {
   if (c.list) {
     const [n, found, asked, fast] = s.lists[c.q] || [0, 0, 0, 0], all = r.got.length === c.st.length;
     s.lists[c.q] = [n + 1, found + r.got.length, asked + c.st.length, all ? Math.min(fast || Infinity, tidy(r.t)) : fast, now()];
+    for (const id of leftOut(c, r)) { const k = key(g.leftOut(c, id)); s.q[k] = [...(s.q[k] || [0, 0, 0, 0]).slice(0, 4), now(), 1]; }
   } else {
     const [n, right, time, fast, last, left = 0] = s.q[key(c)] || [0, 0, 0, 0], ok = r.tier !== 'miss';
     s.q[key(c)] = [n + 1, right + ok, tidy(time + (ok ? r.t : 0)), ok ? Math.min(fast || Infinity, tidy(r.t)) : fast, now(), !ok ? 1 : left === 1 || left === 2 && !rested(last) ? 2 : 0];
   }
 }
+// The states to ask about later: the first few that a player who knew most of the list left out. Someone who gave up early would get too many.
+const LEFT = 5, leftOut = (c, r) => r.got.length * 2 < c.st.length ? [] : c.st.filter(id => !r.got.includes(id)).slice(0, LEFT);
 const tidy = t => Math.round(t * 100) / 100;
 
 // A daily game is done. Safe to call again when the result is reopened.
@@ -109,6 +112,7 @@ function open() {
   if (!g) return;   // game.js isn't here yet; START presses the button again when it is
   const s = read(), all = sum(), rounds = {}, lists = sum(); states = {};
   for (const [k, r] of Object.entries(s.q)) {
+    if (!r[0]) continue;   // left out of a list and not asked yet
     tally(all, r);
     const b = book().get(k); if (!b) continue;
     tally(rounds[roundOf(b.kind)] ??= sum(), r);
@@ -200,5 +204,5 @@ $('land').addEventListener('click', e => {
   more.addEventListener('click', () => { const y = scrollY; g.stateCard(id, () => { open(); scrollTo(0, y); }); });
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`; $('stats-tap').append(more);
 });
-return {words, init, history: () => g ? read() : {}, prepare: book, open, record, finished, topped, missed, round, drill};
+return {words, init, history: () => g ? read() : {}, prepare: book, open, record, finished, topped, leftOut, missed, round, drill};
 })();

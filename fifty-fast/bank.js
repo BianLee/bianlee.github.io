@@ -138,6 +138,11 @@ const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists 
   // Neighbors come from the map. Utah and Colorado are left out, since they touch a fourth state at the Four Corners.
   ...FIFTY.map(s => [s, s.nb.filter(x => x !== 'DC')]).filter(([s, nb]) => nb.length > 4 && !['UT', 'CO'].includes(s.id) && !LISTS.some(l => l[0] === `states that border ${s.n}`)).map(([s, nb]) => [`states that border ${s.n}`, nb.join(' '), 3])];
 const listQ = ([p, st]) => { const ids = st.split(' '); return {list: 1, q: `Name the ${ids.length} ${p}`, st: ids, secs: LIST_SECS}; };
+// What Missed questions asks about a state that was left out of a list: "Which is one of the 8 states that border Missouri?". Where the
+// name itself would tell, as in the states that start with M, or where the list is all 50, the state is highlighted on the map instead.
+const LEFT_OUT = once(() => EVERY_LIST.filter(([p]) => !/(start|end) with|\bnames?$/.test(p)).map(listQ).flatMap(l => l.st.map(id => ({q: `Which is one of the ${l.q.slice(9)}?`, a: S[id].n, st: [id], pick: 1}))));
+const leftOut = (list, id) => LEFT_OUT().find(c => c.st[0] === id && c.q === `Which is one of the ${list.q.slice(9)}?`) || BANK.map.find(c => c.st[0] === id);
+const ACROSS_WATER = {IL: 'MI', NY: 'RI'};   // these share a border in a lake or the sea, which the lists leave out, so neither is a wrong answer
 
 // The order the daily game goes through a kind of question. When a batch starts, its questions are mixed in with the ones not
 // yet asked, so past games stay as they were and nothing comes round again until everything has had a turn.
@@ -265,10 +270,14 @@ function squadChoices(c, day) {
 // The right state and three of those nearest to it.
 function stateChoices(c, day) {
   const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || [], ...c.shape ? [TWINS[st]] : []];
+  if (c.q.startsWith('Which is one of the ')) {   // no other state on the list, nor the one the list is about
+    const about = FIFTY.find(s => c.q.endsWith(`border ${s.n}?`))?.id;
+    not.push(...LEFT_OUT().filter(o => o.q === c.q).map(o => o.st[0]), about, ACROSS_WATER[about]);
+  }
   const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || (c.shape ? c.a : c.q), day);   // every photo and every shape asks the same thing
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
-  const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
-    : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
+  const west = ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id]);
+  const near = ['AK', 'HI'].includes(st) && west.length > 2 ? west : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
   return shuffle([st, ...shuffle(near, rand).slice(0, 3).map(s => s.id)], rand).map(id => S[id].n);
 }
 // One question from each of 20 airports.
@@ -347,7 +356,7 @@ const cardOf = once(() => {
   const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
   for (const c of caps) put(c, 'capitals', cards('capitals').findIndex(x => x.ask[2] === c.st[0]));
   for (const s of FIFTY) put(flagQ(s.id), 'flags', cards('flags').findIndex(x => ids(x.flags).includes(s.id)));
-  for (const c of [...caps, ...BANK.map, ...BANK.nick, ...BANK.edge, ...FIND, ...SHAPES, ...MYSTERIES, ...FIFTY.map(s => flagQ(s.id))]) put(c, 'states', JOINED.findIndex(j => j[0] === c.st[0]));
+  for (const c of [...caps, ...BANK.map, ...BANK.nick, ...BANK.edge, ...FIND, ...SHAPES, ...MYSTERIES, ...LEFT_OUT(), ...FIFTY.map(s => flagQ(s.id))]) put(c, 'states', JOINED.findIndex(j => j[0] === c.st[0]));
   return all;
 });
 // This or That has one button too, which opens a list of its topics.
@@ -364,6 +373,6 @@ const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS,
   ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
   ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES];
 return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
-  SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
+  SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
   isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD};
 }
