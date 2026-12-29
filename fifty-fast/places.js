@@ -102,7 +102,9 @@ function slips(q, name, most) {
   return Math.min(end === name.length ? row[end] : 9, Math.min(...row) + .5);
 }
 // For a misspelled name, what it is closest to: "San Fransisco", "Albequerque NM", "Yosimite", "Pensylvania".
-function guesses(text) {
+// With `known`, the names that do start with what was typed, only a far bigger city counts: "Phenix" is Phenix City, but maybe Phoenix.
+function guesses(text, known) {
+  if (known?.some(p => p.whole || p.key === plain(text) || p.rank < 200 || p.id.toLowerCase() === text.toLowerCase())) return [];
   let q = plain(text).replace(/ airport$| (national )?parks?$/, '');
   const where = g.states.find(s => q.endsWith(' ' + s.id.toLowerCase()) || q.endsWith(' ' + stateName(s.id)));
   if (where) q = q.slice(0, q.endsWith(' ' + stateName(where.id)) ? -stateName(where.id).length - 1 : -3);
@@ -110,6 +112,7 @@ function guesses(text) {
   const most = q.length < 8 ? 1 : 2, near = p => inState(p) && (!where || p.st === where.id || p.sts?.includes(where.id));
   const states = st || where ? [] : g.states.map(s => ({kind: 'states', id: s.id, key: stateName(s.id)}));
   const all = [...states, ...PARKS.filter(near), ...CITIES.filter(near), ...AIRPORTS.filter(near).map(a => ({...a, key: plain(a.city)}))].map(p => ({p, n: slips(q, p.key, most)}));
+  if (known) return all.filter(x => x.n <= most && Number.isInteger(x.n) && x.p.rank < 200 && !known.includes(x.p)).map(x => x.p).slice(0, 1);
   const best = Math.min(9, ...all.map(x => x.n)); if (best > most) return [];
   const order = p => p.kind === tab && !st ? 0 : 1;   // what the open list holds first, then the biggest
   return all.filter(x => x.n === best).map(x => x.p).sort((a, b) => order(a) - order(b) || (a.rank ?? 1e6) - (b.rank ?? 1e6)).slice(0, 5);
@@ -242,7 +245,7 @@ const turn = to => { tab = to; kept = new Set(); };
 
 // What matches the search box, under it.
 function found(now = been()) {
-  const text = $('places-find').value.trim().replace(/\s+/g, ' '), sure = search(text), close = sure.length ? [] : guesses(text), list = [...sure, ...close], yes = p => p.kind === 'states' ? now.states.has(p.id) : now[p.kind].includes(p.id);
+  const text = $('places-find').value.trim().replace(/\s+/g, ' '), sure = search(text), close = guesses(text, sure.length ? sure : null), list = [...sure, ...close], yes = p => p.kind === 'states' ? now.states.has(p.id) : now[p.kind].includes(p.id);
   const chips = list.map(p => chip(label(p), yes(p), () => p.kind === 'states' && yes(p) ? visit(p.id) : pick(p.kind, p.id, !yes(p))));
   // Somewhere too small for the list can be added as typed, in the state that is open.
   const own = text.replace(/[,|].*/, '').trim().slice(0, 60);
