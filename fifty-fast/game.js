@@ -755,4 +755,6 @@ Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS)
   view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
 dare() || home();
 START.ready();
+// Nothing on the first screen needs these scripts, so they load once the game answers taps: accounts and the leaderboard.
+for (const {href} of document.querySelectorAll('link[rel=soon]')) { const e = document.createElement('script'); e.async = false; e.src = href; document.head.append(e); }
 })();

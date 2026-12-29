@@ -80,7 +80,7 @@ async function save(response, first) {
   if (!response.ok) throw new Error('Page not available');
   const html = await response.clone().text();
   const files = [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
-    .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet/.test(tag), later: /rel="later"/.test(tag)}))
+    .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet|rel="soon"/.test(tag), later: /rel="later"/.test(tag)}))
     .filter(f => f.url.startsWith(HOME) && f.url !== HOME);
   const app = await caches.open(APP);
   const got = (await Promise.all(files.map(async f => {
