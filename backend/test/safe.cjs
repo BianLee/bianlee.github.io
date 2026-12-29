@@ -32,7 +32,7 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
  await check('nobody else\'s email, progress or places can be read',async()=>{
   for(const t of ['progress','players']){const[s,rows]=await api(`/rest/v1/${t}?select=*`,B);assert.equal(s,200);assert(rows.every(r=>r.player===ub),t)}
   for(const t of ['scores','tags','names_used','reports','refused_names','users'])assert((await api(`/rest/v1/${t}?select=*`,B))[0]>=400,t);
-  const told=JSON.stringify([await rpc('leaderboard',B),await rpc('leaderboard','')]);assert(told.includes(ann));for(const s of [ua,ub,'@example.com','x|y'])assert(!told.includes(s),s);
+  const told=JSON.stringify([await rpc('leaderboard',B),await rpc('leaderboard',''),await rpc('leaderboard','',{skip:100})]);assert(told.includes(ann));for(const s of [ua,ub,'@example.com','x|y'])assert(!told.includes(s),s);
   assert((await api('/auth/v1/admin/users',B))[0]>=400);assert((await api('/auth/v1/admin/users/'+ua,B))[0]>=400);
   assert((await api('/auth/v1/user',B))[1].id===ub);
  });
