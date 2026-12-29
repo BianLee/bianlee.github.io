@@ -76,10 +76,15 @@ function search(text) {
   const airports = wants('airports') ? AIRPORTS.filter(inState) : [];
   const code = airports.filter(a => a.id.toLowerCase() === typed), exact = [], first = [], rest = [];
   if (wants('cities')) for (const c of CITIES) if (inState(c)) { if (c.key === q) exact.push(c); else if (starts(c)) first.push(c); else if (later(c)) rest.push(c); }
-  const flights = airports.filter(a => !code.includes(a) && (starts(a) || later(a)));
+  const others = airports.filter(a => !code.includes(a)), named = others.filter(a => starts(a) || later(a));
+  // A state's name finds the airports and parks in it: "Texas" finds DFW, and "California" all nine parks.
+  const within = !st && g.states.find(s => stateName(s.id) === typed)?.id;
+  const flights = within ? [...new Set([...others.filter(starts), ...others.filter(a => a.st === within || a.site === within), ...named])] : named;
   // Room for airports even when many cities match.
   const cities = [...exact, ...first, ...rest].slice(0, flights.length ? 6 : 8);
   const all = [...city ? [...cities.slice(0, 1), ...code, ...cities.slice(1)] : [...code, ...cities], ...flights.slice(0, st ? 3 : 8)];
+  const home = within || !st && g.states.find(s => s.id.toLowerCase() === typed)?.id;
+  if (home && wants('parks')) return PARKS.filter(p => p.sts.includes(home));
   const pq = typed.replace(/ (national )?parks?$/, ''), parks = !wants('parks') ? [] : PARKS.filter(p => inState(p) && (p.key.startsWith(pq) || p.key.includes(' ' + pq))).slice(0, st ? 5 : 8), whole = parks.filter(p => p.key === pq);
   all.unshift(...whole); all.push(...parks.filter(p => !whole.includes(p)));
   return all.slice(0, 8);
