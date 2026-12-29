@@ -78,7 +78,7 @@ function chip(text, pressed, tap) {
 function draw() {
   const old = document.activeElement, box = old?.closest?.('.chips'), at = box && [...box.children].indexOf(old);
   const now = been(), {states, cities, airports} = now, count = [...states].filter(id => id !== 'DC').length;
-  g.wipe(); for (const id of states) g.paint(id, 'got');
+  g.wipe(); for (const id of states) { g.paint(id, 'got'); const shape = shapeOf(id); shape.parentNode.append(shape); fly(id); }   // last, so that its whole outline shows
   marks(now);
   const key = {c: '<circle cx="16" cy="16" r="9"/>', a: `<path d="${PLANE}"/>`};   // the same marks as on the map
   $('places-tiles').replaceChildren(...[[count, states.has('DC') ? 'states + DC' : 'of 50 states'], [cities.length, cities.length === 1 ? 'city' : 'cities', key.c], [airports.length, airports.length === 1 ? 'airport' : 'airports', key.a]]
@@ -90,6 +90,34 @@ function draw() {
   st ? drawState(now) : drawAll(now);
   found(now);
   if (box && !old.isConnected) (box.children[Math.min(at, box.children.length - 1)] || $('places-find')).focus({preventScroll: true});
+}
+
+/* ---------- the flags that fill the states ---------- */
+const shapeOf = id => document.querySelector(`#land [data-st="${id}"]`);
+// A flag covers its state's whole box and is cut to its shape. Most are centered. These have what matters at the pole side, so they
+// start at the state's left edge.
+const FROM_LEFT = ['TX', 'NV', 'MN', 'FL', 'GA'];
+// Alaska's long chain of islands would push the stars out of the state, so its flag covers the mainland and the rest is its blue.
+const MAINLAND = {AK: {part: [.37, .1, .42, .5], color: '#0f1f4c'}};   // part: x, y, width and height, as shares of the state's box
+const flags = {};   // id: a promise of {img, color, box, x, y, w, h}, in the map's own units, or of null when the flag doesn't load
+const flagOf = id => flags[id] ||= new Promise(done => {
+  const img = new Image();
+  img.onload = () => {
+    const all = shapeOf(id).getBBox(), {part, color} = MAINLAND[id] || {}, b = part ? {x: all.x + all.width * part[0], y: all.y + all.height * part[1], width: all.width * part[2], height: all.height * part[3]} : all;
+    const scale = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight) * 1.02;   // a little over, for the soft edge some of the pictures have
+    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    done({img, color, box: all, x: b.x - (w - b.width) * (FROM_LEFT.includes(id) ? 0 : .5), y: b.y - (h - b.height) / 2, w, h});
+  };
+  img.onerror = () => { delete flags[id]; done(null); };   // tried again at the next drawing
+  img.src = g.flagUrl(id);
+});
+// Until its flag is there, a state is plain black.
+async function fly(id) {
+  const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
+  const f = await flagOf(id); if (!f || $('flag-' + id)) return;
+  const {x, y, width, height} = f.box, p = 2;   // a little beyond the shape, so that no edge shows
+  $('map').insertAdjacentHTML('afterbegin', `<pattern id="flag-${id}" patternUnits="userSpaceOnUse" x="${x - p}" y="${y - p}" width="${width + 2 * p}" height="${height + 2 * p}">${f.color ? `<rect width="100%" height="100%" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x - x + p}" y="${f.y - y + p}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></pattern>`);
+  shape.style.setProperty('--flag', `url(#flag-${id})`);
 }
 
 // Marks the logged cities with dots and the airports with planes, all the same size on the screen however far the map is zoomed in.
@@ -208,7 +236,8 @@ function init(game) {
   $('places-share').addEventListener('click', async () => {
     await fetchPlaces();   // it knows where everything is
     const {states, cities, airports} = been();
-    Story.open({states, cities: cities.length, airports: airports.length, dots: cities.map(c => CITY.get(c)?.at).filter(Boolean), flights: airports.map(a => AIRPORT.get(a)?.at).filter(Boolean)});
+    const filled = Object.fromEntries(await Promise.all([...states].map(async id => [id, await flagOf(id)])));
+    Story.open({states, flags: filled, cities: cities.length, airports: airports.length, dots: cities.map(c => CITY.get(c)?.at).filter(Boolean), flights: airports.map(a => AIRPORT.get(a)?.at).filter(Boolean)});
   });
   $('places-back').addEventListener('click', () => { open(); $('places-find').blur(); if (y != null) scrollTo(0, y); y = null; });
   $('places-undo').addEventListener('click', () => { const {id, cities} = lost; lost = null; for (const c of cities) set('cities', c, true); set('states', id, true); draw(); });

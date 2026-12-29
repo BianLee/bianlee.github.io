@@ -5,6 +5,9 @@
 #places-top p{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--sea))}
 #places-tiles b{display:block;font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .places #map{margin-block:16px 24px;cursor:pointer}
+/* Each state the player has been to is filled with its flag (fly() in places.js). The others are gray, so that white flags stand out. */
+:root:not([data-theme=dark]) .places #land path:not(.got){fill:var(--knob)}:root:not([data-theme=dark]) .places #zoom rect:not(.reach){fill:var(--fill)}.places #land path.got{fill:var(--flag,var(--accent));stroke:var(--ink)}
+:root[data-theme=dark] .places #land path.got{stroke:color-mix(in srgb,var(--ink) 60%,var(--page))}   /* gray shows between two white flags and around a navy one */
 #map .mark{pointer-events:none}
 #map .mark circle{fill:var(--sea);stroke:var(--ink);stroke-width:1.2px}
 #map .mark path{fill:var(--sea);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;transform-box:view-box;transform-origin:0 0}
