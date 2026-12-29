@@ -155,8 +155,9 @@ const flagOf = id => flags[id] ||= new Promise(done => {
   img.onerror = () => { delete flags[id]; done(null); };   // tried again at the next drawing
   img.src = g.flagUrl(id);
 });
-// Until its flag is there, a state is gray, and plain black if it doesn't load. The flags lie under the states, each cut to its state's shape, and a state lets its
-// own show through. (As a pattern filling the state, each took the browser about four times the work to draw while the map zooms.)
+// Until its flag is there, a state is gray, and plain black if it doesn't load. The flags lie under the states, each cut to its state's
+// shape, and a state lets its own show through. (As patterns filling the states, they took the browser about four times the work to
+// draw while the map zooms.)
 async function fly(id) {
   const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
   shape.style.setProperty('--flag', 'var(--knob)');
