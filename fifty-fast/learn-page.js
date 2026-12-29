@@ -47,7 +47,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const covers = () => coversLeft().forEach(showCover);
   // One at a time while the start page is open, so that the topics open with their photos in place.
   // A first visit loads only the topics at the top of the page (`again` is asked at the start); the rest wait for Learn to open.
-  const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft().filter(i => again || i.closest('#decks>*').matches(':nth-child(-n+10)'));
+  const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft().filter(i => again || i.closest('#decks>*').matches(':nth-child(-n+12)'));
   async function coversAhead() { for (let i; (i = soon()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
   // back: where Back goes when the card was opened from an answer. The player's place in the topic is then left as it was.
   function learn(k, i = load('learn', {})[k] || 0, back = L?.back) {
