@@ -54,7 +54,7 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 #level{width:min(560px,calc(100vw - 32px))}
 #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 #levels button{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 16px 24px;border-radius:var(--r-box)}
-#levels .sym{--sea:var(--page);width:80px;height:80px;stroke-width:1.8;margin-bottom:16px}:root[data-theme=dark] #levels .sym{--sea:var(--quiet)}
+#levels .sym{width:80px;height:80px;stroke-width:2px;margin-bottom:16px}
 #levels b{font-size:var(--t-title);font-weight:600}
 #modes button{text-align:left;padding:var(--p-row)}#modes small,#levels small{display:block;font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px;text-wrap:balance}
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
@@ -133,7 +133,7 @@ header{grid-column:1/-1}
 @media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<link rel="stylesheet" href="home.css?v=1e6d06bb">
+<link rel="stylesheet" href="home.css?v=5a6ee1c5">
 <link rel="stylesheet" href="stats.css?v=9483f1c3">
 <link rel="stylesheet" href="board.css?v=a001dad2">
 <link rel="stylesheet" href="phone.css?v=e9c82a5c">
@@ -161,7 +161,7 @@ header{grid-column:1/-1}
 <link id="spots" rel="idle" href="spots.txt?v=34bae15c">
 <link id="places" rel="later" href="places.txt?v=4524d61d">
 <script src="map.js?v=d4fe2d92"></script>
-<script src="symbols.js?v=2525461e"></script>
+<script src="symbols.js?v=2fb4cf57"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
 <script src="start.js?v=4704f73f"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">

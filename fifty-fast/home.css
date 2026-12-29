@@ -1,7 +1,5 @@
 /* The start page: the symbols on its buttons, drawn in symbols.js. Its layout is in tabs.css. */
-.sym{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sym .f{fill:currentColor}
-.sym .c{fill:var(--sea);stroke:var(--sea);stroke-width:2.4}
-.sym .hole{fill:var(--sea);stroke:none}
-.sym text{font:900 var(--t-note) Overpass,sans-serif;text-anchor:middle;letter-spacing:-.02em;fill:var(--sea);stroke:none}
+.sym{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
+.sym *{vector-effect:non-scaling-stroke}   /* as thin as the account and light or dark icons, however large the symbol is */
+.sym text{font:600 var(--t-note) Overpass,sans-serif;text-anchor:middle;letter-spacing:-.02em;fill:currentColor;stroke:none}
 @media(max-width:600px){#top .row .go{flex:1;padding-inline:8px}}   /* after a round, the main button takes the room that Share leaves */
