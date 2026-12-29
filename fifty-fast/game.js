@@ -26,9 +26,17 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 const answers = list => list.flatMap(c => [c.a, ...(c.also || [])]).map(norm);
 const KNOWN = once(() => new Set([...answers(Object.values(BANK).flat().filter(c => !c.pick)), ...STATES.map(s => norm(s.n)), ...Object.values(CAPITALS).map(norm)]));
 const EVERY = once(() => new Set([...KNOWN(), ...answers(COLLEGES)]));
+// How many letters are wrong, missing, extra or swapped with the next one: "Teaxs" is one slip away from Texas.
 function dist(a, b) {
-  let p = [...Array(b.length + 1).keys()];
-  for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; }
+  let old = [], p = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const r = [i];
+    for (let j = 1; j <= b.length; j++) {
+      r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) r[j] = Math.min(r[j], old[j - 2] + 1);
+    }
+    old = p; p = r;
+  }
   return p[b.length];
 }
 // A near miss counts only if it isn't another answer, and nothing in the main bank is as close to what was typed.
@@ -40,6 +48,8 @@ function near(guess, target, own = [target]) {
   return true;
 }
 const accepts = c => [c.a, ...(c.also || [])].map(norm);
+// The same letters without the spaces are right too: "snakeriver", "bluejays".
+const joined = s => norm(s.replace(/[\s-]+/g, '')), spaceless = (c, text) => [c.a, ...(c.also || [])].some(a => joined(a) === joined(text));
 
 /* ---------- storage ---------- */
 const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fast-' + k)) ?? or; } catch { return or; } };
@@ -497,7 +507,7 @@ function check(final) {
     if (final) { say('bad', id ? `You already have ${S[id].n}` : 'Not on this list'); $('guess').value = ''; if (!id) shake(); }
     return;
   }
-  if (accepts(c).includes(g) || final && accepts(c).some(a => near(g, a, accepts(c)))) return settle(true);
+  if (accepts(c).includes(g) || final && (spaceless(c, $('guess').value) || accepts(c).some(a => near(g, a, accepts(c))))) return settle(true);
   if (final && c.clues) {
     // Only a state costs a clue, so a slip of the keyboard is free.
     const s = FIFTY.find(s => norm(s.n) === g) || FIFTY.find(s => near(g, norm(s.n)));

@@ -149,13 +149,14 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--rule);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}
 #fx{pointer-events:none}
+#top{padding-top:8px}
 @media(max-width:600px){#levels button{padding:24px 12px 16px}#levels .sym{width:64px;height:64px;margin-bottom:12px}#modes button{padding:var(--p-row)}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 12px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
 @media(min-width:900px){
 .dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
 .dare #app{grid-template-rows:auto 1fr}#dare,.dare #map{align-self:center}
 .end #app{grid-template-rows:auto auto 1fr}
-#top{padding-top:8px}#answers{margin-top:0}
+#answers{margin-top:0}
 .end #map{grid-area:3/1;align-self:start;position:sticky;top:24px}
 #end{grid-area:2/2/4/3}
 }
@@ -175,7 +176,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="photos.css?v=83e47f79">
 <link rel="stylesheet" href="play.css?v=e6f60879">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
-<link rel="stylesheet" href="learn.css?v=0d5e5e3f">
+<link rel="stylesheet" href="learn.css?v=e6512b67">
 <link rel="stylesheet" href="account.css?v=029c724f">
 <link rel="stylesheet" href="tabs.css?v=db001230">
 <link rel="stylesheet" href="welcome.css?v=dd5d6579">
@@ -255,6 +256,6 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="places.js?v=f9ab65d2"></script>
 <script fetchpriority="low" src="learn-page.js?v=55079dc5"></script>
 <script fetchpriority="low" src="bank.js?v=77edf156"></script>
-<script fetchpriority="low" src="game.js?v=c0c444ca"></script>
+<script fetchpriority="low" src="game.js?v=809eee07"></script>
 <script fetchpriority="low" src="app.js?v=9452d1eb"></script>
 </body></html>
