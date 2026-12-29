@@ -93,6 +93,7 @@ function draw() {
   const old = document.activeElement, box = old?.closest?.('.chips'), at = box && [...box.children].indexOf(old);
   const now = been(), {states} = now, size = {states: [...states].filter(id => id !== 'DC').length, cities: now.cities.length, airports: now.airports.length, parks: now.parks.length};
   g.wipe(); for (const id of states) { g.paint(id, 'got'); const shape = shapeOf(id); shape.parentNode.append(shape); fly(id); }   // last, so that its whole outline shows
+  for (const f of $('place-flags')?.children || []) f.toggleAttribute('hidden', !states.has(f.id.slice(5)));
   marks(now);
   for (const b of $('places-tiles').children) { b.firstChild.textContent = size[b.dataset.kind].toLocaleString('en-US'); b.setAttribute('aria-pressed', b.dataset.kind === tab); }
   $('places-here').hidden = $('places-state').hidden = !st; $('places-tiles').hidden = !!st; $('places-share').hidden = !!st || !states.size || !Story.ready;
@@ -123,13 +124,16 @@ const flagOf = id => flags[id] ||= new Promise(done => {
   img.onerror = () => { delete flags[id]; done(null); };   // tried again at the next drawing
   img.src = g.flagUrl(id);
 });
-// Until its flag is there, a state is plain black.
+// Until its flag is there, a state is plain black. The flags lie under the states, each cut to its state's shape, and a state lets its
+// own show through. (As a pattern filling the state, each took the browser about four times the work to draw while the map zooms.)
 async function fly(id) {
   const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
   const f = await flagOf(id); if (!f || $('flag-' + id)) return;
-  const {x, y, width, height} = f.box, p = 2;   // a little beyond the shape, so that no edge shows
-  $('map').insertAdjacentHTML('afterbegin', `<pattern id="flag-${id}" patternUnits="userSpaceOnUse" x="${x - p}" y="${y - p}" width="${width + 2 * p}" height="${height + 2 * p}">${f.color ? `<rect width="100%" height="100%" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x - x + p}" y="${f.y - y + p}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></pattern>`);
-  shape.style.setProperty('--flag', `url(#flag-${id})`);
+  const {x, y, width, height} = f.box;
+  if (!$('place-flags')) $('land').insertAdjacentHTML('beforebegin', '<g id="place-flags"></g>');
+  $('place-flags').insertAdjacentHTML('beforeend', `<g id="flag-${id}"><clipPath id="cut-${id}"><path d="${shape.getAttribute('d')}"/></clipPath><g clip-path="url(#cut-${id})">${f.color ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></g></g>`);
+  shape.style.setProperty('--flag', 'transparent');
+  $('flag-' + id).toggleAttribute('hidden', !shape.classList.contains('got'));   // taken back meanwhile
 }
 
 // Marks the logged cities with dots and the airports with planes, all the same size on the screen however far the map is zoomed in.

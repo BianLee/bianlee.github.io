@@ -7,30 +7,35 @@
 #places-tiles [aria-pressed=true]{background:var(--accent);color:var(--sea)}
 .places #map{margin-block:16px;cursor:pointer}
 /* Each state the player has been to is filled with its flag (fly() in places.js). The others are gray, so that white flags stand out. */
-:root:not([data-theme=dark]) .places #land path:not(.got){fill:var(--knob)}:root:not([data-theme=dark]) .places #zoom rect:not(.reach){fill:var(--fill)}.places #land path.got{fill:var(--flag,var(--accent));stroke:var(--ink)}
+:root:not([data-theme=dark]) .places #land path:not(.got){fill:var(--knob)}
+:root:not([data-theme=dark]) .places #zoom rect:not(.reach){fill:var(--fill)}
+.places #land path.got{fill:var(--flag,var(--accent));stroke:var(--ink)}
 :root[data-theme=dark] .places #land path.got{stroke:color-mix(in srgb,var(--ink) 60%,var(--page))}   /* gray shows between two white flags and around a navy one */
+body:not(.places) #place-flags{display:none}
 #map .mark{pointer-events:none}
 #map .mark circle{fill:var(--sea);stroke:var(--ink);stroke-width:1.2px}
 #map .mark path{fill:var(--sea);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;transform-box:view-box;transform-origin:0 0}
 #map .joined path{fill:var(--ink);stroke:none}
 #map .mark text{font-size:var(--t-tiny);stroke-width:4px}
+/* Things to pick from: the Learn page's list of cards, and the lists here (.names). */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left;background:var(--fill);box-shadow:var(--lift)}
 .chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--accent);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
 #places-state h3{margin:24px 0 12px}
-#places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-undo{margin-bottom:12px}
+#places-here{margin-bottom:16px}#places-name,#places-undo{margin-bottom:12px}
 #places-form{margin:0 0 12px;gap:8px}#places-find{font-size:var(--t-title);height:var(--h-input);min-width:0}
-#places-share{display:flex;align-items:center;gap:8px;flex:none}#places-share[hidden]{display:none}
+#places-share{display:flex;align-items:center;gap:8px;flex:none}
 #places-share svg{width:18px;height:18px;margin-top:-4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* What the search found, one to a line. */
 #places-found:empty{display:none}#places-found .chip{padding:var(--p-found)}#places-none{margin-bottom:16px}
 /* The open list, or what the search found, in one white box. */
 #places-say{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--page));margin:0 0 8px}
-#places-rows,#places-found{display:grid;gap:0 16px;margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}#places-rows{grid-template-columns:repeat(2,minmax(0,1fr))}#places-rows[hidden]{display:none}
+#places-rows,#places-found{display:grid;margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
+#places-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
 #places-rows[data-kind=cities]{grid-template-columns:minmax(0,1fr)}
 #places-rows .chip,#places-found .chip{font-size:var(--t-note)}#places-rows .chip:not([aria-pressed]){color:var(--ink)}
-#places-more{font-size:var(--t-note);margin-top:8px;text-decoration:underline;text-underline-offset:4px}#places-more[hidden]{display:none}
+#places-more{font-size:var(--t-note);margin-top:8px;text-decoration:underline;text-underline-offset:4px}
 /* Cities: each state's name over all of its cities as small plain text, since a state can have many of them. */
 .log-go{display:block;text-align:left;padding:var(--p-text);min-height:0;line-height:var(--l-note);background:none;box-shadow:none}
 .log-go::after{content:none}
