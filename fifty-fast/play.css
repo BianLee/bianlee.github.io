@@ -17,6 +17,9 @@
 .play #ask:has(>#flag:not([hidden]))~#map{display:none}
 .play #flag{width:100%;height:min(58vw,calc(var(--seen,100dvh) - 270px));margin:0;object-position:center}
 #view{max-height:max(110px,calc(var(--seen,100dvh) - 420px))}
+/* With four states to pick from, a flag is laid out as a photo is. */
+.pick.play #ask:has(>#flag:not([hidden])){display:grid}
+.pick.play #flag{height:min(58vw,max(110px,calc(var(--seen,100dvh) - 400px)))}
 /* Two by two where four in a column would leave the map too little. */
 @media(max-height:660px){#picks{grid-template-columns:repeat(2,minmax(0,1fr))}.duel #picks{grid-template-columns:minmax(0,1fr)}}
 }
@@ -49,6 +52,8 @@
 .play:not(.tap) #ask>:is(#shot,#flag):not([hidden]){grid-column:1;grid-row:1/5;margin:0;align-self:start}
 .play #ask:has(>#flag:not([hidden]))~#map{display:none}
 .pick.shown #ask>#form{grid-column:3}.pick.shown #ask>#say{grid-column:2}
+.pick.play #ask:has(>#flag:not([hidden]))>#form{grid-column:3}.pick.play #ask:has(>#flag:not([hidden]))>#say{grid-column:2}
+.pick.play #flag{height:calc(var(--seen,100dvh) - 100px)}
 .play #flag{order:0;width:100%;height:calc(var(--seen,100dvh) - 100px);object-position:left top}
 #view{max-height:calc(var(--seen,100dvh) - 100px)}
 }

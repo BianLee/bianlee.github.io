@@ -154,7 +154,37 @@ function deckOn(day, list, start, seed) {
   }
   return deck;
 }
+// The daily game's questions by the names daily.js has for them: {kind: name => question}. Trivia comes with four states to pick from.
+const DAILY_Q = once(() => {
+  const pick = list => new Map(picked(list).map(c => [c.q, c])), by = (list, name) => new Map(list.map(c => [name(c), c])), trivia = pick([...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past]);
+  const nick = by(picked(BANK.nick), c => c.st[0]), cap = by(picked(BANK.cap.filter(c => c.a === S[c.st[0]].n)), c => c.st[0]), map = by(picked(BANK.map), c => c.st[0]), flag = by(picked(BANK.flag), c => c.st[0]);
+  const find = by(FIND, c => c.st[0]), city = by(BANK.city, c => `${c.q.slice(15, -4)}, ${c.st[0]}`), photo = by([...SKIES, ...SIGHTS], c => c.photo), park = by(PARK_QS.filter(c => c.q === PARK), c => c.photo), pin = by(rounds.topics.pin, c => c.a);
+  const ask = q => trivia.get(q), get = m => name => m.get(name);
+  return {find: get(find), city: get(city), sky: get(photo), sight: get(photo), park: get(park), pin: get(pin), nick: get(nick), cap: get(cap), map: get(map), flag: get(flag), land: x => ask(homeTo(x)), food: ask, fact: ask, past: ask,
+    air: code => BANK.air.find(c => c.q === `Which city’s airport is ${code}?`), list: name => { const l = EVERY_LIST.find(l => l[0] === name); return l && listQ(l); },
+    duel: row => { const [, how, a, b] = row.match(/^(\w+): (.+) \/ (.+)$/), q = (x, y) => DUELS.of.get(`${DAILY_ASKS[how]}: ${x} or ${y}?`) && DUELS.all.find(c => c.q === `${DAILY_ASKS[how]}: ${x} or ${y}?`); return q(a, b) || q(b, a); }};
+});
+// A game since the easier ones began: one question from each slot in daily.js, then a list. Every kind goes through its names in an order
+// of its own, and none comes back until all have had a turn.
+const EASIER = DAILY[0].from;
 function dailySet(day) {
+  if (day < EASIER) return oldDailySet(day);
+  const used = new Set(), turn = (kinds, i, d) => Math.floor((d - EASIER - i + kinds.length) / kinds.length);   // how often the kind in place i has been asked, day d included
+  const draw = (kinds, i) => {
+    const k = kinds[i], names = DAILY.flatMap(b => (b[k] || []).map(name => ({name, from: turn(kinds, i, b.from - 1) + 1})));
+    const deck = deckOn(turn(kinds, i, day), names, x => x.from, hash(k, 60)), size = deck.length, n = turn(kinds, i, day) - 1;
+    // One about a state that has come up today steps aside for one from half the deck ahead, so that tomorrow doesn't ask the same.
+    for (let t = 0; t < 2 * size; t++) {
+      const c = DAILY_Q()[k](deck[(n + (t && (size >> 1) + Math.floor(size * .17 * (t - 1)))) % size].name), st = c && (c.pin ? rounds.pinned(c).st : !c.list && c.st[0]);
+      if (!c || st && used.has(st)) continue;
+      if (st) used.add(st); return {...c};
+    }
+  };
+  const kindOn = kinds => (day - EASIER) % kinds.length, picks = DAILY_SLOTS.map(kinds => draw(kinds, kindOn(kinds)));
+  return [picks[0], ...shuffle(picks.slice(1, -1), rng(day * 7919)), picks.at(-1), draw(['list'], 0)];
+}
+// Games 1 to 3, as they were. Can go in January 2027, once nobody can open them any more.
+function oldDailySet(day) {
   const used = new Set(), n = Math.max(0, day - 1), decks = {};
   for (const k of KINDS) decks[k] = deckOn(day, k === 'city' && day < 3 ? TYPED_CITIES : BANK[k], c => c.from || 1, 1776 + KINDS.indexOf(k));
   // Five kinds of place question, taking turns, plus one school and one pro team.
@@ -184,7 +214,7 @@ function weakSet(list) {
   for (let i = 0; out.length < 10 && piles.some(p => p[i]); i++) for (const p of shuffle(piles, Math.random)) if (p[i] && out.length < 10) out.push(p[i]);
   return out;
 }
-// Photos to name, listed in pictures.js. Not in the daily game, so it never waits on a picture.
+// Photos to name, listed in pictures.js. The daily game has one a day, see daily.js.
 // Two cities can share a name. The one added later goes by its state too, and the two are never offered together.
 const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
 // The best known cities have a second photo, sky2-<key>, so that a player learns the city and not the picture.
@@ -231,7 +261,7 @@ const TWINS = {CO: 'WY', WY: 'CO'};   // they look alike on their own, so neithe
 const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
 const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
   landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
-// This or That. Not in the daily game or Quick questions, where a coin toss would be right half the time.
+// This or That. Not in Quick questions, where a coin toss would be right half the time. The daily game has one.
 const DUELS = Versus.build(FIGURES, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
 // Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
 function choices(c, day) {
@@ -371,7 +401,7 @@ MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
 const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all,
-  ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
+  ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
   ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES];
 return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
