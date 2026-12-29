@@ -15,9 +15,11 @@ document.addEventListener('visibilitychange', () => {
   if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload();
 });
 
-// Left open past midnight, the start page would still show yesterday's game.
+// Left open past midnight, the start page would still show yesterday's game. It waits for a quiet moment: loading again just as the
+// player picks a mode would lose the tap.
 const opened = START.today();
-setInterval(() => { if (START.today() !== opened && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload(); }, 6e4);
+let touched = 0; for (const e of ['pointerdown', 'keydown', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, {capture: true, passive: true});
+setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload(); }, 6e4);
 
 /* ---------- the browser's own way back ---------- */
 // The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. While the player is past the

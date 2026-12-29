@@ -210,8 +210,16 @@ function parkChoices(c, day) {
 }
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
 const DRAW = {quick: quickSet, skylines: () => byPhoto(FAMED_SKIES, 20), sights: () => byPhoto(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
-const coming = {}, upcoming = k => coming[k] ??= DRAW[k]();
-const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); coming[k] = DRAW[k](); return set; };
+const coming = {}, made = {}, upcoming = k => { if (!coming[k]) { coming[k] = DRAW[k](); made[k] = Date.now() / 1000; } return coming[k]; };
+// Back on the start page, a round drawn ahead is drawn again if another mode has asked one of its questions since.
+const redraw = () => { past = Stats.history(); for (const k in coming) if (k !== 'flags' && coming[k]?.some(c => recall(c) > made[k])) delete coming[k]; };
+const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); delete coming[k]; upcoming(k); return set; };
+// The same answer twice running feels like a mistake, so the second one trades places with a question where both fit.
+const apart = set => {
+  const clash = i => set[i]?.a && (set[i].a === set[i - 1]?.a || set[i].a === set[i + 1]?.a), swap = (i, j) => { [set[i], set[j]] = [set[j], set[i]]; };
+  for (let i = 1; i < set.length; i++) for (let j = set.length - 1; j >= 0 && clash(i); j--) { swap(i, j); if (clash(i) || clash(j)) swap(i, j); else break; }
+  return set;
+};
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
 // The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
 const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
@@ -573,6 +581,7 @@ function show(view) {
 let warm = false;   // the slow lists are made
 function home() {
   stop(); G = null; show('home'); fill();
+  redraw();
   if (document.readyState === 'complete') idle();   // photos for the rounds drawn since
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   warm ? countMissed() : START.player(load('missed-left', 0));   // the first time, the count from last time does until prepare() has checked it
@@ -584,7 +593,7 @@ function countMissed() {
 }
 function start(mode, timer = false) {
   const old = mode === 'daily' && load('daily', null);
-  G = old && old.day === today() ? old : {mode, day: today(), set: mode === 'daily' ? dailySet(today()) : MODES[mode][2](), i: 0, el: 0, got: [], done: []};
+  G = old && old.day === today() ? old : {mode, day: today(), set: mode === 'daily' ? dailySet(today()) : apart(MODES[mode][2]()), i: 0, el: 0, got: [], done: []};
   if (timer) Object.assign(G, {timer: true, spent: 0, back: [], of: G.set.length});   // spent: seconds on the questions so far; back: those skipped
   run();
 }
