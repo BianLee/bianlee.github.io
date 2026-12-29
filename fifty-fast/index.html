@@ -41,7 +41,7 @@
 };
 addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=stylesheet]")) LOST(); }, true); }
 </script>
-<link rel="stylesheet" href="sizes.css?v=073472bb"><style>
+<link rel="stylesheet" href="sizes.css?v=87b66b5f"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 /* No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press: the page is a very light gray, things to
    pick or type in and lists are white on it (--fill), a screen's main button is black, and small extra buttons are a darker gray (--quiet).
@@ -53,9 +53,9 @@ addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=st
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;overflow-x:clip}
-#app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:0 max(16px,3vw) 24px}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:var(--w-page);margin:auto;padding:0 max(16px,3vw) 24px}
 .play #app{height:100%}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--h-top)}
 h1{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.03em;margin:0 0 0 -.04em}
 h2{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
 h3{font-weight:600;font-size:var(--t-title);margin:0 0 8px}
@@ -115,7 +115,7 @@ input::placeholder{color:var(--ink);opacity:.6;font-weight:400;font-size:var(--t
 form.no{animation:no .3s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #say{min-height:30px;padding-top:7px;font-weight:500;font-size:var(--t-body)}
 #say.ok::before{content:'✓ '}#say.bad::before{content:'✗ '}
-#top .row button{font-size:var(--t-title);padding:var(--p-main)}#answers{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;margin-bottom:8px}#answers h3{margin:0;padding-top:2px}
+#top .row button{font-size:var(--t-title);padding:var(--p-main)}#answers{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--h-button);margin-bottom:4px}#answers h3{margin:0;padding-top:2px}
 #total{font:800 var(--t-show)/1 Overpass,sans-serif;letter-spacing:-.04em;margin:0 0 8px -.04em}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
 ol{list-style:none;margin:0;padding:0;background:var(--fill);box-shadow:var(--lift);border-radius:var(--r-box);overflow:hidden}
@@ -126,6 +126,7 @@ i.fast{background:repeating-linear-gradient(135deg,var(--accent) 0 2.5px,var(--s
 i.slow{background:radial-gradient(var(--accent) 1.3px,var(--sea) 1.7px) 0 0/6px 6px}
 i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
 li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#account-offer{margin-top:8px}
 #key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--t-note);margin-top:16px}#key span{display:flex;align-items:center;gap:8px}
 #versus{font-weight:600;font-size:var(--t-title);line-height:var(--l-note);margin-bottom:8px;text-wrap:balance}
 #dare h1{font-size:var(--t-show);text-wrap:balance}#dare p{max-width:36ch;margin:16px 0 0;font-size:var(--t-title);text-wrap:pretty}
@@ -144,13 +145,13 @@ button:disabled{opacity:.35;pointer-events:none}
 #map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--rule);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
 #map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}
 #fx{pointer-events:none}
-@media(max-width:600px){#levels button{padding:24px 12px 16px}#levels .sym{width:64px;height:64px;margin-bottom:12px}#modes button{padding:var(--p-row)}header{min-height:56px}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 12px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
+@media(max-width:600px){#levels button{padding:24px 12px 16px}#levels .sym{width:64px;height:64px;margin-bottom:12px}#modes button{padding:var(--p-row)}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 12px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
 @media(min-width:900px){
 .dare #app,.end #app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:48px}
 header{grid-column:1/-1}
 .dare #app{grid-template-rows:auto 1fr}#dare,.dare #map{align-self:center}
 .end #app{grid-template-rows:auto auto 1fr}
-#answers{margin-top:-9px}
+#top{padding-top:8px}#answers{margin-top:2px}
 .end #map{grid-area:3/1;align-self:start;position:sticky;top:24px}
 #end{grid-area:2/2/4/3}
 }
@@ -158,21 +159,21 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=5a6ee1c5">
-<link rel="stylesheet" href="stats.css?v=9483f1c3">
+<link rel="stylesheet" href="stats.css?v=8f2ef3a5">
 <link rel="stylesheet" href="board.css?v=a001dad2">
 <link rel="stylesheet" href="phone.css?v=9eee9b45">
-<link rel="stylesheet" href="maptap.css?v=56a60e79">
+<link rel="stylesheet" href="maptap.css?v=d9e870a6">
 <link rel="stylesheet" href="picks.css?v=0cc0c7d0">
 <link rel="stylesheet" href="versus.css?v=e88e93bb">
 <link rel="stylesheet" href="rounds.css?v=96515677">
 <link rel="stylesheet" href="mystery.css?v=470d915c">
 <link rel="stylesheet" href="places.css?v=89c4b1f1">
 <link rel="stylesheet" href="photos.css?v=83e47f79">
-<link rel="stylesheet" href="play.css?v=c94f28d8">
+<link rel="stylesheet" href="play.css?v=e6f60879">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=0d5e5e3f">
 <link rel="stylesheet" href="account.css?v=029c724f">
-<link rel="stylesheet" href="tabs.css?v=0c1c4e17">
+<link rel="stylesheet" href="tabs.css?v=db001230">
 <link rel="stylesheet" href="welcome.css?v=dd5d6579">
 <link rel="stylesheet" href="hover.css?v=716e17e5">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=26434c6a">

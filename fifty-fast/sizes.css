@@ -25,6 +25,8 @@
 --p-tile:10px 10px 6px;   /* a number that is also a button */
 --p-found:11px 0 9px;   /* a line of what a search found */
 --p-text:8px 0 6px;   /* a word to tap in a list of small text */
+--w-page:1280px;    /* how wide a page gets, questions included */
+--h-top:64px;    /* the top line, the same on every page so nothing in it moves */
 --h-button:36px;    /* the lowest a button gets */
 --h-choice:44px;    /* an answer to pick */
 --h-input:46px;     /* the answer box */
@@ -34,5 +36,5 @@
    mode names, the tab that is open and the first line in a list of answers; 400 everything else. */
 /* Phones are held closer, so text, buttons and boxes are a little smaller there. Buttons look 36px high, and take taps 44px high (phone.css). Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
 @media(max-width:899px) and (min-height:700px){:root{--h-choice:52px}}   /* one to a line, where there is room */
-@media(max-width:600px){:root{--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;
+@media(max-width:600px){:root{--h-top:56px;--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;
 --p-main:10px 16px 8px;--p-row:10px 14px 8px}}

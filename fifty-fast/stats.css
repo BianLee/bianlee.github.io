@@ -6,10 +6,10 @@
 /* Before the first round: one box in the place of the numbers. */
 #stats-empty{display:none}body.new:not(.board) #stats-empty{display:grid;justify-items:center;text-align:center;margin-top:24px;padding:32px 20px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #stats-new{margin:12px 0 16px;max-width:40ch;text-wrap:balance}#stats-first{font-size:var(--t-body);padding:var(--p-button)}
-#stats-missed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;border-radius:var(--r-box);padding:14px 16px 4px;margin-bottom:24px;background:var(--fill);box-shadow:var(--lift)}
+#stats-missed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;border-radius:var(--r-box);padding:12px 16px 4px;margin-bottom:32px;background:var(--fill);box-shadow:var(--lift)}
 #stats-left b,#stats-left small{display:block}#stats-left b{font-weight:500}#stats-left small{font-size:var(--t-note)}
 #stats-go{font-size:var(--t-body);padding:var(--p-button)}
-#stats-look{grid-column:1/-1}#stats-look summary{cursor:pointer;font-size:var(--t-note);padding:15px 0 12px;text-decoration:underline;text-underline-offset:4px}
+#stats-look{grid-column:1/-1}#stats-look summary{cursor:pointer;font-size:var(--t-note);padding:12px 0;text-decoration:underline;text-underline-offset:4px}
 #stats-look li{display:block;padding-inline:0}#stats-look ol{border-radius:0;background:none;box-shadow:none}
 #stats-days{margin-bottom:32px}#stats-days>div{margin-top:12px;padding:12px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #stats-day{font-size:var(--t-note)}
@@ -23,7 +23,7 @@
 :is(#stats-rounds,#stats-board) tr>:first-child{padding-left:16px}:is(#stats-rounds,#stats-board) tr>:last-child{padding-right:16px}:is(#stats-rounds,#stats-board) tbody tr:last-child>*{border-bottom:0}
 #stats-rounds thead th{font-size:var(--t-note)}
 #stats-rounds th:nth-child(2),#stats-rounds td:nth-child(2){width:72px}#stats-rounds th:nth-child(3),#stats-rounds td:nth-child(3){width:120px}
-#stats-ranks{margin-bottom:12px;padding:14px 16px 12px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}#stats-say{display:grid;gap:4px}#stats-say span{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline}#stats-say small{font-size:var(--t-note)}
+#stats-ranks{margin:12px 0;padding:12px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}#stats-say{display:grid;gap:4px}#stats-say span{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:baseline}#stats-say small{font-size:var(--t-note)}
 #stats-weak{margin-top:12px}#stats-tap{min-height:25px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 /* An answer that opens its Learn card sits in the text like any other word. */
 :is(li b,#stats-tap)>.bare{min-height:0;padding:0;font-weight:inherit;line-height:inherit;text-align:left}

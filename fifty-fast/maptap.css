@@ -1,6 +1,6 @@
 /* Find it on the map. .tap is on the body while one of its questions is up. */
 #close,#lens{display:none}
-.tap #app{max-width:1200px;height:var(--seen,100dvh);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.tap #app{height:var(--seen,100dvh);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .tap #ask{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
 .tap #say{grid-column:1/-1}
 .tap #say{min-height:34px}

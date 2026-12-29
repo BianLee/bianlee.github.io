@@ -39,17 +39,16 @@
 
 @media(min-width:601px){
 /* The name and the tabs share the top line with Sign in and the light and dark switch, in one place on all four pages. */
-#tabs{position:absolute;inset:env(safe-area-inset-top) 0 auto;z-index:1;height:72px;max-width:1200px;margin:auto;padding:0 max(16px,3vw,env(safe-area-inset-right)) 0 max(16px,3vw,env(safe-area-inset-left));align-items:center;gap:2px;pointer-events:none}
+#tabs{position:absolute;inset:env(safe-area-inset-top) 0 auto;z-index:1;height:var(--h-top);max-width:var(--w-page);margin:auto;padding:0 max(16px,3vw,env(safe-area-inset-right)) 0 max(16px,3vw,env(safe-area-inset-left));align-items:center;gap:2px;pointer-events:none}
 .home #tabs,.stats #tabs,.places #tabs,.topics #tabs{display:flex}
 #tabs>*{pointer-events:auto}
 #tabs b{font-weight:800;font-size:var(--t-large);line-height:1;letter-spacing:-.025em;margin-right:8px;padding-top:4px;cursor:pointer}
 #tabs button{display:flex;align-items:center;gap:8px;padding:var(--p-small);box-shadow:none}
 #tabs button[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
 #tabs .sym{display:none}
-.home header,.stats header,.places header,.topics header{min-height:72px}
-.home #app,.stats #app,.places #app,.topics #app{position:relative;max-width:1200px}
+.home #app,.stats #app,.places #app,.topics #app{position:relative}
 #stats-top,#places-top,.topics #topics{padding-top:8px}
-.inside #back{position:absolute;left:max(16px,3vw);top:70px}
+.inside #back{position:absolute;left:max(16px,3vw);top:calc(var(--h-top) - 2px)}
 
 .home #app{grid-template:auto auto auto/minmax(0,5fr) minmax(0,6fr);column-gap:0;align-content:start}
 .home header{grid-column:1/-1}
@@ -85,16 +84,16 @@
 #tabs button:focus-visible{outline-offset:-4px}
 #tabs .sym{width:25px;height:25px}
 /* The heading of a page takes the place of the way back, beside the light and dark switch. */
-.stats header,.places header,.topics header{margin-bottom:-54px;min-height:60px;position:relative;pointer-events:none}
+.stats header,.places header,.topics header{margin-bottom:-52px;position:relative;pointer-events:none}
 .stats header button,.places header button,.topics header button{pointer-events:auto}
 #stats-top,#places-top,.topics #topics{padding-top:13px}
 .stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:140px}
 
 /* The start page: the name in the top line, the map above today's game in the panel, and a photo for each group. */
-.home header{grid-row:1;min-height:60px}
+.home header{grid-row:1}
 .home #app{grid-template:auto auto auto auto 1fr/minmax(0,1fr);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .home #app>*,#home>*{grid-column:1}
-#home>div:first-child{grid-row:2;margin:-52px 0 8px;height:44px;pointer-events:none}
+#home>div:first-child{grid-row:2;margin:-48px 0 8px;height:44px;pointer-events:none}
 #home h1{font-size:var(--t-number);line-height:48px;letter-spacing:-.025em}
 .home #login{pointer-events:auto}.home #login:not(.face){padding:var(--p-small)}
 #home::before{--shade:linear-gradient(transparent 60%,rgb(6 22 56/.94) 77%);grid-area:3/1/5/2}
@@ -114,7 +113,6 @@
 /* One group, open. */
 #modes #practice,[data-group] #home,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install,[data-group] #remind{display:none}
 [data-group] .home #group-back{display:block;margin-right:auto}
-[data-group] .home header{min-height:56px}
 [data-group] #group-name{display:block;margin:8px 0 16px;outline:none}
 }
 /* Narrow phones: the page's name still fits on one line beside Sign in, and on the narrowest it goes below it. */
