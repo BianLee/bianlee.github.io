@@ -100,14 +100,17 @@ const START = (() => {
   // Going back from a round, or from its result, returns to its group, or on wider screens to the same place on the page.
   let y = 0; addEventListener('click', () => { if (document.body.classList.contains('home')) y = scrollY; }, true);
   const reopen = () => { if (!phone.matches) scrollTo(0, y); else if (from) open(from); };
-  const cover = ([title, note]) => `<img alt="" decoding="sync" fetchpriority="high"><span>${title}<small>${note}</small></span>`;
-  // The photos on the screen first. Those further down wait until the game is ready, so that they don't slow it down.
-  let isReady = false;
-  const photos = () => { for (const e of $(phone.matches ? 'groups' : 'practice').children) if (isReady || e.getBoundingClientRect().top < innerHeight) e.querySelector('img').src ||= `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; };
+  const cover = ([title, note]) => `<img alt="" decoding="sync"><span>${title}<small>${note}</small></span>`;
+  // The game's files come before the photos: on a slow phone the page shows in half the time that way, and answers taps sooner. Then
+  // the photos on the screen, and after those the ones further down. From the second visit on they are saved (sw.js) and show at once.
+  let shown;
+  const cards = () => [...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
+  const photo = e => { const img = e.querySelector('img'); img.src = `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; return img.decode().catch(() => {}); };
+  const photos = () => { shown = Promise.all(cards().filter(near).map(photo)); shown.then(() => cards().forEach(photo)); };
   function drawGroups() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');
     $('practice').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<section data-in="${g}"><h3 aria-level="2">${cover(group)}</h3><div>${group[2].map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
-    photos();
+    if (navigator.serviceWorker?.controller) photos();
     $('tabs').innerHTML = '<b>KnowMy50</b>' + Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { at = scrollY; open(b.dataset.open); } });
     $('tabs').addEventListener('click', e => {
@@ -131,7 +134,7 @@ const START = (() => {
     $('login').addEventListener('click', () => account ? account() : wanted = true);
   }
   function ready() {
-    isReady = true; photos();
+    photos();
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
@@ -143,5 +146,5 @@ const START = (() => {
     x.addEventListener('click', () => box.close()); box.append(x);
     return x;
   }
-  return {today, button, player, draw, ready, login, who, view, reopen, closer};
+  return {today, button, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
 })();

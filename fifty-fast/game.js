@@ -427,10 +427,10 @@ function preload() {
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
 const idle = () => whenIdle(preload);
 // The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
-function prepare(jobs = [loadSpots, ...DUELS.parts, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
+function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, () => rounds.all, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
   if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
 }
-const opened = () => { idle(); prepare(); };
+const opened = () => { START.shown().then(idle); prepare(); };
 document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load', opened);
 
 // What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
@@ -515,6 +515,8 @@ function repaint() {   // everything answered so far
 // Where the city in a question is, as [{at: [x, y], name, st}], for a dot on the map once it is answered. Most questions have one
 // city and This or That has two; those about something else have none. The spots come from spots.txt, the part of
 // places.txt that the questions need (version.mjs makes it). Until it is here there are no dots.
+// outlines.js is big and only State outlines needs it, so it loads after the start page or when that mode starts.
+const loadOutlines = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('outlines').href; e.onload = done; document.head.append(e); }));
 let SPOTS = '';
 const loadSpots = () => { file('spots').catch(() => '').then(text => { SPOTS = text; }); };
 const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
@@ -617,8 +619,7 @@ function start(mode, timer = false) {
   run();
 }
 function run() {
-  // outlines.js is big and only one round needs it, so it comes after everything else on the page.
-  if (typeof OUTLINES === 'undefined' && document.readyState === 'loading' && G.set.some(c => c.shape)) return addEventListener('DOMContentLoaded', run, {once: true});
+  if (typeof OUTLINES === 'undefined' && G.set.some(c => c.shape)) { const now = G; return loadOutlines().then(() => { if (G === now) run(); }); }
   if (G.i >= G.set.length) return finish();
   show('ask'); next();
 }
