@@ -3,12 +3,16 @@ appId: io.github.bianlee.knowmy50
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil: {visible: "Set a daily reminder|KnowMy50", timeout: 60000}
+- extendedWaitUntil: {visible: "Which state is highlighted.", timeout: 60000}
 - takeScreenshot: 1-home
 - scrollUntilVisible: {element: "Set a daily reminder"}
 - tapOn: "Set a daily reminder"
 - takeScreenshot: 2-reminder
-- tapOn: "Save"
-- tapOn: {text: "Allow", optional: true}
+- tapOn: {text: "Save", retryTapIfNoChange: false}
+- waitForAnimationToEnd
+- takeScreenshot: 2b-permission
+- tapOn: {text: "Allow", optional: true, retryTapIfNoChange: false}
+- waitForAnimationToEnd
+- takeScreenshot: 2c-saved
 - extendedWaitUntil: {visible: "Daily reminder: .*", timeout: 10000}
 - takeScreenshot: 3-reminder-on

@@ -3,9 +3,10 @@ appId: io.github.bianlee.knowmy50
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil: {visible: "Set a daily reminder|KnowMy50", timeout: 60000}
+- extendedWaitUntil: {visible: "Which state is highlighted.", timeout: 60000}
+- waitForAnimationToEnd
 - tapOn: {text: "Play today.s game", index: 0}
-- extendedWaitUntil: {visible: "1 of 8", timeout: 10000}
+- extendedWaitUntil: {visible: "1 of 8", timeout: 60000}
 - takeScreenshot: 4-question
 - repeat:
     while: {notVisible: "Share"}
