@@ -3,7 +3,7 @@
 // Browsers keep a flag they have seen, so give a changed flag a new file name.
 // Flags that say which state they belong to, if only in a seal. While one is the question, flags/plain/ has it with those words painted out.
 const NAMED_FLAGS = 'AR CA FL IA ID IL IN KS KY ME MT NC ND NE NH NV OK OR SD VA VT WA WI WV WY'.split(' ');
-// Photos for the Learn cards, in photos/ as <key>.webp: [what it shows, who made it, licence, file name on Wikimedia Commons].
+// Photos for the Learn cards, in photos/ as <key>.avif: [what it shows, who made it, licence, file name on Wikimedia Commons].
 // Each was cropped and shrunk, and keeps its original color. The credit has to stay on the page wherever a photo is shown.
 const PHOTOS = {
   'missouri': ['The Missouri in Montana', 'Lankyrider', 'CC BY-SA 4.0', 'Scene by the Missouri River, Montana, 1991.jpg'],
@@ -487,6 +487,6 @@ const SKYLINES = [
   ['sky-winston-salem', 'Winston-Salem', 'NC', 783, 341, 'The city grew up around tobacco. Two cigarette brands, Winston and Salem, are named after it.'],
   ['sky-duluth', 'Duluth', 'MN', 559, 119, 'Look for the Aerial Lift Bridge. Its roadway goes up to let ships from Lake Superior into the harbor.']
 ];
-// The second photo of each state in State photos, where it is not photos/also-<state>.webp.
+// The second photo of each state in State photos, where it is not photos/also-<state>.avif.
 const SECOND = {AK: 'denali', AZ: 'horseshoe-bend', AR: 'hot-springs', CA: 'pacific', CO: 'mesa-verde', HI: 'diamond-head', KY: 'mammoth-cave', ME: 'portland-head', MT: 'montana-capitol', NY: 'canada', OR: 'crater-lake',
   PA: 'independence-hall', RI: 'newport', SD: 'badlands', TX: 'alamo', UT: 'bryce', VT: 'new-england', WV: 'harpers-ferry', WY: 'teton'};

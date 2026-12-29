@@ -34,7 +34,7 @@ const CARDS = {
   trivia: ['Trivia', 'History, food, sights'],
   missed: ['Missed questions', '']
 };
-// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a photo, photos/tile-<key>.webp.
+// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a photo, photos/tile-<key>.avif.
 // Phones show the photos, with a group's cards one tap away; wider screens show every card under its group's photo. The photos are cut from public domain or CC0 pictures:
 // Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
@@ -105,7 +105,7 @@ const START = (() => {
   // the photos on the screen, and after those the ones further down. From the second visit on they are saved (sw.js) and show at once.
   let shown;
   const cards = () => [...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
-  const photo = e => { const img = e.querySelector('img'); img.src = `photos/tile-${e.dataset.open || e.dataset.in}.webp?color=2`; return img.decode().catch(() => {}); };
+  const photo = e => { const img = e.querySelector('img'); img.src = `photos/tile-${e.dataset.open || e.dataset.in}.avif`; return img.decode().catch(() => {}); };
   const photos = () => { shown = Promise.all(cards().filter(near).map(photo)); shown.then(() => cards().forEach(photo)); };
   function drawGroups() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');

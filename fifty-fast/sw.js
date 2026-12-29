@@ -17,10 +17,10 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropOld()])));
 
-// Photos saved at an older address (they were black and white until December 2026) are never asked for again.
+// Photos were .webp until December 2026. Those saved then are never asked for again.
 async function dropOld() {
   const box = await caches.open(PICTURES);
-  for (const r of await box.keys()) if (r.url.startsWith(HOME + 'photos/') && !r.url.endsWith('?color=2')) await box.delete(r);
+  for (const r of await box.keys()) if (r.url.startsWith(HOME + 'photos/') && !r.url.endsWith('.avif')) await box.delete(r);
 }
 
 self.addEventListener('fetch', e => {
