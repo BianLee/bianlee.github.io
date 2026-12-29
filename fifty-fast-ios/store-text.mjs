@@ -36,4 +36,4 @@ const no = 'NONE', few = 'INFREQUENT_OR_MILD';
 export const age = {contests: 'FREQUENT_OR_INTENSE', alcoholTobaccoOrDrugUseOrReferences: few, matureOrSuggestiveThemes: few, gunsOrOtherWeapons: few, userGeneratedContent: true,
   gamblingSimulated: no, medicalOrTreatmentInformation: no, profanityOrCrudeHumor: no, sexualContentGraphicAndNudity: no, sexualContentOrNudity: no, horrorOrFearThemes: no,
   violenceCartoonOrFantasy: no, violenceRealisticProlongedGraphicOrSadistic: no, violenceRealistic: no,
-  advertising: false, gambling: false, healthOrWellnessTopics: false, lootBox: false, messagingAndChat: false, parentalControls: false, ageAssurance: false, unrestrictedWebAccess: false, socialMedia: false};
+  advertising: false, gambling: false, healthOrWellnessTopics: false, lootBox: false, messagingAndChat: false, parentalControls: false, ageAssurance: false, unrestrictedWebAccess: false, socialMedia: false, socialMediaAgeRestricted: false, sharedLocation: false, datingAndRelationships: false};

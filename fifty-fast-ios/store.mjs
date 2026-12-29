@@ -12,7 +12,7 @@ const token = () => {
 async function api(path, method = 'GET', data, included) {
   const r = await fetch('https://api.appstoreconnect.apple.com' + path, {method, headers: {Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json'}, body: data && JSON.stringify({data, included})});
   const said = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`${method} ${path.split('?')[0]} ${r.status}: ${said.errors?.map(e => e.detail + ' ' + (e.source?.pointer ?? '')).join(' | ')}`);
+  if (!r.ok) throw new Error(`${method} ${path.split('?')[0]} ${r.status}: ${said.errors?.map(e => e.detail + ' ' + (e.source?.pointer ?? '')).join(' | ').slice(0, 600)}`);
   return said;
 }
 const show = (what, x) => console.log(what, JSON.stringify(x, null, 1));
@@ -67,7 +67,7 @@ async function fillIn(number, folder) {
   await step('name', () => patch(us, want.name).then(() => want.name.name));
   await step('categories', () => info.relationships.primaryCategory.data ? 'already chosen' : patch(info, undefined, {primaryCategory: one('appCategories', 'GAMES'), primarySubcategoryOne: one('appCategories', 'GAMES_TRIVIA'), secondaryCategory: one('appCategories', 'EDUCATION')}).then(() => 'done'));
   await step('content rights', () => fill(app, {contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT'}));
-  await step('age rating', () => fill(at.age, want.age));
+  for (const [k, v] of Object.entries(empty(at.age.attributes, want.age))) await step('age rating, ' + k, () => patch(at.age, {[k]: v}).then(() => String(v)));
   await step('text', () => fill(text, want.text));
   await step('version', () => patch(version, {...empty(version.attributes, {copyright: want.version.copyright}), releaseType: want.version.releaseType}).then(() => 'done'));
   await step('build', async () => {
@@ -87,8 +87,9 @@ async function fillIn(number, folder) {
   });
   await step('countries', async () => {
     if (at.places.data) return 'already chosen';
-    await api('/v2/appAvailabilities', 'POST', {type: 'appAvailabilities', attributes: {availableInNewTerritories: false}, relationships: {app: one('apps', app.id), territoryAvailabilities: {data: [{type: 'territoryAvailabilities', id: '${us}'}]}}},
-      [{type: 'territoryAvailabilities', id: '${us}', attributes: {available: true}, relationships: {territory: one('territories', 'USA')}}]); return 'United States';
+const all = (await api('/v1/territories?limit=200')).data.map(t => t.id);   // Apple wants every country named, also the ones left out
+    await api('/v2/appAvailabilities', 'POST', {type: 'appAvailabilities', attributes: {availableInNewTerritories: false}, relationships: {app: one('apps', app.id), territoryAvailabilities: {data: all.map(t => ({type: 'territoryAvailabilities', id: '${' + t + '}'}))}}},
+      all.map(t => ({type: 'territoryAvailabilities', id: '${' + t + '}', attributes: {available: t === 'USA'}, relationships: {territory: one('territories', t)}}))); return 'United States';
   });
   for (const [kind, start] of [['APP_IPHONE_67', 'iphone-'], ['APP_IPAD_PRO_3GEN_129', 'ipad-']]) await step('pictures ' + kind, async () => {
     const had = at.pictures[kind]; if (had?.shots.length) return 'already there';
