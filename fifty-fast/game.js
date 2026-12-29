@@ -452,7 +452,7 @@ const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e
 // look() shows the whole country, or the part the player zoomed in on; look(box) shows part of it, and glides there if done is given.
 const WHOLE = [-61, 11, 1021, 598];
 let box = WHOLE, glide = 0, part = null;   // part: the part the player zoomed in on
-const frame = b => { box = b; $('map').setAttribute('viewBox', b.join(' ')); const u = b[2] / ($('map').clientWidth || 1); $('map').style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`); zoomButtons(); };
+const frame = b => { box = b; if (b === WHOLE) $('map').classList.remove('zoomed'); $('map').setAttribute('viewBox', b.join(' ')); const u = b[2] / ($('map').clientWidth || 1); $('map').style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`); zoomButtons(); };
 function look(to = part || WHOLE, done) {
   cancelAnimationFrame(glide);
   if (!done) return frame(to);
@@ -467,7 +467,19 @@ function look(to = part || WHOLE, done) {
 // The map has come to rest, so names and marks are placed again to suit what is on show.
 const zoomed = () => { learnPage.zoomed(box); Places.marks(); };
 // Zooming by hand, on every map with something to tap; see zoom.js.
-function zoomTo(b, slow) { part = b; $('map').classList.toggle('zoomed', !!b); look(b || WHOLE, slow && zoomed); }
+// While zoomed, the map fills its frame and is cut off there. That has to last until it is all the way out again, or it would spill over
+// the page on its way. The whole map has a margin in the frame, so a glide starts from and ends at the box that looks the same without one.
+function zoomTo(b, slow) {
+  const whole = slow ? unpadded() : WHOLE; if (box === WHOLE) box = whole;
+  part = b; $('map').classList.add('zoomed');
+  look(b || whole, slow && (() => { if (!part) look(); zoomed(); }));
+}
+function unpadded() {
+  const m = $('map'), on = m.classList.contains('zoomed'); m.classList.remove('zoomed');
+  const pad = parseFloat(getComputedStyle(m).paddingLeft), w = m.clientWidth, h = m.clientHeight, k = Math.max(WHOLE[2] / (w - 2 * pad), WHOLE[3] / (h - 2 * pad));   // map units to a pixel
+  m.classList.toggle('zoomed', on);
+  return pad ? [WHOLE[0] - (w * k - WHOLE[2]) / 2, WHOLE[1] - pad * k, w * k, h * k] : WHOLE;
+}
 const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: $('map'), whole: WHOLE, most: 12, get: () => box, set: zoomTo, zoomed: () => !!part,
   on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), done: () => zoomed()}).buttons();
 const unzoom = () => { part = null; $('map').classList.remove('zoomed'); };   // from the next drawing on

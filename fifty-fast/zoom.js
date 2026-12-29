@@ -89,7 +89,7 @@ function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, done = () => {}
     function draw() {
       const b = get(), m = svg.getScreenCTM(); if (!m?.a) return;
       all.setAttribute('transform', `translate(${b[0] + b[2]} ${b[1] + b[3]}) scale(${Math.min(1 / m.a, b[2] / 305)})`);   // a little smaller on the smallest phones, to stay clear of Florida
-      nearer.setAttribute('aria-disabled', b[2] < whole[2] / most * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999);
+      nearer.setAttribute('aria-disabled', b[2] < whole[2] / most * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());   // at once after a +, so that a quick − counts
     }
     new ResizeObserver(draw).observe(svg);
     return draw;
