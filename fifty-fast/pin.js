@@ -121,7 +121,7 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
     frame(); redraw();
     const off = tapped && Math.round(milesOff(tapped)), away = !tapped ? '' : off < 1 ? 'Less than a mile away' : `${fmt(off)} mile${off === 1 ? '' : 's'} away`;
     say(right ? 'ok' : 'bad', away ? `${away}, ${fmt(r.pts)} point${r.pts === 1 ? '' : 's'}` : `The dot is ${c.a}`);
-    r.note = away || 'No tap';
+    r.note = away || 'No tap'; if (tapped) r.at = tapped.map(Math.round);   // the result draws the way from the tap to the city
   }
   return {
     modes: easy.length > 9 && hard.length > 9 ? {

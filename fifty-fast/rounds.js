@@ -240,11 +240,15 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     } else say(right ? 'ok' : 'bad', `${right ? '' : 'It was '}${c.a}, about ${fmt(d.miles)} miles${points}`);
   }
   // At the end, everything from the round on one map.
-  function recap(set) {
+  // done: what became of each question. A tap for a city keeps its place there, so the map shows how close each one was.
+  function recap(set, done) {
     now = null;
     const all = set.filter(mine); if (!all.length) return;
     look(whole); scale(whole);
     for (const c of all) if (!c.rank && !c.pin) line(DRIVE.get(c.q).path, 'thin');
+    const taps = set.flatMap((c, i) => c.pin && mine(c) && done[i].at ? [{at: done[i].at, home: spot(pin.cityOf(c))}] : []);
+    for (const {at, home} of taps) make('path', {d: `M${at}L${home}`, class: 'gap'});
+    for (const {at: [cx, cy]} of taps) make('circle', {cx, cy, r: 4 * u, class: 'town yours'});
     for (const c of all) for (const x of c.rank ? RANK.get(c.a) : c.pin ? [pin.cityOf(c)] : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
   }
   // The space for the map changes when a phone's keyboard opens.

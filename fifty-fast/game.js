@@ -537,7 +537,7 @@ function leave() {
 }
 
 // The result screen with its map. finish() fills in the rest, which stays there while a Learn card is open.
-function result() { show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length)); dots(); }
+function result() { show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length), G.done); dots(); }
 function finish() {
   const other = further(); if (other && other.i >= other.set.length) G = other;
   stop(); result(); $('guess').blur();
@@ -560,7 +560,7 @@ function finish() {
   $('versus').hidden = !G.vs; if (G.vs) $('versus').textContent = verdict();
   $('list').replaceChildren(...G.done.map((r, i) => resultRow(r, i, said)));
   if (daily && G.day === today()) $('sum').textContent += ' The next game comes tomorrow.';
-  $('key').innerHTML = `<span>${MARK.right}Right</span><span>${MARK.wrong}Missed</span>`;
+  $('key').innerHTML = `<span>${MARK.right}Right</span><span>${MARK.wrong}Missed</span>${G.done.some(r => r.at) ? `<span>${MARK.city}City</span><span>${MARK.tap}Your tap</span>` : ''}`;
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Share';
   const left = Stats.missed().length;
   if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions for now.';
@@ -602,7 +602,9 @@ function timerResult(right) {
 }
 const MARK = {
   right: '<i class="right"><svg viewBox="0 0 14 14"><path d="M3 7.4 6 10.2 11 4.4"/></svg></i>',
-  wrong: '<i class="wrong"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></i>'
+  wrong: '<i class="wrong"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></i>',
+  // the dots of Pin the city on the map
+  city: '<svg class="pinned" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg>', tap: '<svg class="pinned yours" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg>'
 };
 // One question in the list on the result screen. said is what the header goes back to after a look at a Learn card.
 function resultRow(r, i, said) {
