@@ -1,5 +1,5 @@
 // Two rounds that hide the map until the answer is in: Mystery state and State outlines.
-// game.js builds their questions and calls the stage below, which stands where the map was.
+// bank.js builds their questions and game.js calls the stage below, which stands where the map was.
 
 // Mystery state. The clues go from hard to easy, a new one every CLUE_SECS, and each one lowers what the state is worth.
 // Levels 1 and 2 are written in mystery.txt. Levels 3 to 5 are made here from what the game already knows.

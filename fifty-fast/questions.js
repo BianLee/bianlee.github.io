@@ -1,4 +1,4 @@
-// Lists of facts added since launch, in batches. Most questions are made from these by game.js; the ones written out in full
+// Lists of facts added since launch, in batches. Most questions are made from these by bank.js; the ones written out in full
 // are those that don't follow a pattern. Cities are in cities.txt. The first ones are in data.js.
 // Checked in December 2026: landmarks against Wikidata, the rest against the page named at the end of each row
 // (an article on English Wikipedia, unless it is a web address).

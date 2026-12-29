@@ -1,0 +1,364 @@
+// Everything the game can ask: reads the .txt files, makes the questions from them and from data.js, questions.js, colleges.js, learn.js
+// and pictures.js, and draws the questions of each mode and of the daily game. It draws nothing on the page.
+// game.js calls Bank once, with what the rounds in rounds.js need from the screen.
+async function Bank(screen) {
+const S = Object.fromEntries(STATES.map(s => [s.id, s]));
+const FIFTY = STATES.filter(s => s.id !== 'DC');
+const once = make => { let made; return () => made ??= make(); };   // for lists that are slow to build and not always needed
+const QUICK_SECS = 15, LIST_SECS = 45, ALL_SECS = 180;
+// The .txt files. Calls add(group, row) for each row, where group is the first word of the heading above it.
+// One that doesn't arrive is asked for once more. `short` means that questions are missing, so today's game would not be everyone's.
+let short = false;
+const file = id => fetch(document.getElementById(id).href).then(r => r.ok ? r.text() : Promise.reject());
+const read = (id, add) => file(id).catch(() => file(id)).catch(() => { short = true; LOST(); return ''; }).then(text => {
+  let group;
+  for (const row of text.split('\n').map(r => r.trim())) {
+    if (row[0] === '[') group = row.match(/\w+/)[0].toLowerCase(); else if (row && row[0] !== '#') add(group, row);
+  }
+});
+const CITY = {biggest: [], well: [], harder: [], hard: []};   // [city, state, states with a place of the same name]
+const CLUES = {};                                   // {state: {1: [clue, clue], 2: [clue, clue]}}, see mystery.js
+const DRIVES = {drives: [], well: [], harder: []};   // for rounds.js
+const AIRPORT = {well: [], harder: []};             // {code, name, city, st, home: the city's own state, near: cities close by, was: an old code players may still know}
+const FIGURES = {populations: [], states: [], counties: [], weather: []};   // rows for This or That, see versus.js
+await Promise.all([
+  read('cities', (group, row) => { const [, city, st, not] = row.match(/^(.+), (\w\w)(?: \| (.+))?$/); CITY[group].push([city, st, not ? not.split(' ') : []]); }),
+  read('airports', (group, row) => {
+    const [code, name, place, more = ''] = row.split(' | '), [, city, home] = place.match(/^(.+), (\w\w)$/);
+    AIRPORT[group].push({code, name, city, home, st: more.match(/\bin (\w\w)/)?.[1] || home, near: more.match(/\bnear (.+)/)?.[1].split(', ') || [], was: more.match(/\bwas ([^;]+)/)?.[1]});
+  }),
+  read('mystery', (group, row) => { const [level, clue] = row.split(' | '); ((CLUES[group.toUpperCase()] ??= {})[level] ??= []).push(clue); }),
+  read('drives', (group, row) => {
+    const [ends, miles, road, wrong, path] = row.split('|').map(x => x.trim()), [from, to] = ends.split(' to ');
+    DRIVES[group].push({from, to, miles: +miles, road, wrong: wrong.split(' '), path});
+  }),
+  ...Object.entries(FIGURES).map(([id, list]) => read(id, (group, row) => { list.push([group, row]); }))
+]);
+const flat = (obj, ask) => Object.entries(obj).flatMap(([id, v]) => [v].flat().map(x => ({q: ask(x), a: S[id].n, st: [id]})));
+// Each name with its singular, except for ones as short as A’s, which would leave a single letter.
+const forms = (name, also) => [name, ...(also ? also.split(',') : [])].flatMap(n => n.length > 3 ? [n, n.replace(/ies$/, 'y').replace(/s$/, '')] : [n]);
+const mascot = ([st, school, a, also]) => ({q: `What is the mascot of ${school}?`, a: a.replace('/', ' or '), st: [st], lit: 1, also: a.split('/').flatMap(n => forms(n, also))});
+const flagQ = id => ({q: 'Which state has this flag?', a: S[id].n, st: [id], flag: id});
+const fact = ([q, a, st, also]) => ({q, a, st: st ? st.split(' ') : [], also: also && [also].flat().flatMap(x => x.split(','))});
+// Questions of one kind from the batches in questions.js, marked with the daily game they start in.
+const more = (kind, make) => MORE.flatMap(b => b[kind] ? make(b[kind]).map(c => ({...c, from: b.from})) : []);
+// A city whose name holds its state's name, such as Oklahoma City, would give itself away.
+const cityQ = rows => rows.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7))).map(([c, st]) => ({q: `Which state is ${c} in?`, a: S[st].n, st: [st], pick: 1}));
+const firsts = rows => rows.filter(([c], i) => rows.findIndex(r => r[0] === c) === i);
+const TYPED_CITIES = flat(CITIES, x => `Which state is ${x} in?`);   // daily games 1 and 2 had these typed. Can go in January 2027, with CITIES
+// Easy mode asks about the best known airports and these. The daily game keeps to the best known.
+const FAMILIAR_AIRPORTS = 'SNA OGG BDL CHS BOI OMA RIC ORF MEM OKC TUL DSM BHM TUS ELP RNO GEG EYW SAV MYR PVD ALB SYR PSP BTV ASE JAC FAI COS LIT'.split(' ');
+const AIRPORTS = [...AIRPORT.well, ...AIRPORT.harder], placeOf = p => `${p.city}, ${p.home}`;
+// The questions one airport gives. The choices for each are worked out in choices().
+function airportQs(p) {
+  const holds = p.name.includes(p.city), called = p.name + (/ (Field|Airfield|Sunport|Jetport)$/.test(p.name) ? '' : ' airport'), q = (q, a) => ({q, a, st: [p.st], pick: 1, from: 3});
+  return [
+    q(`Which city’s airport is ${p.code}?`, placeOf(p)),
+    q(`What is the code for ${called}${holds ? '' : p.st === p.home ? ` in ${p.city}` : `, near ${p.city}`}?`, p.code),
+    ...holds ? [] : [q(`Which city’s airport is called ${p.name}?`, placeOf(p))],
+    ...p.st === p.home ? [] : [q(`${p.code} is an airport for ${p.city}. Which state is it in?`, S[p.st].n)]
+  ];
+}
+const AIRPORT_OF = new Map(AIRPORTS.flatMap(p => airportQs(p).map(c => [c.q, p])));
+const homeTo = x => `Which state is home to ${x}?`;
+const BANK = {   // some are shown in other words, see REWORDED in stats.js
+  map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
+  nick: flat(NICKNAMES, x => `Which state is ${x}?`),
+  cap: Object.entries(CAPITALS).flatMap(([id, c]) => {
+    const back = {q: `${c} is the capital of which state?`, a: S[id].n, st: [id]};
+    const there = {q: `What is the capital of ${S[id].n}?`, a: c, st: [id]};
+    return id === 'OK' || id === 'IN' ? [there] : [there, back];   // the reverse gives these two away
+  }),
+  land: [...flat(LANDMARKS, homeTo), ...more('land', b => flat(b, homeTo))],
+  city: cityQ(firsts([...CITY.biggest, ...CITY.well])),
+  fact: [...FACTS.map(fact), ...more('fact', b => b.map(fact)), ...more('called', b => b.map(([name, a, st, also]) => fact([`Which city is ${name}?`, a, st, also])))],
+  edge: [...FIFTY.filter(s => {
+    const n = s.nb.filter(x => x !== 'DC');
+    return n.length > 1 && n.length < 5 && STATES.filter(o => n.every(x => o.nb.includes(x))).length === 1;
+  }).map(s => {
+    const n = s.nb.filter(x => x !== 'DC').map(x => S[x].n);
+    return {q: `Which state borders ${n.slice(0, -1).join(', ')} and ${n.at(-1)}?`, a: s.n, st: [s.id]};
+  }), ...more('both', b => b.split(', ').map(t => t.split(' ')).map(([id, x, y]) => ({q: `Which state borders both ${S[x].n} and ${S[y].n}?`, a: S[id].n, st: [id]})))],
+  // forms() adds the singular, so Rebel counts for Rebels.
+  school: [...SCHOOLS.map(mascot), ...more('school', b => b.map(mascot))],
+  team: Object.entries(TEAMS).flatMap(([league, rows]) => rows.map(([st, place, names, also]) => {
+    const two = names.includes('/');
+    return {q: two ? `Name ${'AEIOFHLMNRSX'.includes(league[0]) ? 'an' : 'a'} ${place} ${league} team` : `What is the ${place} ${league} team called?`,
+      a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
+  })),
+  flag: FIFTY.map(s => flagQ(s.id)),
+  // Add new kinds at the end, since the daily game's order depends on each kind's place here.
+  past: more('past', b => b.map(fact)),
+  food: [...more('food', b => b.map(fact)), ...more('most', b => b.map(([does, x, st]) => ({q: `Which state ${does} the most ${x}?`, a: S[st].n, st: [st]}))),
+    ...more('makers', b => b.map(([x, how, a, st, also]) => fact([`Which ${a === S[st].n ? 'state' : 'city'} ${{start: 'did', invented: 'was', based: 'is'}[how]} ${x} ${how} in?`, a, st, also])))],
+  big: CITY.biggest.filter(([c, st]) => !c.includes(S[st].n.slice(0, 7)) && !FACTS.some(f => f[0] === `What is the biggest city in ${S[st].n}?`))
+    .map(([c, st]) => ({q: `What is the biggest city in ${S[st].n}${st === 'WA' ? ' state' : ''}?`, a: c, st: [st], from: 3})),
+  air: AIRPORT.well.flatMap(airportQs)
+};
+// Every college. Quick questions, the daily game and the College mascots round stick to the major ones in BANK.school.
+// Left out: schools whose own name holds the answer, such as Long Beach State, the Beach.
+const COLLEGES = [...BANK.school, ...MORE_SCHOOLS.filter(([, school, a]) => !school.includes(a.replace('The ', ''))).map(mascot)];
+const EASY_SCHOOLS = [...BANK.school, ...COLLEGES.filter(c => FAMILIAR_SCHOOLS.some(s => c.q === `What is the mascot of ${s}?`))];
+// Every city: the ones quick questions and the daily game use, the harder ones, and the ones only hard mode asks for.
+const citiesFrom = (rows, but) => { const had = new Set(but.map(c => c.q)); return cityQ(firsts(rows)).filter(c => !had.has(c.q)); };
+const HARDER_CITIES = citiesFrom([...CITY.biggest, ...CITY.well, ...CITY.harder], BANK.city), SMALL_CITIES = citiesFrom(CITY.hard, [...BANK.city, ...HARDER_CITIES]);
+const ALL_CITIES = [...BANK.city, ...HARDER_CITIES, ...SMALL_CITIES];
+// The Sports rounds and Missed questions give sports questions four choices. Elsewhere the same ones are typed.
+// The choice is a field, so a friend's link knows which way a question was asked.
+const picked = list => list.map(c => ({...c, pick: 1}));
+// For each sports question: the names that are right, the state, where the team is, and the questions to take wrong names from.
+const SQUADS = once(() => {
+  const all = new Map();
+  const add = (c, pool, place) => all.set(c.q, {names: c.a.split(' or '), right: [c.a.split(' or '), c.also].flat(), st: c.st[0], pool, place});
+  for (const c of COLLEGES) add(c, BANK.school.includes(c) ? BANK.school : COLLEGES);
+  let i = 0; for (const rows of Object.values(TEAMS)) { const league = BANK.team.slice(i, i += rows.length); league.forEach((c, j) => add(c, league, rows[j][1])); }
+  return all;
+});
+const isRight = (c, text) => text === c.a || !!SQUADS().get(c.q)?.names.includes(text);
+const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');   // the daily game has no flags, so it never waits on a picture
+
+const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuffle = (list, rand) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// The list in a random order, but with what the player has not been asked yet first, then what was asked longest ago.
+// of gives the questions behind an item that is not a question itself. The daily game doesn't use this: it is the same for everyone.
+let past = {q: {}, lists: {}};                // the player's history
+const given = new Map();                      // questions drawn for a round that may still be on screen
+const recall = c => c.list ? past.lists?.[c.q]?.[4] || 0 : Math.max(past.q?.[`${c.q}|${c.a}`]?.[4] || 0, given.get(c.q + c.a) || 0);
+function fresh(list, of = c => [c]) {
+  past = Stats.history();
+  return shuffle(list, Math.random).map(x => [Math.max(...of(x).map(recall)), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+}
+const some = (list, n, of) => shuffle(fresh(list, of).slice(0, n), Math.random);
+const hash = (text, n) => { for (let i = 0; i < text.length; i++) n = Math.imul(n, 31) + text.charCodeAt(i) | 0; return n; };
+const seeded = (text, day) => rng(hash(text, day));
+const idOf = name => STATES.find(s => s.n === name)?.id;
+const today = START.today;   // the number of today's daily game
+// Every list, each ending with the daily game it starts in.
+const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists || []).map(([p, st]) => [p, st, b.from])),
+  // Neighbors come from the map. Utah and Colorado are left out, since they touch a fourth state at the Four Corners.
+  ...FIFTY.map(s => [s, s.nb.filter(x => x !== 'DC')]).filter(([s, nb]) => nb.length > 4 && !['UT', 'CO'].includes(s.id) && !LISTS.some(l => l[0] === `states that border ${s.n}`)).map(([s, nb]) => [`states that border ${s.n}`, nb.join(' '), 3])];
+const listQ = ([p, st]) => { const ids = st.split(' '); return {list: 1, q: `Name the ${ids.length} ${p}`, st: ids, secs: LIST_SECS}; };
+
+// The order the daily game goes through a kind of question. When a batch starts, its questions are mixed in with the ones not
+// yet asked, so past games stay as they were and nothing comes round again until everything has had a turn.
+function deckOn(day, list, start, seed) {
+  let deck = [];
+  for (const from of [...new Set(list.map(start))].filter(f => f <= day).sort((a, b) => a - b)) {
+    const past = from - 1;
+    deck = [...deck.slice(0, past), ...shuffle([...deck.slice(past), ...list.filter(c => start(c) === from)], rng(seed))];
+  }
+  return deck;
+}
+function dailySet(day) {
+  const used = new Set(), n = Math.max(0, day - 1), decks = {};
+  for (const k of KINDS) decks[k] = deckOn(day, k === 'city' && day < 3 ? TYPED_CITIES : BANK[k], c => c.from || 1, 1776 + KINDS.indexOf(k));
+  // Five kinds of place question, taking turns, plus one school and one pro team.
+  const places = PLACES.filter(k => decks[k].length), m = places.length;
+  const kinds = [...places.filter((k, i) => ((i - 2 * n - 2) % m + m) % m < 5), ...SPORTS];
+  const picks = kinds.map(k => {
+    // A clash skips half the deck ahead, or tomorrow would ask the same one. After that it goes a little further each time.
+    const deck = decks[k], size = deck.length, half = 1 + (size >> 1), skip = i => day < 5 ? i * half : i && half + Math.floor(size * .17 * (i - 1));
+    let i = 0, j = n; while (used.has(deck[j % size].a) || used.has(deck[j % size].st[0])) j = n + skip(++i);
+    const c = deck[j % size]; used.add(c.a); c.st[0] && used.add(c.st[0]); return c;
+  });
+  const lists = deckOn(day, EVERY_LIST, l => l[2], 1492);
+  return [...shuffle(picks, rng(day * 7919)), listQ(lists[n % lists.length])];
+}
+function quickSet() {
+  const used = new Set(), out = [], bank = {...BANK, sky: FAMED_SKIES, sight: SIGHTS}, kinds = Object.keys(bank).filter(k => bank[k].length);
+  for (const k of shuffle([...kinds, ...kinds], Math.random)) {
+    if (out.length === 10) break;
+    const c = fresh(bank[k]).find(c => !used.has(c.a)); used.add(c.a); out.push(c);
+  }
+  return out;
+}
+// Ten questions about these states, taking turns, each time of another kind.
+function weakSet(list) {
+  const kinds = PLACES.filter(k => !['air', 'fact'].includes(k)), out = [];
+  const piles = list.map(id => shuffle(kinds, Math.random).map(k => fresh(BANK[k].filter(c => c.st.length === 1 && c.st[0] === id))[0]).filter(Boolean));
+  for (let i = 0; out.length < 10 && piles.some(p => p[i]); i++) for (const p of shuffle(piles, Math.random)) if (p[i] && out.length < 10) out.push(p[i]);
+  return out;
+}
+// Photos to name, listed in pictures.js. Not in the daily game, so it never waits on a picture.
+// Two cities can share a name. The one added later goes by its state too, and the two are never offered together.
+const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
+// The best known cities have a second photo, sky2-<key>, so that a player learns the city and not the picture.
+const skyOf = c => c.photo && SKYLINES.find(([key]) => key === c.photo.replace('sky2-', 'sky-'));
+const skyQ = (row, photo) => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo});
+const SKIES = [...SKYLINES.map(row => skyQ(row, row[0])), ...SKYLINES.map(row => skyQ(row, row[0].replace('sky-', 'sky2-')))].filter(c => PHOTOS[c.photo]);
+const FAMED_SKIES = SKIES.filter(c => FAMOUS.includes(skyOf(c)[0])), OTHER_SKIES = SKIES.filter(c => !FAMED_SKIES.includes(c));
+// n questions with one photo of each answer. An answer with two photos shows them in turns: the player's history counts both as one question.
+const byPhoto = (list, n) => some(list.filter((c, i) => list.findIndex(x => x.a === c.a) === i), n).map(c => { const all = list.filter(x => x.a === c.a); return all[(past.q?.[`${c.q}|${c.a}`]?.[0] || 0) % all.length]; });
+const sightQ = (s, photo) => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo});
+const SIGHTS = [...FIFTY.map(s => sightQ(s, 'state-' + s.id)), ...FIFTY.map(s => sightQ(s, SECOND[s.id] || 'also-' + s.id))].filter(c => PHOTOS[c.photo]);
+// National parks, from the Learn cards: which park a photo shows, or which state a park is in. The first is left out where the photo
+// could be anywhere (bears, bison, a ranger), the second where the park is in several states or none, or says its state's name.
+const PARK = 'Which national park is this?', SHORT = {'Great Smoky Mtns': 'Great Smoky Mountains', 'Black Canyon': 'Black Canyon of the Gunnison'};
+const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
+  ['Wrangell-St. Elias', 'Kenai Fjords', 'Glacier Bay', 'Glacier', 'North Cascades', 'Mount Rainier', 'Denali']];   // these can look the same, so they are never offered together
+const PARKS = DECKS.parks.cards.map(c => {
+  const name = SHORT[c.pins?.[0][1]] || c.pins?.[0][1] || c.ask[1], st = c.part?.split(' ') || [], one = st.length === 1 && !name.includes(S[st[0]].n);
+  return {name, st, pin: c.pins?.[0][0], qs: [...VAGUE.includes(c.photo) ? [] : [{q: PARK, a: name, st, pick: 1, photo: c.photo}],
+    ...one ? [{q: `Which state is ${name} National Park in?`, a: S[st[0]].n, st, pick: 1, photo: c.photo}] : []]};
+});
+const PARK_QS = PARKS.flatMap(p => p.qs);
+// The right park and three in other states.
+function parkChoices(c, day) {
+  const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
+  return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
+}
+// Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
+const DRAW = {quick: quickSet, skylines: () => byPhoto(FAMED_SKIES, 20), sights: () => byPhoto(SIGHTS, 20), parks: () => some(PARKS, 20, p => p.qs).map(p => fresh(p.qs)[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
+const coming = {}, made = {}, upcoming = k => { if (!coming[k]) { coming[k] = DRAW[k](); made[k] = Date.now() / 1000; } return coming[k]; };
+// Back on the start page, a round drawn ahead is drawn again if another mode has asked one of its questions since.
+const redraw = () => { past = Stats.history(); for (const k in coming) if (k !== 'flags' && coming[k]?.some(c => recall(c) > made[k])) delete coming[k]; };
+const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); delete coming[k]; upcoming(k); return set; };
+// The same answer twice running feels like a mistake, so the second one trades places with a question where both fit.
+const apart = set => {
+  const clash = i => set[i]?.a && (set[i].a === set[i - 1]?.a || set[i].a === set[i + 1]?.a), swap = (i, j) => { [set[i], set[j]] = [set[j], set[i]]; };
+  for (let i = 1; i < set.length; i++) for (let j = set.length - 1; j >= 0 && clash(i); j--) { swap(i, j); if (clash(i) || clash(j)) swap(i, j); else break; }
+  return set;
+};
+const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
+// The next two hide the map until they are answered, see mystery.js. Shapes were typed until December 29, 2026, and older links still say so.
+const TYPED_SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1})), SHAPES = picked(TYPED_SHAPES);
+const TWINS = {CO: 'WY', WY: 'CO'};   // they look alike on their own, so neither is a wrong answer to the other
+const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
+const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
+  landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
+// This or That. Not in the daily game or Quick questions, where a coin toss would be right half the time.
+const DUELS = Versus.build(FIGURES, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
+// Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
+function choices(c, day) {
+  if (SQUADS().has(c.q)) return squadChoices(c, day);
+  const roads = rounds.wrong(c);
+  if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
+  const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
+  if (c.q === PARK) return parkChoices(c, day);
+  const sky = skyOf(c);
+  if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1] && (FAMOUS.includes(o[0]) || !FAMOUS.includes(sky[0]))), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
+  const p = AIRPORT_OF.get(c.q);
+  return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
+}
+// Wrong codes and cities that look right: two that share a first letter with the code or the city, then any other.
+function airportChoices(p, a, rand) {
+  const codes = a === p.code, pool = AIRPORT.well.includes(p) ? AIRPORT.well : AIRPORTS;
+  const alike = o => codes ? [p.code[0], p.city[0]].includes(o.code[0]) : p.code.includes(o.city[0]);
+  const others = shuffle(pool.filter(o => o !== p && (codes || o.city !== p.city && !p.near.includes(o.city) && !o.near.includes(p.city))), rand);
+  const wrong = [...new Set([...others.filter(alike).slice(0, 2), ...others].map(o => codes ? o.code : placeOf(o)))].slice(0, 3);
+  return shuffle([a, ...wrong], rand);
+}
+// The right team name and three from the nearest teams of the same league or level.
+// None may pass for the right one: a school with the same name, or one like it such as Eagles and Golden Eagles, is left out.
+const plain = name => name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/ies$/, 'y').replace(/s$/, '');
+const alike = (a, b) => { const last = x => plain(x.split(' ').at(-1)), [p, q] = [plain(a), plain(b)]; return p.includes(q) || q.includes(p) || last(a) === last(b); };
+function squadChoices(c, day) {
+  const me = SQUADS().get(c.q), rand = seeded(c.q, day), at = id => S[id].c, far = o => Math.hypot(at(o.st)[0] - at(me.st)[0], at(o.st)[1] - at(me.st)[1]);
+  const others = me.pool.map(o => SQUADS().get(o.q)).filter(o => o !== me && !(me.place && o.place === me.place) && !o.names.some(n => me.right.some(a => alike(n, a))));
+  // A name that says where the team is, such as New York City FC, is offered only when it is the one right name.
+  const tells = o => n => o.place && n.includes(o.place.split(' ')[0]), near = [], out = [shuffle(me.names, rand).sort((a, b) => tells(me)(a) - tells(me)(b))[0]];
+  // Where every right name says it, as in Atlanta United, the wrong ones do too. They are made up in the style of other clubs.
+  if (tells(me)(out[0])) return shuffle([...out, ...shuffle([`${me.place} United`, `Inter ${me.place}`, `Sporting ${me.place}`, `Racing ${me.place}`, `Real ${me.place}`].filter(n => !me.right.includes(n)), rand).slice(0, 3)], rand);
+  for (const o of shuffle(others, rand).sort((a, b) => far(a) - far(b))) { const n = o.names[0]; if (near.length < 9 && !tells(o)(n) && !near.some(x => alike(x, n))) near.push(n); }
+  return shuffle([...out, ...shuffle(near, rand).slice(0, 3)], rand);
+}
+// The right state and three of those nearest to it.
+function stateChoices(c, day) {
+  const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || [], ...c.shape ? [TWINS[st]] : []];
+  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || (c.shape ? c.a : c.q), day);   // every photo and every shape asks the same thing
+  // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
+  const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
+    : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
+  return shuffle([st, ...shuffle(near, rand).slice(0, 3).map(s => s.id)], rand).map(id => S[id].n);
+}
+// One question from each of 20 airports.
+const airportRound = list => some(list, 20, airportQs).map(p => fresh(airportQs(p))[0]);
+// Driving distances, interstates, and cities in order of size; see rounds.js.
+const PEOPLE = {well: [], harder: []};
+for (const [group, row] of FIGURES.populations) {
+  const [place, now, , lat, lon] = row.split(' | '), [city, st] = place.split(', ');
+  PEOPLE[group].push({city, st, now: +now, lat: +lat, lon: +lon});
+}
+const rounds = Rounds({once, drives: DRIVES, people: PEOPLE, state: id => S[id].n, shuffle, fresh, seeded, rng, hash, whole: [-61, 11, 1021, 598], ...screen});
+const MODES = {
+  quick: [...CARDS.quick, () => drawn('quick')],
+  cities: ['Cities, easy', '15 well known, 5 less so', () => [...some(BANK.city, 15), ...some(HARDER_CITIES, 5)]],
+  towns: ['Cities, hard', `20 from ${SMALL_CITIES.length} smaller ones`, () => some(SMALL_CITIES, 20)],
+  skylines: ['Skylines, easy', '20 famous ones', () => drawn('skylines')],
+  horizons: ['Skylines, hard', `20 from ${new Set(OTHER_SKIES.map(c => c.a)).size} smaller cities`, () => byPhoto(OTHER_SKIES, 20)],
+  sights: [...CARDS.sights, () => drawn('sights')],
+  parks: [...CARDS.parks, () => drawn('parks')],
+  airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
+  airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
+  find: [...CARDS.find, () => some(FIND, 25)],
+  mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
+  shapes: [...CARDS.shapes, () => some(SHAPES, 25)],
+  ...rounds.modes,
+  caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
+  flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],
+  schools: ['College mascots, easy', '25 well-known schools', () => some(picked(EASY_SCHOOLS), 25)],
+  colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => some(picked(COLLEGES), 25)],
+  teams: [...CARDS.teams, () => some(picked(BANK.team), 25)],
+  trivia: [...CARDS.trivia, () => shuffle(Object.entries({fact: 5, past: 3, food: 4, land: 8}).flatMap(([k, n]) => some(BANK[k], n)), Math.random)],
+  list: [...CARDS.list, () => [fresh(EVERY_LIST.map(listQ))[0]]],
+  all: [...CARDS.all, () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
+  missed: [...CARDS.missed, () => shuffle(Stats.round(), Math.random)]   // see stats.js
+};
+
+// Modes that can also be played as a timer: {mode: its countdown}. The clock counts up, there are no points, a skipped question
+// comes back at the end, and the best time for finishing is kept (fifty-fast-times, in seconds, by mode or by the text of a list).
+const TIMED = {all: 'Three minutes', list: `${LIST_SECS} seconds`, caps: `${QUICK_SECS} seconds each`, flags: `${QUICK_SECS} seconds each`};
+
+// Rounds that run straight through and count how many you got.
+const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'skyline', sights: 'photo', parks: 'park', airports: 'airport', airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
+
+// Rounds with one button that asks for easy or hard: {easy round: hard round}.
+const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, schools: 'colleges'};
+
+const ids = s => s ? s.split(' ') : [];
+const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k));   // the topics with a question on each card
+// Every question a topic's cards can ask. A question with no state is about a place outside the 50.
+const cardQs = k => DECKS[k].cards.map(({ask: [q, a, st, also]}) => ({q, a, st: ids(st || idOf(a)), also: also?.split(',')}));
+// A test for each Learn topic, started from the end of its cards. These have no button under Practice.
+for (const [k, d] of Object.entries(DECKS)) {
+  if (k !== 'routes') RUNS['test-' + k] = 'question';
+  MODES['test-' + k] = [`${d.name} test`, '', () => k === 'states' ? shuffle([...some(BANK.nick, 5), ...some(BANK.cap, 5)], Math.random)
+    : k === 'routes' ? (pick => [listQ(EVERY_LIST.find(l => l[0] === pick))])(shuffle(d.cards, Math.random)[0].list)
+    : k === 'skylines' ? byPhoto(SKIES, 20)
+    : some(cardQs(k), 15)];
+}
+
+// The Learn card about a question, as [topic, card], if there is one. The first match counts, so a topic's own card comes before
+// the general card of the state.
+const cardOf = once(() => {
+  const all = new Map(), cards = k => DECKS[k].cards, put = (list, k, i) => { for (const c of [list].flat()) { const key = `${c.q}|${c.a}`; if (c && i >= 0 && !all.has(key)) all.set(key, [k, i]); } };
+  for (const k of FACT_DECKS) cardQs(k).forEach((c, i) => put(c, k, i));
+  // The questions a card names in `answers`: a whole question, or a city for "Which state is it in?".
+  const asked = new Map([...ALL_CITIES, ...BANK.land, ...BANK.fact, ...BANK.past, ...BANK.food, ...BANK.big].map(c => [c.q, c]));
+  for (const k of FACT_DECKS) cards(k).forEach((c, i) => c.answers?.forEach(q => { const it = asked.get(q.endsWith('?') ? q : `Which state is ${q} in?`); if (it) put(it, k, i); }));
+  SKIES.forEach((c, i) => put(c, 'skylines', i));
+  // A city's skyline card also shows where it is.
+  SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && (c.q === `Which state is ${city} in?` || [city, `${city} City`].includes(c.a) && /^Which city is |^What is the (second-)?biggest city in /.test(c.q))) put(c, 'skylines', i); });
+  PARKS.forEach((p, i) => { put(p.qs, 'parks', i); put(BANK.land.filter(c => c.q === homeTo(`${p.name} National Park`)), 'parks', i); });
+  for (const p of AIRPORTS) put(airportQs(p), 'codes', cards('codes').findIndex(c => c.pins.some(x => x[1] === p.code)));
+  const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
+  for (const c of caps) put(c, 'capitals', cards('capitals').findIndex(x => x.ask[2] === c.st[0]));
+  for (const s of FIFTY) put(flagQ(s.id), 'flags', cards('flags').findIndex(x => ids(x.flags).includes(s.id)));
+  for (const c of [...caps, ...BANK.map, ...BANK.nick, ...BANK.edge, ...FIND, ...SHAPES, ...MYSTERIES, ...FIFTY.map(s => flagQ(s.id))]) put(c, 'states', JOINED.findIndex(j => j[0] === c.st[0]));
+  return all;
+});
+// This or That has one button too, which opens a list of its topics.
+for (const [k, r] of Object.entries(DUELS.rounds)) for (const level of ['easy', 'hard']) {
+  MODES[`vs-${k}-${level}`] = [`${r.name}, ${level}`, level === 'easy' ? '20 clear ones' : '20 close calls', r[level]]; RUNS[`vs-${k}-${level}`] = r.run;
+}
+
+// Questions about the states a player gets wrong most, started from Stats.
+MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]; RUNS.weak = 'question';
+// Challenges are played from a friend's link and have no button either.
+MODES.challenge = ['Challenge', '', () => []];
+// Every question a round can hold, so a challenge link can find its own again.
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES];
+return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
+  SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
+  isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD};
+}

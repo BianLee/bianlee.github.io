@@ -20,7 +20,7 @@
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <script>
 // On a poor connection one of the game's files can fail to arrive, and the buttons would do nothing. Then LOST() says so.
-// game.js calls it too, for the .txt files.
+// bank.js calls it too, for the .txt files.
 { let lost = false; window.LOST = () => {
   if (lost) return document.querySelector("#lost button")?.focus();
   lost = true;
@@ -180,7 +180,7 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=2fb4cf57"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=c40f8e31"></script>
+<script src="start.js?v=985bab4b"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
@@ -235,7 +235,8 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="story.js?v=8cc1a408"></script>
 <script fetchpriority="low" src="places.js?v=937907f4"></script>
 <script fetchpriority="low" src="learn-page.js?v=eaa49686"></script>
-<script fetchpriority="low" src="game.js?v=64803a51"></script>
+<script fetchpriority="low" src="bank.js?v=671be7e1"></script>
+<script fetchpriority="low" src="game.js?v=659cfa3b"></script>
 <script fetchpriority="low" src="app.js?v=9452d1eb"></script>
 <script fetchpriority="low" src="progress.js?v=d77fc09f"></script>
 <script fetchpriority="low" src="cloud-config.js?v=e56e9f8e"></script>

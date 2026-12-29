@@ -1,5 +1,5 @@
 // Three practice rounds: driving distances, interstates, and cities in order of size.
-// Drives and interstates come from drives.txt, city sizes from populations.txt. game.js reads both and hands over the rows.
+// Drives and interstates come from drives.txt, city sizes from populations.txt. bank.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
 function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting}) {
   const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';

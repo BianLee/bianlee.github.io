@@ -146,5 +146,5 @@ const START = (() => {
     x.addEventListener('click', () => box.close()); box.append(x);
     return x;
   }
-  return {today, button, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
+  return {today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
 })();
