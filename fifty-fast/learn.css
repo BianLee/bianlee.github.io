@@ -1,6 +1,7 @@
-/* Learn the facts: the topics as photo cards, and a topic's cards, which carry their headline on the photo.
+/* Learn the facts: groups of topics and the topics in them as photo cards, and a topic's cards, which carry their headline on the photo.
    Words on a photo are white on a dark fade in both the light and the dark look. */
 #topics>p{font-size:var(--t-title);margin:16px 0 24px;text-wrap:pretty}
+#topics>p[hidden]+#decks{margin-top:16px}
 #topics>#covers{font-size:var(--t-tiny);line-height:var(--l-text);margin:24px 0 0;max-width:100ch}#covers a{color:inherit}
 .topics #map{display:none}
 
@@ -51,8 +52,8 @@
 
 @media(max-width:899px){
 #decks{grid-template-columns:repeat(2,minmax(0,1fr))}
-#decks button:nth-child(n){grid-column:auto}
-#decks button:first-child:nth-last-child(odd){grid-column:1/-1}
+#decks button:nth-child(n):nth-child(n):nth-child(n){grid-column:auto}   /* said three times to outrank the rules above */
+#decks button:first-child:nth-last-child(odd):nth-child(n){grid-column:1/-1}
 }
 @media(max-width:600px){
 #topics>p{font-size:var(--t-body);margin:12px 0 16px}

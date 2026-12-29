@@ -1,9 +1,18 @@
-// The Learn page: its list of topics, and the cards with their pictures and maps. What the cards say is in learn.js.
+// The Learn page: its groups of topics, the topics, and the cards with their pictures and maps. What the cards say is in learn.js.
 // game.js calls LearnPage once and hands over the parts of the game it uses: the map (path, whole, fill, look, paint), pictures (held, ahead...) and storage.
 function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, start}) {
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
   const LONG = 20;   // topics with this many cards get a list to jump from
+  // The groups Learn opens with: name, cover photo and topics. A new topic needs a place in one of them.
+  const SHELVES = {
+    states: ['The states', 'state-UT', 'states flags capitals only extremes growth'],
+    cities: ['Cities and travel', 'sky-new-york', 'skylines cities codes routes numbers'],
+    nature: ['Nature', 'horseshoe-bend', 'parks water outdoors'],
+    places: ['Landmarks and history', 'hollywood', 'sights visits history moments'],
+    food: ['Food and companies', 'lobster', 'made dishes crops brands']
+  };
   let L = null;   // {k: topic, i: card} while a card is open
+  let shelf = '';   // the group that is open
   const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const upper = s => s[0].toUpperCase() + s.slice(1);
 
@@ -27,27 +36,37 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   DECKS.states.cards = JOINED.map(stateCard);
   DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y, t]) => ({photo, h: `${city}, ${S[st].n}`, t, part: st, see: st, pins: [[[x, y], city]]}));
 
-  function topics() {
-    show('learn'); document.body.classList.add('topics'); L = null; fill();
+  // The groups, or the topics of one group.
+  function topics(g = '') {
+    show('learn'); document.body.classList.add('topics'); document.body.classList.toggle('shelf', !!g); L = null; shelf = g; fill();
     $('topics').hidden = false; $('card').hidden = true; $('step').textContent = $('score').textContent = '';
-    const at = load('learn', {});
+    $('topics').querySelector('h2').textContent = g ? SHELVES[g][0] : 'Learn the facts'; $('topics').querySelector('p').hidden = !!g;
+    const at = load('learn', {}), share = (k, n = DECKS[k].cards.length) => Math.min(1, (at[k] || 0) / n);
+    const mark = (b, text, done) => { b.querySelector('.count').textContent = text; b.style.setProperty('--done', done); };
     for (const [k, d] of Object.entries(DECKS)) {
-      const n = d.cards.length, on = at[k] || 0, b = $('deck-' + k);
-      b.querySelector('.count').textContent = !on ? `${n} cards` : on >= n ? 'Finished' : `Card ${on + 1} of ${n}`;
-      b.style.setProperty('--done', Math.min(1, on / n));
+      const n = d.cards.length, on = at[k] || 0;
+      mark($('deck-' + k), !on ? `${n} cards` : on >= n ? 'Finished' : `Card ${on + 1} of ${n}`, share(k));
     }
-    covers(); ahead(firsts());
+    for (const k in SHELVES) {
+      const all = topicsIn(k), n = all.reduce((sum, k) => sum + DECKS[k].cards.length, 0);
+      mark($('shelf-' + k), `${n} cards`, all.reduce((sum, k) => sum + share(k) * DECKS[k].cards.length, 0) / n);
+    }
+    const now = g ? topicsIn(g).map(k => 'deck-' + k) : Object.keys(SHELVES).map(k => 'shelf-' + k);
+    $('shelved').append(...$('decks').children); $('decks').append(...now.map($));
+    credits(g ? topicsIn(g).map(k => coverOf(DECKS[k]).photo) : Object.values(SHELVES).map(x => x[1]));
+    covers(); ahead(firsts(g ? topicsIn(g) : []));
   }
+  const topicsIn = g => SHELVES[g][2].split(' ');
   // The card each topic opens on, so that its photo is there when the topic is.
-  const firsts = () => Object.entries(DECKS).flatMap(([k, d]) => pictures(d.cards[load('learn', {})[k] || 0] || d.cards[0]));
+  const firsts = (some = Object.keys(DECKS)) => some.flatMap(k => pictures(DECKS[k].cards[load('learn', {})[k] || 0] || DECKS[k].cards[0]));
   // The picture on each topic: the deck's cover photo or four flags, or what its first card shows.
   const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.flags || d.cards[0].flags});
   const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
-  const coversLeft = () => [...$('decks').querySelectorAll('img[data-src]')];
+  const coversLeft = (all = true) => [...$('topics').querySelectorAll(`${all ? '' : '#decks '}img[data-src]`)];   // the ones on the screen come first
   const covers = () => coversLeft().forEach(showCover);
   // One at a time while the start page is open, so that the topics open with their photos in place.
-  // A first visit loads only the topics at the top of the page (`again` is asked at the start); the rest wait for Learn to open.
-  const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft().filter(i => again || i.closest('#decks>*').matches(':nth-child(-n+12)'));
+  // A first visit loads only the groups (`again` is asked at the start); the topics in them wait for Learn to open.
+  const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft(again);
   async function coversAhead() { for (let i; (i = soon()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
   // back: where Back goes when the card was opened from an answer. The player's place in the topic is then left as it was.
   function learn(k, i = load('learn', {})[k] || 0, back = L?.back) {
@@ -162,13 +181,16 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     const c = S[id].c, near = c[0] > x + 40 * u && c[0] < x + w - 40 * u && c[1] > y + 12 * u && c[1] < y + h - 12 * u;
     return [...(near ? [c] : []), ...pts.map(p => [p, room(p)]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(p => p[0])];
   }
-  $('decks').innerHTML = Object.entries(DECKS).map(([k, d]) => {
-    const {photo, flags} = coverOf(d), urls = photo ? [photoUrl(photo)] : ids(flags).slice(0, 4).map(flagUrl);
-    return `<button id="deck-${k}"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${d.name}<small><span class="about">${d.about}. </span><span class="count"></span></small></span></button>`;
-  }).join('');
-  $('covers').replaceChildren('Photos on this page: ', ...Object.values(DECKS).map(d => coverOf(d).photo).filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped.');
+  const button = (id, {photo, flags}, name, about) => {
+    const urls = photo ? [photoUrl(photo)] : ids(flags).slice(0, 4).map(flagUrl);
+    return `<button id="${id}"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${name}<small><span class="about">${about} </span><span class="count"></span></small></span></button>`;
+  };
+  $('decks').innerHTML = Object.entries(SHELVES).map(([k, [name, photo]]) => button('shelf-' + k, {photo}, name, `${topicsIn(k).length} topics,`)).join('');
+  $('shelved').innerHTML = Object.entries(DECKS).map(([k, d]) => button('deck-' + k, coverOf(d), d.name, d.about + '.')).join('');
+  const credits = photos => $('covers').replaceChildren('Photos on this page: ', ...photos.filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped.');
+  for (const k in SHELVES) $('shelf-' + k).addEventListener('click', () => topics(k));
   for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
-  $('learn').addEventListener('click', topics);
+  $('learn').addEventListener('click', () => topics());
   // Next is an arrow with its word kept for screen readers. After the last card the same button starts the test, and says so.
   function step(done) {
     const b = $('more'), word = done ? 'Test yourself' : 'Next';
@@ -208,5 +230,5 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   addEventListener('resize', () => { if ($('map').classList.contains('zoomed') && innerWidth === wide) return; wide = innerWidth; if (open()) drawCard(open(), true); });
   // The player has zoomed the map: the names are placed again to suit what is now on show.
   function zoomed(box) { if (open()) { $('fx').replaceChildren(); annotate(open(), box); } }
-  return {open: topics, coversAhead, firsts, reading: () => !!L, back: () => L.back ? L.back() : topics(), close: () => { L = null; }, card: learn, zoomed, parkSpots: parks => parks.map(p => ({name: p.name, st: p.st, at: SPOTS[p.pin]}))};
+  return {coversAhead, firsts, reading: () => !!L || !!shelf, back: () => L?.back ? L.back() : topics(L ? shelf : ''), close: () => { L = null; shelf = ''; }, card: learn, zoomed, parkSpots: parks => parks.map(p => ({name: p.name, st: p.st, at: SPOTS[p.pin]}))};
 }
