@@ -553,3 +553,9 @@ const SKYLINES = [
 // The second photo of each state in State photos, where it is not photos/also-<state>.avif.
 const SECOND = {AK: 'denali', AZ: 'horseshoe-bend', AR: 'hot-springs', CA: 'pacific', CO: 'mesa-verde', HI: 'diamond-head', KY: 'mammoth-cave', ME: 'portland-head', MT: 'montana-capitol', NY: 'canada', OR: 'crater-lake',
   PA: 'independence-hall', RI: 'newport', SD: 'badlands', TX: 'alamo', UT: 'bryce', VT: 'new-england', WV: 'harpers-ferry', WY: 'teton'};
+
+// More places for State photos, most of them with a photo on a Learn card too, and the photos it no longer shows because nobody could place them.
+const MORE_SIGHTS = {AL: 'space-rocket', AZ: 'grand-canyon sedona monument-valley', CA: 'hollywood yosemite redwood', CO: 'red-rocks pikes-peak', FL: 'everglades apollo', GA: 'okefenokee', HI: 'mauna-loa', ID: 'craters', KS: 'dodge-city', KY: 'fort-knox bourbon',
+  MA: 'plymouth', ME: 'll-bean', MN: 'mall-of-america', MT: 'glacier', NC: 'wright', NH: 'bretton-woods', NJ: 'cape-may', NV: 'sky-las-vegas sky2-las-vegas', NY: 'times-square cooperstown', OK: 'blue-whale', OR: 'mount-hood multnomah', PA: 'cheesesteak',
+  SC: 'hilton-head', SD: 'corn-palace', UT: 'zion bonneville spike', VA: 'pentagon williamsburg', WA: 'st-helens sky-seattle', WI: 'lambeau', WY: 'yellowstone'};
+const DULL_SIGHTS = 'state-AR state-NV state-OK also-DE also-KS also-NH also-NV also-OK'.split(' ');

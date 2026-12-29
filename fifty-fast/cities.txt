@@ -223,7 +223,7 @@ Fairbanks, AK | IN LA
 Nome, AK | ND TX
 Hilo, HI
 
-[Harder, only asked at the end of a city round]
+[Harder, asked in hard mode]
 Mesa, AZ | CO ID WA
 Arlington, TX | AL AZ CO GA IA IL IN KS KY MA MN NE OH OR SD TN VA VT WA WI
 Aurora, CO | IA IL IN KS ME MN MO NC NE NY OH OR SD UT WV

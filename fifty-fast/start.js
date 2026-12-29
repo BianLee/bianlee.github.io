@@ -32,7 +32,7 @@ const CARDS = {
   schools: ['College mascots', 'Match them to schools'],
   teams: ['Pro teams', 'Match them to cities'],
   quick: ['Quick questions', '10 on anything'],
-  trivia: ['Trivia', 'History, food, sights'],
+  trivia: ['Trivia', 'Places, food, TV, history'],
   missed: ['Missed questions', '']
 };
 // The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a photo, photos/tile-<key>, .avif and .webp.

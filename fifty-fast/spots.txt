@@ -787,6 +787,7 @@ Roseburg|OR|54|137
 Moses Lake|WA|140|69
 Watertown|SD|480|163
 Kalispell|MT|220|62
+Princeton|FL|819|578
 Derry|NH|901|157
 Chillicothe|OH|724|275
 South Lake Tahoe|CA|83|247
@@ -1062,6 +1063,7 @@ Wasilla|AK|114|541
 Bay Saint Louis|MS|628|492
 Exeter|NH|907|153
 Groton|CT|898|194
+Harvard|IL|621|215
 Presque Isle|ME|929|59
 East Rutherford|NJ|868|213
 Grinnell|IA|553|234
@@ -1071,6 +1073,7 @@ Georgetown|SC|811|399
 Charlotte|MI|683|206
 Rawlins|WY|310|223
 Sturgeon Bay|WI|636|159
+Princeton|TX|489|431
 Harrisburg|IL|630|322
 Sitka|AK|176|567
 Concord|NY|869|218
@@ -1083,6 +1086,7 @@ Socorro|NM|295|400
 Moundsville|WV|760|256
 Hanover|NH|881|143
 Burlington|WA|103|28
+Princeton|IN|646|306
 Palm Beach|FL|822|551
 Virginia|MN|551|103
 Alliance|NE|383|223
@@ -1119,6 +1123,7 @@ Lander|WY|288|196
 Kenai|AK|107|550
 Hood River|OR|98|91
 Gettysburg|PA|820|247
+Princeton|IL|608|240
 Montpelier|VT|874|131
 Seaford|DE|853|268
 McCook|NE|419|269
@@ -1185,13 +1190,16 @@ Jackson|OH|730|281
 Columbia|MS|617|472
 Salem|IN|672|298
 Portland|IN|686|254
+Princeton|KY|643|335
 Pigeon Forge|TN|724|357
 International Falls|MN|537|79
 Rockford|MI|670|194
 Stone Mountain|GA|719|403
 Monticello|KY|700|309
+Harvard|MA|899|166
 Truth or Consequences|NM|286|420
 Rochester|IN|664|242
+Princeton|WV|763|315
 Roanoke|AL|698|421
 Trenton|MO|539|273
 Lewistown|MT|290|100
@@ -1248,6 +1256,7 @@ Providence|TX|480|430
 Lexington|OH|726|244
 Polson|MT|220|74
 Portland|NY|772|197
+Princeton|MN|536|148
 Rochester|MA|916|180
 Jackson|CA|66|257
 Columbia|KY|689|331
@@ -1323,6 +1332,7 @@ Washington|CT|876|193
 Richmond|WI|618|209
 Kitty Hawk|NC|864|326
 Glasgow|MT|336|80
+Princeton|MA|895|169
 Austin|AR|572|388
 Lebanon|VA|747|328
 Montauk|NY|902|200
@@ -1459,6 +1469,7 @@ Phoenix|IL|639|232
 Springfield|SD|467|210
 Custer|SD|374|184
 Pinedale|WY|270|193
+Yale|MI|715|189
 Richmond|IL|626|213
 Buffalo|TX|497|471
 Bangor|MI|663|214
@@ -1554,6 +1565,7 @@ San Antonio|FL|772|522
 Cedar Point|NC|846|362
 Buffalo|IA|587|239
 Reno|OH|751|270
+Princeton|NC|823|349
 Frankfort|MI|655|161
 Cooperstown|WI|631|171
 Ogunquit|ME|911|146
@@ -1568,12 +1580,14 @@ Buffalo|WV|743|289
 Kennebunkport|ME|912|143
 Hana|HI|307|562
 Monticello|WI|604|209
+Yale|OK|485|364
 Philadelphia|NY|825|145
 Toledo|IL|633|286
 Little Rock|MN|512|96
 Topeka|IN|674|230
 Montgomery|VT|869|118
 Battle Creek|NE|471|229
+Princeton|WI|610|183
 Helena|MS|644|487
 Memphis|MI|716|194
 Lexington|TX|478|494
@@ -1588,6 +1602,7 @@ Long Beach|IN|651|228
 Richmond|NH|887|163
 Taos Pueblo|NM|326|348
 Akron|IN|667|243
+Princeton|MO|539|266
 Lexington|MI|719|185
 Louisville|IL|629|298
 Worcester|NY|848|177

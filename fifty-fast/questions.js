@@ -323,3 +323,138 @@ fact: [
 });
 // "Which state borders both ...?": the answer, then the two neighbors. No other state touches both, not even across water or at a corner.
 MORE.push({from: 5, both: 'GA FL NC, TN KY MS, TN AR VA, MS AL LA, NV CA OR, NM AZ TX, OK KS TX, OK MO NM, MO IL KS, MO KY NE, MO IA OK, AZ CA NM, OR CA WA, NE CO IA, NE KS SD, WY CO MT, WY ID NE, MA CT NH, MA NH RI, NY NJ VT, NY CT PA, PA NJ OH, PA NY WV, MD DE VA, AL FL MS, NC SC VA, MT ID ND, IA MN MO, IA IL SD, KY IN TN, KY IL VA, IL KY WI, IL IN IA, OH MI PA, SD MN WY, SD NE ND, CO KS UT, CO NE NM, AR LA MO, AR TN TX, AR MS OK, TX LA NM, NH ME VT, VA NC WV, VA MD TN, MN ND WI, MI OH WI, ID MT WA, ID OR WY'});
+
+// Things most people have heard of: film and TV, big events, famous schools and brands. Added December 29, 2026, for Trivia and Quick questions.
+// Bian found the trivia too hard and about things few people care about. The daily game names its questions one by one in daily.js, so these aren't in it.
+MORE.push({from: 9999,
+land: {
+  WY:['Jackson Hole'], SC:['Myrtle Beach'], MO:['Branson'], DE:['Rehoboth Beach'], CA:['Silicon Valley','Napa Valley'], NY:['the Hamptons','West Point, the Army’s academy'], MD:['the US Naval Academy'], CO:['the US Air Force Academy'],
+  MA:['Harvard','Nantucket','the Basketball Hall of Fame'], CT:['Yale','the sports channel ESPN'], NJ:['Princeton'], VA:['the headquarters of the CIA'], OH:['the Pro Football Hall of Fame'], IL:['the shiny sculpture called the Bean'],
+  AZ:['Tombstone, the Wild West town'], ID:['the college football field with blue turf']
+},
+makers: [
+  ['Chick-fil-A','start','Georgia','GA','','Chick-fil-A'],
+  ['Home Depot','start','Georgia','GA','','The Home Depot'],
+  ['Waffle House','start','Georgia','GA','','Waffle House'],
+  ['Buc-ee’s','start','Texas','TX','','Buc-ee’s'],
+  ['Taco Bell','start','California','CA','','Taco Bell'],
+  ['Google','start','California','CA','','Google'],
+  ['Netflix','start','California','CA','','Netflix'],
+  ['Facebook','start','Massachusetts','MA','','Facebook'],
+  ['Costco','based','Washington','WA','','Costco'],
+  ['Boeing','start','Washington','WA','','Boeing'],
+  ['Tesla','based','Texas','TX','','Tesla, Inc.'],
+  ['Chipotle','start','Colorado','CO','','Chipotle Mexican Grill'],
+  ['Crocs','based','Colorado','CO','','Crocs'],
+  ['Five Guys','start','Virginia','VA','','Five Guys'],
+  ['Popeyes','start','Louisiana','LA','','Popeyes'],
+  ['Culver’s','start','Wisconsin','WI','','Culver’s'],
+  ['Crayola','based','Pennsylvania','PA','','Crayola'],
+  ['the MoonPie','invented','Tennessee','TN','','Moon Pie']
+],
+fact: [
+  ['Which state is Breaking Bad set in?','New Mexico','NM','','Breaking Bad'],
+  ['Which state is Stranger Things set in?','Indiana','IN','','Stranger Things'],
+  ['Which state is the ranch in the TV show Yellowstone in?','Montana','MT','','Yellowstone (American TV series)'],
+  ['Which state is The Office set in?','Pennsylvania','PA','','The Office (American TV series)'],
+  ['Which state is Parks and Recreation set in?','Indiana','IN','','Parks and Recreation'],
+  ['Which state did Forrest Gump grow up in?','Alabama','AL','','Forrest Gump'],
+  ['Which state is Dorothy from in The Wizard of Oz?','Kansas','KS','','The Wizard of Oz'],
+  ['Which state did Superman grow up in?','Kansas','KS','','Smallville (comics)'],
+  ['Which state is Twilight set in?','Washington','WA','','Twilight (novel series)'],
+  ['Which state is The Sopranos set in?','New Jersey','NJ','','The Sopranos'],
+  ['Which state is the house in Home Alone in?','Illinois','IL','','Home Alone'],
+  ['Which state is Gone with the Wind set in?','Georgia','GA','','Gone with the Wind (film)'],
+  ['Which state does The Walking Dead begin in?','Georgia','GA','','The Walking Dead (TV series)'],
+  ['Which state is South Park in?','Colorado','CO','','South Park'],
+  ['Which state is Family Guy set in?','Rhode Island','RI','','Family Guy'],
+  ['Which state is Gilmore Girls set in?','Connecticut','CT','','Gilmore Girls'],
+  ['Which state is the TV show Ozark set in?','Missouri','MO','','Ozark (TV series)'],
+  ['Which state is Friday Night Lights set in?','Texas','TX','','Friday Night Lights (TV series)'],
+  ['Which state is That ’70s Show set in?','Wisconsin','WI','','That ’70s Show'],
+  ['Which state is Napoleon Dynamite set in?','Idaho','ID','','Napoleon Dynamite'],
+  ['Which state is the movie The Notebook set in?','South Carolina','SC','','The Notebook'],
+  ['Which state is Remember the Titans set in?','Virginia','VA','','Remember the Titans'],
+  ['Which state is The Goonies set in?','Oregon','OR','','The Goonies'],
+  ['Which state is “almost heaven” in “Take Me Home, Country Roads”?','West Virginia','WV','','Take Me Home, Country Roads'],
+  ['Which state is the 1970s TV show Little House on the Prairie mostly set in?','Minnesota','MN','','Little House on the Prairie (TV series)'],
+  ['Which state is The Help set in?','Mississippi','MS','','The Help (film)'],
+  ['Which state is the hotel that inspired The Shining in?','Colorado','CO','','The Stanley Hotel'],
+  ['Which state does Stephen King set most of his stories in?','Maine','ME','','Stephen King'],
+  ['Which state did the family from The Sound of Music settle in?','Vermont','VT','','Trapp Family'],
+  ['Which state is the 1996 movie Twister set in?','Oklahoma','OK','','Twister (1996 film)'],
+  ['Which state is Lilo & Stitch set in?','Hawaii','HI','','Lilo & Stitch'],
+  ['Which state is the 1995 movie Jumanji set in?','New Hampshire','NH','','Jumanji'],
+  ['Which city is Friends set in?','New York City','NY','New York,NYC','Friends'],
+  ['Which city is Full House set in?','San Francisco','CA','','Full House'],
+  ['Which city is Cheers set in?','Boston','MA','','Cheers'],
+  ['Which city is the movie Rocky set in?','Philadelphia','PA','Philly','Rocky'],
+  ['Which city is The Golden Girls set in?','Miami','FL','','The Golden Girls'],
+  ['Which city is Grey’s Anatomy set in?','Seattle','WA','','Grey’s Anatomy'],
+  ['Which city is The Wire set in?','Baltimore','MD','','The Wire'],
+  ['Which city is The Princess and the Frog set in?','New Orleans','LA','','The Princess and the Frog'],
+  ['Which state is Burning Man held in?','Nevada','NV','','Burning Man'],
+  ['Which state is Coachella held in?','California','CA','','Coachella'],
+  ['Which state does Punxsutawney Phil predict the weather in on Groundhog Day?','Pennsylvania','PA','','Punxsutawney Phil'],
+  ['Which state is the Iditarod sled dog race run in?','Alaska','AK','','Iditarod'],
+  ['Which state is the Indy 500 raced in?','Indiana','IN','','Indianapolis 500'],
+  ['Which state is the Daytona 500 raced in?','Florida','FL','','Daytona 500'],
+  ['Which state is the big Sturgis motorcycle rally in?','South Dakota','SD','','Sturgis Motorcycle Rally'],
+  ['Which state has the country’s biggest hot air balloon festival?','New Mexico','NM','','Albuquerque International Balloon Fiesta'],
+  ['Which state is the men’s College World Series in baseball played in?','Nebraska','NE','','Men’s College World Series'],
+  ['Which state is the Little League World Series played in?','Pennsylvania','PA','','Little League World Series'],
+  ['Which city has the country’s best-known Mardi Gras?','New Orleans','LA','','Mardi Gras in New Orleans'],
+  ['Which city is the music festival South by Southwest in?','Austin','TX','','South by Southwest'],
+  ['Which city is Lollapalooza held in?','Chicago','IL','','Lollapalooza'],
+  ['Which state’s motto is “Live Free or Die”?','New Hampshire','NH','','Live Free or Die'],
+  ['Which small state are most of the biggest US companies registered in?','Delaware','DE','','Delaware General Corporation Law']
+],
+past: [
+  ['Which city was the Titanic sailing to?','New York City','NY','New York,NYC','Titanic'],
+  ['Which city held the 1996 Summer Olympics?','Atlanta','GA','','1996 Summer Olympics'],
+  ['Which city held the 2002 Winter Olympics?','Salt Lake City','UT','','2002 Winter Olympics'],
+  ['Which state was the “Miracle on Ice” hockey game of 1980 played in?','New York','NY','','Miracle on Ice'],
+  ['Which state was Bill Clinton governor of before he was president?','Arkansas','AR','','Bill Clinton'],
+  ['Which state was Ronald Reagan governor of before he was president?','California','CA','','Ronald Reagan'],
+  ['Which state was George W. Bush governor of before he was president?','Texas','TX','','George W. Bush'],
+  ['Which state was Barack Obama a senator for before he was president?','Illinois','IL','','Barack Obama'],
+  ['Which state did Jimmy Carter grow peanuts in?','Georgia','GA','','Jimmy Carter']
+]
+});
+
+// Trivia and Quick questions leave these out: too obscure, or dull. They stay in the lists above, because friends' links, saved answers and
+// the daily game still use them. Each part only has to appear in the question.
+const DULL = new RegExp(`Congaree|Voyageurs|Cuyahoga|Isle Royale|Great Basin|Door County|Mystic Seaport|Kenai Fjords|Cape Henlopen|Dover Air Force|Allen Fieldhouse|Truman|Natchez|Fort Mandan|Doorly|Catoosa|Tahlequah
+Guthrie|Killington|Taliesin|highest elevation|capital has the fewest|Canadian provinces|borders eight|most counties|fewest counties|smallest by area|inside Appalachia|center of North America|shortest ocean|one-house
+Vermont from New Hampshire|Hells Canyon|Iowa from Nebraska|Amarillo|east of the Mississippi has|Rose City|Cream City|City of Oaks|Bluff City|Circle City|Insurance Capital|Rubber Capital|Cowtown|Amistad|Ruby Ridge|Tippecanoe|Clatsop
+Bretton Woods|Arbor Day|Ringling|Sand Creek|Brown family|Roger Williams|Freedom Summer|Wilderness Road|Green Mountain Boys|Kent State|Wounded Knee|Antietam|Wild Bill|runza|coffee milk|pepperoni roll|fry sauce|sugar cream|she-crab
+white barbecue|made with mustard|comeback sauce|toasted ravioli|marionberries|hops\\?|catfish|tart cherries|mushrooms|turkeys|most honey|most rice|Eli Lilly|DuPont|Albertsons|JCPenney|Barq|Burton|CVS`.replace(/\n/g, '|'));
+// Wrong answers for the trivia whose answer is not a state: three from the first line that has the right one. Those before the colon are for one question.
+const LURES = `biggest city in the US: Chicago, Houston, Philadelphia
+farthest north: Olympia, Augusta, Bismarck
+farthest south: Tallahassee, Austin, Baton Rouge
+capital has the most people: Austin, Denver, Boston
+California city was wrecked: Los Angeles, San Diego, Sacramento
+bus boycott: Birmingham, Atlanta, Memphis
+deep-dish: New York City, Philadelphia, St. Louis
+Gateway to the West: Memphis, Dallas, Chicago
+Titletown: Milwaukee, Pittsburgh, Chicago
+Biggest Little City: Las Vegas, Atlantic City, Tulsa
+Mardi Gras: Miami, Nashville, Charleston
+Winter Olympics: Denver, Reno, Anchorage
+Summer Olympics: Chicago, Dallas, Miami
+letter not in: X, Z, J
+lowest point: New Orleans, the Everglades, the Grand Canyon
+Denali, Mount Whitney, Pikes Peak, Mount Rainier, Mount Hood
+Lake Superior, Lake Michigan, Lake Huron, Lake Erie, Lake Ontario
+Crater Lake, Lake Tahoe, Great Salt Lake, Lake Champlain, Lake Mead
+Mississippi River, Missouri River, Ohio River, Colorado River, Columbia River, Hudson River, Potomac River, Rio Grande, Delaware River
+Rocky Mountains, Appalachian Mountains, Ozarks, Black Hills, Sierra Nevada
+Yellowstone, Yosemite, Great Smoky Mountains, Grand Canyon, Zion
+France, Spain, Britain, Mexico
+Hawaii, Maui, Long Island, Kodiak
+Bering Strait, Straits of Mackinac, Strait of Juan de Fuca, Strait of Gibraltar
+Aleutian Islands, Florida Keys, Outer Banks, San Juan Islands
+Chesapeake Bay, San Francisco Bay, Tampa Bay, Delaware Bay
+Niagara Falls, Multnomah Falls, Yosemite Falls, Shoshone Falls
+New York City, Los Angeles, Chicago, Philadelphia, Boston, Miami, Seattle, San Francisco, New Orleans, Nashville, Detroit, Denver, Atlanta, Dallas, Houston, Las Vegas, Austin, Memphis, Pittsburgh, St. Louis, Kansas City, Baltimore, Milwaukee, Cleveland, Louisville, San Diego, Portland, Phoenix`.split('\n');
