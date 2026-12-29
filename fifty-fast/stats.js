@@ -27,6 +27,9 @@ const key = c => `${c.q}|${c.a}`;
 // by its first wording, so to reword one, leave it as it is and add a line here.
 const REWORDED = {
   'Which state is filled in solid?': 'Which state is highlighted?',
+  // These had more than one right answer
+  'Interstate 495 is the loop around which city?': 'Which city does Interstate 495 circle in Maryland and Virginia?',
+  'Which lake is on the line between California and Nevada?': 'Which deep lake do California and Nevada share?',
   // These could be taken for a place in another state too
   'Which state is home to the Okefenokee Swamp?': 'Which state is most of the Okefenokee Swamp in?',
   'Which state is home to Chimney Rock?': 'Which state is Chimney Rock, the landmark on the Oregon Trail, in?',

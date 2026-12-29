@@ -15,7 +15,9 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const inMillions = n => n < 1e6 ? fmt(Math.round(n / 1000) * 1000) : `${(n / 1e6).toFixed(1)} million`;
   function stateCard([id, date], i) {
     const schools = [...SCHOOLS, ...MORE.flatMap(b => b.school || []), ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
-    const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => `${r[1]} ${n}`)), more = teams.length - 4;
+    // The full name: from the other names if it is there (Golden State Warriors), or as it is when a place is already in it (Real Salt Lake)
+    const full = ([, place, , also], n) => also?.split(',').find(x => x.endsWith(' ' + n)) || (/United|FC$|City|Miami|Louisville|Salt Lake|Athletics/.test(n) ? n : `${place} ${n}`);
+    const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => full(r, n))), more = teams.length - 4;
     return {h: `${S[id].n} (${id})`, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, rows: [
       ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],
       ['Population', PEOPLE_IN[id] && `${inMillions(PEOPLE_IN[id].n)}, ${PEOPLE_IN[id].rank}`], ['Size', SIZE_OF[id] && `${fmt(SIZE_OF[id].n)} square miles, ${SIZE_OF[id].rank}`],   // left out if states.txt didn't load

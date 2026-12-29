@@ -15,13 +15,13 @@
 2 | Civil rights marchers set out from Selma here in 1965. | Alabama
 
 [AK]
-1 | No road connects its capital to the rest of the country. | Alaska
+1 | Its capital is on the mainland, but no road goes there. | Alaska
 1 | It is divided into boroughs instead of counties. | Alaska
 2 | The US paid $7.2 million for it. | Alaska
 2 | A sled dog race of more than 900 miles is run here every March. | Iditarod Trail Sled Dog Race
 
 [AZ]
-1 | Clocks don’t change here in most places, because it skips daylight saving time. | Arizona
+1 | Most of it skips daylight saving time, but the Navajo Nation doesn’t. | Arizona
 1 | A meteor left a crater here nearly a mile wide. | Arizona
 2 | The gunfight at the O.K. Corral happened here. | Gunfight at the O.K. Corral
 2 | Nearly all of the country’s wild saguaro cactuses grow here. | Saguaro
@@ -42,7 +42,7 @@
 1 | It was chosen to host the 1976 Winter Olympics, but its voters said no. | Colorado
 1 | Even its lowest point is more than 3,300 feet above sea level. | Colorado
 2 | More than 50 of its mountains are over 14,000 feet. | Colorado
-2 | It was one of the first two states to legalize recreational marijuana, in 2012. | 2012 Colorado Amendment 64
+2 | The first legal recreational marijuana stores opened here in 2014. | https://www.pbs.org/newshour/show/colorado-becomes-first-state-to-open-retail-stores-for-recreational-marijuana
 
 [CT]
 1 | The first nuclear-powered submarine was built here. | USS Nautilus (SSN-571)
@@ -59,7 +59,7 @@
 
 [FL]
 1 | Nowhere else in the world do alligators and crocodiles live side by side. | American crocodile
-1 | The country’s oldest city founded by Europeans is here. | Florida
+1 | Spain founded a city here in 1565 that still stands. | Florida
 2 | Its highest point is only 345 feet up, the lowest of any state. | Florida
 2 | Apollo 11 lifted off from here. | Apollo 11
 
@@ -71,15 +71,15 @@
 
 [HI]
 1 | Its state flag has the British Union Jack in the corner. | Hawaii
-1 | The only royal palace in the US is here. | ʻIolani Palace
+1 | Royal palaces still stand here. | ʻIolani Palace
 2 | It is the only state that isn’t in North America. | Hawaii
 2 | A queen ruled it until 1893. | ʻIolani Palace
 
 [ID]
-1 | The first town in the world lit by nuclear power is here. | Arco, Idaho
-1 | One of its waterfalls drops farther than Niagara Falls. | Idaho
-2 | It borders six states and Canada. | Idaho
-2 | One of its college football teams plays on bright blue turf. | Albertsons Stadium
+1 | The first US town lit by nuclear power is here. | Arco, Idaho
+1 | One waterfall here is called the Niagara of the West. | Shoshone Falls
+2 | It touches both Canada and Utah. | Idaho
+2 | The first blue football field was put in here in 1986. | Albertsons Stadium
 
 [IL]
 1 | Scientists set off the first controlled nuclear chain reaction here in 1942. | Illinois
@@ -90,7 +90,7 @@
 [IN]
 1 | One of its towns calls itself the RV Capital of the World. | Elkhart, Indiana
 1 | It has a town named Santa Claus that answers children’s letters. | Santa Claus, Indiana
-2 | A car race here draws more than 350,000 people in one day. | Indiana
+2 | A car race here draws about 350,000 people in one day. | Indiana
 2 | The NCAA, which runs college sports, is based here. | National Collegiate Athletic Association
 
 [IA]
@@ -109,7 +109,7 @@
 1 | Abraham Lincoln and Jefferson Davis were both born here. | Kentucky
 1 | Two sisters from here are credited with the tune of “Happy Birthday to You.” | Happy Birthday to You
 2 | Corvettes have been built here since 1981. | Bowling Green Assembly Plant
-2 | About 95 percent of the world’s bourbon is made here. | Kentucky
+2 | Most of the world’s bourbon is made here. | Kentucky
 
 [LA]
 1 | It has the tallest state capitol in the country. | Louisiana State Capitol
@@ -173,14 +173,14 @@
 
 [NV]
 1 | The federal government manages about 80 percent of its land. | Nevada
-1 | More than three quarters of the country’s gold is mined here. | Gold mining in Nevada
+1 | Most of the country’s gold is mined here. | https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-gold.pdf
 2 | It gets less rain than any other state. | Nevada
 2 | The Burning Man festival is held in its desert. | Burning Man
 
 [NH]
 1 | It has the shortest ocean coast of any state that has one. | New Hampshire
 1 | It had the first free public library paid for by taxes. | Peterborough, New Hampshire
-2 | It has long held the first primary in the race for president. | New Hampshire
+2 | Its law says its presidential primary must come first. | https://gc.nh.gov/rsa/html/lxiii/653/653-9.htm
 2 | Its license plates and state motto say “Live Free or Die.” | New Hampshire
 3 | The Old Man of the Mountain, a cliff shaped like a face, fell here in 2003. | New Hampshire
 
@@ -212,7 +212,7 @@
 1 | One of its towns has a marker for the geographic center of North America. | North Dakota
 1 | Theodore Roosevelt had cattle ranches here before he was president. | Theodore Roosevelt National Park
 2 | It is the only state that owns its own bank. | North Dakota
-2 | An oil boom made it one of the top oil-producing states. | North Dakota
+2 | Oil turned its town of Williston into a boomtown. | North Dakota
 
 [OH]
 1 | The first fully professional baseball team played here in 1869. | Ohio
@@ -246,7 +246,7 @@
 2 | Brown University is here. | Rhode Island
 
 [SC]
-1 | It grows more peaches than Georgia. | https://www.wrhi.com/2025/03/palmetto-state-reigns-supreme-in-peach-production-outstripping-georgia-198399
+1 | Only California grows more peaches. | https://freshfruitportal.com/news/2026/10/27/us-peach-output-down
 1 | The first submarine to sink a warship did it off this coast in 1864. | H. L. Hunley (submarine)
 2 | It was the first state to leave the Union before the Civil War. | South Carolina
 2 | The first shots of the Civil War were fired here. | Battle of Fort Sumter
@@ -296,7 +296,7 @@
 [WV]
 1 | The first official Mother’s Day service was held here in 1908. | Mother's Day (United States)
 1 | Radio signals are restricted in part of it to protect a giant telescope. | Green Bank, West Virginia
-2 | John Brown raided a weapons arsenal here in 1859. | West Virginia
+2 | John Brown raided an arsenal in what is now this state. | West Virginia
 2 | It is the only state that lies entirely in Appalachia. | West Virginia
 
 [WI]
@@ -306,7 +306,7 @@
 2 | Harley-Davidson motorcycles come from here. | Harley-Davidson
 
 [WY]
-1 | It was the first state to elect a woman as governor. | Wyoming
+1 | The first woman to be a governor took office here. | Wyoming
 1 | The first JCPenney store opened here in 1902. | JCPenney
-2 | It has fewer people than Washington, D.C. | Wyoming
+2 | It has fewer people than any other state. | Wyoming
 2 | It mines more coal than any other state. | Coal mining in Wyoming
