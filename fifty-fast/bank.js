@@ -159,16 +159,17 @@ const DAILY_Q = once(() => {
   const pick = list => new Map(picked(list).map(c => [c.q, c])), by = (list, name) => new Map(list.map(c => [name(c), c])), trivia = pick([...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past]);
   const nick = by(picked(BANK.nick), c => c.st[0]), cap = by(picked(BANK.cap.filter(c => c.a === S[c.st[0]].n)), c => c.st[0]), map = by(picked(BANK.map), c => c.st[0]), flag = by(picked(BANK.flag), c => c.st[0]);
   const find = by(FIND, c => c.st[0]), city = by(BANK.city, c => `${c.q.slice(15, -4)}, ${c.st[0]}`), photo = by([...SKIES, ...SIGHTS], c => c.photo), park = by(PARK_QS.filter(c => c.q === PARK), c => c.photo), pin = by(rounds.topics.pin, c => c.a);
-  const ask = q => trivia.get(q), get = m => name => m.get(name);
-  return {find: get(find), city: get(city), sky: get(photo), sight: get(photo), park: get(park), pin: get(pin), nick: get(nick), cap: get(cap), map: get(map), flag: get(flag), land: x => ask(homeTo(x)), food: ask, fact: ask, past: ask,
+  const shape = by(SHAPES, c => c.st[0]), duels = once(() => new Map(DUELS.all.map(c => [c.q, c]))), ask = q => trivia.get(q), get = m => name => m.get(name);
+  return {find: get(find), city: get(city), sky: get(photo), sight: get(photo), park: get(park), pin: get(pin), nick: get(nick), cap: get(cap), map: get(map), flag: get(flag), shape: get(shape), land: x => ask(homeTo(x)), food: ask, fact: ask, past: ask,
     air: code => BANK.air.find(c => c.q === `Which city’s airport is ${code}?`), list: name => { const l = EVERY_LIST.find(l => l[0] === name); return l && listQ(l); },
-    duel: row => { const [, how, a, b] = row.match(/^(\w+): (.+) \/ (.+)$/), q = (x, y) => DUELS.of.get(`${DAILY_ASKS[how]}: ${x} or ${y}?`) && DUELS.all.find(c => c.q === `${DAILY_ASKS[how]}: ${x} or ${y}?`); return q(a, b) || q(b, a); }};
+    duel: row => { const [, how, a, b] = row.match(/^(\w+): (.+) \/ (.+)$/), q = (x, y) => duels().get(`${DAILY_ASKS[how]}: ${x} or ${y}?`); return q(a, b) || q(b, a); }};
 });
 // A game since the easier ones began: one question from each slot in daily.js, then a list. Every kind goes through its names in an order
 // of its own, and none comes back until all have had a turn.
 const EASIER = DAILY[0].from;
 function dailySet(day) {
   if (day < EASIER) return oldDailySet(day);
+  if (day >= EVENED) return evenGames(day).at(-1).map(c => ({...c}));
   const used = new Set(), turn = (kinds, i, d) => Math.floor((d - EASIER - i + kinds.length) / kinds.length);   // how often the kind in place i has been asked, day d included
   const draw = (kinds, i) => {
     const k = kinds[i], names = DAILY.flatMap(b => (b[k] || []).map(name => ({name, from: turn(kinds, i, b.from - 1) + 1})));
@@ -182,6 +183,38 @@ function dailySet(day) {
   };
   const kindOn = kinds => (day - EASIER) % kinds.length, picks = DAILY_SLOTS.map(kinds => draw(kinds, kindOn(kinds)));
   return [picks[0], ...shuffle(picks.slice(1, -1), rng(day * 7919)), picks.at(-1), draw(['list'], 0)];
+}
+// The games from EVENED to this day. Each question goes to a state that has come up least in the four weeks before, so that all of them get
+// their turn, and nothing comes back until most of its kind has been asked. A game depends on those before it, so they are made in order and
+// kept. Whole numbers only: every browser has to come to the same games.
+const WEEKS = 28, evened = [], seenOn = {}, askedOn = new Map(), duelOn = {}, pools = {};
+const stateOf = c => c.list ? '' : c.pin ? rounds.pinned(c).st : c.st[0], codeOf = c => `${c.q}|${c.a}|${c.photo || c.flag || (c.shape ? 'shape' : '')}`, wayOf = c => c.q.split(': ')[0];
+// Every question of a kind, worked out once: {c, st, code, from}.
+const poolOf = k => pools[k] ??= DAILY.flatMap(b => (b[k] || []).map(name => { const c = DAILY_Q()[k](name); return c && {c, st: stateOf(c), code: codeOf(c), way: k === 'duel' && wayOf(c), from: b.from}; })).filter(Boolean);
+function evenGames(day) {
+  const note = (set, d) => { for (const c of set) { askedOn.set(codeOf(c), d); if (DUELS.of.has(c.q)) duelOn[wayOf(c)] = d; if (!c.list) (seenOn[stateOf(c)] ??= []).push(d); } };
+  if (!evened.length) for (let d = EASIER; d < EVENED; d++) note(dailySet(d), d);
+  for (let d = EVENED + evened.length; d <= day; d++) {
+    const used = new Set(), recent = {}, rand = rng(d * 104729);
+    for (const st in seenOn) { const on = seenOn[st] = seenOn[st].filter(x => x >= d - WEEKS); recent[st] = 2 * on.length + 3 * on.filter(x => x >= d - 3).length; }
+    const draw = (k, every) => {   // every: how many days apart this kind comes
+      const all = poolOf(k).filter(x => x.from <= d), rest = Math.floor(all.length * every * 3 / 5);
+      let best, least = Infinity;
+      for (const x of all) {
+        const luck = Math.floor(rand() * 1000);
+        if (used.has(x.st) || d - (askedOn.get(x.code) ?? -1e6) <= rest) continue;
+        const score = 1000 * ((recent[x.st] || 0) + (x.way && d - (duelOn[x.way] ?? -1e6) < 6 ? 8 : 0)) + luck;   // This or That also changes what it asks about
+        if (score < least) { least = score; best = x; }
+      }
+      best ||= all.find(x => !used.has(x.st));
+      if (best.st) used.add(best.st); return {...best.c};
+    };
+    // Those with the fewest states to choose from go first. The opening one, which can be any state, goes last.
+    const picks = []; for (const i of [6, 2, 3, 5, 4, 1, 0]) { const kinds = EVENED_SLOTS[i]; picks[i] = draw(kinds[(d - EVENED) % kinds.length], kinds.length); }
+    const set = [picks[0], ...shuffle(picks.slice(1, -1), rng(d * 7919)), picks[6], draw('list', 1)];
+    note(set, d); evened.push(set);
+  }
+  return evened.slice(0, day - EVENED + 1);
 }
 // Games 1 to 3, as they were. Can go in January 2027, once nobody can open them any more.
 function oldDailySet(day) {

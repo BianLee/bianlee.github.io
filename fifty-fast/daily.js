@@ -3,7 +3,8 @@
 //
 // `from` is the first daily game a batch can turn up in. To add more, push a new batch that starts at least two games from today and leave
 // the earlier ones alone, or games people are already playing change. A name that the game no longer has a question for is skipped.
-const DAILY = [{from: 4,
+const DAILY = [];
+DAILY.push({from: 4,
 // Tap the state on the map
 find: 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '),
 // Which state is it in?
@@ -81,9 +82,65 @@ list: [
   'states on Route 66', 'original colonies', 'states on the Atlantic coast', 'states that border Canada, by land or water', 'states with the most people, from the 2020 census', 'largest states by area', 'smallest states by area',
   'states the Mississippi River touches', 'states with four or five letters in their name', 'states that border Missouri', 'states that border Tennessee', 'states that border Georgia', 'states that border Illinois', 'states that border New York',
   'states that border Ohio', 'states that border Pennsylvania', 'states that border Idaho', 'states that border Nevada', 'states that border Oklahoma', 'states that border Massachusetts', 'states that border Virginia'
-]}];
+]});
+// From game 32 on, dailySet() evens out how often each state comes up, so this batch adds most to the states that had the least.
+DAILY.push({from: 32,
+city: `Jackson, MS; Biloxi, MS; Wilmington, DE; Dover, DE; Bismarck, ND; Pierre, SD; Deadwood, SD; Lincoln, NE; Dodge City, KS; Bentonville, AR; Hot Springs, AR; Cedar Rapids, IA; Davenport, IA; Fort Wayne, IN; South Bend, IN; Gary, IN;
+Montpelier, VT; Bangor, ME; Augusta, ME; Manchester, NH; Nashua, NH; Montgomery, AL; Tuscaloosa, AL; Missoula, MT; Helena, MT; Casper, WY; Laramie, WY; Morgantown, WV; Ocean City, MD; Hoboken, NJ; Trenton, NJ; Juneau, AK; Hilo, HI; Moab, UT;
+Provo, UT; Coeur d'Alene, ID; Bend, OR; Salem, OR; Chattanooga, TN; Norfolk, VA; Charlottesville, VA; Columbia, SC; Pawtucket, RI; Stamford, CT; Taos, NM; Carson City, NV; St. Paul, MN; Bowling Green, KY`.split(/;\s+/),
+sky: 'sky-portland sky-baltimore sky-charlotte sky-indianapolis sky-memphis sky-tampa sky-milwaukee sky-anchorage sky-oklahoma-city sky-phoenix sky-houston sky-austin'.split(' '),
+sight: 'state-NE also-IA mesa-verde state-MN also-NJ state-RI state-KS state-NH harpers-ferry state-AL also-MI'.split(' '),
+park: 'glacier mammoth-cave state-ND state-WV shenandoah petrified-forest canyonlands indiana-dunes hot-springs congaree'.split(' '),
+duel: `high: Vermont / West Virginia; high: New Hampshire / Georgia; high: Mississippi / Louisiana; high: Iowa / South Dakota; high: Nebraska / Delaware; high: Texas / New Mexico; high: Oklahoma / Louisiana; size: Rhode Island / Vermont;
+size: Vermont / New Jersey; size: Iowa / Nebraska; size: Kentucky / Louisiana; size: Tennessee / Arkansas; size: Wisconsin / Kansas; size: North Dakota / Nebraska; size: New York / Oklahoma; size: Mississippi / Georgia; size: Utah / North Dakota;
+size: Maryland / New Hampshire; crowd: Rhode Island / Alabama; crowd: Delaware / Indiana; crowd: Connecticut / Pennsylvania; crowd: Maine / New Hampshire; crowd: Hawaii / Iowa; crowd: Wyoming / Missouri; crowd: Maryland / Michigan;
+cost: Montana / Hawaii; cost: Iowa / Rhode Island; cost: New York / New Hampshire; cost: Mississippi / New Jersey; first: Arkansas / Alabama; first: Wisconsin / Tennessee; first: Idaho / Utah; first: Kansas / Michigan; first: Nevada / Oregon;
+first: Missouri / Texas; first: South Dakota / Utah; first: Oregon / Vermont; first: Oklahoma / Mississippi; first: Ohio / Kentucky; first: Rhode Island / Nevada; parks: Connecticut / Maine; parks: Idaho / Massachusetts;
+parks: Kansas / South Dakota; parks: Ohio / New Hampshire; parks: New Jersey / Kentucky; parks: Connecticut / North Carolina; parks: Delaware / West Virginia; snow: Omaha, NE / San Francisco, CA; snow: Kansas City, MO / Fargo, ND`.split(/;\s+/),
+land: `Crater Lake; Carlsbad Caverns; Mammoth Cave; Badlands National Park; Rocky Mountain National Park; Shenandoah National Park; Fort Sumter; Mackinac Island; Hot Springs National Park; New River Gorge; Theodore Roosevelt National Park;
+Craters of the Moon; Chimney Rock; the Biltmore Estate; Door County; Cooperstown; the Field of Dreams; Mount Washington; Talladega Superspeedway; the ski town of Stowe; the Newport mansions; Mystic Seaport; Fort McHenry; Stone Mountain;
+the Vicksburg battlefield; the University of Notre Dame; Bryce Canyon; the Bonneville Salt Flats; Mount Hood; Multnomah Falls; the volcano Kīlauea; Cedar Point; Fort Knox; Martha’s Vineyard; Bar Harbor; the Corn Palace; Colonial Williamsburg;
+the Cape Hatteras Lighthouse; Red Rocks Amphitheatre; the ski resort of Sun Valley; Kenai Fjords National Park; the town of Big Sky; the US Space & Rocket Center; the Crater of Diamonds; the Mohegan Sun casino; Dover Air Force Base;
+the covered bridges of Madison County; the racetrack called the Brickyard; Camden Yards; Camp David; Lake of the Ozarks; the Delta Blues Museum; Carhenge; MetLife Stadium; Cape May; the Blue Whale of Catoosa; the Woody Guthrie Center;
+Block Island; the ski resort of Killington; Lake Winnipesaukee; Harpers Ferry`.split(/;\s+/),
+food: [
+  'Which state is Kellogg’s cereal from?', 'Which state is Spam, the canned meat, from?', 'Which state is L.L.Bean from?', 'Which state do Vidalia onions come from?', 'Which state’s official question is “Red or green?”, about chile?',
+  'Which state do marionberries come from?', 'Which state made the whoopie pie its official treat?', 'Which state’s official drink is coffee milk?', 'Which state is the pepperoni roll from?', 'Which state is known for pork roll, also called Taylor ham?',
+  'Which state is known for fry sauce?', 'Which state is sugar cream pie from?', 'Which state is known for barbecue sauce made with mustard?', 'Which state is known for white barbecue sauce?', 'Which state grows the most cranberries?',
+  'Which state grows the most sweet potatoes?', 'Which state grows the most pumpkins?', 'Which state grows the most rice?', 'Which state raises the most pigs?', 'Which state raises the most catfish?', 'Which state mines the most coal?',
+  'Which state grows the most cotton?', 'Which state grows the most wild blueberries?', 'Which state grows the most tart cherries?', 'Which state grows the most Christmas trees?', 'Which state makes the most honey?', 'Which state raises the most turkeys?',
+  'Which state was Pepsi invented in?', 'Which state was Dr Pepper invented in?', 'Which state was Kool-Aid invented in?', 'Which state did Domino’s Pizza start in?', 'Which state did Pizza Hut start in?', 'Which state did Wendy’s start in?',
+  'Which state is John Deere based in?', 'Which state is Under Armour based in?', 'Which state did Subway start in?', 'Which state did Sonic Drive-In start in?', 'Which state is Burton Snowboards based in?', 'Which state did Cracker Barrel start in?',
+  'Which state is Berkshire Hathaway based in?'
+],
+fact: [
+  'What is the largest state by area?', 'Which state has a one-syllable name?', 'Which of the lower 48 states joined the Union last?', 'Which state has a one-house legislature?', 'Which state borders three Canadian provinces?',
+  'Which state gave the land that Washington, D.C. stands on?', 'Which state has the fewest counties?', 'What is the only state whose name ends in “k”?', 'Which state has the shortest ocean coastline?', 'Which is the only state entirely inside Appalachia?',
+  'Which state has a marker for the center of North America?', 'Which state shares the Delmarva Peninsula with Maryland and Virginia?'
+],
+past: [
+  'Which state did the Hindenburg airship crash in?', 'Which state did the Battle of Antietam take place in?', 'Which colony, now a state, did Roger Williams found?', 'Which state had the 1925 trial over teaching evolution?',
+  'Which state gave women the vote in 1869, while still a territory?', 'Which state had land runs that gave settlers its nickname?', 'Which state did Buddy Holly’s plane crash in?', 'Which state did Lewis and Clark meet Sacagawea in?',
+  'Which state did Lewis and Clark build Fort Clatsop in, near the Pacific?', 'Which state were Ethan Allen’s Green Mountain Boys from?', 'Which state did Arbor Day start in?', 'Which state did the Ringling Bros. circus start in?',
+  'Which state did Daniel Boone’s Wilderness Road lead settlers to?', 'Which state did the Tuskegee Airmen train in?', 'Which state is the arsenal that John Brown raided in 1859 in?', 'Which state did the Little Rock Nine go to school in?'
+],
+nick: 'CO CT DE ID IA KS ME NE NH ND OR UT WV AR SC VA'.split(' '),
+flag: 'UT IN DE MO MN'.split(' '),
+map: 'CT DE MA MI NH NJ NY RI SC VT WA'.split(' '),
+cap: 'AL KY ME MO ND NH NJ SD VT DE KS'.split(' '),
+air: 'CLE IND MCI AUS SAT BWI RDU JAX MKE ANC ABQ BUF CVG CMH'.split(' '),
+// Which state has this shape? Not Colorado and Wyoming, which look alike.
+shape: 'AL AK AZ AR CA CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI'.split(' '),
+pin: `Salt Lake City, Utah; Boise, Idaho; Buffalo, New York; St. Louis, Missouri; Richmond, Virginia; Little Rock, Arkansas; Des Moines, Iowa; Sioux Falls, South Dakota; Fargo, North Dakota; Billings, Montana; Providence, Rhode Island;
+Charleston, South Carolina; Birmingham, Alabama; Savannah, Georgia; Spokane, Washington; Reno, Nevada; Burlington, Vermont; Portland, Maine; Cheyenne, Wyoming; Charleston, West Virginia; Raleigh, North Carolina; Tulsa, Oklahoma; Wichita, Kansas;
+Madison, Wisconsin; Baton Rouge, Louisiana; Jackson, Mississippi; Hartford, Connecticut; Wilmington, Delaware; Manchester, New Hampshire; Newark, New Jersey; Lexington, Kentucky; Mobile, Alabama; Virginia Beach, Virginia`.split(/;\s+/),
+list: ['states that border Arkansas', 'states that border Iowa', 'states that border Nebraska', 'states that border Kentucky', 'states that border South Dakota', 'states that border West Virginia', 'states that border Wyoming',
+  'states that end with the letter S', 'states that joined the Union after 1900']
+});
 // The seven quick questions of a game. Where there are several kinds, they take turns from day to day. The first opens the game, the last
 // comes just before the list, and those between are in another order each day.
 const DAILY_SLOTS = [['find'], ['city'], ['sky', 'sight', 'park'], ['duel'], ['land', 'food', 'fact', 'nick', 'past'], ['flag', 'cap', 'map', 'air'], ['pin']];
+const EVENED = 32, EVENED_SLOTS = DAILY_SLOTS.map(kinds => kinds.includes('map') ? [...kinds, 'shape'] : kinds);   // the first game that evens out the states
 const DAILY_ASKS = {west: 'Which city is farther west', north: 'Which city is farther north', people: 'Which city has more people', size: 'Which state is bigger', snow: 'Which city gets more snow in a typical year',
-  heat: 'Which city has hotter summer days', rain: 'Which city gets more rain and snow in a typical year', parks: 'Which state has more national parks', high: 'Which state’s highest point is higher', first: 'Which state joined the US first'};
+  heat: 'Which city has hotter summer days', rain: 'Which city gets more rain and snow in a typical year', parks: 'Which state has more national parks', high: 'Which state’s highest point is higher', first: 'Which state joined the US first',
+  crowd: 'Which state has more people per square mile', cost: 'Which state is more expensive to live in'};

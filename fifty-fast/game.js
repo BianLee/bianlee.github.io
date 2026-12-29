@@ -189,7 +189,7 @@ function repaint() {   // everything answered so far
 // city and This or That has two; those about something else have none. The spots come from spots.txt, the part of
 // places.txt that the questions need (version.mjs makes it). Until it is here there are no dots.
 // outlines.js is big and only State outlines needs it, so it loads after the start page or when that mode starts.
-const loadOutlines = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('outlines').href; e.onload = done; document.head.append(e); }));
+const loadOutlines = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('outlines').href; e.onload = e.onerror = done; document.head.append(e); }));
 let SPOTS = '';
 const loadSpots = () => { file('spots').catch(() => '').then(text => { SPOTS = text; }); };
 const CALLED = {'New York City': 'New York', 'Jackson Hole': 'Jackson', 'Dallas-Fort Worth': 'Grapevine'};   // the airport is in Grapevine
@@ -292,7 +292,11 @@ function start(mode, timer = false) {
   run();
 }
 function run() {
-  if (typeof OUTLINES === 'undefined' && G.set.some(c => c.shape)) { const now = G; return loadOutlines().then(() => { if (G === now) run(); }); }
+  if (typeof OUTLINES === 'undefined' && G.set.some(c => c.shape)) { const now = G; return loadOutlines().then(() => {
+    if (G !== now) return;
+    if (typeof OUTLINES === 'undefined') G.set = G.set.map(c => c.shape ? {...BANK.map.find(m => m.st[0] === c.st[0]), pick: 1} : c);   // no connection: the state on the map instead
+    run();
+  }); }
   if (G.i >= G.set.length) return finish();
   show('ask'); next();
 }
