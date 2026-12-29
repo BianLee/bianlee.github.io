@@ -968,10 +968,10 @@ nameTheme();
 const button = START.button;
 // Each of the others asks for easy or hard first: {card: [easy mode, hard mode]}.
 const LEVELS = {...Object.fromEntries(Object.entries(HARD).map(([k, hard]) => [k, [k, hard]])), ...Object.fromEntries(Object.keys(DUELS.rounds).map(k => ['vs-' + k, [`vs-${k}-easy`, `vs-${k}-hard`]]))};
-// Opens the box with a mode's two ways to play. Each choice is [id, title, note, what it does].
+// Opens the box with a mode's two ways to play, side by side. Each choice is [id, title, note, what it does].
 function ask(title, picks) {
   $('level-name').textContent = title;
-  $('levels').innerHTML = picks.map(([id, name, note]) => button(id, name, note)).join('');
+  $('levels').innerHTML = picks.map(([id, name, note]) => `<button id="${id}" type="button">${symbol(id)}<b>${name}</b><small>${note}</small></button>`).join('');
   picks.forEach(([, , , go], i) => $('levels').children[i].addEventListener('click', () => { $('level').close(); go(); }));
   $('level').showModal();
 }

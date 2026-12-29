@@ -5,7 +5,7 @@ const SYMBOLS = {
   cities: '<path class="f" d="M12 4h9v24h-9z"/><path d="M4 28V14h8M21 11h7v17M2 28h28M7.5 18.5v.01M7.5 23v.01M24.5 15.5v.01M24.5 20v.01M24.5 24.5v.01"/><path class="c" d="M16.5 8.5v.01M16.5 13v.01M16.5 17.5v.01M16.5 23v5"/>',
   skylines: '<rect x="3" y="6" width="26" height="20" rx="2.5"/><path class="f" d="M7 26V17h4v-4h4v13zM17 26V10h4v5h4v11z"/>',
   sights: '<rect x="3" y="6" width="26" height="20" rx="2.5"/><path class="f" d="m4 25 7.5-10 5 6 4-4.5L28 25z"/><circle class="f" cx="21.5" cy="11.5" r="1.8"/>',
-  parks: '<path class="f" d="M12 2.5 18 11h-3l5 7h-3.5l5 7H2.5l5-7H4l5-7H6z"/><path d="M12 25v4.5M24.5 29.5V20"/><path class="f" d="M24.5 10.5 29.5 24h-6.300l-3.700-5.300h1.900z"/>',
+  parks: '<path class="f" d="M12 2.5 18 11h-3l5 7h-3.5l5 7H2.5l5-7H4l5-7H6z"/><path d="M12 25v4.5M24.5 29.5V20"/><path class="f" d="M24.5 10.5 29.5 24h-6.3l-3.7-5.3h1.9z"/>',
   airports: '<path class="f" d="M16 2.5c1.5 0 2.3 1.7 2.3 3.5v6L29 18.5v3l-10.7-3.2v6L21.5 27v2.2L16 27.7l-5.5 1.5V27l3.2-2.7v-6L3 21.5v-3L13.7 12V6c0-1.8.8-3.5 2.3-3.5z"/>',
   'vs-people': '<circle class="f" cx="10.5" cy="9" r="4.5"/><path class="f" d="M2.5 27c0-6 3-10 8-10s8 4 8 10z"/><path d="M20 5.5a4.3 4.3 0 0 1 0 8.2M23 18.5c4 1.2 6 4.2 6 8.5"/>',
   'vs-growth': '<path d="M3 24l8-8 5.5 5L28 9"/><path class="f" d="M20 7.5h9.5V17z"/><path d="M3 29h26"/>',
@@ -14,7 +14,7 @@ const SYMBOLS = {
   'vs-weather': '<path d="M16 3v26M4.7 9.5l22.6 13M27.3 9.5l-22.6 13M12.5 5.5 16 9l3.5-3.5M12.5 26.5 16 23l3.5 3.5"/>',
   'vs-place': '<circle cx="16" cy="16" r="13"/><path class="f" d="m21.5 10.5-3.3 7.7-7.7 3.3 3.3-7.7z"/>',
   'vs-land': '<rect x="3.5" y="3.5" width="25" height="25" rx="2.5"/><path class="f" d="M3.5 15h13.5v13.5H6a2.5 2.5 0 0 1-2.5-2.5z"/>',
-  'vs-states': '<path class="f" d="M3 17h26v11.5H3z"/><path d="M8 17V4h16v13"/><path d="m12.5 10 2.5 2.800L20 7.5"/><path class="c" d="M10.5 21.5h11"/>',
+  'vs-states': '<path class="f" d="M3 17h26v11.5H3z"/><path d="M8 17V4h16v13"/><path d="m12.5 10 2.5 2.8L20 7.5"/><path class="c" d="M10.5 21.5h11"/>',
   'vs-counties': '<rect x="4" y="3.5" width="24" height="25" rx="2.5"/><path d="m8.5 10.5 2 2L14 8.5M18 10.5h5.5M18 21.5h5.5"/><path class="f" d="M8.5 18.5h5v5h-5z"/>',
   'vs-mix': '<rect x="3" y="7" width="11.5" height="18" rx="2.5"/><rect class="f" x="17.5" y="7" width="11.5" height="18" rx="2.5"/><path d="m6 16 2 2.5 3.5-5"/>',
   find: '<path d="m3 8 8-3 10 3 8-3v19l-8 3-10-3-8 3zM11 5v19M21 8v19"/><path class="f" d="m11 5 10 3v19l-10-3z"/>',
@@ -33,6 +33,11 @@ const SYMBOLS = {
   missed: '<path d="M6.5 9.5A12 12 0 1 1 4 17"/><path class="f" d="M5 3.5v8.5h8.5z"/>',
   learn: '<path d="M16 8c-3-2.5-7-3-13-3v19c6 0 10 .5 13 3 3-2.5 7-3 13-3V5c-6 0-10 .5-13 3z"/><path class="f" d="M16 8c3-2.5 7-3 13-3v19c-6 0-10 .5-13 3z"/>',
   places: '<path class="f" d="M16 29.5C10 22 6 17.5 6 12.5a10 10 0 0 1 20 0c0 5-4 9.5-10 17z"/><circle class="hole" cx="16" cy="12.5" r="3.7"/>',
-  stats: '<path class="f" d="M4 18h5.5v10H4zM13.25 11h5.5v17h-5.5zM22.5 4H28v24h-5.5z"/>'
+  stats: '<path class="f" d="M4 18h5.5v10H4zM13.25 11h5.5v17h-5.5zM22.5 4H28v24h-5.5z"/>',
+  // The two ways to play, in the box a mode opens: a low hill or a steep peak to climb, sand running out or a stopwatch counting up.
+  'level-easy': '<path class="f" d="M2 27.5c4.5 0 6.5-8.5 14-8.5s9.5 8.5 14 8.5z"/><path d="M16 19V7.5"/><path class="f" d="M16 7l6.5 2.8L16 12.6z"/>',
+  'level-hard': '<path class="f" d="M2 27.5 9.5 16l3 3.8L18 10l12 17.5z"/><path d="M18 10V3"/><path class="f" d="M18 2.5l6 2.5-6 2.5z"/><path class="c" d="m14.8 17.2 2.2 1.6 1.7-1.8 2 1.8 1.6-1.2"/>',
+  'level-down': '<path d="M7 3.5h18M7 28.5h18M9.5 3.5c0 7.5 5 8.5 5 12.5s-5 5-5 12.5M22.5 3.5c0 7.5-5 8.5-5 12.5s5 5 5 12.5"/><path class="f" d="M12 9.5h8l-4 4.5zM11.5 26.5c.5-3 2-4 4.5-6 2.5 2 4 3 4.5 6z"/>',
+  'level-up': '<circle cx="16" cy="18" r="10.5"/><path d="M13 3h6M16 3v4.5M24 9.5l2-2"/><path d="M16 18v-5.5"/><circle class="f" cx="16" cy="18" r="1"/>'
 };
 const symbol = key => SYMBOLS[key] ? `<svg class="sym" viewBox="0 0 32 32" aria-hidden="true">${SYMBOLS[key]}</svg>` : '';
