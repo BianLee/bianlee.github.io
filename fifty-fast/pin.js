@@ -29,7 +29,9 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]), wide = Math.max(...xs) - Math.min(...xs), high = Math.max(...ys) - Math.min(...ys);
     const w = Math.min(whole[2], Math.max(150, Math.min(250, el.clientWidth * .3), wide * room, high * room / tall)), h = w * tall;
     area = [keep((Math.max(...xs) + Math.min(...xs)) / 2, whole[0], w, whole[2]), keep((Math.max(...ys) + Math.min(...ys)) / 2, whole[1], h, whole[3]), w, h];
-    closeAt(area); mark(area);
+    // The frame on the map stays inside the map, though the close-up can show more than that.
+    const [x, y] = area, x0 = Math.max(whole[0] + 2, x), y0 = Math.max(whole[1] + 2, y);
+    closeAt(area); mark([x0, y0, Math.min(whole[0] + whole[2] - 2, x + w) - x0, Math.min(whole[1] + whole[3] - 2, y + h) - y0]);
   }
   const lens = () => $('lens'), mark = b => ['x', 'y', 'width', 'height'].forEach((k, i) => lens().setAttribute(k, b[i]));
 

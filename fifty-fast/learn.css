@@ -61,7 +61,8 @@
 #decks button{font-size:var(--t-body)}
 #decks .words{padding:44px 12px 9px}
 #decks small{font-size:var(--t-note)}
-#decks button:not(:first-child:nth-last-child(odd)) .about{display:none}
+#decks button:not([id^=shelf-],:first-child:nth-last-child(odd)) .about{display:none}
+@media(max-width:359px){#decks button:not(:first-child) .about{display:none}}
 }
 /* Phones: what the fills mean comes right under the map, not after the text. */
 @media(max-width:699px) and (orientation:portrait){

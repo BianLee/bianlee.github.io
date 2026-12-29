@@ -88,7 +88,7 @@
 .stats header,.places header,.topics:not(.shelf) header{margin-bottom:-52px;position:relative;pointer-events:none}
 .stats header button,.places header button,.topics header button{pointer-events:auto}
 #stats-top,#places-top,.topics:not(.shelf) #topics{padding-top:13px}
-.shelf #back{margin-right:auto}.shelf #login{display:none}
+.shelf #topics h2{margin-top:12px}.shelf #back{margin-right:auto}.shelf #login{display:none}
 .stats #stats-top h2,.places #places-top h2,.topics:not(.shelf) #topics h2{padding-right:140px}
 
 /* The start page: the name in the top line, the map above today's game in the panel, and a photo for each group. */
@@ -118,5 +118,5 @@
 [data-group] #group-name{display:block;margin:8px 0 16px;outline:none}
 }
 /* Narrow phones: the page's name still fits on one line beside Sign in, and on the narrowest it goes below it. */
-@media(max-width:380px){.stats #stats-top h2,.places #places-top h2,.topics #topics h2{font-size:var(--t-title);line-height:var(--l-note)}}
-@media(max-width:340px){.stats header,.places header,.topics header{margin-bottom:0}#stats-top,#places-top,.topics #topics{padding-top:0}.stats #stats-top h2,.places #places-top h2,.topics #topics h2{padding-right:0}}
+@media(max-width:380px){.stats #stats-top h2,.places #places-top h2,.topics:not(.shelf) #topics h2{font-size:var(--t-title);line-height:var(--l-note)}}
+@media(max-width:340px){.stats header,.places header{margin-bottom:0}#stats-top,#places-top{padding-top:0}.stats #stats-top h2,.places #places-top h2{padding-right:0}}
