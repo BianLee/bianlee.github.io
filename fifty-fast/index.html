@@ -46,7 +46,7 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #back,#step{margin-right:auto}#step,#score{white-space:nowrap;padding-top:2px;font-variant-numeric:tabular-nums}
 #theme{background:none;flex:none;width:44px;min-height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
-#theme svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#theme path{fill:currentColor}
+:is(#theme,#login) svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}#theme path{fill:currentColor;stroke:none}   /* the two icons at the top, in one light weight */
 [hidden]{display:none!important}
 #modes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #modes button:last-child:nth-child(odd){grid-column:1/-1}
@@ -146,7 +146,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="photos.css?v=d521fe43">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
-<link rel="stylesheet" href="account.css?v=ec62865b">
+<link rel="stylesheet" href="account.css?v=029c724f">
 <link rel="stylesheet" href="tabs.css?v=465513be">
 <link rel="stylesheet" href="welcome.css?v=dd5d6579">
 <link rel="stylesheet" href="hover.css?v=716e17e5">
@@ -163,11 +163,11 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=2525461e"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=a6e6d915"></script>
+<script src="start.js?v=4704f73f"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
-<header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></header>
+<header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
 <section id="home"><div><h1>KnowMy50</h1></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
 <section id="ask" hidden><div id="clock"><i></i></div><h2 aria-level="1" id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>

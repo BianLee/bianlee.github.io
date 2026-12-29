@@ -54,7 +54,7 @@ const START = (() => {
 
   const root = document.documentElement, phone = matchMedia('(max-width:600px)');
   // The button beside the light and dark switch: "Sign in", or a profile icon once signed in.
-  const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="9.8" r="3"/><path class="f" d="M5.6 18.3a7.2 7.2 0 0 1 12.8 0A9 9 0 0 1 5.6 18.3z"/></svg>';
+  const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3"/><path d="M6.2 18.7a6.8 6.8 0 0 1 11.6 0"/></svg>';
   function who(on) {
     const b = $('login'); if (b.classList.contains('face') === on && b.hasAttribute('aria-label')) return;
     b.classList.toggle('face', on); b.setAttribute('aria-label', on ? 'Account' : 'Sign in'); b.title = on ? 'Account' : '';

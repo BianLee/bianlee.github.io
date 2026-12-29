@@ -10,6 +10,5 @@
 #account-box form{display:grid;gap:12px;margin:0 0 12px}#account-box form .go{margin:0}#account-box input{width:100%;font-size:var(--t-title);height:var(--h-input)}
 #account-box .look{position:relative}#account-box .look input{padding-right:72px}#account-box .look button{position:absolute;inset:0 0 0 auto;margin:0;padding:3px 16px 0;font-size:var(--t-note)}
 #login{flex:none;min-height:var(--h-button);padding:var(--p-small);font-size:var(--t-note)}#login.face{background:none;width:44px;min-height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
-#login svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2}#login .f{fill:currentColor;stroke:none}
 body:not(.home,.topics,.places,.stats) #login{display:none}#account-box .other{width:100%}
 #account-box>div:has(>:is(a,.foot):last-child){padding-bottom:8px}#account-box form:has(+p:empty:last-child){margin-bottom:0}
