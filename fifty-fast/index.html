@@ -21,11 +21,12 @@
 <link rel="stylesheet" href="sizes.css?v=e9832dab"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
 /* No borders, Bian's choice, 28 December 2026. Three levels instead, so it is clear what to press: the page is a very light gray, things to
-   pick or type in and lists are white on it (--fill), a screen's main button is navy, and small extra buttons are a darker gray (--quiet).
+   pick or type in and lists are white on it (--fill), a screen's main button is black, and small extra buttons are a darker gray (--quiet).
    In the dark look the page is black and the levels get lighter. --lift is the soft shadow under white things, --rule the lines inside a list.
-   --accent is the flag's navy, Bian's choice the same day: the main button, right answers, the time bar, what is picked or open, and filled states. Words, lines and wrong answers stay black. */
-:root{color-scheme:light;--sea:#fff;--ink:#000;--accent:#0a3161;--red:#c8102e;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
-:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--accent:#8fb4ea;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
+   --accent is what stands out: the main button, right answers, the time bar, what is picked or open, and filled states. Black, or white in the dark
+   look. Navy was tried for an evening and undone, Bian's choice, 29 December 2026. */
+:root{color-scheme:light;--sea:#fff;--ink:#000;--accent:#000;--red:#c8102e;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
+:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--accent:#fff;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;overflow-x:clip}
@@ -54,7 +55,7 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
 dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 dialog::backdrop{background:rgb(0 0 0/.6)}
-/* A box over the page is white, so what is in it goes one level darker. The one being typed in has a navy edge: white on white, it would vanish. */
+/* A box over the page is white, so what is in it goes one level darker. The one being typed in has a black edge: white on white, it would vanish. */
 :is(dialog,#board-join) input,dialog #levels button{background:var(--page);box-shadow:none}
 :root[data-theme=dark] :is(dialog,#board-join) :is(input,#levels button){background:var(--quiet)}
 :is(dialog,#board-join) input:focus{background:var(--focus);box-shadow:inset 0 0 0 2px var(--accent)}
