@@ -121,10 +121,14 @@ form.no{animation:no .3s}@keyframes no{25%{transform:translateX(-8px)}75%{transf
 ol{list-style:none;margin:0;padding:0;background:var(--fill);box-shadow:var(--lift);border-radius:var(--r-box);overflow:hidden}
 li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;padding:var(--p-row);align-items:center}
 li+li{border-top:1px solid var(--rule)}li small{display:block;font-size:var(--t-note)}
-i.fast,i.mid,i.slow,i.miss{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:var(--sea)}   /* the gray edge shows the empty one */
-i.fast{background:repeating-linear-gradient(135deg,var(--accent) 0 2.5px,var(--sea) 2.5px 5px)}i.mid{background:repeating-linear-gradient(var(--accent) 0 1.5px,var(--sea) 1.5px 6px)}
+i.fast,i.slow,i.miss{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:var(--sea)}   /* the key in Stats; the gray edge shows the empty one */
+i.fast{background:repeating-linear-gradient(135deg,var(--accent) 0 2.5px,var(--sea) 2.5px 5px)}
 i.slow{background:radial-gradient(var(--accent) 1.3px,var(--sea) 1.7px) 0 0/6px 6px}
 i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
+/* On the result a check or an x stands before each answer, and the states you got are solid. */
+i.right,i.wrong{display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-pill);background:var(--accent)}i.wrong{background:var(--quiet)}
+:is(i.right,i.wrong) svg{width:14px;height:14px;fill:none;stroke:var(--sea);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}i.wrong svg{stroke:var(--ink)}
+.end #land path:is(.fast,.mid,.slow){fill:var(--accent);stroke:var(--sea)}
 li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #account-offer{margin-top:8px}
 #key{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--t-note);margin-top:16px}#key span{display:flex;align-items:center;gap:8px}
@@ -151,7 +155,7 @@ button:disabled{opacity:.35;pointer-events:none}
 header{grid-column:1/-1}
 .dare #app{grid-template-rows:auto 1fr}#dare,.dare #map{align-self:center}
 .end #app{grid-template-rows:auto auto 1fr}
-#top{padding-top:8px}#answers{margin-top:2px}
+#top{padding-top:8px}#answers{margin-top:0}
 .end #map{grid-area:3/1;align-self:start;position:sticky;top:24px}
 #end{grid-area:2/2/4/3}
 }
@@ -224,7 +228,7 @@ header{grid-column:1/-1}
 <div id="places-state" hidden><h3 aria-level="2">Cities</h3><div id="places-cities" class="chips names"></div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-airports" class="chips names"></div><h3 aria-level="2">National parks</h3><div id="places-parks" class="chips names"></div></div>
 <div id="places-all"><p id="places-say" role="status"></p><div id="places-rows" class="chips names"></div><button id="places-more" class="bare" type="button"></button></div></section>
 <section id="places-rest" hidden><p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
-<section id="end" hidden><div id="answers"><h3 aria-level="2">Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
+<section id="end" hidden><div id="answers"><h3 aria-level="2">Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"></p></section>
 <nav id="modes" aria-label="Practice"><div id="groups"></div><h2 aria-level="1" id="group-name" tabindex="-1"></h2><div id="practice"></div></nav>
 </main>
 <script>START.draw()</script>
@@ -247,7 +251,7 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="places.js?v=f9ab65d2"></script>
 <script fetchpriority="low" src="learn-page.js?v=55079dc5"></script>
 <script fetchpriority="low" src="bank.js?v=77edf156"></script>
-<script fetchpriority="low" src="game.js?v=014e1295"></script>
+<script fetchpriority="low" src="game.js?v=6f60fa8f"></script>
 <script fetchpriority="low" src="app.js?v=9452d1eb"></script>
 <script fetchpriority="low" src="progress.js?v=d77fc09f"></script>
 <script fetchpriority="low" src="cloud-config.js?v=e56e9f8e"></script>
