@@ -128,7 +128,11 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     if (vw < whole[2] * .8 && !c.away) {   // a small map of the whole country shows where this is
       const w = vw * .24, h = w * whole[3] / whole[2], lit = [...ids(c.on), ...ids(c.part)], m = 8 * u;
       // In the corner that covers the least of what the card is about.
-      const cost = ([x, y]) => { let n = 0; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6))); return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length; };
+      const cost = ([x, y]) => {
+        let n = 0;
+        for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6)));
+        return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length;
+      };
       const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [...(c.state ? [] : [[R, B]]), [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
       add('rect', {x: x - 5 * u, y: y - 5 * u, width: w + 10 * u, height: h + 10 * u, class: 'frame'});
       const s = add('svg', {x, y, width: w, height: h, viewBox: whole.join(' '), style: `--part:var(--accent);--line:${whole[2] * u / w * .5}px`}), use = document.createElementNS(NS, 'use'); use.setAttribute('href', '#land'); s.append(use);

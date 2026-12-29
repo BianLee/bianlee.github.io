@@ -104,7 +104,14 @@ const dot = (c, r, cls) => { const e = document.createElementNS(NS, 'circle'); e
 // look() shows the whole country, or the part the player zoomed in on; look(box) shows part of it, and glides there if done is given.
 const WHOLE = [-61, 11, 1021, 598];
 let box = WHOLE, glide = 0, part = null;   // part: the part the player zoomed in on
-const frame = b => { box = b; if (b === WHOLE) $('map').classList.remove('zoomed'); $('map').setAttribute('viewBox', b.join(' ')); const u = b[2] / ($('map').clientWidth || 1); $('map').style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`); zoomButtons(); };
+const frame = b => {
+  const map = $('map'); box = b;
+  if (b === WHOLE) map.classList.remove('zoomed');
+  map.setAttribute('viewBox', b.join(' '));
+  const u = b[2] / (map.clientWidth || 1);   // map units to a pixel
+  map.style.setProperty('--u', u); $('p-soft').setAttribute('patternTransform', `rotate(45) scale(${u})`);
+  zoomButtons();
+};
 function look(to = part || WHOLE, done) {
   cancelAnimationFrame(glide);
   if (!done) return frame(to);
@@ -141,7 +148,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function burst(id, n = 9, far = 75) {
   if (calm.matches || !$('map').getClientRects().length) return;   // no map beside a photo
   const z = box[2] / WHOLE[2];   // the same size on the screen when zoomed in
-  for (let i = 0; i < n; i++) { const e = dot(S[id].c, 6 * z, 'bit'), t = i * 2 * Math.PI / n; $('joy').append(e); e.style.setProperty('--x', Math.cos(t) * far * z + 'px'); e.style.setProperty('--y', Math.sin(t) * far * z + 'px'); e.addEventListener('animationend', () => e.remove()); }
+  for (let i = 0; i < n; i++) {
+    const e = dot(S[id].c, 6 * z, 'bit'), t = i * 2 * Math.PI / n; $('joy').append(e);
+    e.style.setProperty('--x', Math.cos(t) * far * z + 'px'); e.style.setProperty('--y', Math.sin(t) * far * z + 'px');
+    e.addEventListener('animationend', () => e.remove());
+  }
 }
 // The next question draws the map again. The state just answered carries on growing and settling from where it was.
 function landed() {
@@ -284,7 +295,11 @@ function next() {
   document.body.classList.toggle('clued', !!c.clues);
   $('q').textContent = DUELS.of.get(c.q)?.ask || (c.pick ? Stats.words(c).replace(/^Name a (.+ team)$/, 'Which of these is a $1?') : Stats.words(c)); $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
-  $('say').className = ''; $('say').textContent = c.list ? count(c) : G.timer ? !G.i && !G.back.length ? 'Skipped ones come back at the end' : '' : !G.i && speedy() ? 'Faster answers earn more points' : streakAt() > 2 ? `${streakAt()} in a row` : '';
+  $('say').className = '';
+  $('say').textContent = c.list ? count(c)
+    : G.timer ? !G.i && !G.back.length ? 'Skipped ones come back at the end' : ''
+    : !G.i && speedy() ? 'Faster answers earn more points'
+    : streakAt() > 2 ? `${streakAt()} in a row` : '';
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   score();
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
@@ -518,7 +533,8 @@ function finish() {
     if (all && !(old <= t)) { times[key] = t; save('times', times); }
     $('total').textContent = all ? clockTime(t, true) : `${found} of ${of}`;
     $('sum').textContent = [G.mode === 'list' ? `${G.set[li].q}.` : '', all ? `You got all ${of}${G.back.length ? `, ${G.back.length} of them after a skip` : ''}.` : `In ${clockTime(t, true)}.`,
-      !all ? old ? `Your best time for all ${of} is ${clockTime(old, true)}.` : `Get all ${of} to set a best time.` : !old ? 'That is the time to beat.' : t < old ? `That is your best yet. It was ${clockTime(old, true)}.` : t === old ? 'That ties your best.' : `Your best is ${clockTime(old, true)}.`].filter(Boolean).join(' ');
+      !all ? old ? `Your best time for all ${of} is ${clockTime(old, true)}.` : `Get all ${of} to set a best time.`
+        : !old ? 'That is the time to beat.' : t < old ? `That is your best yet. It was ${clockTime(old, true)}.` : t === old ? 'That ties your best.' : `Your best is ${clockTime(old, true)}.`].filter(Boolean).join(' ');
   }
   if (!G.timer) roll($('total'), 0, reached, 700, write);
   cheer(record || perfect || G.timer && G.done.length && G.done.every(r => r.tier === 'fast' || !r.got) && !G.back.length);
@@ -671,7 +687,11 @@ $('retry').addEventListener('click', () => start('missed'));
 $('guess').addEventListener('input', () => { check(false); if (!wait && G && cur()?.miles) $('skip').textContent = $('guess').value ? 'Enter' : 'Skip'; });
 $('form').addEventListener('submit', e => { e.preventDefault(); wait ? onward() : check(true); });
 $('skip').addEventListener('pointerdown', e => e.preventDefault());   // keeps the phone keyboard open
-$('skip').addEventListener('click', () => { if (!wait && tooSoon()) return; wait ? onward() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false); if (!$('ask').hidden) cursor(); });
+$('skip').addEventListener('click', () => {   // it reads Next once the answer is in, Enter for a distance, or Next clue
+  if (!wait && tooSoon()) return;
+  wait ? onward() : cur().miles && $('guess').value ? check(true) : waiting ? dropPicture() : cur().clues ? nextClue('') : settle(false);
+  if (!$('ask').hidden) cursor();
+});
 // Phones open their share sheet. Computers copy the text, since most have no sheet or an awkward one.
 async function share(text) {
   if (APP) return APP.share(text);
@@ -688,8 +708,11 @@ document.addEventListener('progress-changed', e => {
   const y = scrollY;
   if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
-Stats.init({answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS, name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all, ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: picked(COLLEGES), team: picked(BANK.team), flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
+Stats.init({answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS,
+  name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
+    ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, school: picked(COLLEGES), team: picked(BANK.team),
+    flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
 Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: STATES.toSorted((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
 dare() || home();
