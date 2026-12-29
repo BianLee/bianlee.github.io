@@ -246,7 +246,8 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     const all = set.filter(mine); if (!all.length) return;
     look(whole); scale(whole);
     for (const c of all) if (!c.rank && !c.pin) line(DRIVE.get(c.q).path, 'thin');
-    const taps = set.flatMap((c, i) => c.pin && mine(c) && done[i].at ? [{at: done[i].at, home: spot(pin.cityOf(c))}] : []);
+    const inside = at => at.map((v, i) => Math.max(whole[i] + 6 * u, Math.min(whole[i] + whole[i + 2] - 6 * u, v)));   // a tap at the very edge keeps its whole dot
+    const taps = set.flatMap((c, i) => c.pin && mine(c) && done[i].at ? [{at: inside(done[i].at), home: spot(pin.cityOf(c))}] : []);
     for (const {at, home} of taps) make('path', {d: `M${at}L${home}`, class: 'gap'});
     for (const {at: [cx, cy]} of taps) make('circle', {cx, cy, r: 4 * u, class: 'town yours'});
     for (const c of all) for (const x of c.rank ? RANK.get(c.a) : c.pin ? [pin.cityOf(c)] : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }

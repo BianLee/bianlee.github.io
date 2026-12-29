@@ -337,6 +337,8 @@ function stateChoices(c, day) {
     const about = FIFTY.find(s => c.q.endsWith(`border ${s.n}?`))?.id;
     not.push(...LEFT_OUT().filter(o => o.q === c.q).map(o => o.st[0]), about, ACROSS_WATER[about]);
   }
+  // A state the question names can't be the answer. Daily games before the second batch keep the choices they had.
+  if (!(day < EVENED)) not.push(...FIFTY.filter(s => new RegExp(`(?<!West )\\b${s.n}\\b`).test(c.q)).map(s => s.id));
   const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || (c.shape ? c.a : c.q), day);   // every photo and every shape asks the same thing
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
   const west = ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id]);
