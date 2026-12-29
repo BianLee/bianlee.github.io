@@ -16,7 +16,7 @@
 .chip[aria-pressed=true],#places-been[aria-pressed=true]{background:var(--accent);color:var(--sea)}
 .chip[aria-pressed=true]::before,#places-been[aria-pressed=true]::before{content:'✓ '}
 #places-rest h3,#places-state h3{margin:24px 0 12px}
-#places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-drop{margin-top:12px}
+#places-here{margin-bottom:16px}#places-name{margin-bottom:12px}#places-drop{margin-top:12px}#places-undo{margin-bottom:12px}
 #places-form{margin:0 0 12px}#places-find{font-size:var(--t-title);height:var(--h-input)}
 #places-found:empty{display:none}#places-found{margin-bottom:16px}#places-none{margin-bottom:16px}
 /* The log: a box for each state with cities, then chips. */

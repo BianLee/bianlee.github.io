@@ -19,7 +19,8 @@ curl -s --noproxy '127.0.0.1' http://127.0.0.1:9999/health >/dev/null || { docke
 sql -f ../schema.sql -f ../leaderboard.sql -f ../safety.sql || exit 1
 docker run -d --name km50-rest --network host -e PGRST_DB_URI="postgres://authenticator@127.0.0.1:55432/postgres" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=$S postgrest/postgrest:v14.1 >/dev/null || exit 1
 for i in $(seq 20); do curl -s --noproxy localhost http://localhost:54321/rest/v1/ >/dev/null && break; sleep .5; done; sleep 1
-[ -z "$ONLY" ] || { timeout 110 node $ONLY.cjs "$PW" $S; exit; }   # ONLY=board, ONLY=account or ONLY=safe runs one of them
+[ -z "$ONLY" ] || { timeout 110 node $ONLY.cjs "$PW" $S; exit; }   # ONLY=board, account, safe or places runs one of them
 timeout 110 node board.cjs "$PW" $S; A=$?   # first, while there are no other players
 timeout 110 node account.cjs "$PW" $S || A=1
+timeout 110 node places.cjs "$PW" $S || A=1
 timeout 110 node safe.cjs "$PW" $S && exit $A

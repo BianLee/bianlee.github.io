@@ -43,20 +43,31 @@ const fetchPlaces = () => loading ||= fetch($('places').href).then(r => { if (!r
 
 const inState = p => !st || p.st === st || p.site === st;
 const airportName = a => a.name.includes(a.city) ? a.name : `${a.name}, ${a.city}`;
-const label = p => p.kind === 'airports' ? `${p.id} ${airportName(p)}` : st ? p.name : p.id;
+const label = p => p.kind === 'states' ? `${g.name(p.id)}, the state` : p.kind === 'airports' ? `${p.id} ${airportName(p)}` : st ? p.name : p.id;
 
 const stateNames = {}, stateName = st => stateNames[st] ??= plain(g.name(st) || '');
+// What people call the biggest places, where the list has only the full name.
+const CALLED = {nyc: 'new york', 'new york city': 'new york', la: 'los angeles', sf: 'san francisco', 'san fran': 'san francisco', philly: 'philadelphia', nola: 'new orleans', okc: 'oklahoma city', slc: 'salt lake city', indy: 'indianapolis', bronx: 'the bronx'};
+// A state's own name offers the state, ahead of the small towns called the same.
+const BIG = 50;   // cities this large come before a state of the same name: New York, Washington
+function stateFor(text) {
+  const q = plain(text); if (st || q.length < 4) return null;
+  const s = g.states.find(s => stateName(s.id) === q) || g.states.find(s => stateName(s.id).startsWith(q));
+  return s && {kind: 'states', id: s.id, whole: stateName(s.id) === q};
+}
 // Names that start with what was typed come first, then names with a later word that does. Cities are already in order of size.
 function search(text) {
-  const q = plain(text); if (!q) return [];
+  const typed = plain(text).replace(/(.) airport$/, '$1'), city = CITIES.some(c => c.key === CALLED[typed] && inState(c)) && CALLED[typed], q = city || typed; if (!q) return [];
   const full = p => p.full ??= `${p.key} ${p.st.toLowerCase()}`, long = p => p.long ??= `${p.key} ${stateName(p.st)}`;   // kept: there are 16,000 to look through at each key press
   const starts = p => full(p).startsWith(q) || long(p).startsWith(q), later = p => full(p).includes(' ' + q) || long(p).includes(' ' + q) && p.key.includes(' ' + q.split(' ')[0]);
-  const code = AIRPORTS.filter(a => inState(a) && a.id.toLowerCase() === q), exact = [], first = [], rest = [];
+  const code = AIRPORTS.filter(a => inState(a) && a.id.toLowerCase() === typed), exact = [], first = [], rest = [];
   for (const c of CITIES) if (inState(c)) { if (c.key === q) exact.push(c); else if (starts(c)) first.push(c); else if (later(c)) rest.push(c); }
   const flights = AIRPORTS.filter(a => inState(a) && !code.includes(a) && (starts(a) || later(a)));
   // Room for airports even when many cities match.
   const cities = [...exact, ...first, ...rest].slice(0, flights.length ? 6 : 8);
-  return [...code, ...cities, ...flights.slice(0, 3)];
+  const all = [...city ? [...cities.slice(0, 1), ...code, ...cities.slice(1)] : [...code, ...cities], ...flights.slice(0, 3)], state = stateFor(text);
+  if (state) all.splice(!state.whole ? all.length : exact[0]?.rank < BIG ? 1 : 0, 0, state);
+  return all;
 }
 
 /* ---------- the page ---------- */
@@ -70,9 +81,11 @@ function draw() {
   g.wipe(); for (const id of states) g.paint(id, 'got');
   marks(now);
   const key = {c: '<circle cx="16" cy="16" r="9"/>', a: `<path d="${PLANE}"/>`};   // the same marks as on the map
-  $('places-tiles').replaceChildren(...[[count, `of 50 states${states.has('DC') ? ', and DC' : ''}`], [cities.length, cities.length === 1 ? 'city' : 'cities', key.c], [airports.length, airports.length === 1 ? 'airport' : 'airports', key.a]]
+  $('places-tiles').replaceChildren(...[[count, states.has('DC') ? 'states + DC' : 'of 50 states'], [cities.length, cities.length === 1 ? 'city' : 'cities', key.c], [airports.length, airports.length === 1 ? 'airport' : 'airports', key.a]]
     .map(([n, t, mark]) => { const e = make('div'), s = make('span', t); if (mark) s.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 32 32" aria-hidden="true">${mark}</svg>`); e.append(make('b', n.toLocaleString('en-US')), s); return e; }));
   $('places-here').hidden = $('places-state').hidden = !st; $('places-all').hidden = !!st; $('places-share').hidden = !!st || !states.size || !Story.ready;
+  $('places-undo').hidden = !!st || !lost;
+  if (lost) $('places-undo').textContent = `Put ${g.name(lost.id)} and its ${lost.cities.length === 1 ? 'city' : `${lost.cities.length} cities`} back`;
   $('places-find').placeholder = st ? 'Add another city or airport' : 'Add a city or airport';
   st ? drawState(now) : drawAll(now);
   found(now);
@@ -125,9 +138,9 @@ function drawState({states, cities, airports}) {
 function drawAll({states, cities, airports}) {
   $('places-states').replaceChildren(...g.states.map(s => chip(s.n, states.has(s.id), () => cities.some(c => stateOf(c) === s.id) ? open(s.id) : toggle('states', s.id, !states.has(s.id)))));
   const theirs = id => cities.filter(c => stateOf(c) === id).map(nameOf).sort(byName), mine = g.states.filter(s => states.has(s.id));
-  some('places-rows', mine.filter(s => theirs(s.id).length).map(s => { const b = make('button', null, 'log-go'); b.type = 'button'; b.append(make('b', s.n), make('small', theirs(s.id).join(', '))); b.addEventListener('click', () => open(s.id)); return b; }));
+  some('places-rows', mine.filter(s => theirs(s.id).length).map(s => { const b = make('button', null, 'log-go'); b.type = 'button'; b.append(make('b', s.n), make('small', theirs(s.id).join(', '))); b.addEventListener('click', () => visit(s.id)); return b; }));
   // Everything in the log opens its state, and that is where it can be taken back, so a stray tap here changes nothing.
-  const to = (text, id) => { const b = make('button', text, 'chip'); b.type = 'button'; b.addEventListener('click', () => open(id)); return b; };
+  const to = (text, id) => { const b = make('button', text, 'chip'); b.type = 'button'; b.addEventListener('click', () => visit(id)); return b; };
   some('places-bare', mine.filter(s => !theirs(s.id).length).map(s => to(s.n, s.id)));
   some('places-codes', airports.sort(byName).map(id => { const a = AIRPORT.get(id); return a ? to(`${id} ${a.city}`, a.st) : chip(id, true, () => toggle('airports', id, false)); }));
 }
@@ -141,8 +154,8 @@ function some(id, all) {
 
 // What matches the search box, under it.
 function found(now = been()) {
-  const text = $('places-find').value.trim().replace(/\s+/g, ' '), list = search(text), yes = p => now[p.kind].includes(p.id);
-  const chips = list.map(p => chip(label(p), yes(p), () => pick(p.kind, p.id, !yes(p))));
+  const text = $('places-find').value.trim().replace(/\s+/g, ' '), list = search(text), yes = p => p.kind === 'states' ? now.states.has(p.id) : now[p.kind].includes(p.id);
+  const chips = list.map(p => chip(label(p), yes(p), () => p.kind === 'states' ? enter(p.id) : pick(p.kind, p.id, !yes(p))));
   // Somewhere too small for the list can be added as typed, in the state that is open.
   const own = text.replace(/[,|].*/, '').trim().slice(0, 60);
   if (st && own.length > 1 && !list.some(p => p.key === plain(own) || p.id === own.toUpperCase())) {
@@ -154,7 +167,8 @@ function found(now = been()) {
   $('places-none').textContent = CITIES.length ? 'Nothing by that name. Open its state to add it yourself.' : 'The list of cities didn’t load. Check your connection and open this page again.';
 }
 
-const toggle = (kind, id, yes) => { set(kind, id, yes); draw(); };
+const toggle = (kind, id, yes) => { lost = null; set(kind, id, yes); draw(); };
+let lost = null;   // the state and cities just removed together, which one tap can put back
 function pick(kind, id, yes) {
   if (st && !shown[kind].includes(id)) shown[kind].unshift(id);
   $('places-find').value = ''; toggle(kind, id, yes); $('places-find').focus({preventScroll: true});
@@ -168,8 +182,17 @@ function open(id = null) {
   draw(); document.body.classList.toggle('inside', !!st);
 }
 
+// Opened from the log, a state starts at its name, and Back returns to the same spot in the log.
+let y = null;
+function visit(id) {
+  y = scrollY; open(id);
+  scrollTo(0, matchMedia('(min-width: 900px)').matches ? 0 : scrollY + $('places-here').getBoundingClientRect().top - 16);
+}
+// From the search box, as from the map: the state is marked and opens.
+const enter = id => { if (!been().states.has(id)) set('states', id, true); visit(id); y = 0; };
+
 function page() {
-  st = null; whole.clear(); g.show('places');
+  st = null; y = lost = null; whole.clear(); g.show('places');
   $('step').textContent = $('score').textContent = '';
   open();
   if (!CITIES.length) fetchPlaces().then(() => { if (document.body.classList.contains('places')) { const typed = $('places-find').value; open(st); $('places-find').value = typed; found(); } });
@@ -187,15 +210,16 @@ function init(game) {
     const {states, cities, airports} = been();
     Story.open({states, cities: cities.length, airports: airports.length, dots: cities.map(c => CITY.get(c)?.at).filter(Boolean), flights: airports.map(a => AIRPORT.get(a)?.at).filter(Boolean)});
   });
-  $('places-back').addEventListener('click', () => { open(); $('places-find').blur(); });
+  $('places-back').addEventListener('click', () => { open(); $('places-find').blur(); if (y != null) scrollTo(0, y); y = null; });
+  $('places-undo').addEventListener('click', () => { const {id, cities} = lost; lost = null; for (const c of cities) set('cities', c, true); set('states', id, true); draw(); });
   // Its cities go with it, so this has a button of its own that says so.
-  $('places-drop').addEventListener('click', () => { const id = st; for (const c of been().cities) if (stateOf(c) === id) set('cities', c, false); set('states', id, false); open(); });
+  $('places-drop').addEventListener('click', () => { const id = st, cities = been().cities.filter(c => stateOf(c) === id); for (const c of cities) set('cities', c, false); set('states', id, false); lost = {id, cities}; y = null; open(); scrollTo(0, 0); });
   // A tap marks a state and opens it, and the next one unmarks it. A state with cities only opens, so a stray tap can't lose them.
   // Airports don't matter here: they never mark a state, and they stay in the log without it.
   $('map').addEventListener('click', e => {
     if (!document.body.classList.contains('places')) return;
     const id = g.stateAt(e); if (!id) return;
-    const {states, cities} = been();
+    const {states, cities} = been(); lost = y = null;
     if (!states.has(id)) set('states', id, true);
     else if (!cities.some(c => stateOf(c) === id)) { set('states', id, false); return st && st !== id ? draw() : open(); }
     open(id);
