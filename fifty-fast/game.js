@@ -538,8 +538,7 @@ function finish() {
   $('versus').hidden = !G.vs; if (G.vs) $('versus').textContent = verdict();
   $('list').replaceChildren(...G.done.map((r, i) => resultRow(r, i, said)));
   if (daily && G.day === today()) $('sum').textContent += ' The next game comes tomorrow.';
-  const key = G.set.every(c => c.clues) ? ['Clue 1 or 2', 'Clue 3', 'Clue 4 or 5'] : ['Under 4 seconds', 'Under 8 seconds', 'Slower'];
-  key.forEach((t, i) => { $('key').children[i].lastChild.textContent = t; });
+  $('key').innerHTML = `<span>${MARK.right}Right</span><span>${MARK.wrong}Missed</span>`;
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Share';
   const left = Stats.missed().length;
   if (G.mode === 'missed') $('sum').textContent += left ? ` ${left} still to retry.` : ' That clears your missed questions for now.';
@@ -579,13 +578,17 @@ function timerResult(right) {
       : t === old ? 'That ties your best.' : `Your best is ${was}.`,
   ].filter(Boolean).join(' ');
 }
+const MARK = {
+  right: '<i class="right"><svg viewBox="0 0 14 14"><path d="M3 7.4 6 10.2 11 4.4"/></svg></i>',
+  wrong: '<i class="wrong"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></i>'
+};
 // One question in the list on the result screen. said is what the header goes back to after a look at a Learn card.
 function resultRow(r, i, said) {
   const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
   const back = () => { result(); $('step').textContent = ''; $('score').textContent = said; };
-  el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
+  el.innerHTML = MARK[r.tier === 'miss' ? 'wrong' : 'right'] + '<span><b></b><small></small></span><span></span>';
   const [mark, , points] = el.children;
-  mark.className = r.tier;
+  mark.role = 'img'; mark.ariaLabel = r.tier === 'miss' ? 'Missed' : 'Right';
   el.querySelector('b').append(c.list ? `${r.got.length} of ${c.st.length} found` : r.tier === 'miss' ? answerLink(c, back) : c.a);
   el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
   points.textContent = G.timer ? c.list ? clockTime(r.t, true) : `${r.t.toFixed(1)} s` : !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
