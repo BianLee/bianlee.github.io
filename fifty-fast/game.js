@@ -342,7 +342,7 @@ function offer(c) {
   if (!c.pick) return;
   $('picks').className = '';
   if (c.rank) return $('picks').replaceChildren(...rounds.cityButtons(c, G.day, onward));
-  $('picks').replaceChildren(...choices(c, G.day).map(text => {
+  $('picks').replaceChildren(...choices(c, G.day, G.mode !== 'daily').map(text => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = b.value = text;
     if (duel) {   // the figure is out of sight until it is answered
       const name = document.createElement('span'), shown = document.createElement('small');

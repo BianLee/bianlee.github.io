@@ -308,7 +308,7 @@ const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES
 // This or That. Not in Quick questions, where a coin toss would be right half the time. The daily game has one.
 const DUELS = Versus.build(FIGURES, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
 // Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
-function choices(c, day) {
+function choices(c, day, practice) {
   if (SQUADS().has(c.q)) return squadChoices(c, day);
   const roads = rounds.wrong(c);
   if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
@@ -318,7 +318,7 @@ function choices(c, day) {
   const sky = skyOf(c);
   if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1] && (FAMOUS.includes(o[0]) || !FAMOUS.includes(sky[0]))), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
   const p = AIRPORT_OF.get(c.q);
-  return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day);
+  return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day, practice);
 }
 // Wrong codes and cities that look right: two that share a first letter with the code or the city, then any other.
 function airportChoices(p, a, rand) {
@@ -357,14 +357,14 @@ function lures(c, day) {
   return null;
 }
 // The right state and three of those nearest to it.
-function stateChoices(c, day) {
+function stateChoices(c, day, practice) {
   const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || [], ...c.shape ? [TWINS[st]] : []];
   if (c.q.startsWith('Which is one of the ')) {   // no other state on the list, nor the one the list is about
     const about = FIFTY.find(s => c.q.endsWith(`border ${s.n}?`))?.id;
     not.push(...LEFT_OUT().filter(o => o.q === c.q).map(o => o.st[0]), about, ACROSS_WATER[about]);
   }
   // A state the question names can't be the answer. Daily games before the second batch keep the choices they had.
-  if (!(day < EVENED)) not.push(...FIFTY.filter(s => new RegExp(`(?<!West )\\b${s.n}\\b`).test(c.q)).map(s => s.id));
+  if (practice || !(day < EVENED)) not.push(...FIFTY.filter(s => new RegExp(`\\b${s.n}\\b`).test(s.id === 'VA' ? c.q.replace('West Virginia', '') : c.q)).map(s => s.id));   // no lookbehind: iOS 15 can't read it
   const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || (c.shape ? c.a : c.q), day);   // every photo and every shape asks the same thing
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
   const west = ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id]);
