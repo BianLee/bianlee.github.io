@@ -220,9 +220,9 @@ const apart = set => {
   return set;
 };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
-// The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
-const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
-const SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1, also: TWINS[s.id] && [TWINS[s.id]]}));
+// The next two hide the map until they are answered, see mystery.js. Shapes were typed until December 29, 2026, and older links still say so.
+const TYPED_SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1})), SHAPES = picked(TYPED_SHAPES);
+const TWINS = {CO: 'WY', WY: 'CO'};   // they look alike on their own, so neither is a wrong answer to the other
 const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
 const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
   landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
@@ -264,8 +264,8 @@ function squadChoices(c, day) {
 }
 // The right state and three of those nearest to it.
 function stateChoices(c, day) {
-  const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || []];
-  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || c.q, day);   // every photo asks the same thing
+  const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || [], ...c.shape ? [TWINS[st]] : []];
+  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || (c.shape ? c.a : c.q), day);   // every photo and every shape asks the same thing
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
   const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
     : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
@@ -367,7 +367,7 @@ MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs)];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -756,7 +756,6 @@ function settle(right, share = +right) {
       r.note = right ? `Clue ${clue}: ${stage.clue(clue)}` : `Not found. ${stage.clue(clue)}`;
       if (right) $('say').textContent = `${c.a} on clue ${clue}, +${fmt(r.pts)}`;
     }
-    if (c.shape && TWINS[c.st[0]] && right) $('say').textContent += `. ${TWINS[c.st[0]]} counts too`;
     if ((c.clues || c.shape) && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring');
     if (c.tap && !right && !inView(S[c.st[0]].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
@@ -907,6 +906,7 @@ function challengeLink() {
 function dare() {
   if (!location.hash.startsWith('#vs=')) return false;   // before making every question, which is slow
   const d = Challenge.read(location.hash, everyQuestion());
+  if (d.set) d.set = d.set.map(c => c.shape ? {...c, pick: 1} : c);
   stop(); G = null; show('dare'); fill();
   $('step').textContent = 'KnowMy50'; $('score').textContent = '';   // many who open a link have never seen the game
   const ok = !!d.set?.length, n = d.set?.length + d.lost;
