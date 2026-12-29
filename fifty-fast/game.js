@@ -8,7 +8,7 @@ const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/',
 const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
   isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD} = await Bank({
-  look: b => look(b), say: (cls, text) => { $('say').className = cls; $('say').textContent = text; }, settle: (right, share) => settle(right, share), waiting: () => wait
+  look: b => look(b), say: (cls, text) => say(cls, text), settle: (right, share) => settle(right, share), waiting: () => wait
 });
 
 // The answer to a question, as a link to its Learn card where there is one. back shows the screen it is on again.
@@ -295,11 +295,10 @@ function next() {
   document.body.classList.toggle('clued', !!c.clues);
   $('q').textContent = DUELS.of.get(c.q)?.ask || (c.pick ? Stats.words(c).replace(/^Name a (.+ team)$/, 'Which of these is a $1?') : Stats.words(c)); $('guess').value = ''; $('guess').placeholder = c.list ? 'Keep typing states' : 'Type your answer';
   $('skip').textContent = c.list ? 'Give up' : 'Skip';
-  $('say').className = '';
-  $('say').textContent = c.list ? count(c)
+  say('', c.list ? count(c)
     : G.timer ? !G.i && !G.back.length ? 'Skipped ones come back at the end' : ''
     : !G.i && speedy() ? 'Faster answers earn more points'
-    : streakAt() > 2 ? `${streakAt()} in a row` : '';
+    : streakAt() > 2 ? `${streakAt()} in a row` : '');
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
   score();
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
@@ -346,7 +345,7 @@ const clueAt = (el = G.el) => Math.min(stage.count(), Math.floor(el / CLUE_SECS)
 function showClue(n, after = '') {
   if (!stage.show(n)) return;
   const last = n === stage.count();
-  $('say').className = after ? 'bad' : ''; $('say').textContent = `${after}${last ? 'Last clue' : `Clue ${n} of ${stage.count()}`}, worth up to ${fmt(cluePoints(n))}`;
+  say(after ? 'bad' : '', `${after}${last ? 'Last clue' : `Clue ${n} of ${stage.count()}`}, worth up to ${fmt(cluePoints(n))}`);
   $('skip').textContent = last ? 'Give up' : 'Next clue';
 }
 // Moves on to the next clue early. A wrong guess does this too. After the last clue the state is missed.
@@ -357,7 +356,7 @@ function nextClue(after) {
 }
 // Questions answered on the map itself; see maptap.js.
 const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, paint, waiting: () => wait || tooSoon(), answer: settle,
-  lose: s => { t0 -= s * 1000; }, say: text => { $('say').className = 'bad'; $('say').textContent = text; }});
+  lose: s => { t0 -= s * 1000; }, say: text => say('bad', text)});
 // The close-up of the northeast zooms by itself.
 const CLOSE = $('close').getAttribute('viewBox').split(' ').map(Number);
 let closeBox = CLOSE;
@@ -385,7 +384,7 @@ function showPicture(c) {
   if (!G.timer) $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
   img.style.visibility = 'hidden';
   img.onload = () => { held[u] = img; if (here()) begin(); };
-  img.onerror = () => { if (here()) { $('say').className = 'bad'; $('say').textContent = `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`; $('skip').textContent = 'Next'; } };
+  img.onerror = () => { if (here()) { say('bad', `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`); $('skip').textContent = 'Next'; } };
   img.src = u;
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
 }
@@ -414,34 +413,43 @@ function tick() {
 }
 function stop() { waiting = false; cancelAnimationFrame(raf); clearTimeout(wait); wait = 0; if (G && G.i < G.set.length) keep(); }
 
-// share is the part of the points earned, for answers that can be close.
+// The line beside Skip or Next: cls is ok, bad or nothing.
+function say(cls, text) { $('say').className = cls; $('say').textContent = text; }
+
+// The end of a list, with every state found or not. Gives back the row for the result screen, as settleOne() does.
+function settleList(c, t) {
+  const f = G.got.length / c.st.length, pts = listWorth(c), all = `All ${c.st.length} in `;
+  if (f < 1) say('', `${count(c)}. The rest are crossed.`);
+  else say('ok', all + (G.timer ? clockTime(t, true) : `${t.toFixed(1)} seconds, +${fmt(pts)}`));
+  c.st.forEach(id => { if (!G.got.includes(id)) paint(id, 'miss'); });
+  return {pts, t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
+}
+// The end of any other question.
+function settleOne(c, t, right, share) {
+  const state = c.st[0], small = state && S[state].a < 1500, clue = c.clues && clueAt(Math.min(elapsed(), secs(c)));
+  const r = {pts: Math.round(worth(c, t) * share), t, tier: !right ? 'miss' : t < 4 ? 'fast' : t < 8 ? 'mid' : 'slow'};
+  if (clue && right) {
+    r.pts = speedy() ? Math.max(50, Math.round(cluePoints(1) - 20 * Math.min(elapsed(), secs(c)))) : cluePoints(clue);
+    r.tier = clue < 3 ? 'fast' : clue < 4 ? 'mid' : 'slow';
+  }
+  $('fx').replaceChildren(); stage.off();
+  c.st.forEach(id => paint(id, r.tier + ' pop'));
+  if (c.lit) rounds.showCities(citiesIn(c));   // here the map starts over with each question
+  else if (!c.tap) rounds.showCities([...G.done.flatMap((r, i) => citiesIn(G.set[i])), ...citiesIn(c)], citiesIn(c));
+  if (right && state) streakAt() % 5 === 4 && !G.timer ? burst(state, 18, 120) : burst(state);   // more for every fifth in a row
+  if (!right) say('bad', c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`);
+  else say('ok', clue ? `${c.a} on clue ${clue}, +${fmt(r.pts)}` : `${c.a} in ${t.toFixed(1)} seconds${G.timer ? '' : `, +${fmt(r.pts)}`}`);
+  if (clue) r.note = `${right ? `Clue ${clue}:` : 'Not found.'} ${stage.clue(clue)}`;
+  if ((c.clues || c.shape) && small) dot(S[state].c, 30, 'ring');
+  if (c.tap && !right && !inView(S[state].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
+  if (c.tap) { r.note = mapGame.note(right); if (!right && small) dot(S[state].c, 30, 'ring'); }
+  return r;
+}
+// The answer is in. share is the part of the points earned, for answers that can be close.
 function settle(right, share = +right) {
   cancelAnimationFrame(raf); settled = performance.now();
-  const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0), clue = c.clues && clueAt(Math.min(elapsed(), secs(c))); let r;
-  if (c.list) {
-    const f = G.got.length / c.st.length;
-    r = {pts: listWorth(c), t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
-    $('say').className = f === 1 ? 'ok' : ''; $('say').textContent = f === 1 ? G.timer ? `All ${c.st.length} in ${clockTime(t, true)}` : `All ${c.st.length} in ${t.toFixed(1)} seconds, +${fmt(r.pts)}` : `${count(c)}. The rest are crossed.`;
-    c.st.forEach(id => { if (!G.got.includes(id)) paint(id, 'miss'); });
-  } else {
-    const pts = Math.round(worth(c, t) * share);
-    r = right ? {pts, t, tier: t < 4 ? 'fast' : t < 8 ? 'mid' : 'slow'} : {pts, t, tier: 'miss'};
-    if (clue && right) { r.pts = speedy() ? Math.max(50, Math.round(cluePoints(1) - 20 * Math.min(elapsed(), secs(c)))) : cluePoints(clue); r.tier = clue < 3 ? 'fast' : clue < 4 ? 'mid' : 'slow'; }
-    $('fx').replaceChildren(); stage.off();
-    c.st.forEach(id => paint(id, r.tier + ' pop'));
-    if (c.lit) rounds.showCities(citiesIn(c));   // here the map starts over with each question
-    else if (!c.tap) rounds.showCities([...G.done.flatMap((r, i) => citiesIn(G.set[i])), ...citiesIn(c)], citiesIn(c));
-    if (right && c.st[0]) streakAt() % 5 === 4 && !G.timer ? burst(c.st[0], 18, 120) : burst(c.st[0]);   // more for every fifth in a row
-    $('say').className = right ? 'ok' : 'bad';
-    $('say').textContent = right ? `${c.a} in ${t.toFixed(1)} seconds${G.timer ? '' : `, +${fmt(r.pts)}`}` : c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`;
-    if (clue) {
-      r.note = right ? `Clue ${clue}: ${stage.clue(clue)}` : `Not found. ${stage.clue(clue)}`;
-      if (right) $('say').textContent = `${c.a} on clue ${clue}, +${fmt(r.pts)}`;
-    }
-    if ((c.clues || c.shape) && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring');
-    if (c.tap && !right && !inView(S[c.st[0]].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
-    if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
-  }
+  const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0);
+  const r = c.list ? settleList(c, t) : settleOne(c, t, right, share);
   reveal(c);
   if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (isRight(c, b.value)) b.className = 'right';
@@ -472,17 +480,17 @@ function check(final) {
   const c = cur(), g = norm($('guess').value); if (!g) return;
   // TX for Texas is not wrong, only too short, so it says what to do instead.
   const short = final && !c.miles && S[$('guess').value.trim().toUpperCase()] && !(c.a && accepts(c).includes(g));
-  if (short) { $('say').className = 'bad'; $('say').textContent = 'Type the whole name'; $('guess').select(); return; }
+  if (short) { say('bad', 'Type the whole name'); $('guess').select(); return; }
   if (c.miles) return final ? rounds.miles(c, $('guess').value) : undefined;
   if (c.list) {
     const id = c.st.find(id => norm(S[id].n) === g) || final && c.st.find(id => near(g, norm(S[id].n)));
     if (id && !G.got.includes(id)) {
       (G.when ||= G.got.map(() => 0)).push(elapsed()); G.got.push(id); $('guess').value = ''; paint(id, 'got pop'); burst(id);
-      $('say').className = 'ok'; $('say').textContent = `${S[id].n}${speedy() && !G.timer ? `, +${Math.round(nameWorth(c, G.got.length - 1, G.when.at(-1)))}` : ''}. ${count(c)}`;
+      say('ok', `${S[id].n}${speedy() && !G.timer ? `, +${Math.round(nameWorth(c, G.got.length - 1, G.when.at(-1)))}` : ''}. ${count(c)}`);
       if (G.got.length === c.st.length) settle(true);
       return;
     }
-    if (final) { $('say').className = 'bad'; $('say').textContent = id ? `You already have ${S[id].n}` : 'Not on this list'; $('guess').value = ''; if (!id) shake(); }
+    if (final) { say('bad', id ? `You already have ${S[id].n}` : 'Not on this list'); $('guess').value = ''; if (!id) shake(); }
     return;
   }
   if (accepts(c).includes(g) || final && accepts(c).some(a => near(g, a, accepts(c)))) return settle(true);
@@ -490,9 +498,9 @@ function check(final) {
     // Only a state costs a clue, so a slip of the keyboard is free.
     const s = FIFTY.find(s => norm(s.n) === g) || FIFTY.find(s => near(g, norm(s.n)));
     if (s) return nextClue(`Not ${s.n}. `);
-    $('say').className = 'bad'; $('say').textContent = 'That isn’t a state, try again'; $('guess').select(); return shake();
+    say('bad', 'That isn’t a state, try again'); $('guess').select(); return shake();
   }
-  if (final) { $('say').className = 'bad'; $('say').textContent = 'Not that one, try again'; $('guess').select(); shake(); }
+  if (final) { say('bad', 'Not that one, try again'); $('guess').select(); shake(); }
 }
 function shake() { $('form').classList.remove('no'); void $('form').offsetWidth; $('form').classList.add('no'); }
 
@@ -507,48 +515,24 @@ function result() { show('end'); repaint(); $('joy').replaceChildren(); rounds.r
 function finish() {
   const other = further(); if (other && other.i >= other.set.length) G = other;
   stop(); result(); $('guess').blur();
-  const daily = G.mode === 'daily', right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, quick = G.set.filter(c => !c.list).length;
+  const daily = G.mode === 'daily', run = RUNS[G.mode], quick = G.set.filter(c => !c.list).length;
+  const right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, perfect = quick > 4 && right === quick;
   if (daily) {
     const s = load('streak', {n: 0, last: 0});
     if (s.last < G.day) save('streak', {n: s.last === G.day - 1 ? s.n + 1 : 1, last: G.day});
     Stats.finished(G.day, total());
   }
-  const top = load('best', {}); let record = daily && Stats.topped(G.day);
-  const mine = G.mode + '+';   // bests from before speed counted for this much stay saved under the plain name
-  if (!daily && !['list', 'missed', 'weak', 'challenge'].includes(G.mode) && !G.timer && total() > (top[mine] || 0)) { record = !!top[mine]; top[mine] = total(); save('best', top); }
-  $('step').textContent = ''; $('score').textContent = daily ? `${load('streak', {n: 1}).n}-day streak` : ''; const said = $('score').textContent;
+  const record = daily ? Stats.topped(G.day) : newBest(), said = daily ? `${load('streak', {n: 1}).n}-day streak` : '';
+  $('step').textContent = ''; $('score').textContent = said;
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0] + (G.timer ? ', timer' : '');
-  const run = RUNS[G.mode];
-  const write = run ? n => `${n} of ${quick}` : fmt, reached = run ? right : total();
-  $('total').textContent = write(reached);
-  const li = G.set.findIndex(c => c.list), parts = [];
-  if (quick) parts.push(`${right} of ${quick} questions right`);
-  if (li >= 0) parts.push(`${G.done[li].got.length} of ${G.set[li].st.length} on the list`);
-  const time = G.done.reduce((n, r) => n + r.t, 0);
-  const perfect = quick > 4 && right === quick, row = Math.max(...G.done.map((r, i) => streakAt(i + 1)));
-  $('sum').textContent = `${run ? `${fmt(total())} points, ${(time / quick).toFixed(1)} seconds per ${run} on average.` : `Out of ${fmt(best())}. ${parts.join(', ')}.`}${record ? ' That is your best yet.' : perfect ? ' A perfect round.' : row > 2 ? ` Best run: ${row} in a row.` : ''}`;
-  if (G.timer) {
-    const found = li >= 0 ? G.done[li].got.length : right, of = li >= 0 ? G.set[li].st.length : G.of, all = found === of;
-    const times = load('times', {}), key = li >= 0 && G.mode === 'list' ? G.set[li].q : G.mode, old = times[key], t = Math.floor(G.spent * 10 + 1e-6) / 10;
-    if (all && !(old <= t)) { times[key] = t; save('times', times); }
-    $('total').textContent = all ? clockTime(t, true) : `${found} of ${of}`;
-    $('sum').textContent = [G.mode === 'list' ? `${G.set[li].q}.` : '', all ? `You got all ${of}${G.back.length ? `, ${G.back.length} of them after a skip` : ''}.` : `In ${clockTime(t, true)}.`,
-      !all ? old ? `Your best time for all ${of} is ${clockTime(old, true)}.` : `Get all ${of} to set a best time.`
-        : !old ? 'That is the time to beat.' : t < old ? `That is your best yet. It was ${clockTime(old, true)}.` : t === old ? 'That ties your best.' : `Your best is ${clockTime(old, true)}.`].filter(Boolean).join(' ');
+  if (G.timer) timerResult(right);
+  else {
+    $('sum').textContent = summary(right, quick) + (record ? ' That is your best yet.' : perfect ? ' A perfect round.' : bestRun() > 2 ? ` Best run: ${bestRun()} in a row.` : '');
+    roll($('total'), 0, run ? right : total(), 700, run ? n => `${n} of ${quick}` : fmt);
   }
-  if (!G.timer) roll($('total'), 0, reached, 700, write);
   cheer(record || perfect || G.timer && G.done.length && G.done.every(r => r.tier === 'fast' || !r.got) && !G.back.length);
   $('versus').hidden = !G.vs; if (G.vs) $('versus').textContent = verdict();
-  $('list').replaceChildren(...G.done.map((r, i) => {
-    const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
-    el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
-    el.children[0].className = r.tier;
-    el.querySelector('b').append(c.list ? `${r.got.length} of ${c.st.length} found` : r.tier === 'miss' ? answerLink(c, () => { result(); $('step').textContent = ''; $('score').textContent = said; }) : c.a);
-    el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
-    el.children[2].textContent = G.timer ? c.list ? clockTime(r.t, true) : `${r.t.toFixed(1)} s` : !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
-    if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; el.children[2].append(f); }
-    return el;
-  }));
+  $('list').replaceChildren(...G.done.map((r, i) => resultRow(r, i, said)));
   if (daily && G.day === today()) $('sum').textContent += ' The next game comes tomorrow.';
   const key = G.set.every(c => c.clues) ? ['Clue 1 or 2', 'Clue 3', 'Clue 4 or 5'] : ['Under 4 seconds', 'Under 8 seconds', 'Slower'];
   key.forEach((t, i) => { $('key').children[i].lastChild.textContent = t; });
@@ -559,11 +543,58 @@ function finish() {
   $('again').textContent = daily || G.vs || G.mode === 'missed' && !left ? 'Play a quick round' : G.mode === 'missed' ? 'Keep practicing' : 'Play again';
   document.dispatchEvent(new Event('round-over'));
 }
+const bestRun = () => Math.max(...G.done.map((r, i) => streakAt(i + 1)));
+// Saves the score of a practice round if it is the mode's best. True if it beat an earlier one.
+function newBest() {
+  if (['list', 'missed', 'weak', 'challenge'].includes(G.mode) || G.timer) return false;
+  const top = load('best', {}), mine = G.mode + '+', old = top[mine];   // bests from before speed counted for this much stay saved under the plain name
+  if (total() <= (old || 0)) return false;
+  top[mine] = total(); save('best', top);
+  return !!old;
+}
+// What stands under the score when nothing was timed as a whole.
+function summary(right, quick) {
+  const run = RUNS[G.mode], li = G.set.findIndex(c => c.list);
+  if (run) return `${fmt(total())} points, ${(G.done.reduce((n, r) => n + r.t, 0) / quick).toFixed(1)} seconds per ${run} on average.`;
+  const parts = [quick && `${right} of ${quick} questions right`, li >= 0 && `${G.done[li].got.length} of ${G.set[li].st.length} on the list`].filter(Boolean);
+  return `Out of ${fmt(best())}. ${parts.join(', ')}.`;
+}
+// With a timer the time is the result, and the best one is saved for each mode or list.
+function timerResult(right) {
+  const li = G.set.findIndex(c => c.list), list = G.set[li], found = list ? G.done[li].got.length : right, of = list ? list.st.length : G.of, all = found === of;
+  const times = load('times', {}), key = list && G.mode === 'list' ? list.q : G.mode, old = times[key], t = Math.floor(G.spent * 10 + 1e-6) / 10;
+  const time = clockTime(t, true), was = old && clockTime(old, true);
+  if (all && !(old <= t)) { times[key] = t; save('times', times); }
+  $('total').textContent = all ? time : `${found} of ${of}`;
+  $('sum').textContent = [
+    G.mode === 'list' && `${list.q}.`,
+    all ? `You got all ${of}${G.back.length ? `, ${G.back.length} of them after a skip` : ''}.` : `In ${time}.`,
+    !all ? old ? `Your best time for all ${of} is ${was}.` : `Get all ${of} to set a best time.`
+      : !old ? 'That is the time to beat.'
+      : t < old ? `That is your best yet. It was ${was}.`
+      : t === old ? 'That ties your best.' : `Your best is ${was}.`,
+  ].filter(Boolean).join(' ');
+}
+// One question in the list on the result screen. said is what the header goes back to after a look at a Learn card.
+function resultRow(r, i, said) {
+  const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
+  const back = () => { result(); $('step').textContent = ''; $('score').textContent = said; };
+  el.innerHTML = '<i></i><span><b></b><small></small></span><span></span>';
+  const [mark, , points] = el.children;
+  mark.className = r.tier;
+  el.querySelector('b').append(c.list ? `${r.got.length} of ${c.st.length} found` : r.tier === 'miss' ? answerLink(c, back) : c.a);
+  el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
+  points.textContent = G.timer ? c.list ? clockTime(r.t, true) : `${r.t.toFixed(1)} s` : !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
+  if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; points.append(f); }
+  return el;
+}
 // The result, with a link to the same questions where links can carry them.
 function shareText() {
   const sq = {fast: '⬛', mid: '🔳', slow: '🔲', miss: '⬜'}, li = G.set.findIndex(c => c.list);
-  const lines = [`KnowMy50 ${G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase()}: ${G.timer ? $('total').textContent : RUNS[G.mode] ? `${G.done.filter(r => r.tier !== 'miss').length} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
-  const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]); for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
+  const name = G.mode === 'daily' ? 'game ' + G.day : MODES[G.mode][0].toLowerCase(), hits = G.done.filter(r => r.tier !== 'miss').length;
+  const lines = [`KnowMy50 ${name}: ${G.timer ? $('total').textContent : RUNS[G.mode] ? `${hits} of ${G.done.length}` : `${fmt(total())} of ${fmt(best())}`}`];
+  const row = G.done.filter((r, i) => !G.set[i].list).map(r => sq[r.tier]);
+  for (let i = 0; i < row.length; i += 10) lines.push(row.slice(i, i + 10).join(''));
   if (li >= 0) lines.push(`List: ${G.done[li].got.length} of ${G.set[li].st.length}`);
   const link = challengeLink();
   lines.push(...link ? ['Can you beat me? Same questions:', link] : [SITE]);
