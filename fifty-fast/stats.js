@@ -29,6 +29,7 @@ const REWORDED = {
   'Which state is filled in solid?': 'Which state is highlighted?',
   // These had more than one right answer
   'Interstate 495 is the loop around which city?': 'Which city does Interstate 495 circle in Maryland and Virginia?',
+  'Which state flag shows an anchor?': 'Which state flag shows an anchor and the word Hope?',
   'Which lake is on the line between California and Nevada?': 'Which deep lake do California and Nevada share?',
   // These could be taken for a place in another state too
   'Which state is home to the Okefenokee Swamp?': 'Which state is most of the Okefenokee Swamp in?',
