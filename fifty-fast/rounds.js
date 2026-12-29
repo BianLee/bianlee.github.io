@@ -91,26 +91,40 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     const all = [x, y, Math.max(box[0] + box[2], ...xs.map(v => v + gap)) - x, Math.max(box[1] + box[3], ...ys.map(v => v + gap)) - y];
     look(all); scale(all); return all;
   }
-  // Pins with their names, each name in the first spot with room for it, clear of the road. If every spot is on the road, the name covers a little of it.
+  // Pins with their names, clear of the edges, of each other and, where there is room, of the road. Up to four names are placed
+  // together, so that one never takes the only spot of another. With more, each takes the first spot that is free.
   function pins(list, box, road = []) {
-    const way = road.map(([x, y]) => ({x: x - 3 * u, y: y - 3 * u, width: 6 * u, height: 6 * u}));
-    const taken = [...list.map(([[x, y], , r = 6]) => ({x: x - r * u, y: y - r * u, width: 2 * r * u, height: 2 * r * u}))];
+    const square = ([x, y], r) => ({x: x - r * u, y: y - r * u, width: 2 * r * u, height: 2 * r * u});
+    const way = road.map(p => square(p, 3)), dots = list.map(([at, , r = 6]) => square(at, r));
     const hits = (b, t) => b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height;
     // The box is what must be seen; the screen may show more on either side of it.
     const wide = Math.max(box[2], u * svg.clientWidth), left = box[0] - (wide - box[2]) / 2;
+    const inside = b => b.x >= left && b.x + b.width <= left + wide && b.y >= box[1] && b.y + b.height <= box[1] + box[3];
     for (const [[x, y], , r = 6] of list) make('circle', {cx: x, cy: y, r: r * u, class: 'town'});
-    for (const [[x, y], name, r = 6] of list) {
-      const e = make('text', {class: 'town-name', 'font-size': 13 * u}, name), d = (r + 5) * u;
-      const half = e.getComputedTextLength() / 2 + u, mid = Math.min(Math.max(x, left + half), left + wide - half), up = y - d, down = y + d + 10 * u;
+    const names = list.map(([[x, y], name, r = 6]) => {
+      const e = make('text', {class: 'town-name', 'font-size': 13 * u}, name), d = (r + 5) * u, width = e.getComputedTextLength();
+      const half = width / 2 + u, mid = Math.min(Math.max(x, left + half), left + wide - half), up = y - d, down = y + d + 10 * u;
       const spots = [[x + d, y + 5 * u, 'start'], [x - d, y + 5 * u, 'end'], [mid, up, 'middle'], [mid, down, 'middle'], [x, up, 'start'], [x, up, 'end'], [x, down, 'start'], [x, down, 'end']];
-      const fits = [way, []].some(way => spots.some(([x, y, side]) => {
-        e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', side);
-        const b = e.getBBox();
-        if (b.x < left || b.x + b.width > left + wide || b.y < box[1] || b.y + b.height > box[1] + box[3] || [...taken, ...way].some(t => hits(b, t))) return false;
-        taken.push(b); return true;
-      }));
-      if (!fits) e.remove();
-    }
+      const shift = {start: 0, middle: .5, end: 1};
+      return {e, spots: spots.map(([X, Y, side], i) => {
+        const b = {x: X - shift[side] * width, y: Y - 10 * u, width, height: 13 * u};   // the letters alone, without the room a line of text keeps above and below
+        return {X, Y, side, b, cost: i + (way.some(w => hits(b, w)) ? 10 : 0)};
+      }).filter(({b}) => inside(b) && !dots.some(t => hits(b, t))).sort((a, b) => a.cost - b.cost)};
+    });
+    let best = {cost: Infinity};
+    const few = names.length <= 4;
+    (function place(i, chosen, cost) {
+      if (cost >= best.cost) return;
+      if (i === names.length) { best = {cost, chosen}; return; }
+      const free = names[i].spots.filter(s => !chosen.some(c => c && hits(s.b, c.b)));
+      for (const s of few ? free : free.slice(0, 1)) place(i + 1, [...chosen, s], cost + s.cost);
+      if (few || !free.length) place(i + 1, [...chosen, null], cost + 100);   // left out
+    })(0, [], 0);
+    names.forEach(({e}, i) => {
+      const s = best.chosen[i];
+      if (!s) return e.remove();
+      e.setAttribute('x', s.X); e.setAttribute('y', s.Y); e.setAttribute('text-anchor', s.side);
+    });
   }
   // The cities of the questions answered so far, dots for all and names for those in named, on whatever map is showing.
   // They stay in one group, drawn again when the map changes size. Each is {at: [x, y], name}.
@@ -131,7 +145,9 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
   function ends(d) {
     const p = make('path', {d: d.path, visibility: 'hidden'}), b = p.getBBox(), n = p.getTotalLength(), road = [...Array(81).keys()].map(i => p.getPointAtLength(n * i / 80)).map(p => [p.x, p.y]), at = [road[0], road[80]];
     p.remove();
-    const w = Math.min(whole[2], Math.max(b.width * 1.8, b.height * 1.8 * whole[2] / whole[3], 340)), h = w * whole[3] / whole[2];
+    // A short drive is shown closer, so its two dots stay apart on a small map.
+    const near = Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1]) * (svg.clientHeight || 1) / 44 * whole[2] / whole[3], least = Math.max(150, Math.min(340, near));
+    const w = Math.min(whole[2], Math.max(b.width * 1.8, b.height * 1.8 * whole[2] / whole[3], least)), h = w * whole[3] / whole[2];
     const keep = (v, size, from, all) => Math.min(Math.max(v - size / 2, from), from + all - size);
     return {at, road, box: [keep(b.x + b.width / 2, w, whole[0], whole[2]), keep(b.y + b.height / 2, h, whole[1], whole[3]), w, h]};
   }

@@ -24,7 +24,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-tight] .play #map{min-height:60px}
 /* The question keeps its size when the keyboard comes up. Only the smallest phones, with under 280px left, need it smaller. */
 [data-tight=least] .play #q,[data-tight=least] .play #guess{font-size:var(--t-title)}
-[data-tight=least] .play #map{min-height:0}
+[data-tight=least] .play:not(.tap) #map{min-height:0;padding-block:4px;overflow:hidden}
 
 /* On its side, a phone has room for the map only next to the question. */
 @media(orientation:landscape){

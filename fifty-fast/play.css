@@ -20,6 +20,8 @@
 /* Two by two where four in a column would leave the map too little. */
 @media(max-height:660px){#picks{grid-template-columns:repeat(2,minmax(0,1fr))}.duel #picks{grid-template-columns:minmax(0,1fr)}}
 }
+/* With the keyboard up, the flag takes all the room above the question. */
+@media(orientation:portrait){[data-tight] .play #flag{height:min(58vw,calc(var(--seen,100dvh) - 184px))}}
 [data-tight] #picks{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-tight] .play #q{margin-top:8px}
 
