@@ -154,10 +154,11 @@ const flagOf = id => flags[id] ||= new Promise(done => {
   img.onerror = () => { delete flags[id]; done(null); };   // tried again at the next drawing
   img.src = g.flagUrl(id);
 });
-// Until its flag is there, a state is plain black.
+// Until its flag is there, a state is gray. It is plain black if the flag doesn't load.
 async function fly(id) {
   const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
-  const f = await flagOf(id); if (!f || $('flag-' + id)) return;
+  shape.style.setProperty('--flag', 'var(--knob)');
+  const f = await flagOf(id); if (!f) return shape.style.removeProperty('--flag');
   const {x, y, width, height} = f.box, p = 2;   // a little beyond the shape, so that no edge shows
   $('map').insertAdjacentHTML('afterbegin', `<pattern id="flag-${id}" patternUnits="userSpaceOnUse" x="${x - p}" y="${y - p}" width="${width + 2 * p}" height="${height + 2 * p}">${f.color ? `<rect width="100%" height="100%" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x - x + p}" y="${f.y - y + p}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></pattern>`);
   shape.style.setProperty('--flag', `url(#flag-${id})`);

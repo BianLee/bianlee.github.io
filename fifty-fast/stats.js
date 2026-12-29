@@ -153,7 +153,7 @@ function open() {
   const rank = Object.entries(states).filter(([, t]) => t.n > 1).sort(([, a], [, b]) => (b.right + 1) / (b.n + 2) - (a.right + 1) / (a.n + 2) || (a.time / a.right || 0) - (b.time / b.right || 0)).map(([id]) => id);
   const strong = rank.filter(id => states[id].right > states[id].n / 2).slice(0, 3); weakest = rank.filter(id => states[id].right < states[id].n && !strong.includes(id)).slice(-5).reverse();
   const weak = weakest.slice(0, 3);
-  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ids.map(id => `${g.name(id)}\u00a0${states[id].right}/${states[id].n}`).join(', ')); return e; };
+  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ids.map(id => `${g.name(id).replaceAll(' ', '\u00a0')}\u00a0${states[id].right}/${states[id].n}`).join(', ')); return e; };
   $('stats-say').replaceChildren(...[strong.length && line('Strongest', strong), weak.length && line('Weakest', weak)].filter(Boolean));
   $('stats-ranks').hidden = !strong.length && !weak.length; $('stats-weak').hidden = weakest.length < 3;
   $('stats-tap').textContent = 'Tap a state for your record there.';

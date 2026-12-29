@@ -51,14 +51,14 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 #modes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #modes button:last-child:nth-child(odd){grid-column:1/-1}
 /* A mode's two ways to play: two big choices side by side, each with its symbol from symbols.js. */
-#level{width:min(560px,calc(100vw - 32px))}#level h3{font-size:var(--t-head);line-height:var(--l-head)}
+#level{width:min(560px,calc(100vw - 32px))}
 #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 #levels button{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 16px 24px;border-radius:var(--r-box)}
 #levels .sym{--sea:var(--page);width:80px;height:80px;stroke-width:1.8;margin-bottom:16px}:root[data-theme=dark] #levels .sym{--sea:var(--quiet)}
 #levels b{font-size:var(--t-title);font-weight:600}
 #modes button{text-align:left;padding:var(--p-row)}#modes small,#levels small{display:block;font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px;text-wrap:balance}
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
-dialog h3{padding-right:24px}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+dialog h3{padding-right:24px;font-size:var(--t-head);line-height:var(--l-head)}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 dialog::backdrop{background:rgb(0 0 0/.6)}
 /* A box over the page is white, so what is in it goes one level darker. The one being typed in has a black edge: white on white, it would vanish. */
 :is(dialog,#board-join) input,dialog #levels button{background:var(--page);box-shadow:none}
@@ -134,20 +134,20 @@ header{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="home.css?v=1e6d06bb">
-<link rel="stylesheet" href="stats.css?v=5e21c782">
-<link rel="stylesheet" href="board.css?v=fba8ecea">
+<link rel="stylesheet" href="stats.css?v=32f95c8d">
+<link rel="stylesheet" href="board.css?v=52aa587d">
 <link rel="stylesheet" href="phone.css?v=e9c82a5c">
 <link rel="stylesheet" href="maptap.css?v=90823703">
 <link rel="stylesheet" href="picks.css?v=d3f0d3d3">
-<link rel="stylesheet" href="versus.css?v=db6a5ba7">
+<link rel="stylesheet" href="versus.css?v=9aa3da51">
 <link rel="stylesheet" href="rounds.css?v=d631bca2">
 <link rel="stylesheet" href="mystery.css?v=d32f88e6">
-<link rel="stylesheet" href="places.css?v=5f31ff65">
+<link rel="stylesheet" href="places.css?v=ac3b36bb">
 <link rel="stylesheet" href="photos.css?v=d521fe43">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9f26bba7">
 <link rel="stylesheet" href="account.css?v=029c724f">
-<link rel="stylesheet" href="tabs.css?v=465513be">
+<link rel="stylesheet" href="tabs.css?v=0c1c4e17">
 <link rel="stylesheet" href="welcome.css?v=dd5d6579">
 <link rel="stylesheet" href="hover.css?v=716e17e5">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=26434c6a">
@@ -190,10 +190,10 @@ header{grid-column:1/-1}
 <p id="stats-key" hidden><span><i class="got"></i>All right</span><span><i class="fast"></i>Most right</span><span><i class="slow"></i>Half or fewer</span><span><i class="miss"></i>None right</span><span><i class="none"></i>Not asked yet</span></p>
 <p id="stats-note" hidden><span id="stats-where">Your stats are saved on this device only.</span> <a href="help.html" target="_blank">Help</a> <a href="privacy.html" target="_blank">Privacy</a></p>
 <section id="places-side" hidden><div id="places-tiles" role="group" aria-label="Show"><button type="button" data-kind="states"><b>0</b><span>States</span></button><button type="button" data-kind="cities"><b>0</b><span>Cities</span></button><button type="button" data-kind="airports"><b>0</b><span>Airports</span></button><button type="button" data-kind="parks"><b>0</b><span>Parks</span></button></div>
-<div id="places-here" hidden><h2 aria-level="1" id="places-name"></h2><button id="places-been" type="button"></button><button id="places-drop" type="button" hidden></button></div>
+<div id="places-here" hidden><button id="places-back" class="bare arrow" type="button">Back</button><h2 aria-level="1" id="places-name"></h2><button id="places-been" type="button"></button><button id="places-drop" type="button" hidden></button></div>
 <form id="places-form"><input id="places-find" maxlength="60" aria-label="Find a place to add" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="places-share" type="button" aria-label="Share your map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12v8.5h14V12"/></svg>Share</button></form>
 <button id="places-undo" type="button" hidden></button><div id="places-found" class="chips names"></div><p id="places-none" role="status" hidden></p>
-<div id="places-state" hidden><h3 aria-level="2">Cities</h3><div id="places-cities" class="chips names"></div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-airports" class="chips names"></div><h3 aria-level="2">National parks</h3><div id="places-parks" class="chips names"></div><button id="places-back" class="bare arrow" type="button">Back</button></div>
+<div id="places-state" hidden><h3 aria-level="2">Cities</h3><div id="places-cities" class="chips names"></div><h3 aria-level="2">Airports you’ve flown from</h3><div id="places-airports" class="chips names"></div><h3 aria-level="2">National parks</h3><div id="places-parks" class="chips names"></div></div>
 <div id="places-all"><p id="places-say" role="status"></p><div id="places-rows" class="chips names"></div><button id="places-more" class="bare" type="button"></button></div></section>
 <section id="places-rest" hidden><p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
 <section id="end" hidden><div id="answers"><h3 aria-level="2">Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"><span><i class="fast"></i>Under 4 seconds</span><span><i class="mid"></i>Under 8 seconds</span><span><i class="slow"></i>Slower</span><span><i class="miss"></i>Missed</span></p></section>
@@ -207,7 +207,7 @@ header{grid-column:1/-1}
 <script src="learn-map.js?v=90fc0ee9"></script>
 <script src="learn.js?v=7ce956d7"></script>
 <script src="pictures.js?v=69236f50"></script>
-<script src="stats.js?v=19a49079"></script>
+<script src="stats.js?v=1174201d"></script>
 <script src="challenge.js?v=fba09200"></script>
 <script src="maptap.js?v=37e902d0"></script>
 <script src="zoom.js?v=1801eaaf"></script>
@@ -215,11 +215,11 @@ header{grid-column:1/-1}
 <script src="rounds.js?v=8ad80d25"></script>
 <script src="mystery.js?v=1ff53ab9"></script>
 <script src="story.js?v=8cc1a408"></script>
-<script src="places.js?v=e8899161"></script>
+<script src="places.js?v=4872032a"></script>
 <script src="learn-page.js?v=c89f85fb"></script>
 <script src="game.js?v=b95a7603"></script>
 <script src="outlines.js?v=d9cde1e6"></script>
-<script src="app.js?v=dd72a446"></script>
+<script src="app.js?v=9452d1eb"></script>
 <script src="progress.js?v=e1b8b7a3"></script>
 <script src="cloud-config.js?v=e56e9f8e"></script>
 <script src="account.js?v=6fae9e46"></script>
