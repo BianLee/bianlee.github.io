@@ -4,7 +4,7 @@
 #stats-tiles b{display:block;font:600 var(--t-number)/var(--l-head) Overpass,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #stats-tiles span{font-size:var(--t-note)}
 /* Before the first round: one box in the place of the numbers. */
-#stats-empty{display:none}.new:not(.board) #stats-empty{display:grid;justify-items:center;text-align:center;margin-top:24px;padding:32px 20px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
+#stats-empty{display:none}body.new:not(.board) #stats-empty{display:grid;justify-items:center;text-align:center;margin-top:24px;padding:32px 20px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #stats-new{margin:12px 0 16px;max-width:40ch;text-wrap:balance}#stats-first{font-size:var(--t-body);padding:var(--p-button)}
 #stats-missed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;border-radius:var(--r-box);padding:14px 16px 4px;margin-bottom:24px;background:var(--fill);box-shadow:var(--lift)}
 #stats-left b,#stats-left small{display:block}#stats-left b{font-weight:500}#stats-left small{font-size:var(--t-note)}

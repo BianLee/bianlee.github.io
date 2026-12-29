@@ -18,12 +18,12 @@
 #stats-board table{width:100%;border-spacing:0;border-radius:var(--r-box);overflow:hidden;font-variant-numeric:tabular-nums;background:var(--fill);box-shadow:var(--lift)}
 #stats-board th,#stats-board td{padding:11px 0 8px;border-bottom:1px solid var(--rule);text-align:right;font-weight:400;line-height:var(--l-note)}
 #stats-board thead th{font-size:var(--t-note)}
-#stats-board tr>:first-child{width:64px;text-align:left}#stats-board tr>:nth-child(2){text-align:left;overflow-wrap:anywhere}
-#stats-board tr>:nth-child(3){width:64px}#stats-board tr>:last-child{width:104px}
+#stats-board tr>:first-child{width:56px;text-align:left}#stats-board tr>:nth-child(2){text-align:left;overflow-wrap:anywhere}
+#stats-board tr>:nth-child(3){width:64px}#stats-board tr>:last-child{width:96px}
 #stats-board .day tr>:nth-child(3){display:none}
 #stats-board .you>*{font-weight:500}
 #board-rows button.bare{display:block;width:100%;min-height:0;margin:-11px 0 -8px;padding:11px 0 8px;text-align:left;text-decoration:none;line-height:inherit;overflow-wrap:anywhere}
 #board-hint{font-size:var(--t-note);margin-top:12px}#board-back{display:block}
-#board-box p{margin-bottom:16px;text-wrap:pretty}#board-box .other{display:block;width:100%;margin-bottom:12px}
+#board-box p{margin-bottom:16px;text-wrap:pretty}#board-box .other{display:block;width:100%;margin-bottom:12px}#board-box .other:last-of-type,#board-box p:empty{margin-bottom:0}
 #board-say:not(:empty){padding:12px 0}
 @media(min-width:900px){.board.stats:not(.new) #app{display:flex}}

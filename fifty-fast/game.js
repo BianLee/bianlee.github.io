@@ -86,8 +86,7 @@ const BANK = {   // some are shown in other words, see REWORDED in stats.js
     return {q: two ? `Name ${'AEIOFHLMNRSX'.includes(league[0]) ? 'an' : 'a'} ${place} ${league} team` : `What is the ${place} ${league} team called?`,
       a: names.replace('/', ' or '), st: [st], lit: 1, also: names.split('/').flatMap(n => forms(n, also))};
   })),
-  // Flags with the state's name written across them stay in the flag round, where everything is asked.
-  flag: FIFTY.filter(s => !NAMED_FLAGS.includes(s.id)).map(s => flagQ(s.id)),
+  flag: FIFTY.map(s => flagQ(s.id)),
   // Add new kinds at the end, since the daily game's order depends on each kind's place here.
   past: more('past', b => b.map(fact)),
   food: [...more('food', b => b.map(fact)), ...more('most', b => b.map(([does, x, st]) => ({q: `Which state ${does} the most ${x}?`, a: S[st].n, st: [st]}))),
@@ -221,9 +220,9 @@ const apart = set => {
   return set;
 };
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));   // answered by tapping, see maptap.js
-// The next two hide the map until they are answered, see mystery.js. Colorado and Wyoming look alike on their own, so either counts.
-const TWINS = {CO: 'Wyoming', WY: 'Colorado'};
-const SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1, also: TWINS[s.id] && [TWINS[s.id]]}));
+// The next two hide the map until they are answered, see mystery.js. Shapes were typed until December 29, 2026, and older links still say so.
+const TYPED_SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1})), SHAPES = picked(TYPED_SHAPES);
+const TWINS = {CO: 'WY', WY: 'CO'};   // they look alike on their own, so neither is a wrong answer to the other
 const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
 const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
   landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
@@ -265,8 +264,8 @@ function squadChoices(c, day) {
 }
 // The right state and three of those nearest to it.
 function stateChoices(c, day) {
-  const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || []];
-  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || c.q, day);   // every photo asks the same thing
+  const st = c.st[0], not = [st, ...Object.values(CITY).flat().find(([x, s]) => s === st && c.q === `Which state is ${x} in?`)?.[2] || [], ...c.shape ? [TWINS[st]] : []];
+  const far = s => Math.hypot(s.c[0] - S[st].c[0], s.c[1] - S[st].c[1]), rand = seeded(c.photo || (c.shape ? c.a : c.q), day);   // every photo and every shape asks the same thing
   // Alaska and Hawaii sit out of place on the map, so they only go with each other and the West Coast.
   const near = ['AK', 'HI'].includes(st) ? ['AK', 'HI', 'CA', 'OR', 'WA'].filter(id => !not.includes(id)).map(id => S[id])
     : FIFTY.filter(s => !not.includes(s.id) && s.id !== 'AK' && s.id !== 'HI').sort((a, b) => far(a) - far(b)).slice(0, 7);
@@ -287,7 +286,7 @@ const MODES = {
   cities: ['Cities, easy', '15 well known, 5 less so', () => [...some(BANK.city, 15), ...some(HARDER_CITIES, 5)]],
   towns: ['Cities, hard', `20 from ${SMALL_CITIES.length} smaller ones`, () => some(SMALL_CITIES, 20)],
   skylines: ['Skylines, easy', '20 famous ones', () => drawn('skylines')],
-  horizons: ['Skylines, hard', `20 from ${OTHER_SKIES.length} smaller cities`, () => byPhoto(OTHER_SKIES, 20)],
+  horizons: ['Skylines, hard', `20 from ${new Set(OTHER_SKIES.map(c => c.a)).size} smaller cities`, () => byPhoto(OTHER_SKIES, 20)],
   sights: [...CARDS.sights, () => drawn('sights')],
   parks: [...CARDS.parks, () => drawn('parks')],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
@@ -340,7 +339,7 @@ const CARD_OF = once(() => {
   for (const k of FACT_DECKS) cards(k).forEach((c, i) => c.answers?.forEach(q => { const it = asked.get(q.endsWith('?') ? q : `Which state is ${q} in?`); if (it) put(it, k, i); }));
   SKIES.forEach((c, i) => put(c, 'skylines', i));
   // A city's skyline card also shows where it is.
-  SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && (c.q === `Which state is ${city} in?` || c.a === city && /^Which city is |^What is the biggest city in /.test(c.q))) put(c, 'skylines', i); });
+  SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && (c.q === `Which state is ${city} in?` || [city, `${city} City`].includes(c.a) && /^Which city is |^What is the (second-)?biggest city in /.test(c.q))) put(c, 'skylines', i); });
   PARKS.forEach((p, i) => { put(p.qs, 'parks', i); put(BANK.land.filter(c => c.q === homeTo(`${p.name} National Park`)), 'parks', i); });
   for (const p of AIRPORTS) put(airportQs(p), 'codes', cards('codes').findIndex(c => c.pins.some(x => x[1] === p.code)));
   const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
@@ -368,7 +367,7 @@ MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]
 // Challenges are played from a friend's link and have no button either.
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
-const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs)];
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all, ...COLLEGES, ...picked([...COLLEGES, ...BANK.team]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES];
 
 /* ---------- checking answers ---------- */
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, m => m === '-' ? ' ' : '').replace(/\s+/g, ' ').trim()
@@ -398,11 +397,13 @@ const save = (k, v) => { try { localStorage.setItem('fifty-fast-' + k, JSON.stri
 /* ---------- pictures ---------- */
 const flagUrl = id => `flags/${id}.webp`;
 const photoUrl = key => `photos/${key}.webp?color=2`;   // browsers keep a photo they have seen: raise the number here, in start.js and in sw.js when a photo changes
-const pictureOf = c => c?.flag ? flagUrl(c.flag) : c?.photo ? photoUrl(c.photo) : '';
+// A flag that is a question (it has a q) doesn't show its state's name until it is answered; see reveal().
+const named = c => !!(c?.flag && c.q && NAMED_FLAGS.includes(c.flag));
+const pictureOf = c => c?.flag ? flagUrl(named(c) ? `plain/${c.flag}` : c.flag) : c?.photo ? photoUrl(c.photo) : '';
 // Loads pictures in the background, two at a time and the latest asked for first, and holds on to them so they show at once.
 const held = {}; let queue = [], busy = 0;
 function ahead(cards) {
-  const urls = cards.map(pictureOf).filter(u => u && !held[u]);
+  const urls = cards.flatMap(c => [pictureOf(c), named(c) && flagUrl(c.flag)]).filter(u => u && !held[u]);
   queue = [...new Set([...urls, ...queue])]; pump();
 }
 function pump() {
@@ -417,7 +418,7 @@ function pump() {
 function preload() {
   if (navigator.connection?.saveData) return;
   const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
-  ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => ({flag: s.id})), ...firsts(3), ...learnPage.firsts()] : [])]);
+  ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => flagQ(s.id)), ...firsts(3), ...learnPage.firsts()] : [])]);
   learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
@@ -706,10 +707,9 @@ function showPicture(c) {
   const begin = () => {
     waiting = false; img.style.visibility = ''; go();
     held[pictureOf(G.set[G.i + 1])]?.decode?.().catch(() => {});   // unpacked now, so the next one is only drawn
-    ahead(G.set.slice(G.i + 1, navigator.connection?.saveData ? G.i + 3 : undefined));   // the rest of the round, next one first
+    ahead(G.set.slice(G.i, navigator.connection?.saveData ? G.i + 3 : undefined));   // this flag with its name, then the rest of the round, next one first
   };
-  img.alt = old.alt; img.decoding = 'sync'; img.hidden = false;
-  if (img !== old) { old.removeAttribute('id'); img.id = c.flag ? 'flag' : 'view'; old.replaceWith(img); }
+  swap(old, img);
   if (ready) return begin();
   waiting = true; queue = [];   // nothing else should slow this one down
   if (!G.timer) $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
@@ -719,6 +719,12 @@ function showPicture(c) {
   img.src = u;
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
 }
+function swap(old, img) {
+  img.alt = old.alt; img.decoding = 'sync'; img.hidden = false;
+  if (img !== old) { img.id = old.id; old.removeAttribute('id'); old.replaceWith(img); }
+}
+// Once a flag is answered, the real one with the state's name takes its place, if it has loaded.
+function reveal(c) { const img = named(c) && held[flagUrl(c.flag)]; if (img?.complete && img.naturalWidth && !waiting) { img.style.visibility = ''; swap($('flag'), img); } }
 function dropPicture() { waiting = false; G.of--; G.set.splice(G.i, 1); G.vs?.splice(G.i, 1); G.set.length ? next() : home(); }
 const count = c => `${G.got.length} of ${c.st.length} found`;
 function tick() {
@@ -762,11 +768,11 @@ function settle(right, share = +right) {
       r.note = right ? `Clue ${clue}: ${stage.clue(clue)}` : `Not found. ${stage.clue(clue)}`;
       if (right) $('say').textContent = `${c.a} on clue ${clue}, +${fmt(r.pts)}`;
     }
-    if (c.shape && TWINS[c.st[0]] && right) $('say').textContent += `. ${TWINS[c.st[0]]} counts too`;
     if ((c.clues || c.shape) && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring');
     if (c.tap && !right && !inView(S[c.st[0]].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
     if (c.tap) { r.note = mapGame.note(right); if (!right && S[c.st[0]].a < 1500) dot(S[c.st[0]].c, 30, 'ring'); }
   }
+  reveal(c);
   if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (isRight(c, b.value)) b.className = 'right';
   const port = AIRPORT_OF.get(c.q);
@@ -912,6 +918,7 @@ function challengeLink() {
 function dare() {
   if (!location.hash.startsWith('#vs=')) return false;   // before making every question, which is slow
   const d = Challenge.read(location.hash, everyQuestion());
+  if (d.set) d.set = d.set.map(c => c.shape ? {...c, pick: 1} : c);
   stop(); G = null; show('dare'); fill();
   $('step').textContent = 'KnowMy50'; $('score').textContent = '';   // many who open a link have never seen the game
   const ok = !!d.set?.length, n = d.set?.length + d.lost;
