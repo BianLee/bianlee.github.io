@@ -408,6 +408,8 @@ const PHOTOS = {
   'sky2-winston-salem': ['Downtown Winston-Salem', 'Paul Sableman', 'CC BY 2.0', 'Winston-Salem (30993273294).jpg'],
   'sky2-duluth': ['Duluth from Lake Superior', 'Thomson200', 'CC0', 'Downtown Duluth MN, Aug 2023 2.jpg'],
   'sky2-milwaukee': ['Milwaukee and its art museum from the air', 'Isaac Rowlett', 'CC BY-SA 4.0', 'Dji fly 20241201 160430 0031 1733092392756 photo-edit1.jpg'],
+  'sky2-san-diego': ['San Diego over the boats of Shelter Island at sunset', 'Wcwoolf', 'CC BY-SA 4.0', 'Downtown6 SuperGloss Printc.jpg'],
+  'sky2-oklahoma-city': ['Downtown Oklahoma City', 'Another Believer', 'CC BY-SA 4.0', 'Oklahoma City (2019) - 169.jpg'],
   'also-AL': ['Fireworks over the USS Alabama in Mobile, Alabama', 'MacDoesWiki', 'CC BY-SA 4.0', 'USS Alabama (BB-60) during 4th of July fireworks, 2025.jpg'],
   'also-CT': ['Harkness Tower at Yale, in New Haven, Connecticut', 'Ragesoss', 'Public domain', 'Harkness in context.jpg'],
   'also-DE': ['Cape Henlopen, Delaware', 'Art Anderson', 'CC BY-SA 3.0', 'Cape Henlopen State Park, Lewes, Delaware - panoramio.jpg'],

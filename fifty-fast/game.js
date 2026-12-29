@@ -385,7 +385,10 @@ function showPicture(c) {
   if (!G.timer) $('clock').firstChild.style.transform = 'scaleX(1)'; $('clock').className = '';
   img.style.visibility = 'hidden';
   img.onload = () => { held[u] = img; if (here()) begin(); };
-  img.onerror = () => { if (here()) { say('bad', `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`); $('skip').textContent = 'Next'; } };
+  img.onerror = e => {
+    if (e && !c.flag) { img.onload = null; img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="3" height="2"/>'; }   // Safari draws a failed photo square, which pushes the answers down
+    if (here()) { say('bad', `This ${c.flag ? 'flag' : 'photo'} didn’t load. Check your connection`); $('skip').textContent = 'Next'; }
+  };
   img.src = u;
   setTimeout(() => { if (here() && !img.naturalWidth) img.onerror(); }, 8000);
 }
