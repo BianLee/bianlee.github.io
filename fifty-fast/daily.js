@@ -17,9 +17,9 @@ St. Louis, MO; Branson, MO; Duluth, MN; Madison, WI; Green Bay, WI; Lexington, K
 // Photos, by their name in pictures.js: which city, which state, which national park?
 sky: `new-york los-angeles chicago philadelphia san-antonio san-diego dallas san-francisco seattle denver boston nashville detroit las-vegas atlanta miami minneapolis new-orleans cleveland cincinnati pittsburgh st-louis
 orlando honolulu salt-lake-city kansas-city`.split(/\s+/).map(k => 'sky-' + k),
-sight: `state-AK state-AZ state-CA state-CO state-FL state-HI state-IL state-IN state-KY state-LA state-ME state-MA state-MI state-MO state-NV state-NJ state-NM state-NY state-NC state-OH state-OR state-PA state-SC state-SD
-state-TN state-TX state-UT state-VT state-WA state-WY denali horseshoe-bend pacific diamond-head also-IL portland-head also-MA alamo bryce independence-hall crater-lake badlands also-GA also-TN mammoth-cave teton
-new-england montana-capitol`.split(/\s+/),
+sight: `state-AK state-AZ state-CA state-CO state-FL state-HI state-IL state-IN state-KY state-LA state-ME state-MA state-MI state-MO state-NV state-NJ state-NM state-NY state-NC state-OH state-OR state-PA state-WV state-SD
+state-TN state-TX state-UT state-VT state-WA state-WY denali horseshoe-bend pacific diamond-head also-IL portland-head also-LA alamo bryce independence-hall crater-lake badlands also-NC also-TN mammoth-cave teton
+state-VA also-NM`.split(/\s+/),
 park: `yellowstone grand-canyon yosemite zion everglades mauna-loa acadia zabriskie rocky teton olympic arches bryce sequoia redwood carlsbad mesa-verde crater-lake denali state-WA joshua-tree state-AZ state-NM badlands state-MO
 smokies`.split(/\s+/),
 // This or That: two that are close enough to wonder about. The ways of asking are in DAILY_ASKS.
