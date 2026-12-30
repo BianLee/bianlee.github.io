@@ -10,6 +10,14 @@ const Versus = (() => {
   // friends' links and players' missed questions stay. Add new ones here as well, as another list at the end
   // of their file's.
   const ADDED = {populations: [['Manchester, NH', 'Wilmington, DE', 'Portland, ME', 'Cheyenne, WY', 'Charleston, WV', 'Burlington, VT']], weather: [['Wilmington, DE']]};
+  // The places easy rounds stay with: cities nearly everyone has heard of, and the counties around them.
+  const FAMED = new Set(`New York, NY; Los Angeles, CA; Chicago, IL; Houston, TX; Phoenix, AZ; Philadelphia, PA; San Antonio, TX; San Diego, CA; Dallas, TX; Austin, TX; San Francisco, CA; Seattle, WA; Denver, CO; Nashville, TN;
+Washington, DC; Las Vegas, NV; Boston, MA; Detroit, MI; Portland, OR; Memphis, TN; Baltimore, MD; Atlanta, GA; Miami, FL; Minneapolis, MN; New Orleans, LA; Cleveland, OH; Honolulu, HI; Orlando, FL; Pittsburgh, PA; St. Louis, MO;
+Salt Lake City, UT; Tampa, FL; Charlotte, NC; Kansas City, MO; Milwaukee, WI; Indianapolis, IN; Cincinnati, OH; Columbus, OH; Buffalo, NY; Sacramento, CA; Anchorage, AK; Oklahoma City, OK; Louisville, KY; Jacksonville, FL;
+Albuquerque, NM; Charleston, SC; Fort Worth, TX; Manhattan, NY; Brooklyn, NY; Queens, NY; The Bronx, NY; Staten Island, NY; Key West, FL; Daytona Beach, FL; Fort Lauderdale, FL; Santa Barbara, CA; Santa Fe, NM; Boulder, CO;
+San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(/;\s+/));
+  // Cook County, IL (Chicago) goes by Chicago, IL.
+  const famed = p => { const [, name, st, city] = p.name.match(/^(.+?)(?: County| Parish| city)?, (\w\w) ?(?:\((.+)\))?$/) || []; return !st || FAMED.has(`${name}, ${st}`) || FAMED.has(`${city}, ${st}`); };
   const n = x => x.toLocaleString('en-US'), one = x => x.toFixed(1), inches = x => x < 1 ? (x ? 'Under 1 inch' : 'None') : Math.round(x) === 1 ? '1 inch' : `${Math.round(x)} inches`;
 
   // Rows of a file as {name, st, well, v: [figures]}. A figure of ? becomes NaN and is never asked about.
@@ -93,14 +101,23 @@ const Versus = (() => {
     const makeOne = () => {   // the questions of the next topic
       const [id, t] = left.shift();
       levels[id] = {};
-      for (const level of ['easy', 'hard']) levels[id][level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(([win, lose]) => {
+      const question = ask => ([win, lose]) => {
         // Listed in either order, by a coin toss that always lands the same way for the same pair.
         const two = seeded(ask.q + win.name + lose.name, 1)() < .5 ? [win, lose] : [lose, win];
         const c = {q: `${ask.q}: ${two[0].name} or ${two[1].name}?`, a: win.name, st: [code(win)], pick: 1};
         of.set(c.q, {ask: `${ask.q}?`, source: ask.source, names: two.map(p => p.name), get two() { return two.map(p => [p.name, ask.show(p)]); }});
         return c;
-      }));
+      };
+      for (const level of ['easy', 'hard']) levels[id][level] = t.asks.map(ask => pairs(ask, level, seeded(ask.q + level, 1), shuffle).map(question(ask)));
       all.push(...levels[id].easy.flat(), ...levels[id].hard.flat());
+      // Easy rounds ask only about famous places, with more pairs of those. The other easy pairs stay in `all`, for friends' links and saved answers.
+      levels[id].easy = t.asks.map((ask, i) => {
+        const [places, ...gap] = ask.easy, best = places.filter(famed); if (best.length === places.length) return levels[id].easy[i];
+        const old = levels[id].easy[i].filter(c => of.get(c.q).names.every(name => famed({name}))), had = new Set(old.map(c => c.q));
+        const extra = pairs({...ask, easy: [best.map(p => ({...p, batch: 0})), ...gap], more: 0}, 'easy', seeded(ask.q + 'famed', 1), shuffle).map(question(ask)).filter(c => !had.has(c.q));
+        all.push(...extra.filter(c => !levels[id].hard[i].some(x => x.q === c.q)));
+        return [...old, ...extra];
+      });
     };
     const made = {all, of, levels}, get = () => { while (left.length) makeOne(); return made; };
     for (const [id, t] of list) {

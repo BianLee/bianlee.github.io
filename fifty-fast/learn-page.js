@@ -8,7 +8,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     states: ['The states', 'state-UT', 'states flags capitals only extremes growth'],
     cities: ['Cities and travel', 'sky-new-york', 'skylines cities codes routes numbers'],
     nature: ['Nature', 'horseshoe-bend', 'parks water outdoors'],
-    places: ['Landmarks and history', 'hollywood', 'sights visits history moments'],
+    places: ['Landmarks and history', 'hollywood', 'sights visits screen events history moments'],
     food: ['Food and companies', 'lobster', 'made dishes crops brands']
   };
   let L = null;   // {k: topic, i: card} while a card is open
