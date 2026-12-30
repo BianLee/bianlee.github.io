@@ -47,16 +47,20 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
     for (const [[x, y], , cls] of [...ends].reverse()) put('circle', {cx: x, cy: y, r: (names ? 6 : 4) * u, class: cls});   // the city on top
     if (!names) return;
     const box = el.getBoundingClientRect(), corner = new DOMPoint(box.left, box.top).matrixTransform(m.inverse()), far = new DOMPoint(box.right, box.bottom).matrixTransform(m.inverse());
-    // The higher of the two has its name above it and the lower one below it, so that they never meet.
-    const top = !tapped || home[1] <= tapped[1] ? 'home' : 'yours';
-    for (const [[x, y], name, cls] of ends) {
-      const e = put('text', {'text-anchor': 'middle', 'font-size': 13 * u, x, y}, name), half = e.getComputedTextLength() / 2 + 6 * u;
-      const wants = cls === top, up = wants ? y - 26 * u >= corner.y : y + 26 * u > far.y;
-      e.setAttribute('x', Math.max(corner.x + half, Math.min(far.x - half, x)));
-      // At the map's edge a name moves to the other side of its spot, past the other name.
-      const ys = ends.map(([[, v]]) => v), past = up !== wants && tapped ? 16 * u : 0;
-      e.setAttribute('y', up ? (past ? Math.min(...ys) : y) - 11 * u - past : (past ? Math.max(...ys) : y) + 20 * u + past);
-    }
+    // The higher of the two has its name above it and the lower one below it. Where there is no room, the names try the other sides of their
+    // spots, then the other side of the other name, until both are whole, apart and clear of the dots.
+    const top = !tapped || home[1] <= tapped[1] ? 'home' : 'yours', ys = ends.map(([[, y]]) => y), tall = 10 * u;
+    const labels = ends.map(([[x, y], name, cls]) => {
+      const e = put('text', {'text-anchor': 'middle', 'font-size': 13 * u}, name), half = e.getComputedTextLength() / 2 + 2 * u, mid = Math.max(corner.x + half + 4 * u, Math.min(far.x - half - 4 * u, x));
+      const above = [mid, y - 11 * u], below = [mid, y + 20 * u], sides = [[x + half + 9 * u, y + 5 * u], [x - half - 9 * u, y + 5 * u]];
+      const spots = [...cls === top ? [above, below] : [below, above], ...sides, [mid, Math.min(...ys) - 27 * u], [mid, Math.max(...ys) + 36 * u]].map(([a, b]) => ({x: a, y: b, l: a - half, r: a + half, t: b - tall, b: b + 2 * u}));
+      const free = spots.filter(p => p.l >= corner.x && p.r <= far.x && p.t >= corner.y + u && p.b <= far.y - u && ends.every(([[a, b]]) => a + 7 * u < p.l || a - 7 * u > p.r || b + 7 * u < p.t || b - 7 * u > p.b));
+      return {e, spots: free.length ? free : spots};
+    });
+    const [a, b] = labels, meet = (p, q) => p.l < q.r && q.l < p.r && p.t < q.b + 2 * u && q.t < p.b + 2 * u;
+    let best = [a.spots[0], b?.spots[0]];
+    if (b) best = a.spots.flatMap((p, i) => b.spots.map((q, k) => [p, q, i + k])).filter(([p, q]) => !meet(p, q)).sort((m, n) => m[2] - n[2])[0] || best;
+    labels.forEach(({e}, i) => { e.setAttribute('x', best[i].x); e.setAttribute('y', best[i].y); });
   }
   const redraw = () => { if (now && over) { draw(svg, $('fx'), !phone()); if (phone()) draw($('close'), $('close'), true); } };
 
