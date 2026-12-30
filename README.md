@@ -2,7 +2,7 @@
 
 The site at https://bianlee.github.io/
 
-- `index.html` is the homepage, which links to the games.
+- `index.html` is the homepage, a grid of small cards. To add a page, copy one `<li>` and give it a square icon.
 - `fifty-fast/` is KnowMy50, a US geography and sports speed game: https://bianlee.github.io/knowmy50/
   - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
   - `../knowmy50/` only forwards to this folder, with any challenge in the link.
@@ -28,5 +28,6 @@ The site at https://bianlee.github.io/
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
   - `index.html` is the page.
   - `engine.js` holds the poker rules, charts, bots and the coach's maths.
+  - `icon.svg` is its icon on the homepage.
 
 There is no build step, except for `fifty-fast/cloud.js` (see `backend/README.md`). To run it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.

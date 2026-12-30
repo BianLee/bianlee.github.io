@@ -2,48 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Bian Lee's games</title>
-<meta name="description" content="Two browser games by Bian Lee: a US geography and sports speed game and a Texas Hold'em trainer.">
-<meta property="og:title" content="Bian Lee's games">
+<title>Bian Lee</title>
+<meta name="description" content="Things made by Bian Lee: KnowMy50, a US geography and sports speed game, and a Texas Hold'em trainer.">
+<meta property="og:title" content="Bian Lee">
 <meta property="og:description" content="KnowMy50, a US geography and sports speed game, and a Texas Hold'em trainer.">
 <meta property="og:url" content="https://bianlee.github.io/">
 <meta property="og:image" content="https://bianlee.github.io/knowmy50/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;800&family=Rokkitt:wght@800&display=swap">
 <style>
+@font-face{font-family:Overpass;src:url(fifty-fast/fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;display:flex;flex-direction:column;background:#f1f1f2;color:#000;font:400 17px/1.4 Overpass,"Segoe UI",sans-serif}
-h1{font-weight:600;font-size:18px;line-height:1.1;margin:0;padding:18px max(16px,4vw) 14px}
-main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-main a{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,48px) max(16px,4vw);color:inherit;text-decoration:none}
-main a:focus-visible{outline:4px solid currentColor;outline-offset:-10px}
-h2{font-size:clamp(40px,5vw,64px);line-height:1;margin:0 0 8px}
-p{margin:0;max-width:34ch}
-b{display:inline-block;margin-top:16px;padding:10px 18px 8px;border-radius:7px;font-size:16px;line-height:1.15;font-weight:500}
-main a:hover b{opacity:.85}
-.geo{color:#000}.geo h2{font-weight:800;letter-spacing:-.03em}.geo b{background:#000;color:#fff}
-.geo svg{display:block;width:100%;max-height:44vh}
-.geo path{stroke:#000;stroke-width:1.1;stroke-linejoin:round}.geo .paper{fill:#fff}.geo .inked{fill:#000;stroke:none}
-.poker{background:#4a0a20;color:#fff1f3}.poker h2{font-family:Rokkitt,Rockwell,Georgia,serif;font-weight:800}.poker b{background:#35dcc4;color:#05302a}
-.cards{display:flex;justify-content:center;padding:24px 0}
-.cards span{width:clamp(76px,10vw,132px);aspect-ratio:5/7;margin-inline:-9px;padding:8px 10px;border-radius:12px;background:#fff;color:#20141a;font:800 clamp(34px,4.4vw,58px)/.95 Rokkitt,Rockwell,Georgia,serif;box-shadow:0 6px 16px #0006}
-.cards span:nth-child(odd){color:#d3122f}
-.cards span:nth-child(1){transform:rotate(-12deg) translateY(12px)}.cards span:nth-child(2){transform:rotate(-4deg)}.cards span:nth-child(3){transform:rotate(4deg)}.cards span:nth-child(4){transform:rotate(12deg) translateY(12px)}
-.cards i{display:block;font:normal .9em/1 "Segoe UI Symbol","Arial Unicode MS","DejaVu Sans",sans-serif}
+body{margin:0 auto;max-width:1080px;padding:clamp(24px,6vw,64px) clamp(16px,4vw,32px);background:#f1f1f2;color:#000;font:400 15px/1.35 Overpass,"Segoe UI",sans-serif}
+h1{margin:0 0 20px;font-size:26px;line-height:1.1;font-weight:700}
+ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+a{display:flex;align-items:center;gap:14px;height:100%;padding:14px;border-radius:14px;background:#fff;color:inherit;text-decoration:none}
+a:hover{background:#e4e4e7}
+a:focus-visible{outline:3px solid #000;outline-offset:2px}
+img{flex:none;width:56px;height:56px;border-radius:12px}
+h2{margin:0 0 2px;font-size:18px;line-height:1.2;font-weight:600}
+p{margin:0;color:#55555c}
 </style>
 </head>
 <body>
-<h1>Bian Lee's games</h1>
+<h1>Bian Lee</h1>
 <main>
-<a class="geo" href="knowmy50/"><div><h2>KnowMy50</h2><p>Type the answer before the clock runs out. A new US geography and sports game every day.</p><b>Play KnowMy50</b></div><svg id="map" viewBox="-61 11 1021 598" aria-hidden="true"></svg></a>
-<a class="poker" href="poker-trainer/"><div><h2>Poker trainer</h2><p>Learn Texas Hold'em with charts, quizzes and a practice table that has a coach.</p><b>Open the trainer</b></div><div class="cards" aria-hidden="true"><span>A<i>&#9829;&#xFE0E;</i></span><span>K<i>&#9824;&#xFE0E;</i></span><span>Q<i>&#9830;&#xFE0E;</i></span><span>J<i>&#9827;&#xFE0E;</i></span></div></a>
+<!-- To add a page, copy one <li>: its folder, a square icon, its name and a few words. -->
+<ul>
+<li><a href="knowmy50/"><img src="fifty-fast/icons/icon-192.png?v=b81e54b1" alt=""><div><h2>KnowMy50</h2><p>US geography and sports game</p></div></a></li>
+<li><a href="poker-trainer/"><img src="poker-trainer/icon.svg?v=94917ef3" alt=""><div><h2>Poker trainer</h2><p>Learn and practice Texas Hold'em</p></div></a></li>
+</ul>
 </main>
-<script src="fifty-fast/map.js?v=d4fe2d92"></script>
-<script>
-const FILL = ['#fff', 'url(#p-stripe)', 'url(#p-dot)', '#000', 'url(#p-line)'];
-document.getElementById('map').innerHTML = PATTERNS + STATES.map(s => `<path d="${s.d}" fill="${FILL[s.k]}"/>`).join('');
-</script>
 </body>
 </html>
