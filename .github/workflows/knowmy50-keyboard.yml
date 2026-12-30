@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       older:
-        description: a commit to compare with
-        default: 8b24453
+        description: a commit to compare with, in full
+        default: 8b24453e69c469a186fdbf1d82ea4308fb753966
 permissions:
   contents: read
 jobs:
