@@ -145,6 +145,9 @@ const START = (() => {
     x.type = 'button'; x.className = 'x'; x.id = id; x.setAttribute('aria-label', 'Close');
     x.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg>';
     x.addEventListener('click', () => box.close()); box.append(x);
+    // A browser would mark the first button with a black line as the box opens. The box itself takes the focus instead, and Tab goes on to the buttons.
+    box.tabIndex = -1;
+    box.showModal = () => { HTMLDialogElement.prototype.showModal.call(box); if (!document.activeElement.matches('input')) box.focus(); };
     return x;
   }
   return {today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};

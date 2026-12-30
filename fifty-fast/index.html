@@ -78,8 +78,8 @@ button.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin
 #level{width:min(560px,calc(100vw - 32px))}
 #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 #levels button{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 16px 24px;border-radius:var(--r-box)}
-#levels .sym{width:80px;height:80px;stroke-width:2px;margin-bottom:16px}
-#levels b{font-size:var(--t-title);font-weight:600}
+#levels .sym{width:80px;height:80px;stroke-width:1.5px;margin-bottom:16px}
+#levels b{font-size:var(--t-title);font-weight:500}#level :focus-visible{outline-width:2px;outline-offset:2px}dialog:focus{outline:none}
 #modes button{text-align:left;padding:var(--p-row)}#modes small,#levels small{display:block;font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px;text-wrap:balance}
 dialog{width:min(360px,calc(100vw - 32px));padding:0;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-box)}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:20px;overflow:auto}
 dialog h3{padding-right:24px;font-size:var(--t-head);line-height:var(--l-head)}dialog>.x{position:absolute;top:8px;right:8px;min-height:0;padding:4px;background:inherit;color:var(--red)}.x svg{display:block;width:14px;height:14px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
@@ -201,7 +201,7 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=5c77dbd6"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=ce48191d"></script>
+<script src="start.js?v=e8112ab8"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
