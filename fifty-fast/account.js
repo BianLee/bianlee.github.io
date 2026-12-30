@@ -184,13 +184,16 @@ const keep = press('Save them to an account', 'bare', () => open('up')); keep.id
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box); const x = START.closer(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 
+// Some browsers save nothing: their storage is full, or turned off.
+const saves = () => { try { put('trial', 1); put('trial'); return true; } catch { return false; } };
+const LOST_ON_CLOSE = 'This browser isn’t saving anything, because its storage is full or turned off.';
 function draw() {
-  const a = get('account'), on = !!a && !a.out;
+  const a = get('account'), on = !!a && !a.out, ok = saves();
   // After a round this shows only for the daily game, which is where a streak is at stake.
-  offer.hidden = on || !/^Game /.test($('which').textContent);
-  log.hidden = keep.hidden = on; START.who(on);
-  $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : 'Your log is saved on this device only.';
-  $('stats-where').textContent = note || (on ? how() : a?.out === 'expired' ? 'You were signed out. Sign in again to keep saving your progress. Nothing here is lost.' : 'Your stats are saved on this device only.');
+  offer.hidden = on || !ok || !/^Game /.test($('which').textContent);
+  log.hidden = keep.hidden = on || !ok; START.who(on);
+  $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : ok ? 'Your log is saved on this device only.' : LOST_ON_CLOSE;
+  $('stats-where').textContent = note || (on ? how() : a?.out === 'expired' ? 'You were signed out. Sign in again to keep saving your progress. Nothing here is lost.' : ok ? 'Your stats are saved on this device only.' : LOST_ON_CLOSE);
   if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
 }
 const how = () => state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.' : state === 'saving' ? 'Saving your progress…'

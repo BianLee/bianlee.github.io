@@ -19,3 +19,16 @@ button.bare:hover,summary:hover,#tabs b:hover,#app a:hover,dialog a:hover{color:
 #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 25%,var(--sea))}
 :root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 42%,var(--sea))}
 }
+/* Windows' high-contrast colors drop every background, so boxes get a line around them, and what is picked, right or still running is filled in. */
+@media(forced-colors:active){
+button:not(.bare,:focus-visible){outline:1px solid ButtonBorder;outline-offset:-1px}
+input:not(:focus){outline:1px solid ButtonBorder;outline-offset:-1px}
+input:focus{outline:3px solid Highlight}
+button:is(.go,[aria-pressed=true],[aria-current],.right),.rank #picks .on i{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+#clock{outline:1px solid CanvasText}
+#clock i,#clock.low i{forced-color-adjust:none;background-color:CanvasText}
+:is(i.right,i.wrong) svg{stroke:CanvasText}
+dialog{outline:2px solid CanvasText}
+#stage.shape,#stats-key i{forced-color-adjust:none}
+.rank #picks i{outline:1px solid ButtonBorder}
+}
