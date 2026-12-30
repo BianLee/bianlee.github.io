@@ -1,0 +1,75 @@
+// A tour of the whole app on a simulated iPad or iPhone: first opening, a full daily game, typing, turning, Places, the leaderboard and the sign-in form.
+// Only for the simulator check in knowmy50-tour.yml. After each step it asks test/helper.mjs for a picture and sends it the sizes.
+// Nothing is saved on the server: sign-in answers are made up here, and no one is signed in.
+(async () => {
+const $$ = s => document.querySelector(s), wait = ms => new Promise(d => setTimeout(d, ms)), ask = (path, body) => fetch('http://localhost:8199/' + path, {method: 'POST', body}).then(r => r.text(), e => log('helper: ' + e.message));
+const log = text => fetch('http://localhost:8199/log', {method: 'POST', body: text}).catch(() => {});
+addEventListener('error', e => log(`ERROR ${e.message || 'file ' + (e.target.src || e.target.href)} ${e.filename || ''}:${e.lineno || ''}`), true);
+addEventListener('unhandledrejection', e => log('ERROR promise ' + (e.reason?.message || e.reason)));
+const shown = e => e && e.getClientRects().length > 0, until = async (f, s = 20) => { for (const end = Date.now() + s * 1e3; Date.now() < end; await wait(100)) if (f()) return true; log('ERROR never came: ' + f); return false; };
+let n = 0;
+async function look(name) {
+  await wait(1200);
+  const e = document.activeElement, b = e && e !== document.body && e.getBoundingClientRect(), see = Math.min(innerHeight, app()?.seen || 1e4), bad = [];
+  if (document.documentElement.scrollWidth > innerWidth) bad.push('PAGE TOO WIDE ' + document.documentElement.scrollWidth);
+  if (b && b.height && (b.top < 0 || b.bottom > see)) bad.push(`FOCUS HIDDEN ${e.id} ${Math.round(b.top)} to ${Math.round(b.bottom)}`);
+  for (const x of ($$('dialog[open]') || document).querySelectorAll('button,input,h1,h2,h3')) { const r = x.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1) && !x.closest('.sr')) bad.push(`OFF THE SIDE ${x.id || x.textContent.slice(0, 20)}`); }
+  await log(`${String(++n).padStart(2, 0)} ${name}: ${innerWidth}x${innerHeight} screen ${screen.width}x${screen.height} viewport ${Math.round(visualViewport.height)} app ${app()?.seen} y ${Math.round(scrollY)} focus ${e?.id || e?.tagName} ${b ? Math.round(b.top) + '-' + Math.round(b.bottom) : ''} ${bad.slice(0, 6).join('; ')}`);
+  await ask('snap/' + String(n).padStart(2, 0) + '-' + name);
+}
+const app = () => window.FiftyFastApp;
+async function turn(way) {
+  window.webkit?.messageHandlers?.turn?.postMessage(way);
+  await until(() => way === 'landscape' ? innerWidth === screen.height || innerWidth > screen.width : innerWidth <= screen.width); await wait(1500);
+}
+const tab = async k => { const t = [...document.querySelectorAll(`[data-tab=${k}]`)].find(shown); (t || $$({learn: '#learn', places: '#places-open', stats: '#stats-open', home: '#menu'}[k])).click(); await wait(500); };
+const type = (box, text) => { box.focus(); box.value = text; box.dispatchEvent(new InputEvent('input', {bubbles: true})); };
+
+const real = window.fetch;   // sign-in never reaches the server
+window.fetch = (u, o) => /supabase\.co\/auth/.test(u?.url || u) ? Promise.resolve(new Response('{"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}', {status: 400, headers: {'content-type': 'application/json'}})) : real(u, o);
+
+await until(() => document.readyState === 'complete'); await wait(3000);
+await look('first');
+await turn('landscape'); await look('first-side'); await turn('portrait');
+
+// the daily game, answered with real taps on the choices
+$$('#daily').click();
+for (let i = 1; i <= 8; i++) {
+  await until(() => $$('#step').textContent.startsWith(i + ' of') && document.body.classList.contains('play')); await wait(700);
+  await look('daily-' + i);
+  if (i === 2 || i === 7 || i === 8) { await turn('landscape'); await look('daily-' + i + '-side'); await turn('portrait'); }
+  if (i === 8) { $$('#guess').focus(); await wait(1500); await look('daily-list-keyboard'); }
+  for (let k = 0; k < 6 && $$('#step').textContent.startsWith(i + ' of') && document.body.classList.contains('play'); k++) {
+    const pick = [...document.querySelectorAll('#picks button:enabled')].find(shown);
+    if (pick && !k) pick.click(); else if (shown($$('#skip'))) $$('#skip').click();
+    await wait(900);
+  }
+}
+await until(() => document.body.classList.contains('end')); await wait(1500); await look('result');
+await turn('landscape'); await look('result-side'); scrollTo(0, 1e5); await look('result-end'); await turn('portrait');
+$$('#back').click(); await wait(500); await look('start-after');
+
+// typed answers, with the keyboard, upright and on its side
+$$('#mode-caps').click(); await wait(800); $$('dialog[open] #level-down')?.click(); await wait(1500);
+const typed = setInterval(() => { if (document.activeElement?.id !== 'guess') $$('#guess').focus(); }, 800);
+await look('typed'); await turn('landscape'); await look('typed-side'); await turn('portrait'); await look('typed-back');
+clearInterval(typed); document.activeElement.blur(); await look('typed-closed'); $$('#back').click(); await wait(600);
+
+// Places, with the search
+await tab('places'); await look('places');
+type($$('#places-find'), 'Denv'); await look('places-search'); await turn('landscape'); await look('places-search-side'); await turn('portrait');
+type($$('#places-find'), ''); document.activeElement.blur();
+
+// Stats, the leaderboard and the sign-in form
+await tab('stats'); await look('stats'); $$('[data-show=board]').click(); await wait(4000); await look('leaderboard');
+await turn('landscape'); await look('leaderboard-side'); await turn('portrait');
+$$('#login').click(); await wait(1000); await look('signin');
+const boxes = () => [...document.querySelectorAll('dialog[open] input')].filter(shown);
+if (boxes()[0]) { type(boxes()[0], 'player@example.com'); await look('signin-keyboard'); await turn('landscape'); await look('signin-side'); await turn('portrait'); }
+const pass = boxes().find(b => b.type === 'password'); if (pass) { type(pass, 'not-a-password'); await look('signin-password'); pass.form ? pass.form.requestSubmit() : $$('dialog[open] .go').click(); await wait(3000); await look('signin-refused'); }
+$$('dialog[open] .x')?.click(); await wait(500);
+
+await tab('learn'); await look('learn');
+await tab('home'); $$('#remind')?.click(); await wait(500); await look('reminder'); $$('#remind-close')?.click();
+await log('tour done'); await ask('done');
+})();

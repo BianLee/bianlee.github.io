@@ -1,0 +1,71 @@
+name: KnowMy50 app tour
+on:
+  # Started by hand. Goes through the whole app on simulated devices, with pictures and sizes in the log. See fifty-fast-ios/test/tour.js.
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: the app to look at, a commit in full (empty is the newest)
+      devices:
+        description: which simulators, as a list; the first whose name starts so
+        default: '["iPad Pro 13", "iPad mini"]'
+permissions:
+  contents: read
+jobs:
+  tour:
+    continue-on-error: true
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(inputs.devices) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: now
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build it with the tour inside
+        working-directory: app/fifty-fast-ios
+        run: |
+          npm ci && npm run sync
+          cp ../../now/fifty-fast-ios/test/tour.js ios/App/App/public/tour.js
+          sed -i '' 's#</body>#<script src="tour.js"></script></body>#' ios/App/App/public/index.html
+          grep -c tour.js ios/App/App/public/index.html
+          # The page can turn the device and reach the helper. iPads only turn on request when an app asks for the whole screen, so only this copy does.
+          plutil -replace UIRequiresFullScreen -bool YES ios/App/App/Info.plist
+          plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/App/App/Info.plist
+          cat >> ios/App/App/CapacitorView.swift <<'END'
+          import WebKit
+          final class Turner: NSObject, WKScriptMessageHandler {
+            func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+              let way: UIInterfaceOrientationMask = (m.body as? String) == "landscape" ? .landscapeRight : .portrait
+              (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.requestGeometryUpdate(.iOS(interfaceOrientations: way)) { e in
+                let t = e.localizedDescription.replacingOccurrences(of: "\"", with: "")
+                DispatchQueue.main.async { m.webView?.evaluateJavaScript("fetch('http://localhost:8199/log',{method:'POST',body:\"turn: \(t)\"})") } } } }
+          END
+          sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn")/' ios/App/App/CapacitorView.swift
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15; exit ${PIPESTATUS[0]}
+      - name: Take the tour
+        working-directory: app/fifty-fast-ios
+        run: |
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("${{ matrix.device }}"))][0].udid')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" | tail -1
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
+          mkdir -p shots; node ../../now/fifty-fast-ios/test/helper.mjs "$id" "$PWD/shots" & helper=$!
+          xcrun simctl launch "$id" io.github.bianlee.knowmy50
+          wait $helper; code=$?
+          xcrun simctl io "$id" screenshot shots/99-last.png; exit $code
+      - name: Small copies of the screenshots, in the log
+        if: always()
+        run: |
+          find app/fifty-fast-ios/shots -name '*.png' | sort | while read -r f; do
+            sips -s format jpeg -s formatOptions 40 -Z 620 "$f" --out "$RUNNER_TEMP/s.jpg" >/dev/null
+            echo "SHOT $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"
+          done
