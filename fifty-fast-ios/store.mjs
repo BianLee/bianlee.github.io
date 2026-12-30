@@ -1,5 +1,5 @@
-// Shows or fills in KnowMy50's App Store page. node store.mjs show, or fill <build> <folder of pictures>. Needs KEY, KEY_ID and ISSUER, as send.sh does.
-// It never sends anything to review. The log is public, so contact details and the reviewer's test account are only ever "set" or "empty".
+// Shows or fills in KnowMy50's App Store page. node store.mjs show, or fill <build> <folder of pictures>, or submit <build>. Needs KEY, KEY_ID and ISSUER, as send.sh does.
+// Only submit sends anything to review. The log is public, so contact details and the reviewer's test account are only ever "set" or "empty".
 import {createHash, createPrivateKey, sign} from 'node:crypto';
 import {readdirSync, readFileSync} from 'node:fs';
 import * as want from './store-text.mjs';
@@ -12,6 +12,8 @@ const token = () => {
 async function api(path, method = 'GET', data, included) {
   const r = await fetch('https://api.appstoreconnect.apple.com' + path, {method, headers: {Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json'}, body: data && JSON.stringify({data, included})});
   const said = await r.json().catch(() => ({}));
+  const more = Object.values(said.errors?.[0]?.meta?.associatedErrors ?? {}).flat().map(e => e.detail);
+  if (more.length) console.log('Apple is missing:\n- ' + [...new Set(more)].join('\n- '));
   if (!r.ok) throw new Error(`${method} ${path.split('?')[0]} ${r.status}: ${said.errors?.map(e => e.detail + ' ' + (e.source?.pointer ?? '')).join(' | ').slice(0, 600)}`);
   return said;
 }
@@ -99,7 +101,9 @@ const all = (await api('/v1/territories?limit=200')).data.map(t => t.id);   // A
       const bytes = readFileSync(folder + '/' + f), shot = (await api('/v1/appScreenshots', 'POST', {type: 'appScreenshots', attributes: {fileName: f, fileSize: bytes.length}, relationships: {appScreenshotSet: one('appScreenshotSets', set.id)}})).data;
       for (const o of shot.attributes.uploadOperations) {
         const r = await fetch(o.url, {method: o.method, headers: Object.fromEntries(o.requestHeaders.map(h => [h.name, h.value])), body: bytes.subarray(o.offset, o.offset + o.length)});
-        if (!r.ok) throw new Error(`${f} was not uploaded: ${r.status}`);
+        const more = Object.values(said.errors?.[0]?.meta?.associatedErrors ?? {}).flat().map(e => e.detail);
+  if (more.length) console.log('Apple is missing:\n- ' + [...new Set(more)].join('\n- '));
+  if (!r.ok) throw new Error(`${f} was not uploaded: ${r.status}`);
       }
       await patch(shot, {uploaded: true, sourceFileChecksum: createHash('md5').update(bytes).digest('hex')});
     }
@@ -108,5 +112,22 @@ const all = (await api('/v1/territories?limit=200')).data.map(t => t.id);   // A
   console.log('\n--- what Apple has now ---'); await look();
   if (wrong) process.exit(1);
 }
+// Sends the version to Apple's review, but only with the build that was named and nothing left empty. Only after Bian's clear yes.
+async function submit(number) {
+  const {app, version, build, review} = await look();
+  console.log('\n--- submitting ---');
+  const stop = [];
+  if (!version || version.attributes.appVersionState !== 'PREPARE_FOR_SUBMISSION') stop.push('the version is ' + version?.attributes.appVersionState);
+  if (!number || build?.attributes.version !== number) stop.push(`the build chosen is ${build?.attributes.version}, not ${number}`);
+  const r = review?.attributes ?? {};
+  for (const k of ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', ...r.demoAccountRequired ? ['demoAccountName', 'demoAccountPassword'] : []]) if (!r[k]) stop.push(k + ' is empty');
+  const open = (await api(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`)).data[0]
+    ?? (await api('/v1/reviewSubmissions', 'POST', {type: 'reviewSubmissions', attributes: {platform: 'IOS'}, relationships: {app: one('apps', app.id)}})).data;
+  const items = (await api(`/v1/reviewSubmissions/${open.id}/items`)).data;
+  if (!items.length) await api('/v1/reviewSubmissionItems', 'POST', {type: 'reviewSubmissionItems', relationships: {reviewSubmission: one('reviewSubmissions', open.id), appStoreVersion: one('appStoreVersions', version.id)}})
+    .then(() => console.log('Apple accepts the version for review.'), e => stop.push('Apple says: ' + e.message));
+  if (stop.length) { console.log('NOT SUBMITTED\n- ' + stop.join('\n- ')); process.exit(1); }
+  const done = await patch(open, {submitted: true}); console.log('SUBMITTED, now', done.data.attributes.state);
+}
 const [mode, number, folder] = process.argv.slice(2);
-if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder);
+if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'submit') await submit(number);
