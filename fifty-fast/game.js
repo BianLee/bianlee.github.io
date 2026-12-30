@@ -722,7 +722,7 @@ const LEVELS = {...Object.fromEntries(Object.entries(HARD).map(([k, hard]) => [k
 // Opens the box with a mode's two ways to play, side by side. Each choice is [id, title, note, what it does].
 function ask(title, picks) {
   $('level-name').textContent = title;
-  $('levels').innerHTML = picks.map(([id, name, note]) => `<button id="${id}" type="button">${symbol(id)}<b>${name}</b><small>${note}</small></button>`).join('');
+  $('levels').innerHTML = picks.map(([id, name, note]) => `<button id="${id}" type="button">${symbol(id)}<b>${name}</b><small>${note.replace(/\S+-\S+/, '<nobr>$&</nobr>')}</small></button>`).join('');
   picks.forEach(([, , , go], i) => $('levels').children[i].addEventListener('click', () => { $('level').close(); go(); }));
   $('level').showModal();
 }

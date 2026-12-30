@@ -314,7 +314,7 @@ function choices(c, day, practice) {
   if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
   if (c.q === PARK) return parkChoices(c, day);
-  const lure = c.photo || c.a === S[c.st[0]]?.n ? null : lures(c, day); if (lure) return lure;
+  const lure = c.photo || c.a === S[c.st[0]]?.n && !/ island /.test(c.q) ? null : lures(c, day); if (lure) return lure;
   const sky = skyOf(c);
   if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1] && (FAMOUS.includes(o[0]) || !FAMOUS.includes(sky[0]))), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
   const p = AIRPORT_OF.get(c.q);
@@ -347,7 +347,7 @@ function squadChoices(c, day) {
 function lures(c, day) {
   const rand = seeded(c.q, day), other = names => shuffle([c.a, ...names], rand);
   if (/^What is the (biggest city in|capital of) (?!the US)/.test(c.q)) {
-    const st = c.st[0], names = [...new Set([CAPITALS[st], ...[CITY.biggest, CITY.well, CITY.harder, CITY.hard].flat().filter(r => r[1] === st).map(r => r[0].replace('St. Paul', 'Saint Paul'))])].filter(n => n !== c.a);
+    const st = c.st[0], names = [...new Set([CAPITALS[st], ...[CITY.biggest, CITY.well, CITY.harder, CITY.hard].flat().filter(r => r[1] === st).map(r => ({'St. Paul': 'Saint Paul', 'New York': 'New York City', 'Jackson Hole': 'Jackson'})[r[0]] || r[0])])].filter(n => n !== c.a);
     return other(names.slice(0, 3));
   }
   for (const line of LURES) {
