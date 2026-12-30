@@ -16,6 +16,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .play #app{height:var(--seen,100%);min-height:0}
 [data-tight] .play #app{padding-bottom:8px}
 [data-under] body:not(.play){height:auto;padding-bottom:var(--under)}
+@media(pointer:coarse){html:has(dialog[open]){overflow:hidden}}   /* or a swipe over a pop-up scrolls the page behind it */
 dialog{top:env(safe-area-inset-top);bottom:var(--under,0);max-height:calc(100% - var(--under,0px) - env(safe-area-inset-top) - 32px)}
 [data-tight] .play header{min-height:44px}
 [data-tight] .play #clock{height:8px;margin:0 0 8px;flex:none}
