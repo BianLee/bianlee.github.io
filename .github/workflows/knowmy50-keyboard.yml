@@ -16,14 +16,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iPhone, iPad]
+        device: [iPhone]
+        app: [new, old]
     steps:
       - uses: actions/checkout@v4
         with:
           path: now
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ matrix.app == 'old' && '57e453213d628e15c44644509403a128ad69d7f6' || github.sha }}
           path: app
       - uses: actions/setup-node@v4
         with:
@@ -35,9 +36,9 @@ jobs:
           cp ../../now/fifty-fast-ios/test/phone.js ios/App/App/public/phone.js
           sed -i '' 's#</body>#<script src="phone.js"></script></body>#' ios/App/App/public/index.html
           grep -c phone.js ios/App/App/public/index.html
-          # turns the phone on its side after 80 seconds and back after 110
+          # turns the phone on its side after 80 seconds and back after 150
           cat >> ios/App/App/CapacitorView.swift <<'END'
-          enum Turner { static func start() { for (s, way) in [(80.0, UIInterfaceOrientationMask.landscapeRight), (110.0, .portrait)] { DispatchQueue.main.asyncAfter(deadline: .now() + s) {
+          enum Turner { static func start() { for (s, way) in [(80.0, UIInterfaceOrientationMask.landscapeRight), (150.0, .portrait)] { DispatchQueue.main.asyncAfter(deadline: .now() + s) {
             (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.requestGeometryUpdate(.iOS(interfaceOrientations: way)) } } } }
           END
           sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); Turner.start()/' ios/App/App/CapacitorView.swift
@@ -50,15 +51,13 @@ jobs:
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" | tail -1
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
           mkdir -p shots; snap() { xcrun simctl io "$id" screenshot "shots/$1.png"; }
-          xcrun simctl launch "$id" io.github.bianlee.knowmy50
           T=$(date +%s); at() { local w=$((T + $1 - $(date +%s))); [ $w -gt 0 ] && sleep $w; true; }
-          at 60; snap 01-dark; at 95; snap 02-side; at 104; snap 03-side; at 125; snap 04-back
-          xcrun simctl launch "$id" com.apple.mobilesafari; sleep 15; xcrun simctl launch "$id" io.github.bianlee.knowmy50; sleep 8; snap 05-return
-          at 188; snap 06-popup; at 198; snap 07-popup; at 215; snap 08-end
+          xcrun simctl launch "$id" io.github.bianlee.knowmy50
+          for t in 60 100 115 130 145 175 190 205 220 235; do at $t; snap $t; done
       - name: Small copies of the screenshots, in the log
         if: always()
         run: |
           find app/fifty-fast-ios/shots -name '*.png' | sort | while read -r f; do
             sips -s format jpeg -s formatOptions 45 --resampleWidth 440 "$f" --out "$RUNNER_TEMP/s.jpg" >/dev/null
-            echo "SHOT ${{ matrix.device }}-$(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"
+            echo "SHOT ${{ matrix.app }}-$(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"
           done
