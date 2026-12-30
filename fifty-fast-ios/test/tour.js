@@ -34,8 +34,9 @@ await turn('landscape'); await look('first-side'); await turn('portrait');
 
 // the daily game, answered with real taps on the choices
 $$('#daily').click();
-for (let i = 1; i <= 8; i++) {
-  await until(() => $$('#step').textContent.startsWith(i + ' of') && document.body.classList.contains('play')); await wait(700);
+for (let i, was = 0; ; was = i) {   // the clock runs on while a slow simulator takes its picture, so a question can be over before its turn
+  await until(() => document.body.classList.contains('end') || parseInt($$('#step').textContent) > was); if (document.body.classList.contains('end')) break;
+  await wait(700); i = parseInt($$('#step').textContent);
   await look('daily-' + i);
   if (i === 2 || i === 7 || i === 8) { await turn('landscape'); await look('daily-' + i + '-side'); await turn('portrait'); }
   if (i === 8) { $$('#guess').focus(); await wait(1500); await look('daily-list-keyboard'); }
