@@ -13,6 +13,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 
 public final class ScreenViewController: UIViewController {
     private let web = CAPBridgeViewController()
+    private var page: NSKeyValueObservation?
 
     public override func viewDidLoad() {
         super.viewDidLoad()
@@ -22,6 +23,10 @@ public final class ScreenViewController: UIViewController {
         view.backgroundColor = web.view.backgroundColor
         view.addSubview(web.view)
         web.didMove(toParent: self)
+        // The page's own color shows around the keyboard's round corners too, light or dark.
+        page = web.webView?.observe(\.underPageBackgroundColor, options: [.new]) { [weak self] web, _ in
+            self?.view.backgroundColor = web.underPageBackgroundColor
+        }
     }
 
     public override var childForStatusBarStyle: UIViewController? { web }
