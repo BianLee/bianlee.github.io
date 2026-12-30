@@ -15,7 +15,7 @@
 #decks .words{position:relative;flex:1;padding:64px 16px 12px;background:linear-gradient(transparent,rgb(0 0 0/.72) 48%,rgb(0 0 0/.88));text-wrap:balance}
 #decks small{display:block;font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px}
 #decks .count{white-space:nowrap}
-#decks button::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--done,0)*100%);background:#fff}   /* how far along */
+#decks button::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--far,0)*100%);background:#fff}   /* how far along */
 
 /* One card. Phones: photo, map, then the facts, with the buttons always in reach. */
 .learn:not(.topics) #app{min-height:100dvh}

@@ -42,7 +42,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('topics').hidden = false; $('card').hidden = true; $('step').textContent = $('score').textContent = '';
     $('topics').querySelector('h2').textContent = g ? SHELVES[g][0] : 'Learn the facts'; $('topics').querySelector('p').hidden = !!g;
     const at = load('learn', {}), share = (k, n = DECKS[k].cards.length) => Math.min(1, (at[k] || 0) / n);
-    const mark = (b, text, done) => { b.querySelector('.count').textContent = text; b.style.setProperty('--done', done); };
+    const mark = (b, text, done) => { b.querySelector('.count').textContent = text; b.style.setProperty('--far', done); };
     for (const [k, d] of Object.entries(DECKS)) {
       const n = d.cards.length, on = at[k] || 0;
       mark($('deck-' + k), !on ? `${n} cards` : on >= n ? 'Finished' : `Card ${on + 1} of ${n}`, share(k));
