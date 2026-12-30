@@ -40,9 +40,10 @@ for (let i = 1; i <= 8; i++) {
   if (i === 2 || i === 7 || i === 8) { await turn('landscape'); await look('daily-' + i + '-side'); await turn('portrait'); }
   if (i === 8) { $$('#guess').focus(); await wait(1500); await look('daily-list-keyboard'); }
   for (let k = 0; k < 6 && $$('#step').textContent.startsWith(i + ' of') && document.body.classList.contains('play'); k++) {
-    const pick = [...document.querySelectorAll('#picks button:enabled')].find(shown);
+    const pick = [...document.querySelectorAll('#picks button:enabled')].find(shown), now = () => $$('#step').textContent + $$('#skip').textContent, was = now();
     if (pick && !k) pick.click(); else if (shown($$('#skip'))) $$('#skip').click();
-    await wait(900);
+    for (let t = 0; t < 60 && now() === was && document.body.classList.contains('play'); t++) await wait(100);   // a slow simulator must not get the next question's tap
+    await wait(1500);
   }
 }
 await until(() => document.body.classList.contains('end')); await wait(1500); await look('result');
