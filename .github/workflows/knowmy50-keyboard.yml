@@ -12,18 +12,18 @@ jobs:
   look:
     continue-on-error: true
     runs-on: macos-26-intel
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        app: [new, old]
+        device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
         with:
           path: now
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.app == 'old' && inputs.older || github.sha }}
+          ref: ${{ github.sha }}
           path: app
       - uses: actions/setup-node@v4
         with:
@@ -32,26 +32,33 @@ jobs:
         working-directory: app/fifty-fast-ios
         run: |
           npm ci && npm run sync
-          cp ../../now/fifty-fast-ios/test/keyboard.js ios/App/App/public/keyboard.js
-          sed -i '' 's#</body>#<script src="keyboard.js"></script></body>#' ios/App/App/public/index.html
-          grep -c keyboard.js ios/App/App/public/index.html
+          cp ../../now/fifty-fast-ios/test/phone.js ios/App/App/public/phone.js
+          sed -i '' 's#</body>#<script src="phone.js"></script></body>#' ios/App/App/public/index.html
+          grep -c phone.js ios/App/App/public/index.html
+          # turns the phone on its side after 80 seconds and back after 110
+          cat >> ios/App/App/CapacitorView.swift <<'END'
+          enum Turner { static func start() { for (s, way) in [(80.0, UIInterfaceOrientationMask.landscapeRight), (110.0, .portrait)] { DispatchQueue.main.asyncAfter(deadline: .now() + s) {
+            (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.requestGeometryUpdate(.iOS(interfaceOrientations: way)) } } } }
+          END
+          sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); Turner.start()/' ios/App/App/CapacitorView.swift
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15; exit ${PIPESTATUS[0]}
       - name: Look at it
         working-directory: app/fifty-fast-ios
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("${{ matrix.device }}"))][0].udid')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" | tail -1
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
           mkdir -p shots; snap() { xcrun simctl io "$id" screenshot "shots/$1.png"; }
           xcrun simctl launch "$id" io.github.bianlee.knowmy50
-          sleep 45; snap 1-open
-          xcrun simctl ui "$id" appearance dark; sleep 6; snap 2-dark
-          xcrun simctl ui "$id" appearance light; xcrun simctl status_bar "$id" override --time 9:41; sleep 6; snap 3-light
+          T=$(date +%s); at() { local w=$((T + $1 - $(date +%s))); [ $w -gt 0 ] && sleep $w; true; }
+          at 60; snap 01-dark; at 95; snap 02-side; at 104; snap 03-side; at 125; snap 04-back
+          xcrun simctl launch "$id" com.apple.mobilesafari; sleep 15; xcrun simctl launch "$id" io.github.bianlee.knowmy50; sleep 8; snap 05-return
+          at 188; snap 06-popup; at 198; snap 07-popup; at 215; snap 08-end
       - name: Small copies of the screenshots, in the log
         if: always()
         run: |
           find app/fifty-fast-ios/shots -name '*.png' | sort | while read -r f; do
-            sips -s format jpeg -s formatOptions 45 --resampleWidth 330 "$f" --out "$RUNNER_TEMP/s.jpg" >/dev/null
-            echo "SHOT ${{ matrix.app }}-$(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"
+            sips -s format jpeg -s formatOptions 45 --resampleWidth 440 "$f" --out "$RUNNER_TEMP/s.jpg" >/dev/null
+            echo "SHOT ${{ matrix.device }}-$(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"
           done
