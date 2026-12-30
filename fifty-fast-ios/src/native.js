@@ -1,6 +1,7 @@
 // What the iPhone app adds to the web game: the share sheet, vibration, a daily reminder and a second copy of saved progress.
 import {Directory, Filesystem} from '@capacitor/filesystem';
 import {Haptics, ImpactStyle, NotificationType} from '@capacitor/haptics';
+import {Keyboard} from '@capacitor/keyboard';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {Preferences} from '@capacitor/preferences';
 import {Share} from '@capacitor/share';
@@ -26,6 +27,18 @@ window.FiftyFastApp = {site: SITE, accounts: true, share: text => quiet(Share.sh
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href="help.html"], a[href="privacy.html"]'); if (a) a.href = 'https://bianlee.github.io/fifty-fast/' + a.getAttribute('href');
 }, true);
+
+/* ---------- keyboard ---------- */
+// The web view shrinks for the keyboard. In case it doesn't, FiftyFastApp.seen says how much height is left, and fit() in app.js uses the smaller of the two.
+const app = window.FiftyFastApp, look = window.visualViewport;
+let full = 0, wide = 0;   // the size of the page without a keyboard
+const seen = px => { app.seen = px; look.dispatchEvent(new Event('resize')); };
+quiet(Keyboard.addListener('keyboardWillShow', ({keyboardHeight: h}) => {
+  if (!app.seen) [full, wide] = [innerHeight, innerWidth];
+  seen(h ? full - h : 0);
+}));
+quiet(Keyboard.addListener('keyboardWillHide', () => seen(0)));
+addEventListener('resize', () => { if (app.seen && innerWidth !== wide) seen(0); });   // turned on its side: the numbers no longer fit
 
 /* ---------- progress ---------- */
 // iPhones may clear a web view's storage when space runs low, so progress is also kept in the app's own settings.
