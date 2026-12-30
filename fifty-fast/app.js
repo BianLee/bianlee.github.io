@@ -51,11 +51,20 @@ new MutationObserver(steps).observe(document.body, {attributeFilter: ['open'], s
 
 /* ---------- keyboard ---------- */
 // Phones lay the keyboard over the page. --seen is the height that is still visible, and phone.css fits the question into it.
+// --under is what the keyboard covers in the iPhone app; pop-ups and long pages stay clear of it. Safari does that itself.
 const view = window.visualViewport;
 function fit() {
   if (!view || view.scale > 1.01) return;   // leave the page alone while someone has zoomed in
-  root.style.setProperty('--seen', view.height + 'px');
-  view.height < 520 ? root.setAttribute('data-tight', view.height < 280 ? 'least' : '') : root.removeAttribute('data-tight');
+  // The iPhone app says itself how much is left above the keyboard, because its page isn't always told.
+  const own = window.FiftyFastApp?.seen || Infinity, seen = Math.min(view.height, own), under = own < innerHeight ? innerHeight - own : 0;
+  root.style.setProperty('--seen', seen + 'px'); root.style.setProperty('--under', under + 'px'); root.toggleAttribute('data-under', !!under);
+  const typing = innerWidth < 600 && (own < Infinity || innerHeight - seen > 150);
+  seen < (typing ? 640 : 520) ? root.setAttribute('data-tight', seen < 280 ? 'least' : '') : root.removeAttribute('data-tight');
+  const box = document.activeElement;
+  if (under && box?.matches('input') && !document.body.classList.contains('play')) {   // room under it for what it finds
+    if (box.closest('dialog')) box.scrollIntoView({block: 'nearest'});
+    else if (box.getBoundingClientRect().bottom > seen * .6) scrollBy(0, box.getBoundingClientRect().top - seen * .3);
+  }
   if (document.body.classList.contains('play') && (scrollY || view.offsetTop)) scrollTo(0, 0);   // iPhones scroll the page to reach the answer box
 }
 if (view) { view.addEventListener('resize', fit); view.addEventListener('scroll', fit); fit(); }
