@@ -48,8 +48,8 @@ addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=st
    In the dark look the page is black and the levels get lighter. --lift is the soft shadow under white things, --rule the lines inside a list.
    --accent is what stands out: the main button, right answers, the time bar, what is picked or open, and filled states. Black, or white in the dark
    look. Navy was tried for an evening and undone, Bian's choice, 29 December 2026. */
-:root{color-scheme:light;--sea:#fff;--ink:#000;--accent:#000;--red:#c8102e;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--lift:0 1px 2px rgb(0 0 0/.09)}
-:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--accent:#fff;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--lift:none}
+:root{color-scheme:light;--sea:#fff;--ink:#000;--accent:#000;--red:#c8102e;--page:#f1f1f2;--fill:#fff;--quiet:#e0e0e2;--focus:#fff;--rule:#dcdcde;--water:#e0e0e2;--knob:#cfcfd3;--done:#a6a6ab;--lift:0 1px 2px rgb(0 0 0/.09)}
+:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--accent:#fff;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--done:#66666c;--lift:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;overflow-x:clip}
@@ -128,6 +128,8 @@ i.miss{background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,trans
 /* On the result a check or an x stands before each answer, and the states you got are solid. */
 i.right,i.wrong{display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-pill);background:var(--accent)}i.wrong{background:var(--quiet)}
 :is(i.right,i.wrong) svg{width:14px;height:14px;fill:none;stroke:var(--sea);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}i.wrong svg{stroke:var(--ink)}
+/* While playing, every state answered right is the same gray, so that black is only the state being asked about. Bian's choice, 30 December 2026. */
+.play #land path:is(.fast,.mid,.slow){fill:var(--done)}
 .end #land path:is(.fast,.mid,.slow){fill:var(--accent);stroke:var(--sea)}
 li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #account-offer{margin-top:8px}
