@@ -13,9 +13,11 @@ npm ci
 npm run sync
 # Minutes since December 2026: always higher than the last build, whichever service made it.
 number=$((($(date +%s) - 1798000000) / 60))
+# 1.0 until Apple has approved it. After that Apple takes builds only with a higher version, such as 1.1.
+version=${VERSION:-1.0}
 # Not signed here: signing an archive needs a registered iPhone. The export signs it for the App Store instead.
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$T/KnowMy50" CURRENT_PROJECT_VERSION="$number" CODE_SIGNING_ALLOWED=NO archive | tail -30
+  -archivePath "$T/KnowMy50" CURRENT_PROJECT_VERSION="$number" MARKETING_VERSION="$version" CODE_SIGNING_ALLOWED=NO archive | tail -30
 
 app="$T/KnowMy50.xcarchive/Products/Applications/App.app"
 for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion DTXcode DTSDKName; do
