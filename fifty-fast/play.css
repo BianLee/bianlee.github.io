@@ -24,9 +24,11 @@
 @media(max-height:660px){#picks{grid-template-columns:repeat(2,minmax(0,1fr))}.duel #picks{grid-template-columns:minmax(0,1fr)}}
 }
 /* With the keyboard up, the flag takes all the room above the question. */
-@media(orientation:portrait){[data-tight] .play #flag{height:min(58vw,calc(var(--seen,100dvh) - 184px))}}
+@media(orientation:portrait){[data-tight] .play #flag{height:min(58vw,calc(var(--seen,100dvh) - 188px - env(safe-area-inset-top)))}}
 [data-tight] #picks{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-tight] .play #q{margin-top:8px}
+/* The map's panel is hardly taller than the map, which leaves the answer box more room. */
+@media(orientation:portrait) and (max-width:600px){[data-tight] .play:not(.tap) #map{flex-basis:62vw}}
 
 @media(min-width:900px) and (min-height:521px){
 .play:not(.tap) #app{display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) 340px;column-gap:32px}
