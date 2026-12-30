@@ -71,7 +71,7 @@ async function fillIn(number, folder) {
   await step('text', () => fill(text, want.text));
   await step('version', () => patch(version, {...empty(version.attributes, {copyright: want.version.copyright}), releaseType: want.version.releaseType}).then(() => 'done'));
   await step('build', async () => {
-    if (at.build) return 'already ' + at.build.attributes.version;
+    if (at.build?.attributes.version === number) return 'already ' + number;   // the build is named by hand, so it replaces another one
     const b = at.builds.find(b => b.attributes.version === number); if (!b) throw new Error('no build ' + number);
     await api(`/v1/appStoreVersions/${version.id}/relationships/build`, 'PATCH', {type: 'builds', id: b.id}); return number;
   });
