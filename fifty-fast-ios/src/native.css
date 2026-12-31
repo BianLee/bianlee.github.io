@@ -9,3 +9,5 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #remind-box .row{margin:0}
 /* The page scrolls under the clock and battery, so a strip in its own color keeps them readable. */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);z-index:4;background:inherit}
+/* This describes the website to people who haven't tried it. */
+.home #about{display:none}
