@@ -124,7 +124,7 @@ const SQUADS = once(() => {
 // do without them. mixed(name) gives one of its lists.
 let variety = null;
 const mixed = name => variety ? variety.get(name) : [], mixOf = c => variety?.of(c);
-const vary = () => { variety ||= Variety({S, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}); rounds.vary(variety.pinWays); redone.forEach(f => f()); };
+const vary = () => { variety ||= Variety({S, drives: [...DRIVES.well, ...DRIVES.harder], FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}); rounds.vary(variety.pinWays, mixed, c => mixOf(c).by); redone.forEach(f => f()); };
 const isRight = (c, text) => text === c.a || !!SQUADS().get(c.q)?.names.includes(text);
 const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');   // the daily game has no flags, so it never waits on a picture
 
@@ -464,7 +464,7 @@ const MODES = {
   flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],
   schools: ['College mascots, easy', '25 well-known schools', () => spread([...picked(EASY_SCHOOLS), ...mixed('school').filter(c => EASY_SCHOOLS.some(x => x.q === mixOf(c).by)), ...mixed('schools').filter(c => EASY_SCHOOLS.some(x => x.q === mixOf(c).by))], 25, sportBy)],
   colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => spread([...picked(COLLEGES), ...mixed('school'), ...mixed('schools')], 25, sportBy)],
-  teams: [...CARDS.teams, () => shuffle([...spread([...BIG_TEAMS(), ...mixed('team')], 21, sportBy), ...some(OTHER_TEAMS(), 4)], Math.random)],
+  teams: [...CARDS.teams, () => shuffle([...spread([...BIG_TEAMS(), ...mixed('team')], 22, sportBy), ...some(OTHER_TEAMS(), 3)], Math.random)],
   trivia: [...CARDS.trivia, triviaRound],
   list: [...CARDS.list, () => [fresh(EVERY_LIST.map(listQ))[0]]],
   all: [...CARDS.all, () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s => s.id), secs: ALL_SECS}]],
@@ -534,7 +534,7 @@ const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS,
   ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.big, ...BANK.edge, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...AREA_ALL.flatMap(areaQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
   ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES, ...variety ? [...variety.all(), ...variety.finds()] : []];
 // The same by the kinds that Stats counts, see KINDS in stats.js.
-const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], sky: ['sky'], sight: ['sight'], park: ['park'], shape: ['shape'], school: ['school', 'schools'], team: ['team'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
+const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], shape: ['shape'], school: ['school', 'schools'], team: ['team'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
 const mixedKind = k => (MIX_KINDS[k] || []).flatMap(mixed), finds = () => variety ? variety.finds() : [];
 return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS: AREA_ALL.flatMap(areaQs), COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
