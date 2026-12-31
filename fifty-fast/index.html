@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>KnowMy50</title>
-<meta name="description" content="Type the answer before the clock runs out. A new US geography and sports speed game every day.">
+<title>KnowMy50: free daily US states and geography game</title>
+<meta name="description" content="A free daily US geography game. Name states, capitals, cities, flags, national parks and sports teams before the clock runs out. No ads, and no account needed.">
+<link rel="canonical" href="https://bianlee.github.io/fifty-fast/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"KnowMy50","alternateName":"Fifty Fast","url":"https://bianlee.github.io/fifty-fast/","description":"A free daily US geography game. Name states, capitals, cities, flags, national parks and sports teams before the clock runs out. No ads, and no account needed.","image":"https://bianlee.github.io/knowmy50/share.jpg","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","genre":["Geography","Trivia","Educational"],"inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Bian Lee","url":"https://bianlee.github.io/"}}</script>
 <meta property="og:title" content="KnowMy50">
 <meta property="og:description" content="Type the answer before the clock runs out. A new US geography and sports speed game every day.">
 <meta property="og:url" content="https://bianlee.github.io/knowmy50/">
@@ -168,7 +170,7 @@ header{grid-column:1/-1}
 @media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<link rel="stylesheet" href="home.css?v=5a6ee1c5">
+<link rel="stylesheet" href="home.css?v=9fd0dfb3">
 <link rel="stylesheet" href="stats.css?v=5c43807e">
 <link rel="stylesheet" href="board.css?v=a001dad2">
 <link rel="stylesheet" href="phone.css?v=caba85b3">
@@ -243,6 +245,21 @@ header{grid-column:1/-1}
 <section id="places-rest" hidden><p id="places-note"><span id="places-where">Your log is saved on this device only.</span> Cities are from GeoNames (CC BY 4.0) and airports from OurAirports.</p></section>
 <section id="end" hidden><div id="answers"><h3 aria-level="2">Your answers</h3><button id="retry" class="bare">Practice missed</button></div><ol id="list"></ol><p id="key"></p></section>
 <nav id="modes" aria-label="Practice"><div id="groups"></div><h2 aria-level="1" id="group-name" tabindex="-1"></h2><div id="practice"></div></nav>
+<!-- For new players, and for search engines and AI assistants, most of which read only the words written in this file. -->
+<section id="about" aria-labelledby="about-name"><h2 id="about-name">About KnowMy50</h2>
+<p>KnowMy50 is a free US geography and sports game you play in your browser, on a phone or a computer. There are no ads, and you don’t need an account.</p>
+<h3>A new game every day</h3>
+<p>Everyone gets the same questions each day, and faster answers earn more points. You can keep a streak, and join the leaderboard if you make an account.</p>
+<h3>What you can practice</h3>
+<ul><li>All 50 states: find them on the map, type every one, name them by outline or flag, and learn the capitals</li>
+<li>Cities, skylines, airports, area codes, interstates and driving distances</li>
+<li>National parks and photos from each state</li>
+<li>College mascots and pro sports teams</li>
+<li>This or that: which state is bigger, or which city gets more snow</li>
+<li>Trivia about US places, food, TV and history</li></ul>
+<h3>Learn, or challenge a friend</h3>
+<p>Learn shows one fact at a time on the map, with no clock. You can also send a friend a challenge link, with the same questions and your score to beat.</p>
+<p id="about-links"><a href="help.html">Help</a> <a href="privacy.html">Privacy</a></p></section>
 </main>
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div></div></dialog>
