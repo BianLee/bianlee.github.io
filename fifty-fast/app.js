@@ -53,7 +53,7 @@ new MutationObserver(steps).observe(document.body, {attributeFilter: ['open'], s
 // Phones lay the keyboard over the page. --seen is the height that is still visible, and phone.css fits the question into it.
 // --under is what the keyboard covers in the iPhone app; pop-ups and long pages stay clear of it. Safari does that itself.
 const view = window.visualViewport;
-let wide = innerWidth, turned = 0;   // turned: when the phone was last turned on its side or back
+let wide = innerWidth, room = Infinity, turned = 0;   // turned: when the phone was last turned on its side or back, or the app's keyboard opened
 function fit() {
   if (!view || view.scale > 1.01) return;   // leave the page alone while someone has zoomed in
   // The iPhone app says itself how much is left above the keyboard, because its page isn't always told.
@@ -62,7 +62,9 @@ function fit() {
   const typing = innerWidth < 600 && (own < Infinity || innerHeight - seen > 150);
   seen < (typing ? 640 : 520) ? root.setAttribute('data-tight', seen < 280 ? 'least' : '') : root.removeAttribute('data-tight');
   const box = document.activeElement;
-  if (innerWidth !== wide) { wide = innerWidth; turned = Date.now(); setTimeout(fit, 700); }   // and once more when everything is in place
+  // iPhones may scroll to the box themselves at the same moment, and both together push it off the top.
+  if (innerWidth !== wide || own < Infinity && own !== room) { wide = innerWidth; turned = Date.now(); setTimeout(fit, 700); }   // and once more when everything is in place
+  room = own;
   const turning = Date.now() - turned < 1500;
   if ((under || turning) && box?.matches('input') && !document.body.classList.contains('play')) {   // room under it for what it finds
     const {top, bottom} = box.getBoundingClientRect();
