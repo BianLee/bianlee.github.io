@@ -60,6 +60,11 @@ function airportQs(p) {
   ];
 }
 const AIRPORT_OF = new Map(AIRPORTS.flatMap(p => airportQs(p).map(c => [c.q, p])));
+// Area codes, asked both ways: the city a code belongs to, and a code of that city.
+const AREA = Object.fromEntries(Object.entries(AREA_CODES).map(([group, text]) => [group, text.split(';').map(x => { const [, code, city, st] = x.trim().match(/^(\d+) (.+), (\w\w)$/); return {code, city, st}; })]));
+const areaQs = p => [{q: `Which city has area code ${p.code}?`, a: `${p.city}, ${p.st}`, st: [p.st], pick: 1}, {q: `Which is an area code for ${p.city}${SAME_NAME.includes(p.city) ? `, ${p.st}` : ''}?`, a: p.code, st: [p.st], pick: 1}];
+const SAME_NAME = ['Portland', 'Charleston', 'Columbia', 'Columbus', 'Kansas City', 'Rochester', 'Jackson', 'Lafayette', 'Wilmington', 'Fayetteville', 'Manchester', 'Burlington', 'Richmond', 'Birmingham'];
+const AREA_ALL = [...AREA.well, ...AREA.harder], AREA_OF = new Map(AREA_ALL.flatMap(p => areaQs(p).map(c => [c.q, p])));
 const homeTo = x => `Which state is home to ${x}?`;
 const BANK = {   // some are shown in other words, see REWORDED in stats.js
   map: FIFTY.map(s => ({q: 'Which state is filled in solid?', a: s.n, st: [s.id], lit: 1})),
@@ -318,6 +323,7 @@ function choices(c, day, practice) {
   const lure = c.photo || c.a === S[c.st[0]]?.n && !/ island /.test(c.q) ? null : lures(c, day); if (lure) return lure;
   const sky = skyOf(c);
   if (sky) return shuffle([c.a, ...shuffle(SKYLINES.filter(o => o[1] !== sky[1] && (FAMOUS.includes(o[0]) || !FAMOUS.includes(sky[0]))), seeded(c.photo, day)).slice(0, 3).map(skyName)], seeded(c.a, day));
+  if (AREA_OF.has(c.q)) return areaChoices(c, seeded(c.q, day));
   const p = AIRPORT_OF.get(c.q);
   return p && c.a !== S[p.st].n ? airportChoices(p, c.a, seeded(c.q, day)) : stateChoices(c, day, practice);
 }
@@ -328,6 +334,12 @@ function airportChoices(p, a, rand) {
   const others = shuffle(pool.filter(o => o !== p && (codes || o.city !== p.city && !p.near.includes(o.city) && !o.near.includes(p.city))), rand);
   const wrong = [...new Set([...others.filter(alike).slice(0, 2), ...others].map(o => codes ? o.code : placeOf(o)))].slice(0, 3);
   return shuffle([a, ...wrong], rand);
+}
+// One wrong answer from a state close by and two from anywhere.
+function areaChoices(c, rand) {
+  const p = AREA_OF.get(c.q), at = o => S[o.st].c, far = o => Math.hypot(at(o)[0] - at(p)[0], at(o)[1] - at(p)[1]), show = o => c.a === p.code ? o.code : `${o.city}, ${o.st}`;
+  const others = shuffle((AREA.well.includes(p) ? AREA.well : AREA_ALL).filter(o => o !== p), rand), close = [...others].sort((a, b) => far(a) - far(b)).slice(0, 6), one = shuffle(close, rand)[0];
+  return shuffle([p, one, ...others.filter(o => o !== one).slice(0, 2)].map(show), rand);
 }
 // The right team name and three from the nearest teams of the same league or level.
 // None may pass for the right one: a school with the same name, or one like it such as Eagles and Golden Eagles, is left out.
@@ -374,6 +386,7 @@ function stateChoices(c, day, practice) {
 }
 // One question from each of 20 airports.
 const airportRound = list => some(list, 20, airportQs).map(p => fresh(airportQs(p))[0]);
+const areaRound = list => some(list, 20, areaQs).map(p => fresh(areaQs(p))[0]);
 // Driving distances, interstates, and cities in order of size; see rounds.js.
 const PEOPLE = {well: [], harder: []};
 for (const [group, row] of FIGURES.populations) {
@@ -392,6 +405,8 @@ const MODES = {
   parks: [...CARDS.parks, () => drawn('parks')],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
+  area: ['Area codes, easy', '20 from big cities', () => areaRound(AREA.well)],
+  areas: ['Area codes, hard', '20 from smaller cities', () => areaRound(AREA.harder)],
   find: [...CARDS.find, () => some(FIND, 25)],
   mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
   shapes: [...CARDS.shapes, () => some(SHAPES, 25)],
@@ -413,11 +428,11 @@ const TIMED = {all: 'Three minutes', list: `${LIST_SECS} seconds`, caps: `${QUIC
 
 // Rounds that run straight through and count how many you got.
 const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'skyline', sights: 'photo', parks: 'park', airports: 'airport',
-  airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', near: 'city', nearer: 'city', pins: 'city', pinpoint: 'city',
+  airfields: 'airport', area: 'area code', areas: 'area code', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', near: 'city', nearer: 'city', pins: 'city', pinpoint: 'city',
   caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
-const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes', near: 'nearer'}, ...rounds.modes.pins && {pins: 'pinpoint'}, schools: 'colleges'};
+const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', area: 'areas', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes', near: 'nearer'}, ...rounds.modes.pins && {pins: 'pinpoint'}, schools: 'colleges'};
 
 const ids = s => s ? s.split(' ') : [];
 const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k));   // the topics with a question on each card
@@ -451,6 +466,7 @@ const cardOf = once(() => {
   for (const s of FIFTY) put(flagQ(s.id), 'flags', cards('flags').findIndex(x => ids(x.flags).includes(s.id)));
   for (const c of [...caps, ...BANK.map, ...BANK.nick, ...BANK.edge, ...FIND, ...SHAPES, ...MYSTERIES, ...LEFT_OUT(), ...FIFTY.map(s => flagQ(s.id))]) put(c, 'states', JOINED.findIndex(j => j[0] === c.st[0]));
   for (const c of [...rounds.topics.pin, ...rounds.topics.near]) { const {city, st} = c.near ? rounds.nearOf(c).right : rounds.pinned(c), at = all.get(`Which state is ${city} in?|${S[st].n}`); if (at) all.set(`${c.q}|${c.a}`, at); }   // the card of the same city, or of the right one
+  for (const p of AREA_ALL) { const at = all.get(`Which state is ${p.city} in?|${S[p.st].n}`); if (at) for (const c of areaQs(p)) all.set(`${c.q}|${c.a}`, at); }
   return all;
 });
 // This or That has one button too, which opens a list of its topics.
@@ -464,9 +480,9 @@ MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]
 MODES.challenge = ['Challenge', '', () => []];
 // Every question a round can hold, so a challenge link can find its own again.
 const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all,
-  ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.big, ...BANK.edge, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
+  ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.big, ...BANK.edge, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...AREA_ALL.flatMap(areaQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
   ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES];
-return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
+return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS: AREA_ALL.flatMap(areaQs), COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
   isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD};
 }

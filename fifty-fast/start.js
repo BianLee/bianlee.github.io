@@ -17,6 +17,7 @@ const CARDS = {
   near: ['Closest city', 'Which is nearest?'],
   ranks: ['Biggest to smallest', 'Put cities in order'],
   airports: ['Airports', 'Match codes to cities'],
+  area: ['Area codes', 'Which city has it?'],
   drives: ['Driving distance', 'Guess the miles'],
   roads: ['Interstates', 'Which one gets you there?'],
   // This or that: the topics in versus.js, each easy or hard.
@@ -43,7 +44,7 @@ const CARDS = {
 const GROUPS = {
   states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'mystery', 'list']],
   photos: ['Identify', 'Flags, shapes, skylines, parks', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
-  cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'pins', 'near', 'ranks', 'airports', 'drives', 'roads']],
+  cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'pins', 'near', 'ranks', 'airports', 'area', 'drives', 'roads']],
   duels: ['This or that', 'Bigger or hotter?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],
   trivia: ['Trivia', 'Questions on anything', ['quick', 'trivia', 'missed']]

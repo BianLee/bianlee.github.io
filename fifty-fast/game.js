@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/', location).href;   // the address players share, which opens this page
 
 // The questions and the modes; see bank.js.
-const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, COLLEGES, ALL_CITIES, SPORTS,
+const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS, COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
   isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD} = await Bank({
   look: b => look(b), say: (cls, text) => say(cls, text), settle: (right, share) => settle(right, share), waiting: () => wait, busy: () => wait || waiting || tooSoon(),
@@ -203,12 +203,13 @@ function spotOf(name, st) {
 }
 function citiesIn(c) {
   if (!SPOTS || c.list || rounds.mine(c)) return [];
-  const duel = DUELS.of.get(c.q), port = AIRPORT_OF.get(c.q), sky = skyOf(c);
+  const duel = DUELS.of.get(c.q), port = AIRPORT_OF.get(c.q), area = AREA_OF.get(c.q), sky = skyOf(c);
   if (duel) {   // counties and states have no spot, and a dot for one side only would be odd
     const two = duel.names.flatMap(n => { const [, name, st] = n.match(/^(.+), (\w\w)$/) || []; return st ? spotOf(name, st) : []; });
     return two.length === 2 ? two : [];
   }
   if (port) return spotOf(port.city, port.home);
+  if (area) return spotOf(area.city, area.st);
   if (sky) return spotOf(sky[1], sky[2]);
   if (c.photo) return [];   // a park or a state
   if (c.st.length !== 1) return [];
@@ -772,7 +773,7 @@ document.addEventListener('progress-changed', e => {
 });
 Stats.init({leftOut, answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS,
   name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
+  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
     ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, left: LEFT_OUT(), school: picked(COLLEGES), team: picked(BANK.team),
     flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
 Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,

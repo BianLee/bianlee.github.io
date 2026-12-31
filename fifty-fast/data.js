@@ -376,3 +376,28 @@ RI|Rhode Island|Breakers
 MO|St. Louis|Battlehawks`
 };
 for (const k in TEAMS) TEAMS[k] = TEAMS[k].trim().split('\n').map(r => r.split('|'));
+// Area codes, each with the best known city it covers. Only codes with one clear main city, and never two that cover the same place.
+// Checked December 31, 2026 against the numbering plan's own list (nanpa.com, through the npm package areacodes). A new code laid over an old
+// one changes nothing here, since the old one stays.
+const AREA_CODES = {
+  well: `
+    212 New York, NY; 213 Los Angeles, CA; 312 Chicago, IL; 713 Houston, TX; 602 Phoenix, AZ; 215 Philadelphia, PA; 210 San Antonio, TX;
+    619 San Diego, CA; 214 Dallas, TX; 817 Fort Worth, TX; 904 Jacksonville, FL; 512 Austin, TX; 408 San Jose, CA; 704 Charlotte, NC;
+    614 Columbus, OH; 317 Indianapolis, IN; 415 San Francisco, CA; 206 Seattle, WA; 303 Denver, CO; 615 Nashville, TN; 405 Oklahoma City, OK;
+    202 Washington, DC; 915 El Paso, TX; 702 Las Vegas, NV; 617 Boston, MA; 313 Detroit, MI; 502 Louisville, KY; 503 Portland, OR; 901 Memphis, TN;
+    410 Baltimore, MD; 414 Milwaukee, WI; 505 Albuquerque, NM; 520 Tucson, AZ; 916 Sacramento, CA; 404 Atlanta, GA; 816 Kansas City, MO;
+    919 Raleigh, NC; 305 Miami, FL; 402 Omaha, NE; 757 Virginia Beach, VA; 510 Oakland, CA; 612 Minneapolis, MN; 918 Tulsa, OK; 813 Tampa, FL;
+    316 Wichita, KS; 216 Cleveland, OH; 504 New Orleans, LA; 808 Honolulu, HI; 407 Orlando, FL; 412 Pittsburgh, PA; 513 Cincinnati, OH;
+    314 St. Louis, MO; 801 Salt Lake City, UT; 716 Buffalo, NY; 804 Richmond, VA; 907 Anchorage, AK; 208 Boise, ID; 401 Providence, RI`,
+  harder: `
+    559 Fresno, CA; 719 Colorado Springs, CO; 562 Long Beach, CA; 661 Bakersfield, CA; 859 Lexington, KY; 973 Newark, NJ; 361 Corpus Christi, TX;
+    336 Greensboro, NC; 651 St. Paul, MN; 201 Jersey City, NJ; 608 Madison, WI; 775 Reno, NV; 260 Fort Wayne, IN; 806 Lubbock, TX; 956 Laredo, TX;
+    727 St. Petersburg, FL; 419 Toledo, OH; 256 Huntsville, AL; 509 Spokane, WA; 253 Tacoma, WA; 225 Baton Rouge, LA; 508 Worcester, MA;
+    605 Sioux Falls, SD; 515 Des Moines, IA; 501 Little Rock, AR; 585 Rochester, NY; 850 Tallahassee, FL; 865 Knoxville, TN; 616 Grand Rapids, MI;
+    251 Mobile, AL; 205 Birmingham, AL; 334 Montgomery, AL; 423 Chattanooga, TN; 330 Akron, OH; 954 Fort Lauderdale, FL; 541 Eugene, OR;
+    318 Shreveport, LA; 843 Charleston, SC; 478 Macon, GA; 203 Bridgeport, CT; 912 Savannah, GA; 352 Gainesville, FL; 254 Waco, TX; 815 Rockford, IL;
+    803 Columbia, SC; 315 Syracuse, NY; 601 Jackson, MS; 319 Cedar Rapids, IA; 937 Dayton, OH; 701 Fargo, ND; 785 Topeka, KS; 337 Lafayette, LA;
+    734 Ann Arbor, MI; 860 Hartford, CT; 406 Billings, MT; 603 Manchester, NH; 302 Wilmington, DE; 207 Portland, ME; 307 Cheyenne, WY;
+    304 Charleston, WV; 802 Burlington, VT; 714 Anaheim, CA; 209 Stockton, CA; 951 Riverside, CA; 910 Fayetteville, NC; 914 Yonkers, NY;
+    913 Overland Park, KS`
+};
