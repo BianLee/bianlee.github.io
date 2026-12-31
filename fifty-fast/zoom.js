@@ -3,10 +3,10 @@
 //   whole: the furthest out it goes. most: how many times closer it goes.
 //   get(): the part on show. set(box, glide): show another part, or null for the whole map.
 //   zoomed(): has the player zoomed in? If so, one finger drags the map; if not, it scrolls the page.
-//   on(): can it be zoomed now? fixed(): does the page around it stay put, so that a plain wheel can zoom?
+//   on(): can it be zoomed now? fixed(): does the page around it stay put? wheel(): does a plain wheel zoom, and not only with ctrl?
 //   done(): the map has come to rest.
 // touch-action in zoom.css has to agree with this, or the browser scrolls or zooms the page as well.
-function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, done = () => {}}) {
+function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, wheel = fixed, done = () => {}}) {
   const SLOP = 8;           // pixels a finger may slip and still count as a tap
   let hold = null, dragged = false, resting = 0;
   const middle = p => p.length > 1 ? [(p[0].clientX + p[1].clientX) / 2, (p[0].clientY + p[1].clientY) / 2] : [p[0].clientX, p[0].clientY];
@@ -59,9 +59,19 @@ function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, done = () => {}
     const drag = e => move([e]), stop = () => { hold = null; removeEventListener('pointermove', drag); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); if (dragged) rest(); };
     addEventListener('pointermove', drag); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
   });
+  // On a page that scrolls, a plain wheel zooms too, except that the map in full lets the page scroll on down, and a page on its way
+  // past the map isn't caught by it. A turn that has just zoomed all the way out ends there, and doesn't go on to scroll.
+  let turned = 0, scrolled = -1e4;
+  addEventListener('scroll', () => { scrolled = performance.now(); }, {passive: true});
+  function passes(e, now) {
+    if (e.ctrlKey || fixed()) return false;
+    if (now - turned < 300) return false;
+    return now - scrolled < 200 || !zoomed() && e.deltaY >= 0;
+  }
   svg.addEventListener('wheel', e => {   // a trackpad pinch arrives as a wheel with ctrlKey
-    if (!on() || !e.ctrlKey && !fixed()) return;
-    e.preventDefault();
+    const now = performance.now(); if (!on() || !e.ctrlKey && !wheel() || passes(e, now)) return;
+    e.preventDefault(); turned = now;
+    if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;   // sideways on a trackpad
     const at = [e.clientX, e.clientY], by = e.deltaY * (e.deltaMode ? 16 : 1);
     set(place(grab(at), at, Math.exp(-Math.max(-60, Math.min(60, by)) * (e.ctrlKey ? .01 : .004)))); rest();
   }, {passive: false});

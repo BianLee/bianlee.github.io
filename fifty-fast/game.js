@@ -154,7 +154,7 @@ function unpadded() {
   return pad ? [WHOLE[0] - (w * k - WHOLE[2]) / 2, WHOLE[1] - pad * k, w * k, h * k] : WHOLE;
 }
 const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: $('map'), whole: WHOLE, most: 12, get: () => box, set: zoomTo, zoomed: () => !!part,
-  on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), done: () => zoomed()}).buttons();
+  on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), wheel: () => ['tap', 'places'].some(c => document.body.classList.contains(c)), done: () => zoomed()}).buttons();
 const unzoom = () => { part = null; $('map').classList.remove('zoomed'); };   // from the next drawing on
 const inView = ([x, y]) => x > box[0] && x < box[0] + box[2] && y > box[1] && y < box[1] + box[3];
 // Dots fly out of a state. They have a layer of their own, so they finish while the next question is already up.
