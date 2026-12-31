@@ -5,30 +5,33 @@
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="stylesheet" href="sizes.css?v=87b66b5f"><style>
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
-:root{color-scheme:light;--sea:#fff;--ink:#000}:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--tint:0%}
+:root{color-scheme:light;--sea:#fff;--ink:#000}:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--tint:0%;--fill:#242426}
 body{margin:0;background:color-mix(in srgb,var(--ink) var(--tint,5.5%),var(--sea));color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif}
-main{max-width:62ch;margin:auto;padding:28px max(16px,3vw) 60px}
-h1{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;margin:24px 0 16px}h2{font-weight:600;font-size:var(--t-title);margin:32px 0 8px}p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
+main{max-width:720px;margin:auto;padding:0 max(16px,3vw) 48px}
+header{display:flex;align-items:center;height:var(--h-top)}
+h1{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;margin:8px 0 12px}h2{font-weight:600;font-size:var(--t-title);margin:0 0 8px}p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
+section{margin-top:12px;padding:16px;border-radius:var(--r-box);background:var(--fill,#fff)}section p:last-child{margin-bottom:0}
+.arrow{padding:12px 12px 12px 0;text-decoration:none}.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin:0 8px 1px 4px;border:solid;border-width:0 0 1.8px 1.8px;transform:rotate(45deg)}
 </style></head><body><main>
-<a href="./">KnowMy50</a>
+<header><a class="arrow" href="./">Back</a></header>
 <h1>Privacy</h1>
 <p>You can play KnowMy50 without an account. There are no ads and no tracking, and nothing is sold or shared for advertising. This page covers the website and the iPhone and iPad app.</p>
-<h2>If you don’t sign in</h2>
+<section><h2>If you don’t sign in</h2>
 <p>Your streak, scores, answers, Learn progress and the places you’ve been stay on your device: in your browser on the website, or in the app’s own storage. The website runs on GitHub Pages, and GitHub logs visitors’ IP addresses to keep its service secure.</p>
 <p>The leaderboard is kept by Supabase, a database service. When you open Stats, which loads it, Supabase receives your IP address, as any website you visit does.</p>
-<p>The picture you can share from Places you’ve been is made on your device. It goes only where you send it.</p>
-<h2>In the app</h2>
+<p>The picture you can share from Places you’ve been is made on your device. It goes only where you send it.</p></section>
+<section><h2>In the app</h2>
 <p>The app keeps a second copy of your progress in its settings, because phones sometimes clear an app’s other storage. If you back up your device, to iCloud or a computer, that backup can include your progress. It goes to your own backup, not to us.</p>
-<p>The daily reminder is optional. Your device sets it and shows it by itself, so nothing about it is sent to us. You can turn it off on the start page or in Settings, under Notifications.</p>
-<h2>If you sign in</h2>
+<p>The daily reminder is optional. Your device sets it and shows it by itself, so nothing about it is sent to us. You can turn it off on the start page or in Settings, under Notifications.</p></section>
+<section><h2>If you sign in</h2>
 <p>We save your game progress: your streak, best scores, daily games, Learn progress, and how often and how fast you answered each question, along with when you last saved and a random name for each device you use. We also save the states, cities, airports and national parks you’ve logged in Places you’ve been. You choose those yourself; the game never reads your location. It is all stored under a random account ID, and no other player can see it, apart from what is on the leaderboard.</p>
 <p>The leaderboard is optional. If you choose a name for it, anyone can see that name, your points in the daily game and how many daily games you’ve played. It never shows your email address or the places you’ve been. To take yourself off it, open Stats, then Leaderboard, then Change name, then Leave the leaderboard.</p>
 <p>We keep the names you’ve chosen, to limit how often they change. If you report a player’s name, we save who reported it and when. The player isn’t told who. Players you hide are saved with your progress, and nobody else can see who they are.</p>
-<p>You make an account with an email address and a password. We use the address only to sign you in, and we don’t send you email. The password is stored scrambled, so nobody can read it. Accounts are kept by Supabase, which also records the IP address and browser of each sign-in to keep accounts secure. See <a href="https://supabase.com/privacy">Supabase’s privacy policy</a>.</p>
-<h2>Deleting your data</h2>
+<p>You make an account with an email address and a password. We use the address only to sign you in, and we don’t send you email. The password is stored scrambled, so nobody can read it. Accounts are kept by Supabase, which also records the IP address and browser of each sign-in to keep accounts secure. See <a href="https://supabase.com/privacy">Supabase’s privacy policy</a>.</p></section>
+<section><h2>Deleting your data</h2>
 <p>Sign in, choose the profile icon at the top of the start page, then Delete account. That erases your sign-in record, all your saved progress and your place on the leaderboard straight away, with the names you’ve used and any reports you made. If other players’ reports led us to block a name, the name itself stays blocked, with nothing to say whose it was. Any copies in backups go when those backups expire.</p>
-<p>Progress on your device stays until you clear this site’s data in your browser, or delete the app. So does the email address last used to sign in there. On a shared computer, clear it if you don’t want the next person to see it.</p>
-<h2>Questions</h2>
+<p>Progress on your device stays until you clear this site’s data in your browser, or delete the app. So does the email address last used to sign in there. On a shared computer, clear it if you don’t want the next person to see it.</p></section>
+<section><h2>Questions</h2>
 <p>See the <a href="help.html">help page</a>, or write to <a href="mailto:bianlee2004@gmail.com">bianlee2004@gmail.com</a>.</p>
-<p>Last updated December 29, 2026.</p>
+<p>Last updated December 29, 2026.</p></section>
 </main></body></html>

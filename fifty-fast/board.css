@@ -1,6 +1,6 @@
 /* The leaderboard, and the two buttons on the Stats page that lead to it and back. */
 .board #stats-tiles,.board #stats-new,.board #stats-first,.board #stats-rest,.board #stats-states,.board #map,.board #zoom,.board #stats-key,.board #stats-note>:not(a),body:not(.board) #stats-board{display:none}
-#stats-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:400px;margin-top:16px}
+#stats-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:400px;margin-top:16px}@media(max-width:600px){#stats-tabs{max-width:none}}
 #stats-tabs button{padding:var(--p-small);font-size:var(--t-body)}
 #stats-tabs button:first-child{border-radius:var(--r-button) 0 0 var(--r-button)}#stats-tabs button:last-child{border-radius:0 var(--r-button) var(--r-button) 0}
 #stats-tabs [aria-pressed=true],#board-span [aria-pressed=true]{background:var(--accent);color:var(--sea)}
