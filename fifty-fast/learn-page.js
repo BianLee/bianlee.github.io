@@ -1,6 +1,6 @@
 // The Learn page: its groups of topics, the topics, and the cards with their pictures and maps. What the cards say is in learn.js.
 // game.js calls LearnPage once and hands over the parts of the game it uses: the map (path, whole, fill, look, paint), pictures (held, ahead...) and storage.
-function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, start}) {
+function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, whenIn, start}) {
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
   const LONG = 20;   // topics with this many cards get a list to jump from
   // The groups Learn opens with: name, cover photo and topics. A new topic needs a place in one of them.
@@ -34,7 +34,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     ].filter(r => r[1])};
   }
   DECKS.states.cards = JOINED.map(stateCard);
-  DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y, t]) => ({photo, h: `${city}, ${S[st].n}`, t, part: st, see: st, pins: [[[x, y], city]]}));
+  DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y], i) => ({photo, h: `${city}, ${S[st].n}`, get t() { return SKYLINES[i][5]; }, part: st, see: st, pins: [[[x, y], city]]}));
 
   // The groups, or the topics of one group.
   function topics(g = '') {
@@ -70,6 +70,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   async function coversAhead() { for (let i; (i = soon()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
   // back: where Back goes when the card was opened from an answer. The player's place in the topic is then left as it was.
   function learn(k, i = load('learn', {})[k] || 0, back = L?.back) {
+    if (!window.CARDS_IN) return whenIn(() => learn(k, i, back));
     const d = DECKS[k], n = d.cards.length;
     if (i > n) i = 0;
     const fresh = !L; show('learn'); L = {k, i: Math.max(0, i), back}; if (!back) save('learn', {...load('learn', {}), [k]: L.i});

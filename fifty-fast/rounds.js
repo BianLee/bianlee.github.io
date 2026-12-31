@@ -1,5 +1,5 @@
 // Practice rounds: driving distances, interstates, cities in order of size, the closest city, and Pin the city, which is in pin.js.
-// Drives and interstates come from drives.txt, city sizes from populations.txt. bank.js reads both and hands over the rows.
+// Drives and interstates come from drives.txt (as trips.txt, see version.mjs), city sizes from populations.txt. bank.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
 function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting, busy, closeAt, overview}) {
   const $ = id => document.getElementById(id), svg = $('map'), fx = $('fx'), NS = 'http://www.w3.org/2000/svg';

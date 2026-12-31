@@ -1,10 +1,10 @@
 // Keeps KnowMy50 playable with no connection. It only looks after /fifty-fast/, not the rest of the site.
 //
-// The page itself always comes from the network first, so players get each new version the next time they open the game.
-// The saved copy is used only when the network fails or takes longer than WAIT. Files with a ?v= come from the saved copy when it has them.
+// The page itself comes from the network first, so players get each new version the next time they open the game. When the network
+// fails or takes longer than WAIT_PAGE, the saved copy opens at once, and the new one is saved for the next time. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
 // Each ?v= there is made from what is in the file (version.mjs), so save() downloads only what changed.
-const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 600, WAIT = 3000;
+const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 600, WAIT = 3000, WAIT_PAGE = 600;
 const HOME = self.registration.scope;
 const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
 
@@ -39,9 +39,9 @@ self.addEventListener('fetch', e => {
 });
 
 // The first good answer from the network, or the saved copy if that fails or is slow.
-async function networkFirst(live, saved) {
+async function networkFirst(live, saved, wait = WAIT) {
   const good = live.then(r => { if (!r.ok) throw r; return r; });
-  const slow = new Promise(done => setTimeout(done, WAIT));
+  const slow = new Promise(done => setTimeout(done, wait));
   const first = await Promise.race([good, slow]).catch(() => null);
   return first || await saved() || live;
 }
@@ -54,7 +54,7 @@ async function page(e) {
     const copy = await (await caches.open(APP)).match(HOME);
     if (copy) fromSaved.add(e.resultingClientId);
     return copy;
-  });
+  }, WAIT_PAGE);
 }
 
 async function file(e) {
@@ -79,10 +79,10 @@ async function current(r, url) {
 async function save(response, first) {
   if (!response.ok) throw new Error('Page not available');
   const html = await response.clone().text();
-  const files = [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
+  const filesOf = html => [...html.matchAll(/<(script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
     .filter(([, , link]) => link[0] !== '#').map(([tag, name, link]) => ({url: new URL(link, HOME).href, needed: name === 'script' || /stylesheet|rel="soon"/.test(tag), later: /rel="later"/.test(tag)}))
     .filter(f => f.url.startsWith(HOME) && f.url !== HOME);
-  const app = await caches.open(APP);
+  const files = filesOf(html), app = await caches.open(APP), before = await (await app.match(HOME))?.text() || '';
   const got = (await Promise.all(files.map(async f => {
     const old = await app.match(f.url); if (old && await current(old, f.url)) return;
     if (first && f.later && !await app.match(f.url, {ignoreSearch: true})) return;
@@ -92,7 +92,7 @@ async function save(response, first) {
   }))).filter(Boolean);
   await Promise.all(got.map(([url, r]) => app.put(url, r)));
   await app.put(HOME, new Response(html, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
-  const keep = new Set([HOME, ...files.map(f => f.url)]);
+  const keep = new Set([HOME, ...[...files, ...filesOf(before)].map(f => f.url)]);   // the copy before this one may be open, and still need its files
   for (const r of await app.keys()) if (!keep.has(r.url)) await app.delete(r);
 }
 

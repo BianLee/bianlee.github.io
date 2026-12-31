@@ -97,9 +97,12 @@ document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load
 
 // What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
 const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
+// cards-more.js, with the words on the cards, the photo credits and the ways of the drives, arrives just after the start.
+const whenIn = job => document.addEventListener('cards-in', job, {once: true});
 // The credit that has to go with a photo. While the photo is a question, how is 'secret': it leaves out what it shows and the link that would tell.
 // 'short' is for the list under the topics.
 function credit(to, key, how) {
+  if (!window.CARDS_IN) return whenIn(() => credit(to, key, how));
   const [shows, by, licence, file] = PHOTOS[key], link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; if (to.id === 'maker') a.target = '_blank'; return a; };
   const [, kind, version, place] = licence.match(/^CC (BY(?:-SA)?) ([\d.]+) ?(\w*)/) || [], page = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'));
   const terms = kind ? link(licence, `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/${place ? place + '/' : ''}`) : by && licence !== 'CC0' ? licence.toLowerCase() : licence;
@@ -293,6 +296,7 @@ function start(mode, timer = false) {
   run();
 }
 function run() {
+  if (!window.CARDS_IN && G.set.some(c => / from .+ to /.test(c.q))) { const now = G; return whenIn(() => { if (G === now) run(); }); }   // the way a drive takes comes with the cards
   if (typeof OUTLINES === 'undefined' && G.set.some(c => c.shape)) { const now = G; return loadOutlines().then(() => {
     if (G !== now) return;
     if (typeof OUTLINES === 'undefined') G.set = G.set.map(c => c.shape ? {...BANK.map.find(m => m.st[0] === c.st[0]), pick: 1} : c);   // no connection: the state on the map instead
@@ -706,7 +710,7 @@ function score(count) {
 const standing = () => G.timer ? clockTime(G.spent + G.el) : G.vs ? `${fmt(total())} vs ${fmt(sum(G.vs.slice(0, G.done.length)))}` : fmt(total());
 
 /* ---------- learn ---------- */
-const learnPage = LearnPage({S, path, figures: FIGURES.states, whole: WHOLE, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, start});
+const learnPage = LearnPage({S, path, figures: FIGURES.states, whole: WHOLE, held, idOf, fmt, ids, load, save, show, fill, look, paint, ahead, pictures, pictureOf, photoUrl, flagUrl, credit, whenIn, start});
 
 /* ---------- light and dark ---------- */
 // White unless the player picks black, whatever the device is set to.
@@ -780,6 +784,6 @@ Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS)
   view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
 dare() || home();
 START.ready();
-// Nothing on the first screen needs these scripts, so they load once the game answers taps: accounts and the leaderboard.
+// Nothing on the first screen needs these scripts, so they load once the game answers taps: what the cards say, accounts and the leaderboard.
 for (const {href} of document.querySelectorAll('link[rel=soon]')) { const e = document.createElement('script'); e.async = false; e.src = href; document.head.append(e); }
 })();

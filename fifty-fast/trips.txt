@@ -1,0 +1,385 @@
+# Made from drives.txt by version.mjs
+[Drives, only asked about in the distance round]
+New York, NY to Philadelphia, PA | 95 | |
+Los Angeles, CA to Santa Barbara, CA | 95 | |
+Hartford, CT to Boston, MA | 100 | |
+Savannah, GA to Charleston, SC | 105 | |
+Wilmington, DE to New York, NY | 120 | |
+Atlantic City, NJ to New York, NY | 125 | |
+Cleveland, OH to Pittsburgh, PA | 130 | |
+Philadelphia, PA to Washington, DC | 135 | |
+Baltimore, MD to Richmond, VA | 145 | |
+Miami, FL to Key West, FL | 155 | |
+Houston, TX to Austin, TX | 165 | |
+Detroit, MI to Cleveland, OH | 170 | |
+New York, NY to Baltimore, MD | 190 | |
+Charlotte, NC to Charleston, SC | 210 | |
+New York, NY to Boston, MA | 210 | |
+San Diego, CA to Santa Barbara, CA | 210 | |
+Boston, MA to Burlington, VT | 220 | |
+Wilmington, DE to Richmond, VA | 220 | |
+Pittsburgh, PA to Buffalo, NY | 220 | |
+San Francisco, CA to Reno, NV | 220 | |
+Newark, NJ to Boston, MA | 220 | |
+New York, NY to Washington, DC | 230 | |
+Miami, FL to Orlando, FL | 230 | |
+Memphis, TN to Birmingham, AL | 230 | |
+Washington, DC to Pittsburgh, PA | 240 | |
+Baltimore, MD to Pittsburgh, PA | 240 | |
+Philadelphia, PA to Richmond, VA | 240 | |
+Manchester, NH to New York, NY | 250 | |
+Atlanta, GA to Savannah, GA | 250 | |
+Nashville, TN to Atlanta, GA | 250 | |
+Cleveland, OH to Cincinnati, OH | 250 | |
+Charleston, WV to Charlotte, NC | 260 | |
+San Antonio, TX to Dallas, TX | 270 | |
+Providence, RI to Philadelphia, PA | 270 | |
+Orlando, FL to Savannah, GA | 280 | |
+Chicago, IL to Detroit, MI | 280 | |
+Phoenix, AZ to Las Vegas, NV | 290 | |
+Chicago, IL to Cincinnati, OH | 290 | |
+Burlington, VT to New York, NY | 290 | |
+Indianapolis, IN to Cleveland, OH | 320 | |
+San Diego, CA to Las Vegas, NV | 330 | |
+Chicago, IL to Des Moines, IA | 330 | |
+Wilmington, DE to Boston, MA | 330 | |
+Milwaukee, WI to Minneapolis, MN | 340 | |
+Pittsburgh, PA to Richmond, VA | 340 | |
+New Orleans, LA to Birmingham, AL | 340 | |
+Hartford, CT to Washington, DC | 340 | |
+Oklahoma City, OK to Kansas City, MO | 350 | |
+St. Louis, MO to Cincinnati, OH | 350 | |
+Charleston, WV to Washington, DC | 360 | |
+Detroit, MI to Louisville, KY | 360 | |
+Las Vegas, NV to Santa Barbara, CA | 360 | |
+Newark, NJ to Pittsburgh, PA | 360 | |
+Louisville, KY to Birmingham, AL | 370 | |
+Little Rock, AR to Birmingham, AL | 370 | |
+Burlington, VT to Philadelphia, PA | 370 | |
+Omaha, NE to Minneapolis, MN | 380 | |
+Philadelphia, PA to Buffalo, NY | 380 | |
+Los Angeles, CA to San Francisco, CA | 380 | |
+Louisville, KY to Memphis, TN | 380 | |
+Jackson, MS to Atlanta, GA | 380 | |
+Austin, TX to Oklahoma City, OK | 390 | |
+Orlando, FL to Key West, FL | 390 | |
+Philadelphia, PA to Portland, ME | 400 | |
+Providence, RI to Washington, DC | 410 | |
+Omaha, NE to Fargo, ND | 420 | |
+Kansas City, MO to Little Rock, AR | 420 | |
+Boise, ID to Reno, NV | 420 | |
+Phoenix, AZ to El Paso, TX | 430 | |
+Omaha, NE to St. Louis, MO | 430 | |
+Cincinnati, OH to Buffalo, NY | 430 | |
+Kansas City, MO to Minneapolis, MN | 440 | |
+Washington, DC to Boston, MA | 440 | |
+Atlanta, GA to Orlando, FL | 440 | |
+Wichita, KS to St. Louis, MO | 440 | |
+Houston, TX to Oklahoma City, OK | 450 | |
+Las Vegas, NV to Reno, NV | 450 | |
+Dallas, TX to Memphis, TN | 450 | |
+New York, NY to Cleveland, OH | 460 | |
+Oklahoma City, OK to Memphis, TN | 470 | |
+Savannah, GA to Richmond, VA | 470 | |
+Chicago, IL to Nashville, TN | 470 | |
+Indianapolis, IN to Des Moines, IA | 470 | |
+Charlotte, NC to Louisville, KY | 470 | |
+Indianapolis, IN to Birmingham, AL | 480 | |
+Charlotte, NC to Cincinnati, OH | 480 | |
+Topeka, KS to Dallas, TX | 500 | |
+Baltimore, MD to Portland, ME | 500 | |
+San Diego, CA to San Francisco, CA | 500 | |
+Seattle, WA to Boise, ID | 510 | |
+Milwaukee, WI to Omaha, NE | 510 | |
+Wichita, KS to Denver, CO | 520 | |
+Los Angeles, CA to Reno, NV | 520 | |
+Atlanta, GA to Little Rock, AR | 520 | |
+Louisville, KY to Little Rock, AR | 520 | |
+Dallas, TX to New Orleans, LA | 520 | |
+Phoenix, AZ to Santa Fe, NM | 520 | |
+Chicago, IL to Kansas City, MO | 530 | |
+Charlotte, NC to Orlando, FL | 530 | |
+Atlanta, GA to Richmond, VA | 530 | |
+Nashville, TN to New Orleans, LA | 530 | |
+Denver, CO to Salt Lake City, UT | 530 | |
+Salt Lake City, UT to Billings, MT | 540 | |
+Oklahoma City, OK to Des Moines, IA | 540 | |
+Detroit, MI to St. Louis, MO | 550 | |
+Nashville, TN to Charleston, SC | 550 | |
+Reno, NV to Santa Barbara, CA | 550 | |
+Denver, CO to Billings, MT | 550 | |
+Nashville, TN to Milwaukee, WI | 560 | |
+Milwaukee, WI to Kansas City, MO | 570 | |
+San Francisco, CA to Las Vegas, NV | 570 | |
+Baltimore, MD to Charleston, SC | 570 | |
+Milwaukee, WI to Fargo, ND | 570 | |
+Washington, DC to Savannah, GA | 570 | |
+Austin, TX to El Paso, TX | 580 | |
+Miami, FL to Charleston, SC | 590 | |
+Charlotte, NC to Indianapolis, IN | 590 | |
+Indianapolis, IN to Minneapolis, MN | 590 | |
+San Antonio, TX to Little Rock, AR | 590 | |
+Omaha, NE to Little Rock, AR | 610 | |
+Boise, ID to Billings, MT | 610 | |
+Portland, ME to Richmond, VA | 640 | |
+Pittsburgh, PA to Charleston, SC | 660 | |
+New Orleans, LA to Savannah, GA | 680 | |
+Austin, TX to Albuquerque, NM | 700 | |
+Phoenix, AZ to Salt Lake City, UT | 710 | |
+Philadelphia, PA to Savannah, GA | 710 | |
+Cleveland, OH to Birmingham, AL | 710 | |
+San Diego, CA to El Paso, TX | 720 | |
+Oklahoma City, OK to Louisville, KY | 760 | |
+Pittsburgh, PA to Des Moines, IA | 780 | |
+Newark, NJ to Chicago, IL | 780 | |
+Los Angeles, CA to Albuquerque, NM | 790 | |
+Washington, DC to Milwaukee, WI | 790 | |
+Memphis, TN to Orlando, FL | 820 | |
+Indianapolis, IN to New Orleans, LA | 820 | |
+Denver, CO to Boise, ID | 830 | |
+Seattle, WA to Salt Lake City, UT | 840 | |
+Philadelphia, PA to Milwaukee, WI | 850 | |
+New York, NY to Atlanta, GA | 860 | |
+Cleveland, OH to Little Rock, AR | 870 | |
+San Diego, CA to Santa Fe, NM | 870 | |
+Oklahoma City, OK to Fargo, ND | 880 | |
+Houston, TX to Albuquerque, NM | 890 | |
+Portland, OR to Billings, MT | 890 | |
+San Antonio, TX to St. Louis, MO | 900 | |
+Nashville, TN to Miami, FL | 910 | |
+Denver, CO to Minneapolis, MN | 910 | |
+Detroit, MI to Fargo, ND | 920 | |
+San Antonio, TX to Omaha, NE | 920 | |
+Omaha, NE to Salt Lake City, UT | 930 | |
+Wilmington, DE to Orlando, FL | 960 | |
+San Antonio, TX to Denver, CO | 960 | |
+Los Angeles, CA to Portland, OR | 960 | |
+Indianapolis, IN to Orlando, FL | 970 | |
+Boise, ID to Santa Barbara, CA | 970 | |
+Houston, TX to Des Moines, IA | 990 | |
+Dallas, TX to Minneapolis, MN | 990 | |
+Tampa, FL to St. Louis, MO | 1010 | |
+New Orleans, LA to Key West, FL | 1030 | |
+Tampa, FL to Pittsburgh, PA | 1030 | |
+Memphis, TN to Miami, FL | 1040 | |
+Des Moines, IA to Salt Lake City, UT | 1070 | |
+Charleston, SC to Portland, ME | 1070 | |
+Kansas City, MO to Billings, MT | 1080 | |
+Indianapolis, IN to Denver, CO | 1080 | |
+El Paso, TX to New Orleans, LA | 1100 | |
+Houston, TX to Denver, CO | 1120 | |
+Dallas, TX to Tampa, FL | 1150 | |
+San Francisco, CA to Billings, MT | 1170 | |
+Philadelphia, PA to Minneapolis, MN | 1170 | |
+Miami, FL to Little Rock, AR | 1180 | |
+Nashville, TN to Albuquerque, NM | 1220 | |
+Omaha, NE to Boise, ID | 1230 | |
+Tampa, FL to Buffalo, NY | 1240 | |
+Kansas City, MO to Tampa, FL | 1260 | |
+St. Louis, MO to Portland, ME | 1260 | |
+Austin, TX to Fargo, ND | 1260 | |
+Milwaukee, WI to Tampa, FL | 1260 | |
+Portland, ME to Birmingham, AL | 1270 | |
+Nashville, TN to El Paso, TX | 1300 | |
+Phoenix, AZ to Portland, OR | 1330 | |
+Dallas, TX to Buffalo, NY | 1370 | |
+Detroit, MI to Miami, FL | 1390 | |
+Houston, TX to Washington, DC | 1410 | |
+Austin, TX to Richmond, VA | 1470 | |
+Chicago, IL to El Paso, TX | 1490 | |
+New Orleans, LA to Fargo, ND | 1510 | |
+Detroit, MI to Key West, FL | 1550 | |
+Buffalo, NY to Key West, FL | 1550 | |
+Louisville, KY to Salt Lake City, UT | 1580 | |
+Seattle, WA to Albuquerque, NM | 1590 | |
+Charlotte, NC to Santa Fe, NM | 1620 | |
+Denver, CO to Savannah, GA | 1650 | |
+Oklahoma City, OK to Boston, MA | 1660 | |
+El Paso, TX to Tampa, FL | 1730 | |
+San Diego, CA to Des Moines, IA | 1750 | |
+San Francisco, CA to Des Moines, IA | 1800 | |
+San Diego, CA to St. Louis, MO | 1850 | |
+Baltimore, MD to Santa Fe, NM | 1850 | |
+Atlanta, GA to Salt Lake City, UT | 1880 | |
+El Paso, TX to Richmond, VA | 1910 | |
+Baltimore, MD to Billings, MT | 1940 | |
+Cincinnati, OH to Boise, ID | 1950 | |
+Minneapolis, MN to Key West, FL | 1950 | |
+Los Angeles, CA to Chicago, IL | 2020 | |
+Chicago, IL to Seattle, WA | 2070 | |
+San Francisco, CA to Memphis, TN | 2090 | |
+Dallas, TX to Portland, OR | 2130 | |
+Cincinnati, OH to Reno, NV | 2170 | |
+Boston, MA to Santa Fe, NM | 2190 | |
+Santa Fe, NM to Key West, FL | 2210 | |
+Phoenix, AZ to Buffalo, NY | 2240 | |
+Cleveland, OH to Reno, NV | 2240 | |
+Portland, ME to Billings, MT | 2330 | |
+Reno, NV to Birmingham, AL | 2340 | |
+Detroit, MI to Santa Barbara, CA | 2370 | |
+San Diego, CA to Charleston, SC | 2450 | |
+Tampa, FL to Santa Barbara, CA | 2630 | |
+Baltimore, MD to Santa Barbara, CA | 2740 | |
+Seattle, WA to Washington, DC | 2760 | |
+Miami, FL to Boise, ID | 2840 | |
+Los Angeles, CA to Key West, FL | 2900 | |
+Seattle, WA to Boston, MA | 3050 | |
+Los Angeles, CA to Portland, ME | 3080 | |
+Boston, MA to Portland, OR | 3090 | |
+[Well known interstates]
+Portland, OR to Seattle, WA | 175 | I-5 | I-84 I-90 I-80 I-15 I-94
+Los Angeles, CA to San Diego, CA | 120 | I-5 | I-15 I-10 I-8 I-40 I-17
+Los Angeles, CA to Sacramento, CA | 380 | I-5 | I-80 I-10 I-15 I-40 I-8
+Orlando, FL to Tampa, FL | 85 | I-4 | I-75 I-95 I-10 I-16 I-26
+Phoenix, AZ to Tucson, AZ | 115 | I-10 | I-17 I-8 I-40 I-25 I-15
+Houston, TX to San Antonio, TX | 195 | I-10 | I-35 I-37 I-45 I-20 I-30
+Los Angeles, CA to Phoenix, AZ | 370 | I-10 | I-5 I-15 I-17 I-40 I-25
+Houston, TX to New Orleans, LA | 350 | I-10 | I-45 I-12 I-55 I-59 I-49
+San Antonio, TX to El Paso, TX | 550 | I-10 | I-35 I-37 I-25 I-20 I-40
+Los Angeles, CA to Las Vegas, NV | 270 | I-15 | I-10 I-5 I-40 I-8 I-17
+Las Vegas, NV to Salt Lake City, UT | 420 | I-15 | I-80 I-84 I-70 I-40 I-17
+Phoenix, AZ to Flagstaff, AZ | 145 | I-17 | I-10 I-40 I-8 I-15 I-70
+Atlanta, GA to Birmingham, AL | 145 | I-20 | I-85 I-75 I-65 I-16 I-24
+Denver, CO to Albuquerque, NM | 450 | I-25 | I-70 I-40 I-76 I-80 I-10
+Denver, CO to Colorado Springs, CO | 70 | I-25 | I-70 I-76 I-80 I-40 I-27
+Denver, CO to Cheyenne, WY | 100 | I-25 | I-76 I-80 I-70 I-90 I-84
+Kansas City, MO to Omaha, NE | 185 | I-29 | I-70 I-80 I-44 I-90 I-64
+Dallas, TX to Little Rock, AR | 320 | I-30 | I-20 I-40 I-35 I-45 I-44
+Austin, TX to San Antonio, TX | 80 | I-35 | I-10 I-37 I-45 I-20 I-30
+Austin, TX to Dallas, TX | 195 | I-35 | I-45 I-30 I-20 I-10 I-37
+Dallas, TX to Oklahoma City, OK | 210 | I-35 | I-44 I-40 I-30 I-45 I-20
+Des Moines, IA to Minneapolis, MN | 240 | I-35 | I-94 I-80 I-90 I-29 I-74
+Memphis, TN to Nashville, TN | 210 | I-40 | I-24 I-55 I-65 I-69 I-57
+Little Rock, AR to Memphis, TN | 135 | I-40 | I-55 I-30 I-69 I-57 I-20
+Albuquerque, NM to Oklahoma City, OK | 540 | I-40 | I-25 I-44 I-35 I-20 I-10
+Albuquerque, NM to Flagstaff, AZ | 320 | I-40 | I-25 I-17 I-10 I-8 I-15
+Knoxville, TN to Nashville, TN | 180 | I-40 | I-24 I-75 I-65 I-81 I-59
+Oklahoma City, OK to Tulsa, OK | 105 | I-44 | I-40 I-30 I-20 I-45 I-70
+St. Louis, MO to Tulsa, OK | 390 | I-44 | I-70 I-55 I-64 I-40 I-35
+Dallas, TX to Houston, TX | 240 | I-45 | I-35 I-20 I-10 I-30 I-49
+Chicago, IL to St. Louis, MO | 300 | I-55 | I-80 I-64 I-90 I-94 I-44
+Memphis, TN to St. Louis, MO | 280 | I-55 | I-40 I-44 I-64 I-70 I-69
+Memphis, TN to New Orleans, LA | 400 | I-55 | I-59 I-40 I-69 I-12 I-65
+Louisville, KY to St. Louis, MO | 260 | I-64 | I-70 I-55 I-71 I-44 I-57
+Louisville, KY to Nashville, TN | 175 | I-65 | I-64 I-24 I-40 I-71 I-75
+Indianapolis, IN to Louisville, KY | 115 | I-65 | I-74 I-71 I-64 I-70 I-69
+Chicago, IL to Indianapolis, IN | 180 | I-65 | I-74 I-57 I-55 I-69 I-70
+Birmingham, AL to Nashville, TN | 190 | I-65 | I-59 I-24 I-40 I-20 I-85
+Denver, CO to Kansas City, MO | 600 | I-70 | I-76 I-35 I-29 I-25 I-44
+Kansas City, MO to St. Louis, MO | 250 | I-70 | I-44 I-55 I-29 I-57 I-24
+Indianapolis, IN to St. Louis, MO | 240 | I-70 | I-64 I-65 I-44 I-69 I-57
+Columbus, OH to Indianapolis, IN | 175 | I-70 | I-71 I-74 I-65 I-69 I-75
+Cincinnati, OH to Columbus, OH | 105 | I-71 | I-70 I-75 I-74 I-64 I-65
+Cleveland, OH to Columbus, OH | 140 | I-71 | I-77 I-70 I-90 I-80 I-76
+Cincinnati, OH to Indianapolis, IN | 110 | I-74 | I-70 I-71 I-75 I-69 I-64
+Atlanta, GA to Tampa, FL | 460 | I-75 | I-4 I-85 I-20 I-16 I-95
+Atlanta, GA to Chattanooga, TN | 120 | I-75 | I-20 I-24 I-85 I-59 I-40
+Detroit, MI to Toledo, OH | 60 | I-75 | I-94 I-96 I-80 I-69 I-90
+Cincinnati, OH to Detroit, MI | 260 | I-75 | I-71 I-69 I-94 I-96 I-74
+Erie, PA to Pittsburgh, PA | 130 | I-79 | I-76 I-90 I-70 I-80 I-77
+Sacramento, CA to San Francisco, CA | 85 | I-80 | I-5 I-10 I-15 I-40 I-84
+Reno, NV to Sacramento, CA | 130 | I-80 | I-5 I-15 I-84 I-40 I-10
+Des Moines, IA to Omaha, NE | 135 | I-80 | I-35 I-90 I-70 I-74 I-94
+Reno, NV to Salt Lake City, UT | 520 | I-80 | I-15 I-84 I-70 I-5 I-40
+Boise, ID to Portland, OR | 430 | I-84 | I-5 I-90 I-80 I-15 I-70
+Atlanta, GA to Charlotte, NC | 240 | I-85 | I-20 I-75 I-77 I-40 I-26
+Albany, NY to New York, NY | 150 | I-87 | I-95 I-90 I-78 I-80 I-84
+Seattle, WA to Spokane, WA | 280 | I-90 | I-5 I-84 I-15 I-80 I-94
+Boston, MA to Buffalo, NY | 450 | I-90 | I-95 I-84 I-93 I-80 I-91
+Buffalo, NY to Cleveland, OH | 190 | I-90 | I-80 I-77 I-76 I-79 I-94
+Rapid City, SD to Sioux Falls, SD | 350 | I-90 | I-29 I-80 I-94 I-25 I-76
+Albany, NY to Boston, MA | 170 | I-90 | I-93 I-95 I-87 I-84 I-91
+Chicago, IL to Milwaukee, WI | 90 | I-94 | I-43 I-55 I-57 I-80 I-65
+Fargo, ND to Minneapolis, MN | 240 | I-94 | I-29 I-35 I-90 I-80 I-43
+Madison, WI to Milwaukee, WI | 80 | I-94 | I-55 I-57 I-80 I-96 I-65
+Baltimore, MD to Philadelphia, PA | 95 | I-95 | I-76 I-83 I-70 I-78 I-81
+Jacksonville, FL to Miami, FL | 350 | I-95 | I-75 I-10 I-4 I-16 I-26
+Jacksonville, FL to Savannah, GA | 140 | I-95 | I-10 I-75 I-26 I-4 I-20
+Richmond, VA to Washington, DC | 105 | I-95 | I-64 I-85 I-70 I-83 I-81
+Boston, MA to Portland, ME | 105 | I-95 | I-90 I-84 I-91 I-87 I-80
+New York, NY to Providence, RI | 180 | I-95 | I-87 I-78 I-84 I-80 I-90
+Portland, OR to Sacramento, CA | 580 | I-5 | I-80 I-84 I-90 I-15 I-40
+Sacramento, CA to Seattle, WA | 750 | I-5 | I-80 I-90 I-84 I-15 I-40
+Los Angeles, CA to Salt Lake City, UT | 690 | I-15 | I-80 I-10 I-5 I-40 I-84
+Kansas City, MO to Wichita, KS | 195 | I-35 | I-70 I-29 I-44 I-80 I-40
+Charleston, WV to Richmond, VA | 310 | I-64 | I-79 I-95 I-85 I-70 I-40
+Charleston, WV to Cleveland, OH | 250 | I-77 | I-79 I-71 I-64 I-90 I-80
+Cleveland, OH to Newark, NJ | 450 | I-80 | I-95 I-77 I-71 I-87 I-84
+Portland, OR to Salt Lake City, UT | 770 | I-84 | I-80 I-5 I-90 I-70 I-25
+Baltimore, MD to Wilmington, DE | 70 | I-95 | I-83 I-70 I-76 I-78 I-81
+New Haven, CT to Providence, RI | 105 | I-95 | I-84 I-90 I-93 I-87 I-80
+[Harder interstates]
+Eugene, OR to Portland, OR | 110 | I-5 | I-84 I-90 I-80 I-15 I-70
+El Paso, TX to Tucson, AZ | 320 | I-10 | I-25 I-8 I-17 I-40 I-20
+Mobile, AL to New Orleans, LA | 145 | I-10 | I-65 I-59 I-12 I-55 I-20
+Jacksonville, FL to Tallahassee, FL | 165 | I-10 | I-95 I-75 I-4 I-16 I-85
+Pensacola, FL to Tallahassee, FL | 195 | I-10 | I-65 I-75 I-85 I-59 I-20
+Baton Rouge, LA to Houston, TX | 270 | I-10 | I-45 I-12 I-49 I-55 I-20
+Macon, GA to Savannah, GA | 165 | I-16 | I-75 I-95 I-20 I-26 I-85
+Atlanta, GA to Columbia, SC | 210 | I-20 | I-85 I-26 I-75 I-77 I-16
+Jackson, MS to Shreveport, LA | 220 | I-20 | I-49 I-55 I-30 I-59 I-10
+Dallas, TX to Jackson, MS | 400 | I-20 | I-45 I-55 I-35 I-49 I-10
+Chattanooga, TN to Nashville, TN | 130 | I-24 | I-40 I-65 I-75 I-59 I-20
+Albuquerque, NM to Santa Fe, NM | 65 | I-25 | I-40 I-10 I-27 I-70 I-17
+Cheyenne, WY to Colorado Springs, CO | 170 | I-25 | I-80 I-76 I-70 I-90 I-40
+Charleston, SC to Columbia, SC | 115 | I-26 | I-20 I-77 I-95 I-16 I-85
+Asheville, NC to Columbia, SC | 160 | I-26 | I-77 I-40 I-85 I-95 I-81
+Amarillo, TX to Lubbock, TX | 125 | I-27 | I-40 I-20 I-25 I-44 I-10
+Omaha, NE to Sioux Falls, SD | 180 | I-29 | I-80 I-90 I-35 I-70 I-94
+Fargo, ND to Sioux Falls, SD | 240 | I-29 | I-94 I-90 I-35 I-80 I-76
+Oklahoma City, OK to Wichita, KS | 160 | I-35 | I-44 I-40 I-70 I-29 I-30
+Laredo, TX to San Antonio, TX | 155 | I-35 | I-37 I-10 I-45 I-20 I-30
+Duluth, MN to Minneapolis, MN | 155 | I-35 | I-94 I-90 I-29 I-43 I-80
+Des Moines, IA to Kansas City, MO | 195 | I-35 | I-29 I-80 I-70 I-44 I-74
+Asheville, NC to Knoxville, TN | 115 | I-40 | I-26 I-75 I-81 I-85 I-24
+Amarillo, TX to Oklahoma City, OK | 260 | I-40 | I-44 I-27 I-35 I-20 I-30
+Little Rock, AR to Oklahoma City, OK | 340 | I-40 | I-30 I-44 I-35 I-20 I-69
+Albuquerque, NM to Amarillo, TX | 290 | I-40 | I-25 I-27 I-10 I-20 I-44
+Green Bay, WI to Milwaukee, WI | 115 | I-43 | I-94 I-90 I-96 I-55 I-57
+Springfield, MO to St. Louis, MO | 220 | I-44 | I-70 I-55 I-64 I-57 I-24
+Jackson, MS to Memphis, TN | 210 | I-55 | I-40 I-20 I-69 I-59 I-30
+Birmingham, AL to Chattanooga, TN | 150 | I-59 | I-65 I-20 I-85 I-40 I-81
+Lexington, KY to Louisville, KY | 75 | I-64 | I-65 I-75 I-74 I-70 I-69
+Charleston, WV to Lexington, KY | 175 | I-64 | I-77 I-75 I-79 I-71 I-74
+Birmingham, AL to Montgomery, AL | 90 | I-65 | I-20 I-85 I-59 I-75 I-10
+Mobile, AL to Montgomery, AL | 170 | I-65 | I-10 I-85 I-59 I-20 I-12
+Kansas City, MO to Topeka, KS | 65 | I-70 | I-35 I-29 I-80 I-44 I-64
+Cincinnati, OH to Louisville, KY | 100 | I-71 | I-64 I-74 I-70 I-69 I-40
+Knoxville, TN to Lexington, KY | 170 | I-75 | I-40 I-64 I-81 I-65 I-71
+Atlanta, GA to Macon, GA | 85 | I-75 | I-20 I-16 I-85 I-59 I-24
+Dayton, OH to Toledo, OH | 150 | I-75 | I-70 I-80 I-71 I-94 I-69
+Cincinnati, OH to Knoxville, TN | 250 | I-75 | I-74 I-40 I-81 I-64 I-65
+Harrisburg, PA to Philadelphia, PA | 105 | I-76 | I-95 I-83 I-81 I-80 I-70
+Charlotte, NC to Columbia, SC | 90 | I-77 | I-26 I-20 I-85 I-95 I-40
+Akron, OH to Charleston, WV | 210 | I-77 | I-79 I-71 I-76 I-64 I-80
+Lincoln, NE to Omaha, NE | 60 | I-80 | I-29 I-35 I-70 I-90 I-44
+Cheyenne, WY to Salt Lake City, UT | 440 | I-80 | I-25 I-15 I-70 I-76 I-90
+Davenport, IA to Des Moines, IA | 170 | I-80 | I-35 I-74 I-90 I-55 I-43
+Cheyenne, WY to Lincoln, NE | 440 | I-80 | I-70 I-25 I-76 I-29 I-90
+Scranton, PA to Syracuse, NY | 130 | I-81 | I-84 I-90 I-80 I-78 I-87
+Harrisburg, PA to Scranton, PA | 120 | I-81 | I-76 I-83 I-84 I-80 I-78
+Roanoke, VA to Scranton, PA | 410 | I-81 | I-80 I-84 I-95 I-78 I-76
+Baltimore, MD to Harrisburg, PA | 80 | I-83 | I-95 I-76 I-70 I-78 I-80
+Hartford, CT to Scranton, PA | 190 | I-84 | I-91 I-80 I-95 I-90 I-78
+Atlanta, GA to Montgomery, AL | 160 | I-85 | I-20 I-75 I-65 I-59 I-16
+Charlotte, NC to Greensboro, NC | 90 | I-85 | I-20 I-95 I-26 I-81 I-64
+Missoula, MT to Spokane, WA | 200 | I-90 | I-15 I-84 I-5 I-94 I-80
+Buffalo, NY to Syracuse, NY | 150 | I-90 | I-81 I-79 I-80 I-84 I-87
+Billings, MT to Missoula, MT | 340 | I-90 | I-94 I-15 I-25 I-84 I-80
+Chicago, IL to Rockford, IL | 85 | I-90 | I-55 I-57 I-80 I-43 I-65
+Boston, MA to Manchester, NH | 55 | I-93 | I-90 I-95 I-84 I-91 I-87
+Bismarck, ND to Fargo, ND | 195 | I-94 | I-29 I-90 I-35 I-25 I-80
+Billings, MT to Bismarck, ND | 410 | I-94 | I-25 I-15 I-29 I-80 I-76
+Detroit, MI to Grand Rapids, MI | 155 | I-96 | I-94 I-75 I-69 I-80 I-90
+Eugene, OR to Seattle, WA | 280 | I-5 | I-90 I-84 I-80 I-15 I-94
+Idaho Falls, ID to Salt Lake City, UT | 210 | I-15 | I-80 I-70 I-90 I-94 I-25
+Great Falls, MT to Helena, MT | 90 | I-15 | I-90 I-94 I-25 I-84 I-80
+Denver, CO to Topeka, KS | 540 | I-70 | I-76 I-80 I-25 I-35 I-29
+Charleston, WV to Morgantown, WV | 155 | I-79 | I-64 I-70 I-76 I-81 I-80
+Newark, NJ to Toledo, OH | 550 | I-80 | I-95 I-75 I-70 I-87 I-84
+Burlington, VT to Concord, NH | 155 | I-89 | I-87 I-91 I-95 I-90 I-84
+Burlington, VT to Manchester, NH | 165 | I-89 | I-87 I-91 I-95 I-90 I-84
+Hartford, CT to New Haven, CT | 40 | I-91 | I-95 I-90 I-87 I-80 I-78
+New Haven, CT to Springfield, MA | 65 | I-91 | I-95 I-90 I-87 I-80 I-78
+Boston, MA to Concord, NH | 70 | I-93 | I-90 I-95 I-89 I-91 I-84
+Baltimore, MD to Trenton, NJ | 130 | I-95 | I-83 I-70 I-76 I-78 I-80

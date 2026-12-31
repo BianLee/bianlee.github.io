@@ -29,8 +29,8 @@ await Promise.all([
   }),
   read('mystery', (group, row) => { const [level, clue] = row.split(' | '); ((CLUES[group.toUpperCase()] ??= {})[level] ??= []).push(clue); }),
   read('drives', (group, row) => {
-    const [ends, miles, road, wrong, path] = row.split('|').map(x => x.trim()), [from, to] = ends.split(' to ');
-    DRIVES[group].push({from, to, miles: +miles, road, wrong: wrong.split(' '), path});
+    const [ends, miles, road, wrong] = row.split('|').map(x => x.trim()), [from, to] = ends.split(' to ');
+    DRIVES[group].push({from, to, miles: +miles, road, wrong: wrong.split(' '), get path() { return WAYS[ends]; }});
   }),
   ...Object.entries(FIGURES).map(([id, list]) => read(id, (group, row) => { list.push([group, row]); }))
 ]);
