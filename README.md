@@ -5,7 +5,8 @@ The site at https://bianlee.github.io/
 - `index.html` is the homepage, a grid of small cards. To add a page, copy one `<li>` and give it a square icon.
 - `fifty-fast/` is KnowMy50, a US geography and sports speed game: https://bianlee.github.io/knowmy50/
   - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
-  - `../knowmy50/` only forwards to this folder, with any challenge in the link.
+  - `../knowmy50/` only forwards to this folder, with any challenge in the link. So `fifty-fast/` is the address search engines are told to use (`canonical`).
+  - The About section in `index.html` describes the game for new players, search engines and AI assistants. Keep it true when modes change.
   - `data.js` holds the questions, lists, schools and teams.
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
@@ -24,6 +25,7 @@ The site at https://bianlee.github.io/
   - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.
   - `app.js` and `phone.css` handle the home screen, the phone keyboard and small screens. `manifest.webmanifest` and `icons/` describe the installed app.
   - `fonts/` holds Overpass, under the SIL Open Font License.
+- `robots.txt` and `sitemap.xml` tell search engines which pages there are. Add a new page to `sitemap.xml`.
 - `fifty-fast-ios/` wraps the same game as an iPhone app. Its own README says how to build it.
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
   - `index.html` is the page.
