@@ -336,7 +336,7 @@ function next() {
     : !G.i && speedy() ? 'Faster answers earn more points'
     : streakAt() > 2 ? `${streakAt()} in a row` : '');
   $('step').textContent = G.set.length > 1 ? `${G.i + 1} of ${G.set.length}` : '';
-  score();
+  score(); soFar(c);
   $('flag').hidden = !c.flag; $('shot').hidden = !c.photo; document.body.classList.toggle('shown', !!c.photo);
   if (c.clues) { skipped = 0; showClue(clueAt()); }
   rounds.ask(c);
@@ -631,6 +631,16 @@ const MARK = {
   // the dots of Pin the city on the map
   city: '<svg class="pinned" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg>', tap: '<svg class="pinned yours" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg>'
 };
+// The last answers, newest first, under the question. Only computers have the room for it (play.css). It changes with the question, not with the answer.
+function soFar(c) {
+  const done = G.done.slice(-5).reverse();
+  $('so-far').hidden = !done.length || !!c.clues || !!c.list;
+  $('so-far').lastChild.innerHTML = done.map(r => `<li>${MARK[r.tier === 'miss' ? 'wrong' : 'right']}<b></b><span>${G.timer ? r.t.toFixed(1) + ' s' : fmt(r.pts)}</span></li>`).join('');
+  [...$('so-far').lastChild.children].forEach((li, i) => {
+    const r = done[i], was = G.set[G.done.length - 1 - i];
+    li.children[1].textContent = was.list ? `${r.got.length} of ${was.st.length} found` : was.a; li.firstChild.role = 'img'; li.firstChild.ariaLabel = r.tier === 'miss' ? 'Missed' : 'Right';
+  });
+}
 // One question in the list on the result screen. said is what the header goes back to after a look at a Learn card.
 function resultRow(r, i, said) {
   const c = G.set[i], el = document.createElement('li'), missed = c.list && c.st.filter(id => !r.got.includes(id)).map(id => S[id].n);
