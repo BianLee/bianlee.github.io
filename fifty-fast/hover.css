@@ -11,7 +11,7 @@ button:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
 /* Once an answer is in, the choices show only what was right and wrong. */
 #picks:has(.right,.wrong) button:hover{background-image:none!important}
 /* Photo cards: the photo gets a little darker, never the words. */
-#decks button:hover .pic{filter:brightness(.8)}
+:is(.deck:hover .pic,#day-fact:hover img,#next-cards button:hover img){filter:brightness(.8)}
 /* Text with no box around it turns gray instead. */
 button:is(.bare,.log-go,.names .chip):hover{background-image:none!important}
 .log-go:hover b,.names .chip:hover{text-decoration:underline;text-underline-offset:4px}

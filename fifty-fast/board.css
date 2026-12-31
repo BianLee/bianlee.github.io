@@ -26,4 +26,4 @@
 #board-hint{font-size:var(--t-note);margin-top:12px}#board-back{display:block}
 #board-box p{margin-bottom:16px;text-wrap:pretty}#board-box .other{display:block;width:100%;margin-bottom:12px}#board-box .other:last-of-type,#board-box p:empty{margin-bottom:0}
 #board-say:not(:empty){padding:12px 0}
-@media(min-width:900px){.board.stats:not(.new) #app{display:flex}}
+@media(min-width:900px){.board.stats #app{display:flex}}

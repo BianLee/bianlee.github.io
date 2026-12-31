@@ -139,7 +139,7 @@ function draw() {
   $('places-undo').hidden = !!st || !lost;
   if (lost) $('places-undo').textContent = `Put ${g.name(lost.id)} and its ${held(lost)} back`;
   $('places-find').placeholder = st ? 'Add a city, airport or park' : {states: 'Add a state', cities: 'Add a city', airports: 'Add an airport', parks: 'Add a national park'}[tab];
-  st ? drawState(now) : drawAll(now, size);
+  st ? drawState(now) : drawAll(now, size); regions(states);
   found(now);
   if (box && !old.isConnected) (box.children[Math.min(at, box.children.length - 1)] || $('places-find')).focus({preventScroll: true});
 }
@@ -206,6 +206,16 @@ function marks({cities, airports, parks} = been()) {
   }
 }
 
+// How much of each part of the country the player has seen, by the Census Bureau's four regions, and which states are left.
+const REGIONS = {West: 'AK AZ CA CO HI ID MT NM NV OR UT WA WY', Midwest: 'IA IL IN KS MI MN MO ND NE OH SD WI', South: 'AL AR DE FL GA KY LA MD MS NC OK SC TN TX VA WV', Northeast: 'CT MA ME NH NJ NY PA RI VT'};
+function regions(states) {
+  $('places-regions').hidden = !!st;
+  $('places-regions').replaceChildren(...Object.entries(REGIONS).map(([name, list]) => {
+    const all = list.split(' '), left = all.filter(id => !states.has(id)), n = all.length - left.length, e = make('div'), top = make('p'), bar = make('i');
+    top.append(make('b', name), make('span', `${n} of ${all.length}`)); bar.style.setProperty('--far', n / all.length);
+    e.append(top, bar, make('small', !left.length ? 'You’ve been to them all' : !n ? 'None yet' : `Not yet: ${left.map(id => g.name(id)).sort().join(', ')}`)); return e;
+  }));
+}
 function drawState(now) {
   const here = holding(st, now), locked = !!held(here);
   $('places-name').textContent = g.name(st);

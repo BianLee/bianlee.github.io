@@ -50,9 +50,15 @@ body:not(.places) #place-flags{display:none}
 .names .chip[aria-pressed=false]::before{content:'+ '}
 #places-state .names{margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #places-rest{margin-top:24px}
+/* How far along each part of the country is. */
+#places-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#places-regions[hidden]{display:none}
+#places-regions>div{padding:12px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
+#places-regions p{display:flex;justify-content:space-between;gap:8px;line-height:var(--l-note);font-variant-numeric:tabular-nums}#places-regions span,#places-regions small{font-size:var(--t-note)}
+#places-regions i{margin:8px 0}#places-regions small{display:block;line-height:var(--l-text);color:color-mix(in srgb,var(--ink) 68%,var(--page))}
+@media(max-width:600px){#places-regions{grid-template-columns:minmax(0,1fr);gap:8px}}
 #places-note{font-size:var(--t-tiny);margin:24px 0 8px;max-width:60ch}
 #places-back{display:block;margin-bottom:8px}
-#account-places{font-size:var(--t-note)}
+#account-places{font-size:var(--t-note);margin-top:16px}
 /* Wide screens: the map takes the room, and everything that goes with it is beside it. */
 @media(min-width:900px){
 .places #app{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) 320px;column-gap:32px;min-height:0}
