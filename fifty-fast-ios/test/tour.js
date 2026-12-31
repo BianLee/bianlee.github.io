@@ -73,5 +73,16 @@ $$('dialog[open] .x')?.click(); await wait(500);
 
 await tab('learn'); await look('learn');
 await tab('home'); $$('#remind')?.click(); await wait(500); await look('reminder'); $$('#remind-close')?.click();
+// one question of every mode, and its answer
+for (const id of [...document.querySelectorAll('[id^=mode-]')].filter(b => !b.disabled).map(b => b.id)) {
+  $$('#' + id).click(); await wait(500);
+  for (let k = 0; k < 3 && $$('dialog[open]'); k++) { [...$$('dialog[open]').querySelectorAll('button')].find(b => !/close/.test(b.id) && b.textContent.trim()).click(); await wait(500); }
+  if (!await until(() => document.body.classList.contains('play'), 5)) continue;
+  await look(id); const pick = [...document.querySelectorAll('#picks button:enabled')].find(shown);
+  if (pick) pick.click(); else if (shown($$('#skip'))) $$('#skip').click();
+  await look(id + '-answer'); document.activeElement.blur(); $$('#back').click(); await wait(700);
+  if ($$('dialog[open]')) { await log('pop-up after ' + id + ': ' + $$('dialog[open]').textContent.trim().slice(0, 80)); [...$$('dialog[open]').querySelectorAll('button')].filter(b => b.textContent.trim()).at(-1).click(); await wait(500); }
+  if (!document.body.classList.contains('home')) { $$('#back').click(); await wait(700); }
+}
 await log('tour done'); await ask('done');
 })();
