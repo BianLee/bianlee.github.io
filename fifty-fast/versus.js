@@ -39,20 +39,25 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
       return [ask('Democratic', 1), ask('Republican', -1)];
     };
     const wet = (q, i, show, easy, hard) => ({q, source: noaa, by: p => p.v[i], show: p => show(p.v[i]), easy: [weather, easy], hard: [weather, ...hard]});
+    const priced = p => { const d = p.v[2] - 100; return `Prices ${one(Math.abs(d))}% ${d < 0 ? 'below' : 'above'} average`; };
     const crowd = p => p.v[6] / p.v[5];
     const grown = p => (p.v[0] / p.v[1] - 1) * 100;
+    const gained = p => p.v[0] - p.v[1];
     const degrees = (x, way) => `${Math.abs(x).toFixed(1)}° ${way}`;
     return {
       people: {name: 'City population', run: 'city', asks: [
-        {q: 'Which city has more people', source: census, by: p => p.v[0], show: p => `${n(p.v[0])} people`, gap: ratio, easy: [known, 1.5, 6], hard: [populations, 1.05, 1.35]}]},
+        {q: 'Which city has more people', source: census, by: p => p.v[0], show: p => `${n(p.v[0])} people`, gap: ratio, easy: [known, 1.5, 6], hard: [populations, 1.05, 1.35]},
+        {q: 'Which city has fewer people', source: census, by: p => -p.v[0], show: p => `${n(p.v[0])} people`, gap: (a, b) => b / a, easy: [known, 1.5, 6], hard: [populations, 1.05, 1.35]}]},
       states: {name: '2024 vote by state', run: 'question', asks: vote('state', states, 'Final 2024 results by state', 1)},
       counties: {name: '2024 vote by county', run: 'question', asks: vote('place', counties, '2024 results by county', 0)},
       place: {name: 'Farther north or west', run: 'question', asks: [
         {q: 'Which city is farther north', source: 'Degrees north of the equator', by: p => p.v[2], show: p => degrees(p.v[2], 'north'), easy: [known, 4], hard: [known, .8, 3]},
-        {q: 'Which city is farther west', source: 'Degrees west of London', by: p => -p.v[3], show: p => degrees(p.v[3], 'west'), easy: [known, 6], hard: [known, 1, 5]}]},
+        {q: 'Which city is farther west', source: 'Degrees west of London', by: p => -p.v[3], show: p => degrees(p.v[3], 'west'), easy: [known, 6], hard: [known, 1, 5]},
+        {q: 'Which city is farther south', source: 'Degrees north of the equator', by: p => -p.v[2], show: p => degrees(p.v[2], 'north'), easy: [known, 4], hard: [known, .8, 3]},
+        {q: 'Which city is farther east', source: 'Degrees west of London', by: p => p.v[3], show: p => degrees(p.v[3], 'west'), easy: [known, 6], hard: [known, 1, 5]}]},
       prices: {name: 'Cost of living', run: 'question', asks: [
-        {q: 'Which state is more expensive to live in', source: 'Bureau of Economic Analysis, 2025', by: p => p.v[2], easy: [states, 8], hard: [states, 1.5, 6], more: 1,
-          show: p => { const d = p.v[2] - 100; return `Prices ${one(Math.abs(d))}% ${d < 0 ? 'below' : 'above'} average`; }}]},
+        {q: 'Which state is more expensive to live in', source: 'Bureau of Economic Analysis, 2025', by: p => p.v[2], easy: [states, 8], hard: [states, 1.5, 6], more: 1, show: priced},
+        {q: 'Which state is cheaper to live in', source: 'Bureau of Economic Analysis, 2025', by: p => -p.v[2], easy: [states, 8], hard: [states, 1.5, 6], more: 1, show: priced}]},
       income: {name: 'Household income', run: 'question', asks: [
         {q: 'Which state has the higher typical household income', source: 'Census Bureau, median for 2025', by: p => p.v[3], show: p => `$${n(p.v[3])} a year`, easy: [states, 15000], hard: [states, 2500, 9000], more: 1}]},
       land: {name: 'State size and age', run: 'question', asks: [
@@ -61,13 +66,15 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
         {q: 'Which state has more people per square mile', source: 'People per square mile of land, July 2025', by: crowd, show: p => `${crowd(p) < 10 ? one(crowd(p)) : n(Math.round(crowd(p)))} people per square mile`, gap: ratio, easy: [states, 2.5, 20], hard: [states, 1.15, 1.7]},
         {q: 'Which state’s highest point is higher', source: 'Feet above sea level', by: p => p.v[7], show: p => `${n(p.v[7])} feet`, gap: ratio, easy: [states, 2.5], hard: [states, 1.1, 1.8]},
         {q: 'Which state joined the US first', source: 'The year it became a state', by: p => -p.v[8], show: p => `Joined in ${p.v[8]}`, easy: [states, 50], hard: [states, 5, 25]},
-        {q: 'Which state has more national parks', source: 'National Park Service, 2026', by: p => p.v[9], show: p => p.v[9] === 1 ? '1 national park' : `${p.v[9] || 'No'} national parks`, easy: [states, 2], hard: [states, 1, 1]}]},
+        {q: 'Which state has more national parks', source: 'National Park Service, 2026', by: p => p.v[9], show: p => p.v[9] === 1 ? '1 national park' : `${p.v[9] || 'No'} national parks`, easy: [states, 2], hard: [states, 1, 1]},
+        {q: 'Which state has more people', source: census, by: p => p.v[6], show: p => `${n(p.v[6])} people`, gap: ratio, easy: [states, 1.6, 12], hard: [states, 1.05, 1.35]}]},
       weather: {name: 'Snow, heat and rain', run: 'question', asks: [
         wet('Which city gets more snow in a typical year', 0, x => `${inches(x)}${x ? ' of snow' : ''}`, 25, [6, 20]),
         wet('Which city has hotter summer days', 1, x => `${Math.round(x)}°F average summer high`, 10, [2.5, 7]),
         wet('Which city gets more rain and snow in a typical year', 2, x => `${inches(x)}, with snow melted`, 18, [4, 12])]},
       growth: {name: 'Growth since 2020', run: 'question', asks: [
-        {q: 'Which city has grown faster since 2020', source: 'Census Bureau, April 2020 to July 2025', by: grown, show: p => `${grown(p) < 0 ? 'Down' : 'Up'} ${one(Math.abs(grown(p)))}%`, easy: [known, 7], hard: [populations, 2, 5]}]}
+        {q: 'Which city has grown faster since 2020', source: 'Census Bureau, April 2020 to July 2025', by: grown, show: p => `${grown(p) < 0 ? 'Down' : 'Up'} ${one(Math.abs(grown(p)))}%`, easy: [known, 7], hard: [populations, 2, 5]},
+        {q: 'Which city gained more people since 2020', source: 'Census Bureau, April 2020 to July 2025', by: gained, show: p => `${gained(p) < 0 ? 'Lost' : 'Gained'} ${n(Math.abs(gained(p)))} people`, easy: [known, 30000], hard: [populations, 5000, 15000]}]}
     };
   }
 

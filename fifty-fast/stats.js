@@ -204,5 +204,6 @@ $('land').addEventListener('click', e => {
   more.addEventListener('click', () => { const y = scrollY; g.stateCard(id, () => { open(); scrollTo(0, y); }); });
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`; $('stats-tap').append(more);
 });
-return {words, init, history: () => g ? read() : {}, prepare: book, open, record, finished, topped, leftOut, missed, round, drill};
+const renew = () => { made = null; };   // there are more questions than before
+return {words, init, renew, history: () => g ? read() : {}, prepare: book, open, record, finished, topped, leftOut, missed, round, drill};
 })();

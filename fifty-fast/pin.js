@@ -2,7 +2,7 @@
 // that are pins. On a phone the big map only picks an area, and the exact spot is tapped in the close-up (#close, from maptap.js) under it.
 // cities: {well, harder}, each a list of {city, st, lat, lon}. spot(city): its place on the map. place(x, y): that spot as [lon, lat].
 // closeAt(box): the part of the map the close-up shows, or null for the northeast. overview(): the whole map again.
-function PinCity({cities, spot, place, state, some, whole, say, settle, busy, closeAt, overview}) {
+function PinCity({cities, spot, place, state, shuffle, spread, whole, say, settle, busy, closeAt, overview}) {
   const NEAR = 25, RIGHT = 100, FAR = 500;   // miles: worth everything, still counts as right, worth nothing
   // Names that another well-known city has too, so these are asked with their state.
   const SHARED = ['Columbus', 'Portland', 'Kansas City', 'Aurora', 'Arlington', 'Charleston', 'Columbia', 'Rochester', 'Richmond', 'Jackson', 'Wilmington', 'Lafayette',
@@ -11,12 +11,15 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
   const PIN = new Map();   // the city behind each question
   // Alaska and Hawaii are drawn at another size, so miles can't be told from a tap there.
   const fullOf = c => c.st === 'DC' ? 'Washington, DC' : `${c.city}, ${state(c.st)}`, called = (c, full = fullOf(c)) => c.st === 'DC' || SHARED.includes(c.city) ? full : c.city;
-  const ask1 = c => {
-    const full = fullOf(c), q = `Where is ${called(c)}?`;
-    PIN.set(q, c); return {q, a: full, st: [], tap: 1, pin: 1};
-  };
-  const make = list => list.filter(c => c.st !== 'AK' && c.st !== 'HI').map(ask1), well = make(cities.well);
+  const ask1 = (c, q = `Where is ${called(c)}?`) => { PIN.set(q, c); return {q, a: fullOf(c), st: [], tap: 1, pin: 1}; };
+  const make = list => list.filter(c => c.st !== 'AK' && c.st !== 'HI').map(c => ask1(c)), well = make(cities.well);
   const easy = well.slice(0, 60), hard = [...well.slice(60), ...make(cities.harder)];
+
+  // Other ways to ask for the same cities, such as by nickname; they come from variety.js once it is here.
+  const others = {easy: [], hard: []};
+  function vary(ways) { for (const [k, list] of Object.entries({easy, hard})) others[k] = list.flatMap(c => { const it = PIN.get(c.q); return ways(it.city, it.st).filter(q => !PIN.has(q)).map(q => ask1(it, q)); }); }
+  // Ten different cities, half of them asked for by name.
+  const ten = k => { const plain = k === 'easy' ? easy : hard, used = new Set(), by = c => c.a, more = spread(others[k], 5, by, used); return shuffle([...more, ...spread(plain, 10 - more.length, by, used)], Math.random); };
 
   let now = null, tapped = null, over = false, area = null, cross = null;
   const phone = () => $('close').getClientRects().length > 0;   // the close-up is on the screen
@@ -130,9 +133,9 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
   }
   return {
     modes: easy.length > 9 && hard.length > 9 ? {
-      pins: ['Pin the city, easy', '10 big cities', () => some(easy, 10)],
-      pinpoint: ['Pin the city, hard', '10 smaller cities', () => some(hard, 10)]
+      pins: ['Pin the city, easy', '10 big cities', () => ten('easy')],
+      pinpoint: ['Pin the city, hard', '10 smaller cities', () => ten('hard')]
     } : {},
-    all: [...easy, ...hard], cityOf: c => PIN.get(c.q), mine: c => !!c?.pin && PIN.has(c.q), ask, done, called, apart
+    plain: [...easy, ...hard], vary, get all() { return [...easy, ...hard, ...others.easy, ...others.hard]; }, cityOf: c => PIN.get(c.q), mine: c => !!c?.pin && PIN.has(c.q), ask, done, called, apart
   };
 }
