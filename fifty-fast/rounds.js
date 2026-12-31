@@ -106,11 +106,18 @@ function Rounds({once, drives, people, states, state, shuffle, fresh, spread, se
   const homeOf = c => nearOf(c).home, tenNear = (near, far) => { const used = new Set(); return shuffle([...spread(near, 6, homeOf, used), ...spread(far, 4, homeOf, used)], Math.random); };
 
   const ready = Q.drive.length && Q.road.length, sized = people.well.length && people.harder.length;
+  // Which interstate joins two cities, and from variety.js, once it is here, what else there is to ask about interstates.
+  let more = null;
+  const roadRound = (drives, kinds) => {
+    const used = new Set(), extra = more ? kinds.flatMap((k, i) => spread(more.mixed(k), 8 / kinds.length, more.by, used)) : [];
+    const own = drives.flatMap(([list, n]) => some(list, n)); if (!extra.length) own.push(...some(drives.at(-1)[0].filter(c => !own.includes(c)), 8));
+    return shuffle([...own, ...extra], Math.random);
+  };
   const modes = {
     ...ready && {
       drives: [...CARDS.drives, tenDrives],
-      roads: ['Interstates, easy', '15 between big cities', () => some(Q.road, 15)],
-      highways: ['Interstates, hard', `15 from all ${Q.road.length + Q.roadHard.length} drives`, () => some([...Q.road, ...Q.roadHard, ...Q.roadHard], 40).filter((c, i, all) => all.indexOf(c) === i).slice(0, 15)]
+      roads: ['Interstates, easy', '15 between big cities', () => roadRound([[Q.road, 7]], ['road'])],
+      highways: ['Interstates, hard', `15 from all ${Q.road.length + Q.roadHard.length} drives`, () => roadRound([[Q.road, 2], [Q.roadHard, 5]], ['road', 'roads'])]
     },
     ...sized && {
       ranks: ['Biggest to smallest, easy', '10 sets of cities and states', () => tenSets(Q.rank(), Q.order())],
@@ -326,5 +333,5 @@ function Rounds({once, drives, people, states, state, shuffle, fresh, spread, se
 
   const wrong = c => c.miles ? null : c.near ? nearOf(c)?.wrong.map(brief) : DRIVE.get(c.q)?.wrong;
   const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get pin() { return pin.all; }, get rank() { return [...Q.rank(), ...Q.rankHard(), ...Q.order(), ...Q.orderHard()]; }, get near() { return [...Q.near(), ...Q.nearHard(), ...Q.far(), ...Q.farHard()]; }};
-  return {modes, topics, plainPins: pin.plain, vary: pin.vary, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf, nearOf};
+  return {modes, topics, plainPins: pin.plain, vary: (ways, mixed, by) => { pin.vary(ways); more = {mixed, by}; }, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf, nearOf};
 }

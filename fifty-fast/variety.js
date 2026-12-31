@@ -309,7 +309,78 @@ const SIGHT_NAMES = {'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama
 // Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
 const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Glacier|Coast|Swamp|Everglades/, /./];
 
-function Variety({S, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}) {
+// What sets a park apart, from its Learn card: "park: what it does; another". Asked as "Which national park ...?", so nothing here may name it or fit another.
+const PARK_CLUES = `Yellowstone: was the first in the US; is home to Old Faithful; lies in Wyoming, Montana and Idaho
+Great Smoky Mountains: gets the most visitors; lies on the line between Tennessee and North Carolina
+Grand Canyon: was carved 277 miles long by the Colorado River
+Yosemite: is known for granite cliffs and waterfalls in the Sierra Nevada
+Zion: got the second most visitors in 2025; has red canyon walls in southwest Utah
+Mammoth Cave: has the longest known cave on Earth
+Everglades: covers the tip of Florida; has the largest mangroves in the Western Hemisphere
+Hawaii Volcanoes: has the largest active volcano on Earth; holds both Mauna Loa and Kilauea
+Acadia: is on the coast of Maine; is the busiest in the Northeast
+Death Valley: has the lowest point in North America; is partly in Nevada but mostly in California
+Glacier: shares a peace park with Canada; is crossed by Going-to-the-Sun Road
+Rocky Mountain: is an hour or two from Denver; has Trail Ridge Road, more than 12,000 feet up
+Grand Teton: is just south of Yellowstone; has peaks that rise from Jackson Hole
+Olympic: has a rain forest, a beach and glaciers in Washington; is home to the Hoh Rain Forest
+Arches: is right outside Moab, Utah
+Bryce Canyon: is full of stone towers called hoodoos
+Mesa Verde: protects homes built into cliffs; has Cliff Palace, with about 150 rooms
+Sequoia: has the largest tree on Earth; has the highest peak in the lower 48
+Redwood: has the tallest trees on Earth
+Carlsbad Caverns: has a cave room almost 4,000 feet long; is known for bats flying out at sunset
+Big Bend: is where the Rio Grande makes a turn; looks across a river at Mexico
+Badlands: is known for striped ridges and fossils in South Dakota
+Hot Springs: has old bathhouses in the middle of a city; is in Arkansas
+Gateway Arch: is in downtown St. Louis; is the smallest
+Wrangell-St. Elias: is the largest; is bigger than the state of Maryland
+Cuyahoga Valley: is between Cleveland and Akron
+Shenandoah: has Skyline Drive along the Blue Ridge; is about 75 miles from Washington, D.C.
+Crater Lake: has the deepest lake in the country; fills a volcano that fell in on itself
+Denali: has only one road and a peak 20,310 feet tall
+Mount Rainier: is an active volcano southeast of Seattle; has more ice on its peak than any other in the lower 48
+Joshua Tree: is where the Mojave and Colorado deserts meet; is named after a desert tree with spiky leaves
+Saguaro: is on both sides of Tucson
+Petrified Forest: is full of trees that turned to stone; has part of the Painted Desert
+White Sands: has the largest gypsum dunes on Earth; is surrounded by a missile range
+Great Sand Dunes: has the tallest dunes in North America
+Black Canyon of the Gunnison: is so deep and narrow that little sun gets in; has the tallest cliff in Colorado
+Canyonlands: is where the Green River meets the Colorado
+Capitol Reef: has white domes that looked like a government building to settlers; follows the Waterpocket Fold for almost 100 miles
+Great Basin: has some of the oldest trees on Earth; is in Nevada, near the line with Utah
+Kings Canyon: is run as one with Sequoia; has the General Grant tree
+Lassen Volcanic: has a peak in California that last erupted in the 1910s
+Pinnacles: is a home of the California condor, south of San Francisco
+Channel Islands: is off the coast near Los Angeles; is one of the few homes of the island fox
+North Cascades: has more glaciers than any other outside Alaska
+Theodore Roosevelt: is where a future president ran a ranch; is in North Dakota
+Wind Cave: was the first one made for a cave
+Guadalupe Mountains: has the highest point in Texas; was once a reef under the sea
+Voyageurs: is named after French Canadian fur traders; is full of lakes on Minnesota’s border with Canada
+Isle Royale: belongs to Michigan but is closer to Minnesota; closes every winter
+Indiana Dunes: is on Lake Michigan; is a beach not far from Chicago
+New River Gorge: has a road bridge 876 feet above the water; is in West Virginia
+Congaree: is a forest that floods, near Columbia, South Carolina
+Biscayne: is about 95 percent under water; has coral reefs within sight of Miami
+Dry Tortugas: has a huge fort on a tiny island
+Haleakalā: is a volcano on Maui; is where people watch the sun rise above the clouds
+Kenai Fjords: is by the town of Seward, Alaska; has the Harding Icefield
+Katmai: had the largest eruption of the 20th century
+Lake Clark: has the volcanoes Redoubt and Iliamna
+Glacier Bay: is an Alaskan bay that was all ice about 250 years ago
+Gates of the Arctic: is the farthest north; has no roads and no trails
+Kobuk Valley: has sand dunes north of the Arctic Circle; is crossed by a great herd of caribou each year
+Virgin Islands: covers more than half of St. John
+American Samoa: is about 2,600 miles beyond Hawaii`;
+// The states each interstate crosses. The first row is the ones most people know, which are all the easy round asks about.
+const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 20 TX LA MS AL GA SC; 25 NM CO WY; 35 TX OK KS MO IA MN; 40 CA AZ NM TX OK AR TN NC; 55 LA MS TN AR MO IL; 65 AL TN KY IN;
+70 UT CO KS MO IL IN OH WV PA MD; 75 FL GA TN KY OH MI; 80 CA NV UT WY NE IA IL IN OH PA NJ; 90 WA ID MT WY SD MN WI IL IN OH PA NY MA; 95 FL GA SC NC VA DC MD DE PA NJ NY CT RI MA NH ME`,
+`24 IL KY TN GA; 26 TN NC SC; 29 MO IA SD ND; 44 TX OK MO; 64 MO IL IN KY WV VA; 71 KY OH; 77 SC NC VA WV OH; 79 WV PA; 81 TN VA WV MD PA NY; 84 OR ID UT PA NY CT MA; 85 AL GA SC NC VA; 89 NH VT; 91 CT MA VT; 93 MA NH VT; 94 MT ND MN WI IL IN MI`];
+// Cities that drives.txt puts at the end of a drive on an interstate that itself stops short of them.
+const NOT_ON = '15 Los Angeles, CA; 55 New Orleans, LA; 80 Newark, NJ; 80 Cleveland, OH; 89 Manchester, NH; 95 Boston, MA; 84 Salt Lake City, UT; 65 Chicago, IL';
+
+function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}) {
   const key = c => `${c.q}|${c.a}|${c.photo || ''}`, about = new Map(), lists = {}, named = id => S[id].n, cap = t => t[0].toUpperCase() + t.slice(1), bare = t => cap(t.replace(/^the /, ''));
   const gives = (text, id) => text.includes(named(id).slice(0, 7)), three = list => list.slice(0, 3), pickOf = (list, name, n = 1) => shuffle(list, seeded(name, 1)).slice(0, n);
   const far = (a, b) => Math.hypot(S[a].c[0] - S[b].c[0], S[a].c[1] - S[b].c[1]);
@@ -370,7 +441,32 @@ function Variety({S, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIA
       add(`Which of these airports is in ${named(p.st)}?`, p.code, p.st, {...more, tell: `It is the airport for ${p.city}`, wrong: rand => around(p.st, pool.filter(o => o.st !== p.st && o.home !== p.st), o => o.st, rand).slice(0, 3).map(o => o.code)});
     }
   });
-  list('area', add => { for (const p of AREA_ALL) if (p.st !== 'DC') add(`Which state has area code ${p.code}?`, named(p.st), p.st, {spot: [p.city, p.st], tell: `It is for ${p.city}`, from: `Which city has area code ${p.code}?|${p.city}, ${p.st}`, by: p.code}); });
+  list('area', add => { for (const p of AREA_ALL) if (p.st !== 'DC') add(`Which state has area code ${p.code}?`, named(p.st), p.st, {spot: [p.city, p.st], tell: `It is for ${p.city}`, from: `Which city has area code ${p.code}?|${p.city}, ${p.st}`, by: p.code});
+    const in_ = {}; for (const p of AREA_ALL) if (p.st !== 'DC') (in_[p.st] ??= []).push(p);
+    const others = st => AREA_ALL.filter(o => o.st !== st && o.st !== 'DC');
+    for (const p of AREA_ALL) if (p.st !== 'DC') add(`Which of these area codes is in ${named(p.st)}?`, p.code, p.st,
+      {spot: [p.city, p.st], tell: `It is for ${p.city}`, from: `Which city has area code ${p.code}?|${p.city}, ${p.st}`, by: p.code, wrong: rand => around(p.st, others(p.st), o => o.st, rand).slice(0, 3).map(o => o.code)});
+    for (const [st, mine] of Object.entries(in_)) if (mine.length > 2) for (const o of around(st, others(st), o => o.st, seeded(st, 5), 10).slice(0, 5)) add(`Which of these area codes is not in ${named(st)}?`, o.code, o.st,
+      {spot: [o.city, o.st], tell: `It is for ${o.city}, ${named(o.st)}`, from: `Which city has area code ${o.code}?|${o.city}, ${o.st}`, by: o.code, wrong: rand => three(shuffle(mine, rand)).map(p => p.code)});
+  });
+
+  /* ---------- interstates ---------- */
+  const roads = CROSSED.map(row => row.split(';').map(x => { const [no, ...st] = x.trim().split(/\s+/); return {no, st}; })), notOn = NOT_ON.split('; ');
+  const stops = drives.flatMap(d => [d.from, d.to].map(at => ({no: d.road.slice(2), at, st: at.slice(-2)}))).filter(x => x.no && !notOn.includes(`${x.no} ${x.at}`)), ends = [...new Map(stops.map(x => [x.at, x])).values()];
+  ['road', 'roads'].forEach((level, i) => list(level, add => {
+    const every = roads.flat();
+    for (const {no, st} of roads[i]) {
+      const on = st.filter(x => x !== 'DC'), off = FIFTY.filter(s => !st.includes(s.id) && !['AK', 'HI'].includes(s.id)).map(s => s.id), near = off.map(id => ({id, d: Math.min(...on.map(x => far(x, id)))})).sort((a, b) => a.d - b.d).map(x => x.id);
+      const it = cardQs('numbers')[+no % 2 ? 0 : 1], from = `${it.q}|${it.a}`;
+      for (const x of new Map(stops.filter(x => x.no === no).map(x => [x.at, x])).values()) if (st.includes(x.st)) add(`Which of these cities is on I-${no}?`, x.at, x.st,
+        {spot: [x.at.slice(0, -4), x.st], from, by: `${no} city`, wrong: rand => around(x.st, ends.filter(o => !st.includes(o.st)), o => o.st, rand, 10).slice(0, 3).map(o => o.at)});
+      for (const id of on) {
+        add(`Which of these states does I-${no} cross?`, named(id), id, {from, by: `${no} state`, wrong: rand => three(shuffle(near.slice(0, 12), rand)).map(named)});
+        add(`Which of these interstates crosses ${named(id)}?`, `I-${no}`, id, {from, by: id, wrong: rand => three(shuffle((i ? every : roads[0]).filter(r => !r.st.includes(id)), rand)).map(r => `I-${r.no}`)});
+      }
+      if (on.length > 2) for (const id of near.slice(0, 4)) add(`Which of these states does I-${no} not cross?`, named(id), id, {from, by: `${no} not`, wrong: rand => three(shuffle(on, rand)).map(named)});
+    }
+  }));
 
   /* ---------- photos ---------- */
   const NICKS = MORE.flatMap(b => b.called || []), LEAGUES = ['NFL', 'NBA', 'MLB', 'NHL'];
@@ -398,6 +494,16 @@ function Variety({S, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIA
   list('park', add => {
     for (const p of PARKS) for (const st of p.st.slice(0, 1)) if (!p.st.some(x => gives(p.name, x))) add(`Which of these national parks is in ${named(st)}?`, p.name, p.st,
       {by: p.name, from: `Which national park is this?|${p.name}`, wrong: rand => around(st, PARKS.filter(o => o.st.length && !o.st.includes(st) && !gives(o.name, o.st[0])), o => o.st[0], rand, 16).slice(0, 3).map(o => o.name)});
+    const card = p => `Which national park is this?|${p.name}`, apart = p => PARKS.filter(o => o !== p && !(o.st.some(x => p.st.includes(x)))), three_ = p => rand => three(shuffle(apart(p), rand)).map(o => o.name);
+    for (const row of PARK_CLUES.split('\n')) {
+      const p = PARKS.find(p => p.name === row.split(': ')[0]); if (!p) continue;
+      for (const clue of row.slice(p.name.length + 2).split('; ')) add(`Which national park ${clue}?`, p.name, p.st, {by: p.name, from: card(p), wrong: three_(p)});
+    }
+    const count = {}; for (const p of PARKS) for (const st of p.st) (count[st] ??= []).push(p);
+    for (const p of PARKS) if (p.st.length) {
+      const most = Object.keys(count).filter(st => count[st].length > 2 && !p.st.includes(st)).sort((a, b) => far(a, p.st[0]) - far(b, p.st[0]))[0], plain = count[most].filter(o => !gives(o.name, most));
+      if (plain.length > 2 && !p.st.some(x => gives(p.name, x))) add(`Which of these national parks is not in ${named(most)}?`, p.name, p.st, {by: p.name, tell: p.st.length === 1 ? `It is in ${named(p.st[0])}` : '', from: card(p), wrong: rand => three(shuffle(plain, rand)).map(o => o.name)});
+    }
     // What the Learn cards ask about a park by its name.
     for (const c of cardQs('parks')) if (/^(What|Which( president has a)? national park)/.test(c.q) && PARKS.some(p => p.name === c.a)) add(c.q, c.a, c.st, {by: c.a, wrong: rand => three(shuffle(PARKS.filter(p => p.name !== c.a && p.st.length && !p.st.some(x => c.st.includes(x))), rand)).map(p => p.name)});
   });
@@ -500,7 +606,10 @@ function Variety({S, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIA
     for (const t of all) {
       const who = `the ${t.name} (${t.l})`, by = t.name, from = BANK.team.find(c => c.q.includes(`${t.place} ${t.l} team`)), more = {by, from: from && `${from.q}|${from.a}`};
       if (everywhere.filter(n => n === t.name).length === 1) add(`Which league do the ${t.name} play in?`, t.l, t.st, {...more, wrong: () => LEAGUES.filter(l => l !== t.l)});
+      const one = everywhere.filter(n => n === t.name).length === 1, single = all.filter(o => everywhere.filter(n => n === o.name).length === 1);
+      if (one) add(`Which of these is an ${t.l} team?`.replace('an MLB', 'a Major League Baseball'), t.name, t.st, {...more, wrong: rand => three(shuffle(single.filter(o => o.l !== t.l), rand)).map(o => o.name)});
       if (/area|former/.test(t.place) || t.name.includes(t.place)) continue;
+      if (one) add(`Which of these teams is from ${t.place}?`, t.name, t.st, {...more, wrong: rand => three(shuffle(single.filter(o => o.st !== t.st && !/area|former/.test(o.place)), rand)).map(o => o.name)});
       add(`Where are ${who} from?`, t.place, t.st, {...more, wrong: rand => three(shuffle(all.filter(o => o.l === t.l && o.place !== t.place && o.st !== t.st && !/area|former/.test(o.place)), rand).filter((o, i, a) => a.findIndex(x => x.place === o.place) === i)).map(o => o.place)});
       if (t.st !== 'DC' && !(t.l === 'NFL' && t.place === 'New York') && !gives(t.place, t.st)) add(`Which state do ${who} play in?`, named(t.st), t.st, {...more});
     }
