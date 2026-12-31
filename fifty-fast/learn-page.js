@@ -51,10 +51,29 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       const all = topicsIn(k), n = all.reduce((sum, k) => sum + DECKS[k].cards.length, 0);
       mark($('shelf-' + k), `${n} cards`, all.reduce((sum, k) => sum + share(k) * DECKS[k].cards.length, 0) / n);
     }
-    const now = g ? topicsIn(g).map(k => 'deck-' + k) : Object.keys(SHELVES).map(k => 'shelf-' + k);
-    $('shelved').append(...$('decks').children); $('decks').append(...now.map($));
-    credits(g ? topicsIn(g).map(k => coverOf(DECKS[k]).photo) : Object.values(SHELVES).map(x => x[1]));
+    // Under the groups: up to four topics to go on with, or to begin with, and the 50 states by their flags. In a group each topic also lists its next cards.
+    const begun = Object.keys(at).reverse().filter(k => DECKS[k] && at[k] > 0 && at[k] < DECKS[k].cards.length), some = g ? topicsIn(g) : [...begun, ...FIRST.filter(k => !begun.includes(k))].slice(0, 4);
+    $('shelved').append(...$('topics').querySelectorAll('[id^=shelf-],[id^=deck-]')); $('decks').className = g && 'n' + some.length;
+    $('decks').replaceChildren(...g ? some.map(k => { const e = document.createElement('div'); e.append($('deck-' + k), peek(k, at[k] || 0, some.length < 5 ? 5 : 3)); return e; }) : Object.keys(SHELVES).map(k => $('shelf-' + k)));
+    $('start-with').hidden = $('by-state').hidden = !!g;
+    if (!g) { $('start-with').firstChild.textContent = begun.length ? 'Topics you started' : 'Good ones to start with'; if (begun.length) some.length = Math.min(some.length, Math.max(begun.length, 2)); $('start-with').lastChild.replaceChildren(...some.map(k => $('deck-' + k))); fifty(); }
+    credits([...new Set([...(g ? [] : Object.values(SHELVES).map(x => x[1])), ...some.map(k => coverOf(DECKS[k]).photo)])].filter(Boolean));
     covers(); ahead(firsts(g ? topicsIn(g) : []));
+  }
+  const FIRST = ['parks', 'flags', 'sights', 'skylines'];
+  // The next cards of a topic, by their headlines.
+  function peek(k, from, n) {
+    const e = document.createElement('div'), {cards} = DECKS[k], at = Math.max(0, Math.min(from, cards.length - n)); e.className = 'peek';
+    for (const [i, c] of cards.slice(at, at + n).entries()) { const b = document.createElement('button'); b.type = 'button'; const say = () => { b.textContent = c.h; }; window.CARDS_IN ? say() : whenIn(say); b.addEventListener('click', () => { y = scrollY; learn(k, at + i); }); e.append(b); }
+    return e;
+  }
+  let y = 0;   // how far down the topics were when a card was opened
+  function fifty() {
+    if ($('fifty').firstChild) return;
+    $('fifty').replaceChildren(...DECKS.states.cards.map((c, i) => [S[c.state].n, c.state, i]).sort(([a], [b]) => a.localeCompare(b)).map(([name, id, i]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="${flagUrl(id)}" alt="" loading="lazy" decoding="async"><span>${name}</span>`;
+      b.addEventListener('click', () => { y = scrollY; learn('states', i); }); return b;
+    }));
   }
   const topicsIn = g => SHELVES[g][2].split(' ');
   // The card each topic opens on, so that its photo is there when the topic is.
@@ -62,7 +81,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   // The picture on each topic: the deck's cover photo or four flags, or what its first card shows.
   const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.flags || d.cards[0].flags});
   const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
-  const coversLeft = (all = true) => [...$('topics').querySelectorAll(`${all ? '' : '#decks '}img[data-src]`)];   // the ones on the screen come first
+  const coversLeft = (all = true) => [...$('topics').querySelectorAll(`${all ? '' : ':is(#decks,#start-with) '}img[data-src]`)];   // the ones on the screen come first
   const covers = () => coversLeft().forEach(showCover);
   // One at a time while the start page is open, so that the topics open with their photos in place.
   // A first visit loads only the groups (`again` is asked at the start); the topics in them wait for Learn to open.
@@ -73,7 +92,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     if (!window.CARDS_IN) return whenIn(() => learn(k, i, back));
     const d = DECKS[k], n = d.cards.length;
     if (i > n) i = 0;
-    const fresh = !L; show('learn'); L = {k, i: Math.max(0, i), back}; if (!back) save('learn', {...load('learn', {}), [k]: L.i});
+    const fresh = !L; show('learn'); L = {k, i: Math.max(0, i), back}; if (!back) { const at = load('learn', {}); delete at[k]; save('learn', {...at, [k]: L.i}); }   // the topic read last comes last
     document.body.classList.toggle('states', k === 'states');
     $('topics').hidden = true; $('card').hidden = false;
     $('step').textContent = ''; $('score').textContent = L.i < n ? `${L.i + 1} of ${n}` : '';
@@ -88,9 +107,20 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('jump').hidden = n < LONG; $('jump').textContent = `All ${n}`; $('jump').setAttribute('aria-label', `Choose from all ${n} cards`);
     picture(c || coverOf(d));
     ahead(d.cards.slice(L.i + 1, L.i + 5).flatMap(pictures));   // so the next photos are already here
-    $('prev').disabled = !L.i; step(done); $('restart').hidden = !done;
+    upNext(d, L.i + 1); $('prev').disabled = !L.i; step(done); $('restart').hidden = !done;
     if (done) return fill();
     drawCard(c, fresh);
+  }
+  // The cards after this one, whose photos are on their way already. On the last ones, those before it.
+  function upNext(d, from) {
+    const n = d.cards.length, list = d.cards.slice(Math.max(0, Math.min(from, n - 4)), Math.max(4, Math.min(from + 4, n))).filter(c => c !== d.cards[L.i]);
+    $('next-cards').firstChild.textContent = from + 4 > n ? `More in ${d.name}` : 'Coming up';
+    $('next-cards').children[1].replaceChildren(...list.map(c => {
+      const b = document.createElement('button'), {photo, flags} = {photo: PHOTOS[c.photo] && c.photo, flags: ids(c.flags || c.state)}, img = document.createElement('img'), words = document.createElement('span');
+      b.type = 'button'; b.className = photo ? '' : 'flag'; if (photo || flags.length) { img.src = photo ? photoUrl(photo) : flagUrl(flags[0]); img.alt = ''; img.onerror = () => img.remove(); b.append(img); }
+      words.textContent = c.h; b.append(words); b.addEventListener('click', () => learn(L.k, d.cards.indexOf(c))); return b;
+    }));
+    credits([...new Set(list.map(c => c.photo))].filter(p => PHOTOS[p]), $('next-cards').lastChild, 'Photos above: ');
   }
   // A picture that has already loaded is put in as it is, so it shows at once.
   function image(c, alt) {
@@ -184,13 +214,13 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   }
   const button = (id, {photo, flags}, name, about) => {
     const urls = photo ? [photoUrl(photo)] : ids(flags).slice(0, 4).map(flagUrl);
-    return `<button id="${id}"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${name}<small><span class="about">${about} </span><span class="count"></span></small></span></button>`;
+    return `<button id="${id}" class="deck"><span class="pic${photo ? '' : ' flags'}">${urls.map(u => `<img data-src="${u}" alt="" decoding="sync">`).join('')}</span><span class="words">${name}<small><span class="about">${about} </span><span class="count"></span></small></span></button>`;
   };
   $('decks').innerHTML = Object.entries(SHELVES).map(([k, [name, photo]]) => button('shelf-' + k, {photo}, name, `${topicsIn(k).length} topics,`)).join('');
   $('shelved').innerHTML = Object.entries(DECKS).map(([k, d]) => button('deck-' + k, coverOf(d), d.name, d.about + '.')).join('');
-  const credits = photos => $('covers').replaceChildren('Photos on this page: ', ...photos.filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), '. All from Wikimedia Commons, cropped.');
+  const credits = (photos, to = $('covers'), say = 'Photos on this page: ') => to.replaceChildren(!photos.length ? '' : say, ...photos.filter(p => PHOTOS[p]).flatMap((p, i) => { const s = document.createElement('span'); credit(s, p, 'short'); return [i ? '; ' : '', s]; }), photos.length ? '. All from Wikimedia Commons, cropped.' : '');
   for (const k in SHELVES) $('shelf-' + k).addEventListener('click', () => topics(k));
-  for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
+  for (const k in DECKS) $('deck-' + k).addEventListener('click', () => { y = scrollY; const i = load('learn', {})[k] || 0; learn(k, i >= DECKS[k].cards.length ? 0 : i); });
   $('learn').addEventListener('click', () => topics());
   // Next is an arrow with its word kept for screen readers. After the last card the same button starts the test, and says so.
   function step(done) {
@@ -231,5 +261,5 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   addEventListener('resize', () => { if ($('map').classList.contains('zoomed') && innerWidth === wide) return; wide = innerWidth; if (open()) drawCard(open(), true); });
   // The player has zoomed the map: the names are placed again to suit what is now on show.
   function zoomed(box) { if (open()) { $('fx').replaceChildren(); annotate(open(), box); } }
-  return {coversAhead, firsts, reading: () => !!L || !!shelf, back: () => L?.back ? L.back() : topics(L ? shelf : ''), close: () => { L = null; shelf = ''; }, card: learn, zoomed, parkSpots: parks => parks.map(p => ({name: p.name, st: p.st, at: SPOTS[p.pin]}))};
+  return {coversAhead, firsts, reading: () => !!L || !!shelf, back: () => { if (L?.back) return L.back(); const card = !!L; topics(card ? shelf : ''); if (card) scrollTo(0, y); }, close: () => { L = null; shelf = ''; }, card: learn, zoomed, parkSpots: parks => parks.map(p => ({name: p.name, st: p.st, at: SPOTS[p.pin]}))};
 }

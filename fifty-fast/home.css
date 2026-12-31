@@ -4,7 +4,7 @@
 .sym text{font:600 var(--t-note) Overpass,sans-serif;text-anchor:middle;letter-spacing:-.02em;fill:currentColor;stroke:none}
 @media(max-width:600px){#top .row .go{flex:1;padding-inline:8px}}   /* after a round, the main button takes the room that Share leaves */
 /* About KnowMy50, under the modes. Only on the start page, and on phones not while a group is open. */
-#about{display:none}.home #about{display:block;grid-area:4/1/5/-1;max-width:68ch;margin-top:48px}
-#about h2{margin-bottom:12px}#about h3{margin:24px 0 4px}#about a{color:inherit;margin-right:16px}#about-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:24px}#about #about-links a{margin:0}
-#about ul{margin:0;padding-left:20px}#about li{display:list-item;padding:0;border:0}#about li+li{margin-top:4px}
-@media(max-width:600px){.home #about{grid-row:6;margin-top:32px}[data-group] .home #about{display:none}}
+#about{display:none}.home #about{display:block;grid-area:5/1/6/-1;margin-top:16px;padding:20px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
+#about h2{margin-bottom:12px}#about h3{margin:0 0 4px;break-after:avoid}#about :is(p,ul){margin-bottom:16px;break-inside:avoid}#about li{break-inside:avoid}@media(min-width:900px){.home #about{columns:2;column-gap:48px}#about h2{column-span:all}}#about a{color:inherit;margin-right:16px}#about #about-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0}#about #about-links a{margin:0}
+#about ul{margin:0 0 16px;padding-left:20px}#about li{display:list-item;padding:0;border:0}#about li+li{margin-top:4px}
+@media(max-width:600px){.home #about{grid-row:8;margin-top:12px}[data-group] .home #about{display:none}}

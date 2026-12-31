@@ -127,7 +127,7 @@ function open() {
   for (const [id, t] of Object.entries(states)) g.paint(id, t.right === t.n ? 'got' : t.right > t.n / 2 ? 'fast' : t.right ? 'slow' : 'miss');
   $('stats-new').hidden = $('stats-first').hidden = !empty;
   $('stats-tiles').hidden = empty; $('stats-rest').hidden = empty;
-  $('stats-states').hidden = $('stats-key').hidden = !Object.keys(states).length; document.body.classList.toggle('mapless', !Object.keys(states).length);
+  const bare = !empty && !Object.keys(states).length; $('stats-states').hidden = $('stats-key').hidden = bare; document.body.classList.toggle('mapless', bare);
 
   const streak = Math.max(s.long, g.load('streak', {n: 0}).n);
   $('stats-tiles').replaceChildren(...[
@@ -155,6 +155,8 @@ function open() {
   $('stats-rounds').hidden = !names.length; every = false;
   $('stats-rows').replaceChildren(...names.map(k => {
     const e = make('tr'), name = make('th', k === 'daily' ? 'Daily game' : k === 'duels' ? GROUPS.duels[0] : CARDS[k]?.[0] || g.title(k)); name.scope = 'row';
+    if (rounds[k]) { const bar = make('i'); bar.style.setProperty('--far', rounds[k].right / rounds[k].n); name.append(bar); }
+    name.insertAdjacentHTML('afterbegin', symbol({daily: 'stats', duels: 'vs-mix'}[k] || k));
     e.append(name, make('td', rounds[k] ? percent(rounds[k]) : '–'), make('td', best[k] ? plain(best[k]) : '–')); return e;
   }));
   fold();
@@ -163,10 +165,13 @@ function open() {
   const rank = Object.entries(states).filter(([, t]) => t.n > 1).sort(([, a], [, b]) => (b.right + 1) / (b.n + 2) - (a.right + 1) / (a.n + 2) || (a.time / a.right || 0) - (b.time / b.right || 0)).map(([id]) => id);
   const strong = rank.filter(id => states[id].right > states[id].n / 2).slice(0, 3); weakest = rank.filter(id => states[id].right < states[id].n && !strong.includes(id)).slice(-5).reverse();
   const weak = weakest.slice(0, 3);
-  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ids.map(id => `${g.name(id).replaceAll(' ', '\u00a0')}\u00a0${states[id].right}/${states[id].n}`).join(', ')); return e; };
+  const line = (label, ids) => { const e = make('span'); e.append(make('small', label), ...ids.map(id => {
+    const row = make('span'), img = make('img'), bar = make('i'); img.src = g.flagUrl(id); img.alt = ''; img.onerror = () => { img.style.visibility = 'hidden'; }; bar.style.setProperty('--far', states[id].right / states[id].n);
+    row.append(img, make('b', g.name(id)), make('small', `${states[id].right}/${states[id].n}`), bar); return row;
+  })); return e; };
   $('stats-say').replaceChildren(...[strong.length && line('Strongest', strong), weak.length && line('Weakest', weak)].filter(Boolean));
   $('stats-ranks').hidden = !strong.length && !weak.length; $('stats-weak').hidden = weakest.length < 3;
-  $('stats-tap').textContent = 'Tap a state for your record there.';
+  $('stats-tap').textContent = empty ? 'The states fill in as you get them right. Tap one to see its card.' : 'Tap a state for your record there.';
   document.dispatchEvent(new Event('stats-open'));
 }
 // A bar for each of the last 14 daily games. Pointing at a bar, or tapping it, says its day and score.

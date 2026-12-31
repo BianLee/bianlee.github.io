@@ -49,11 +49,45 @@ const GROUPS = {
   teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],
   trivia: ['Trivia', 'Questions on anything', ['quick', 'trivia', 'missed']]
 };
+// The fact of the day, one for each day of the month: topic in learn.js, photo, and the card's headline there. They are written out here because learn.js
+// arrives after the page is drawn. Only photos in the public domain or CC0, which need no credit beside them; the card itself names the maker. Checked by facts.cjs.
+const DAY_FACTS = `parks|redwood|Redwood has the tallest trees on Earth
+extremes|newport|Rhode Island is the smallest state
+sights|state-WY|Devils Tower was the first national monument
+codes|sky2-atlanta|ATL is the busiest airport in the world
+made|lobster|Maine catches the most lobster
+parks|mauna-loa|Hawaii has the largest active volcano on Earth
+moments|sky-tucson|The O.K. Corral is in Tombstone, Arizona
+visits|hollywood|The Hollywood Sign was an ad for houses
+parks|voyageurs|Voyageurs is a park you see by boat
+only|alaska-check|Alaska and Russia are only about 50 miles apart
+crops|crop-honey|North Dakota makes the most honey
+outdoors|craters|Apollo astronauts trained at Craters of the Moon
+cities|sky-omaha|Omaha is in Nebraska, facing Iowa
+parks|carlsbad|Carlsbad Caverns has a room almost 4,000 feet long
+sights|sky-seattle|The Space Needle was built for a world’s fair
+history|st-helens|Mount St. Helens blew its top in Washington
+made|maple|More than half of US maple syrup is from Vermont
+parks|katmai|Katmai is where bears catch salmon at a waterfall
+capitals|sky-miami|Florida’s capital is Tallahassee
+outdoors|walden|Thoreau spent two years at Walden Pond
+parks|mammoth-cave|Mammoth Cave is the longest known cave on Earth
+sights|state-NJ|Atlantic City built the first boardwalk
+crops|crop-orange|California now grows more oranges than Florida
+history|apollo|Apollo 11 left from Florida
+parks|state-WA|Mount Rainier has more ice than any other peak in the lower 48
+visits|pentagon|The Pentagon is in Virginia, not Washington
+outdoors|state-FL|A road over the sea leads to Key West
+events|sky2-boise|Boise State plays football on a blue field
+parks|great-basin|Great Basin has some of the oldest trees on Earth
+only|also-MI|Lake Superior is the largest Great Lake
+parks|badlands|The Badlands are in South Dakota`.split('\n').map(l => l.split('|'));
+const FACT = DAY_FACTS[new Date().getDate() - 1];
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
   const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fast-' + k)) ?? or; } catch { return or; } };
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH + 1; };
-  const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small></button>`;
+  const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small><i class="top"></i></button>`;
 
   const root = document.documentElement, phone = matchMedia('(max-width:600px)');
   // The button beside the light and dark switch: "Sign in", or a profile icon once signed in.
@@ -70,13 +104,28 @@ const START = (() => {
     const [full, short] = d?.day !== today() ? ['Play today’s game', 'Play'] : d.i >= d.set.length ? ['See today’s result', 'See result'] : ['Finish today’s game', 'Finish'];
     $('daily').textContent = short; $('daily').setAttribute('aria-label', full);
     $('today-note').textContent = [live ? `${live}-day streak` : '', short === 'See result' ? `${live ? 'n' : 'N'}ext one tomorrow` : live ? '' : '7 questions and a list'].filter(Boolean).join(', ');
-    $('mode-missed').lastChild.textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
+    $('mode-missed').querySelector('small').textContent = left ? `${left} to retry` : 'None to retry'; $('mode-missed').disabled = !left;
     $('step').textContent = `Game ${today()}`;
     $('score').textContent = live ? `${live}-day streak` : '';
     const a = load('account', null); who(!!a && !a.out);
     $('login').hidden = !!window.FiftyFastApp && !window.FiftyFastApp.accounts;   // a copy of the app without accounts
-    welcome.draw();
+    lobby(live ? s : null, left); welcome.draw();
   }
+
+  // What a player did before: the last seven daily games, what to go on with, and the best score by each mode. front() in game.js saves it,
+  // since the history itself is long and slow to read: {days: {game: points}, reading: [topic, name, card, cards], recent: [cards in CARDS], tops: {card: score}}.
+  function lobby(streak, left) {
+    const {days = {}, reading, recent = [], tops = {}} = load('front', {}), now = today(), one = 864e5;
+    const got = d => d in days || !!streak && d <= streak.last && d > streak.last - streak.n, week = Array.from({length: 7}, (_, i) => now - 6 + i).filter(d => d > 0);
+    $('week').hidden = !week.some(got);
+    $('week').innerHTML = week.map(d => { const t = new Date(Date.now() - (now - d) * one); return `<span class="${got(d) ? 'done' : ''}"><i>${got(d) ? TICK : ''}</i>${'SMTWTFS'[t.getDay()]}</span>`; }).join('');
+    $('week').setAttribute('aria-label', `${week.filter(got).length} of the last ${week.length} daily games played`);
+    const rows = [left && ['mode-missed', 'missed', 'Missed questions', `${left} to retry`], reading && ['reading', 'learn', reading[1], `Card ${reading[2]} of ${reading[3]}`]].filter(Boolean), own = rows.length || recent.length;
+    for (const k of [...recent, 'find', 'flags', 'cities', 'skylines']) if (rows.length < 3 && CARDS[k] && !rows.some(r => r[1] === k)) rows.push(['mode-' + k, k, ...CARDS[k]]);
+    $('go-on').innerHTML = `<h3 aria-level="2">${own ? 'Keep going' : 'Good ones to start with'}</h3><div>${rows.map(([id, sym, title, note]) => `<button type="button" data-for="${id}">${symbol(sym)}${title}<small>${note}</small></button>`).join('')}</div>`;
+    for (const k in CARDS) { const e = $('mode-' + k)?.querySelector('.top'); if (e) e.textContent = tops[k] ? `Best ${tops[k]}` : ''; }
+  }
+  const TICK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.9 10.2 11 4.4"/></svg>';
 
   let pressed = '', wanted = false, account = null;
   const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back') pressed = b.id; };
@@ -85,6 +134,7 @@ const START = (() => {
 
   function open(g) {
     for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
+    const img = $('practice').querySelector('.in img'); if (!img.src) img.src = $('groups').querySelector(`[data-open=${g}] img`).src || `photos/tile-${g}.${PHOTO_TYPE}`;
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
   let at = 0;   // how far down the start page the open group was
@@ -107,12 +157,13 @@ const START = (() => {
   // The game's files come before the photos: on a slow phone the page shows in half the time that way, and answers taps sooner. Then
   // the photos on the screen, and after those the ones further down. From the second visit on they are saved (sw.js) and show at once.
   let shown;
-  const cards = () => [...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
-  const photo = e => { const img = e.querySelector('img'); img.src = `photos/tile-${e.dataset.open || e.dataset.in}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
+  const cards = () => [$('day-fact'), ...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
+  const photo = e => { const img = e.querySelector('img'); img.src = `photos/${e.id ? FACT[1] : 'tile-' + (e.dataset.open || e.dataset.in)}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
   const photos = () => { shown = Promise.all(cards().filter(near).map(photo)); shown.then(() => cards().forEach(photo)); };
   function drawGroups() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');
     $('practice').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<section data-in="${g}"><h3 aria-level="2">${cover(group)}</h3><div>${group[2].map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
+    $('day-fact').innerHTML = cover(['', '']); $('day-fact').querySelector('span').innerHTML = `<small>Fact of the day</small>${FACT[2]}`;
     if (navigator.serviceWorker?.controller) photos();
     $('tabs').innerHTML = '<b>KnowMy50</b>' + Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { at = scrollY; open(b.dataset.open); } });
@@ -129,7 +180,7 @@ const START = (() => {
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}" data-st="${s.id}"/>`).join('');
     drawGroups(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then
-      document.body.className = 'dare'; $('home').hidden = $('modes').hidden = true;
+      document.body.className = 'dare'; $('home').hidden = $('modes').hidden = $('lobby').hidden = true;
       $('dare').hidden = false; $('dare').style.visibility = 'hidden';
       $('step').textContent = 'Challenge'; $('score').textContent = '';
     }
@@ -137,6 +188,7 @@ const START = (() => {
     const asked = location.hash.match(/^#play=([\w-]+)$/)?.[1];
     if (asked === 'daily' || CARDS[asked]) pressed = asked === 'daily' ? asked : 'mode-' + asked;
     addEventListener('click', press);
+    $('go-on').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $(b.dataset.for).click(); });
     $('login').addEventListener('click', () => account ? account() : wanted = true);
   }
   function ready() {

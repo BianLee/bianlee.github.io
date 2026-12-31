@@ -267,7 +267,7 @@ function backLink(ends = false) { $('back').textContent = ends ? 'End round' : '
 function show(view) {
   backLink(); unzoom(); closeUp(null);
   document.body.className = view === 'ask' ? 'play' : view; START.view(view);
-  $('home').hidden = $('modes').hidden = view !== 'home';
+  $('home').hidden = $('modes').hidden = $('lobby').hidden = view !== 'home';
   $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
   $('dare').hidden = view !== 'dare'; $('map').setAttribute('preserveAspectRatio', 'xMidYMin meet');
@@ -287,14 +287,23 @@ function home() {
 function countMissed() {
   const left = Stats.missed().length;
   if (left !== load('missed-left', 0)) save('missed-left', left);   // so start.js can show it before the questions are here
-  START.player(left);
+  front(); START.player(left);
 }
+// What the start page shows of a player's progress, saved in a few short lines so that start.js can draw it at once on the next visit.
+function front() {
+  const days = Object.fromEntries(Object.entries(Stats.history().days || {}).filter(([d]) => d > today() - 7)), at = load('learn', {});
+  const k = Object.keys(at).reverse().find(k => DECKS[k] && at[k] > 0 && at[k] < DECKS[k].cards.length), best = load('best', {}), times = load('times', {}), tops = {};
+  for (const c in CARDS) { const n = Math.max(...(LEVELS[c] || [c]).map(m => best[m + '+'] || 0)); if (n || times[c]) tops[c] = n ? fmt(n) : clockTime(times[c], true); }
+  save('front', {days, reading: k && [k, DECKS[k].name, at[k] + 1, DECKS[k].cards.length], recent: load('recent', []), tops});
+}
+
 function start(mode, timer = false) {
   const old = mode === 'daily' && load('daily', null);
   const same = old && old.day === today(); let set;
   if (!same) try { set = mode === 'daily' ? !short && dailySet(today()) : apart(MODES[mode][2]()); } catch (e) { if (!short) throw e; }
   if (short && !same && !set?.length) return LOST();
   G = same ? old : {mode, day: today(), set, i: 0, el: 0, got: [], done: []};
+  const card = Object.keys(CARDS).find(c => c !== 'missed' && (LEVELS[c] || [c]).includes(mode)); if (card) save('recent', [card, ...load('recent', []).filter(c => c !== card)].slice(0, 3));
   if (timer) Object.assign(G, {timer: true, spent: 0, back: [], of: G.set.length});   // spent: seconds on the questions so far; back: those skipped
   run();
 }
@@ -562,13 +571,15 @@ function finish() {
   $('which').textContent = daily ? `Game ${G.day}` : MODES[G.mode][0] + (G.timer ? ', timer' : '');
   if (G.timer) timerResult(right);
   else {
-    $('sum').textContent = summary(right, quick) + (record ? ' That is your best yet.' : perfect ? ' A perfect round.' : bestRun() > 2 ? ` Best run: ${bestRun()} in a row.` : '');
+    marks(right, quick, record);
+    $('sum').textContent = record ? 'That is your best yet.' : perfect ? 'A perfect round.' : '';
     roll($('total'), 0, run ? right : total(), 700, run ? n => `${n} of ${quick}` : fmt);
   }
   cheer(record || perfect || G.timer && G.done.length && G.done.every(r => r.tier === 'fast' || !r.got) && !G.back.length);
+  $('marks').hidden = !!G.timer;
   $('versus').hidden = !G.vs; if (G.vs) $('versus').textContent = verdict();
   $('list').replaceChildren(...G.done.map((r, i) => resultRow(r, i, said)));
-  if (daily && G.day === today()) $('sum').textContent += ' The next game comes tomorrow.';
+  if (daily && G.day === today()) $('sum').textContent = `${$('sum').textContent} The next game comes tomorrow.`.trim();
   $('key').innerHTML = `<span>${MARK.right}Right</span><span>${MARK.wrong}Missed</span>${G.done.some(r => r.at) ? `<span>${MARK.city}City</span><span>${MARK.tap}Your tap</span>` : ''}`;
   $('key').hidden = !quick; $('share').hidden = true; $('copy').textContent = 'Share';
   const left = Stats.missed().length;
@@ -586,12 +597,17 @@ function newBest() {
   top[mine] = total(); save('best', top);
   return !!old;
 }
-// What stands under the score when nothing was timed as a whole.
-function summary(right, quick) {
-  const run = RUNS[G.mode], li = G.set.findIndex(c => c.list);
-  if (run) return `${fmt(total())} points, ${(G.done.reduce((n, r) => n + r.t, 0) / quick).toFixed(1)} seconds per ${run} on average.`;
-  const parts = [quick && `${right} of ${quick} questions right`, li >= 0 && `${G.done[li].got.length} of ${G.set[li].st.length} on the list`].filter(Boolean);
-  return `Out of ${fmt(best())}. ${parts.join(', ')}.`;
+// The numbers under the score, when nothing was timed as a whole: up to four, each in its own box.
+function marks(right, quick, record) {
+  const run = RUNS[G.mode], li = G.set.findIndex(c => c.list), good = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss'), top = load('best', {})[G.mode + '+'];
+  const time = run ? G.done.reduce((n, r) => n + r.t, 0) / quick : good.reduce((n, r) => n + r.t, 0) / good.length;
+  $('marks').replaceChildren(...[
+    run ? [fmt(total()), 'points'] : quick && [`${right} of ${quick}`, 'questions right'],
+    li >= 0 && [`${G.done[li].got.length} of ${G.set[li].st.length}`, 'on the list'],
+    time >= 0 && quick && [`${time.toFixed(1)} s`, run ? `per ${run}` : 'average right answer'],
+    bestRun() > 1 && [bestRun(), 'longest run'],
+    run && top && !record && [fmt(top), 'your best']
+  ].filter(Boolean).slice(0, 4).map(([n, t]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = n; s.textContent = t; e.append(b, s); return e; }));
 }
 // With a timer the time is the result, and the best one is saved for each mode or list.
 function timerResult(right) {
@@ -752,6 +768,9 @@ for (const e of [...$('practice').children]) if (!e.querySelector('button')) { $
 START.closer($('level'), 'level-close');
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
+$('reading').addEventListener('click', () => learnPage.card(load('front', {}).reading[0]));
+const dayFact = () => { if (!window.CARDS_IN) return whenIn(dayFact); learnPage.card(FACT[0], Math.max(0, DECKS[FACT[0]].cards.findIndex(c => c.h === FACT[2])), () => { home(); START.reopen(); }); };
+$('day-fact').addEventListener('click', dayFact);
 $('back').addEventListener('click', () => document.body.classList.contains('inside') ? $('places-back').click() : $('lesson').hidden ? leave() : learnPage.reading() ? learnPage.back() : home()); $('menu').addEventListener('click', home);
 $('again').addEventListener('click', () => start(G.mode === 'daily' || G.vs || G.mode === 'missed' && !Stats.missed().length ? 'quick' : G.mode, !!G.timer));
 $('retry').addEventListener('click', () => start('missed'));
@@ -779,7 +798,7 @@ document.addEventListener('progress-changed', e => {
   const y = scrollY;
   if (e.detail?.start && $('stats-top').hidden || !$('home').hidden) home(); else if (!$('stats-top').hidden) { Stats.open(); scrollTo(0, y); } else if (!$('places-top').hidden) Places.draw();
 });
-Stats.init({leftOut, answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS,
+Stats.init({flagUrl, leftOut, answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS,
   name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
   questions: () => { const all = {...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
     ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, left: LEFT_OUT(), school: picked(COLLEGES), team: picked(BANK.team),
