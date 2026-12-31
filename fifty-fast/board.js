@@ -1,8 +1,9 @@
 // The leaderboard, the second half of the Stats page. account.js fetches it, and backend/leaderboard.sql decides what others can see.
 // Without accounts the page has only the player's own stats.
 //
-// The trip to the server takes most of a second at worst, so nobody waits for it: opening Stats fetches the leaderboard before it is asked for,
-// and the last one is kept in the browser as fifty-fast-board and shown until the new one arrives:
+// The trip to the server takes most of a second at worst, so nobody waits for it: the last leaderboard is kept in the browser as
+// fifty-fast-board and shown until a new one arrives, and opening Stats fetches one before it is asked for if that is old. Most players
+// open Stats for their own numbers, so it asks no more than that:
 //   {who: the account that saw it, all: {at: when, rows}, today: {at, rows, day}}
 (() => {
 const account = window.KnowMy50Account; if (!account) return;
@@ -10,7 +11,7 @@ const $ = id => document.getElementById(id), PAGE = 100;
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const press = (text, cls, f) => { const b = make('button', text, cls); b.type = 'button'; b.addEventListener('click', f); return b; };
 const plain = n => n.toLocaleString('en-US');
-const KEY = 'fifty-fast-board', FRESH = 30e3;
+const KEY = 'fifty-fast-board', FRESH = 5 * 60e3, HOUR = 60 * 60e3;
 let on = false, span = 'all', data = {}, turns = {all: 0, today: 0}, coming = {};
 // data: what is kept, plus skip (how far down "Show more" has gone). turns: the newest request for each, so a slow older one is ignored.
 
@@ -32,18 +33,16 @@ async function get(k, skip = 0) {
   data[k] = {at: Date.now(), day: day ?? undefined, rows: [...old, ...got].sort((a, b) => a.line - b.line), skip};
   keep();
 }
-// Brings both lists up to date, unless that was done a moment ago or is on its way.
-function refresh(force) {
-  for (const k of ['all', 'today']) {
-    if (!force && (coming[k] || Date.now() - known(k)?.at < FRESH)) continue;
+// Brings both lists up to date, unless that was done lately (age: how lately is good enough) or is on its way.
+function refresh(age = FRESH, lists = ['all', 'today']) {
+  for (const k of lists) {
+    if (age && (coming[k] || Date.now() - known(k)?.at < age)) continue;
     const job = coming[k] = get(k).then(() => show(), () => { if (k === span && coming[k] === job) show(true); }).finally(() => { if (coming[k] === job) coming[k] = null; });
   }
 }
-// Opening Stats: fetch now, and again if a game just played still had to be saved.
-function open() {
-  refresh();
-  if (account.behind()) account.sync().then(() => { if (!account.behind()) refresh(true); });
-}
+// Opening Stats: a daily game that was just played is saved first, and then the list has it.
+const look = () => on ? refresh() : refresh(HOUR, ['all']);
+const open = () => { if (account.behind()) account.sync().finally(look); else look(); };
 
 /* ---------- on screen ---------- */
 function draw() {
@@ -154,11 +153,12 @@ $('board-more').addEventListener('click', more);
 $('board-back').addEventListener('click', () => hide(Object.keys(hidden).filter(tag => hidden[tag][0]), 0));
 document.addEventListener('stats-open', () => { draw(); show(); open(); });   // opening the page clears the body's classes
 document.addEventListener('progress-changed', () => { recall(); show(); });   // hidden or shown again on another device
+document.addEventListener('game-saved', () => { for (const k of ['all', 'today']) if (data[k]) data[k].at = 0; keep(); if (!$('stats-top').hidden) look(); });
 // Someone signed in or out: what is kept marks the last player's own line, so it goes.
 document.addEventListener('account-changed', () => {
   data = {}; coming = {}; said = drawn = ''; turns.all++; turns.today++; localStorage.removeItem(KEY);
-  $('board-join').replaceChildren(); $('board-me').replaceChildren(); show(); if (!$('stats-top').hidden) refresh(true);
+  $('board-join').replaceChildren(); $('board-me').replaceChildren(); show(); if (!$('stats-top').hidden) refresh(0);
 });
 // Players with an account have the most to load, so their first list comes once the game has settled.
-if (account.who() && !known('all')) (window.requestIdleCallback || setTimeout)(() => refresh());
+if (account.who() && !known('all')) (window.requestIdleCallback || setTimeout)(() => refresh(FRESH, ['all']));
 })();

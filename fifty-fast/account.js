@@ -1,12 +1,14 @@
 // Optional sign-in, so progress is kept in an account and shared between devices. Everything works without it.
 //
 // Progress always lives in the browser first. When signed in, sync() puts it together with the copy in the account
-// (see progress.js), after each round, when the game opens and when it is left. Supabase keeps the accounts
-// (backend/schema.sql). Its library, cloud.js, loads only for players who are signed in or signing in.
+// (see progress.js): after the daily game, every few minutes of other play, and when the game is opened or left. Supabase keeps the
+// accounts (backend/schema.sql). Its library, cloud.js, loads only for players who are signed in or signing in.
+// Every request counts against the free plan, so a save is one request, and nothing is asked that this device can know by itself.
 //
 // Saved in the browser as fifty-fast-account:
 //   {uid, who: the email address, device: a random name for this browser, base: the progress this device and the account last shared,
 //    version: which save in the account that was, so it is downloaded again only when another device has saved since,
+//    saves: the last save from each device, as the account had them then,
 //    late: finished daily games that haven't reached the account yet, oldest first,
 //    pending: {id, snap}: a save that was sent but not confirmed, out: signed out (true) or the sign-in ran out ('expired'), at: last saved}
 // `pending` is why nothing counts twice: the account remembers the last save from each device, so after a lost
@@ -16,7 +18,7 @@ const config = window.KnowMy50Cloud, app = window.FiftyFastApp;
 // The iPhone app has no accounts until it sets FiftyFastApp.accounts.
 if (!config || app && !app.accounts) { document.getElementById('login').hidden = true; return; }
 
-const $ = id => document.getElementById(id), PRE = 'fifty-fast-', SESSION = 'knowmy50-session', DEVICES = 20, STALE = 5 * 60e3;
+const $ = id => document.getElementById(id), PRE = 'fifty-fast-', SESSION = 'knowmy50-session', DEVICES = 20, STALE = 2 * 60e3, HOLD = 5 * 60e3;   // HOLD: how long practice waits to be saved
 const get = k => { try { return JSON.parse(localStorage.getItem(PRE + k)); } catch { return null; } };
 const put = (k, v) => v == null ? localStorage.removeItem(PRE + k) : localStorage.setItem(PRE + k, JSON.stringify(v));   // fails loudly when storage is full
 const name = () => crypto.getRandomValues(new Uint32Array(2)).join('-');
@@ -28,14 +30,14 @@ const alone = job => navigator.locks ? navigator.locks.request('fifty-fast-accou
 /* ---------- Supabase ---------- */
 let loading = null, db, email = '';
 const connect = () => loading ??= import('./cloud.js').then(({createClient}) => {
-  // The sign-in is kept under a name the iPhone app doesn't back up.
-  db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: SESSION}});
+  // The sign-in is kept under a name the iPhone app doesn't back up. It is renewed when it is needed, not every hour the game is open.
+  db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: SESSION, autoRefreshToken: false}});
 }).catch(e => { loading = null; throw e; });
 // Supabase answers {data, error} instead of throwing.
 const ask = async request => { const {data, error} = await request; if (error) throw Object.assign(new Error(error.message), {code: error.code, status: error.status}); return data; };
 // Who is signed in, or null once the sign-in has run out. Throws when there is no connection to check.
 async function player() {
-  const user = (await ask(db.auth.getSession())).session?.user || null;
+  const {session} = await ask(db.auth.getSession()).catch(e => { if (localStorage.getItem(SESSION)) throw e; return {}; }), user = session?.user || null;   // the library takes one that ran out away
   email = user?.email || ''; return user;
 }
 
@@ -43,7 +45,7 @@ async function player() {
 class Gone extends Error {}      // the account was deleted on another device
 class Newer extends Error {}     // the account was saved by a later version of the game
 const VERSION = 1;
-let state = '', timer = 0;       // state: '', 'saving', 'failed', 'newer'
+let state = '', timer = 0, held = false;       // state: '', 'saving', 'failed', 'newer'. held: something waits to be saved
 
 // Saves what differs from what is on this device. True if anything did.
 function write(next) {
@@ -67,16 +69,20 @@ async function fetched(uid) {
 // A finished daily game waits here until it is in the account. The leaderboard counts a game when it is saved, and progress holds only
 // the newest one, so without this a game finished offline would be lost to the next day's.
 function finished() {
-  const a = get('account'), d = get('daily'); if (!a || !d || d.i < d.set.length) return;
+  const a = get('account'), d = get('daily'); if (!a || !d || d.i < d.set.length || a.base?.daily?.day === d.day && a.base.daily.i >= d.set.length) return;
   try { put('account', {...a, late: [...(a.late || []).filter(g => g.day !== d.day), d].slice(-7)}); } catch {}   // the server takes games up to a week late
 }
 const landed = (days, late = []) => { const left = late.filter(g => !days.includes(g.day)); return left.length ? left : undefined; };
+// What this device last saw in the account. A save on top of it goes through only if that is still what is there, so it needs no look first.
+const remembered = ({base, version, saves, pending}) => base && version && saves && !pending ? {version, data: {v: VERSION, saves, progress: base}} : null;
 // Brings the account and this device together. True if this device got something new.
-async function exchange(uid) {
-  let sent, result, version;
+// In the middle of a game (busy) it only saves, and leaves it for later if that takes more than the one request.
+async function exchange(uid, busy) {
+  let sent, result, version, saves;
   for (let tries = 0; ; tries++) {
     if (tries > 4) throw new Error('Too many devices saving at once');
-    const row = await fetched(uid), cloud = row?.data, a = get('account'), table = db.from('progress');
+    const known = !tries && unsaved() && remembered(get('account')); if (busy && !known) return false;   // nothing to save, or another device saved first
+    const row = known || await fetched(uid), cloud = row?.data, a = get('account'), table = db.from('progress');
     if (a?.uid !== uid) throw new Error('Another account is signed in');
     if (!cloud && a.base) throw new Gone();
     if (cloud?.v > VERSION) throw new Newer();
@@ -85,13 +91,13 @@ async function exchange(uid) {
     const late = row ? (a.late || []).filter(g => g.day < result.daily?.day) : [];
     if (late.length) {   // each older game is saved once by itself, then what was there comes back, and the rest goes on as usual
       let at = row.version;
-      for (const daily of [...late, cloud.progress.daily]) at = (await ask(table.update({data: {...cloud, progress: {...cloud.progress, daily}}}).eq('player', uid).eq('version', at).select('version')))[0]?.version;
+      for (const daily of [...late, cloud.progress.daily]) at &&= (await ask(table.update({data: {...cloud, progress: {...cloud.progress, daily}}}).eq('player', uid).eq('version', at).select('version')))[0]?.version;
       if (at) { const now = get('account'); put('account', {...now, late: landed(late.map(g => g.day), now.late)}); }
       continue;
     }
-    if (cloud && Progress.same(result, cloud.progress)) { version = row.version; break; }
+    if (cloud && Progress.same(result, cloud.progress)) { if (known) continue; ({version} = row); ({saves} = cloud); break; }
     const id = name(), {[a.device]: _, ...others} = cloud?.saves || {};
-    const saves = Object.fromEntries([...Object.entries(others).slice(1 - DEVICES), [a.device, id]]);
+    saves = Object.fromEntries([...Object.entries(others).slice(1 - DEVICES), [a.device, id]]);
     put('account', {...a, base, pending: {id, snap: sent}});
     const data = {v: VERSION, saves, progress: result};
     try {
@@ -104,21 +110,22 @@ async function exchange(uid) {
   }
   // Answers given while that was on its way are added on top. The base goes first: if storage fills up in between, nothing counts twice.
   const next = Progress.merge(result, progress(), sent), {pending, ...a} = get('account');
-  put('account', {...a, late: landed([result.daily?.day], a.late), base: result, version, at: Date.now()});
-  return write(next);
+  put('account', {...a, late: landed([result.daily?.day], a.late), base: result, version, saves, at: Date.now()});
+  if (a.late) document.dispatchEvent(new Event('game-saved'));   // the leaderboard has changed
+  return !busy && write(next);
 }
-async function sync() {
+async function sync(leaving) {
+  const busy = playing(); if (!active() || busy && leaving !== true) return;
   clearTimeout(timer);
-  if (!active() || playing()) return;
   state = 'saving'; draw();
   try {
     await connect();
     await alone(async () => {
       const a = active(); if (!a) return;
       if ((await player())?.id !== a.uid) { put('account', {...a, out: 'expired'}); return; }
-      if (await exchange(a.uid)) refresh();
+      if (await exchange(a.uid, busy)) refresh();
     });
-    state = '';
+    state = ''; held = busy && !!active() && unsaved();
   } catch (e) {
     state = e instanceof Newer ? 'newer' : 'failed';
     if (e instanceof Gone) { state = ''; await forget(); note = 'That account was deleted. Your progress is still on this device.'; }
@@ -129,6 +136,15 @@ async function sync() {
 const signOut = async () => { await db?.auth.signOut({scope: 'local'}).catch(() => {}); email = ''; try { localStorage.removeItem(SESSION); } catch {} };
 const forget = async () => { put('account', null); await signOut(); };
 const soon = (wait = 1500) => { clearTimeout(timer); timer = setTimeout(sync, wait); };
+// Something here isn't in the account yet. The account can also hold more than this device knows about, which is nothing to save.
+const unsaved = () => { const {base} = active(), here = progress(); return !Progress.same(here, base) && !Progress.same(Progress.merge(base, here, base), base); };
+const stale = () => !(Date.now() - active().at < STALE);           // another device may have saved since
+// The daily game is saved at once, for the leaderboard. Practice is saved every few minutes, and when the game is left.
+function played() {
+  const a = active(); if (!a) return;
+  if (a.late) return soon();
+  held = true; connect().catch(() => {}); soon(Math.max(1500, (a.at || 0) + HOLD - Date.now()));
+}
 // Shows progress that came from another device, unless the player is busy with something.
 function refresh() {
   if (document.querySelector('dialog[open]:not(#account-box)')) return;
@@ -197,7 +213,7 @@ function draw() {
   if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
 }
 const how = () => state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.' : state === 'saving' ? 'Saving your progress…'
-  : state === 'failed' ? navigator.onLine ? 'Not saved yet. The game will keep trying.' : 'Not saved yet. It will be saved when you’re back online.' : 'Your progress is saved to your account.';
+  : state === 'failed' ? navigator.onLine ? 'Not saved yet. The game will keep trying.' : 'Not saved yet. It will be saved when you’re back online.' : held ? 'Your latest answers will be saved to your account in a few minutes.' : 'Your progress is saved to your account.';
 function fill(kind, ...parts) {
   const inner = make('div'); inner.append(...parts); inner.firstChild.id = 'account-title';
   box.dataset.kind = kind; box.replaceChildren(inner, x); if (!box.open) box.showModal();
@@ -283,7 +299,7 @@ function open(kind, address = '') {
 window.KnowMy50Account = {
   who: () => active()?.uid || '', signUp: () => open('up'), signIn: () => open('in'), rename, sync, soon,
   async report(tag, seen) { await connect(); return ask(db.rpc('report_name', {tag, seen})); },   // 'ok', 'changed', 'limit' or 'invalid'
-  behind: () => !!active() && !Progress.same(progress(), active().base),   // something here isn't in the account yet
+  behind: () => !!active()?.late,   // a finished daily game isn't in the account yet
   async board(day, skip) {
     if (active()) { await connect(); return ask(db.rpc('leaderboard', {day, skip})); }
     const r = await fetch(config.url + '/rest/v1/rpc/leaderboard', {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify({day, skip})});
@@ -294,17 +310,17 @@ window.KnowMy50Account = {
 
 // The button at the top of the start page.
 START.login(() => {
-  active() ? account() : open('in');
+  if (!active()) return open('in');
+  account(); if (held) sync();
 });
-document.addEventListener('round-over', () => { finished(); draw(); soon(); });
+document.addEventListener('round-over', () => { finished(); played(); draw(); });
 document.addEventListener('places-changed', () => soon(5000));   // long enough to tick off several places in one save
-document.addEventListener('stats-open', () => { draw(); if (active() && !(Date.now() - active().at < STALE)) soon(); });
+document.addEventListener('stats-open', () => { draw(); if (active() && stale()) soon(); });
 document.addEventListener('visibilitychange', () => {
-  const a = active(); if (!a) return;
-  if (document.hidden ? !Progress.same(progress(), a.base) : !(Date.now() - a.at < STALE)) sync();
+  if (active() && (document.hidden ? unsaved() : stale())) sync(document.hidden);
 });
-addEventListener('online', sync);
+addEventListener('online', () => { if (active() && (stale() || unsaved())) sync(); });
 addEventListener('storage', e => { if (e.key === PRE + 'account') draw(); });
 draw();
-if (active()) (window.requestIdleCallback || setTimeout)(sync);
+if (active()) (window.requestIdleCallback || setTimeout)(() => { if (active() && (stale() || unsaved())) sync(); });
 })();

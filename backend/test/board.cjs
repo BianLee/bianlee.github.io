@@ -10,6 +10,8 @@ const board=(t,o={})=>go('rpc/leaderboard',t,o).then(r=>r[1]),name=(t,n)=>go('rp
 const game=(day,o={})=>{const {pts=900,t=3,n=10,lt=30,lp=300*n}=o;return {mode:'daily',day,i:8,set:[...Array(7).fill({q:'x',a:'Ohio',st:['OH']}),{list:1,secs:45,st:[...'abcdefghij']}],done:[...Array(7).fill({pts,t,tier:'fast'}),{pts:lp,t:lt,got:[...'abcdefghij'].slice(0,n)}]}};
 const save=(id,t,daily,days={})=>go('progress?on_conflict=player',t,{player:id,data:{v:1,progress:{stats:{days},daily,places:{secret:1}}}}).then(r=>r[0]===409?patch(id,t,daily,days):r);
 const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress:{stats:{days},daily}}},'PATCH');
+// The game looks for news from other devices once its last save is two minutes old. Here every opening and return comes later than that.
+const LATER=()=>{if(!location.host)return;const old=()=>{const a=JSON.parse(localStorage['fifty-fast-account']||'null');if(a&&a.at)localStorage['fifty-fast-account']=JSON.stringify({...a,at:1})};old();addEventListener('online',old)};
 (async()=>{
  const newest=+sql("select ((now()+interval '14 hours') at time zone 'utc')::date - date '2026-12-26'"),today=+sql("select (now() at time zone 'utc')::date - date '2026-12-26'"),ids=[1,2,3].map(n=>`10000000-0000-4000-8000-00000000000${n}`),[A,B,D]=ids.map(as);
  sql(`insert into auth.users(id,email,created_at) values ${ids.map((i,n)=>`('${i}','secret${n}@example.com',now())`)}`);
@@ -53,7 +55,7 @@ const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress
  // in the browser: 130 players, two of them equal
  sql(`with u as (insert into auth.users(id,email) select gen_random_uuid(),'bot'||n||'@example.com' from generate_series(1,130) n returning id,email), p as (insert into public.players select id,'Player '||substr(email,4,length(email)-15) from u) insert into public.scores select id,1,least(9999,10000-substr(email,4,length(email)-15)::int/2*2) from u`);
  const b=await chromium.launch(),errs=[],CFG=`window.KnowMy50Cloud={url:'${C}',key:'${ANON}'};`;
- const dev=async(w,h,dark,url=U)=>{const c=await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block'});await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));if(dark)await p.addInitScript(()=>localStorage.setItem('fifty-fast-theme','"dark"'));await p.goto(url,{waitUntil:'networkidle'});return p};
+ const dev=async(w,h,dark,url=U)=>{const c=await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block'});await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));await c.addInitScript(LATER);const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));if(dark)await p.addInitScript(()=>localStorage.setItem('fifty-fast-theme','"dark"'));await p.goto(url,{waitUntil:'networkidle'});return p};
  const flat=async(p,n)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(w>0)errs.push(n+' is wider by '+w);await p.waitForTimeout(150);await p.screenshot({path:`/tmp/board-${n}.png`})};
  const lines=p=>p.locator('#board-rows tr').count(),show=async p=>{await p.click('[data-tab=stats]');await p.click('[data-show=board]');await p.waitForSelector('#board-rows tr')};
  await Promise.all([[393,760],[320,568],[1280,800],[740,360]].map(async([w,h])=>{
@@ -73,7 +75,7 @@ const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress
   // reopening keeps the leaderboard, and leaving takes the name off
   await p.click('[data-tab=home]'); await p.click('[data-tab=stats]'); await p.waitForSelector('#board-rows .you'); await p.click('text=Change name'); await p.click('text=Leave the leaderboard'); await p.waitForSelector('#board-join input'); assert.equal(await p.locator('#board-rows .you').count(),0);
   await p.context().setOffline(true); await p.click('[data-span=all]'); await p.waitForFunction(()=>document.querySelectorAll('#board-rows tr').length===100);
-  await p.evaluate(()=>{const n=Date.now;Date.now=()=>n()+60e3}); await p.click('[data-show=you]'); await p.click('[data-show=board]'); await p.waitForSelector('text=This may be out of date'); assert.equal(await lines(p),100); await p.context().setOffline(false);
+  await p.evaluate(()=>{const n=Date.now;Date.now=()=>n()+600e3}); await p.click('[data-show=you]'); await p.click('[data-show=board]'); await p.waitForSelector('text=This may be out of date'); assert.equal(await lines(p),100); await p.context().setOffline(false);
   await p.click('#login'); await p.click('text=Sign out'); await p.waitForSelector('#board-join:has-text("Make an account")'); assert(!/"you":true|"who":"\w/.test(await p.evaluate(()=>localStorage['fifty-fast-board']||'')));
  }));
  // players hidden on one device are hidden on the other, also those hidden before the list moved to the account
@@ -93,16 +95,18 @@ const patch=(id,t,daily,days)=>go('progress?player=eq.'+id,t,{data:{v:1,progress
   await q.evaluate(()=>localStorage.removeItem('fifty-fast-board')); await q.goto('about:blank'); await q.goto(url,{waitUntil:'networkidle'}); t['signed in, first time']=await open(q,1000);
   await q.goto('about:blank'); await q.goto(url,{waitUntil:'commit'}); t['signed in, straight away']=await open(q,0);
   // a game just played shows up by itself
-  await q.waitForTimeout(3000); await q.evaluate(g=>{localStorage['fifty-fast-daily']=JSON.stringify(g)},game(today,{pts:1,n:0})); await q.click('[data-tab=home]'); await q.click('[data-tab=stats]'); await q.waitForSelector('#board-rows .you:has-text("7")'); await slow(0);
+  await q.waitForTimeout(3000); await q.evaluate(g=>{localStorage['fifty-fast-daily']=JSON.stringify(g);document.dispatchEvent(new Event('round-over'))},game(today,{pts:1,n:0})); await q.click('[data-tab=home]'); await q.click('[data-tab=stats]'); await q.waitForSelector('#board-rows .you:has-text("7")'); await slow(0);
  }
  // a real game, played through: the server has to come to the same points as the page
  for(const [from,url] of Object.entries({now:U,...(process.env.OLD&&{before:process.env.OLD})})){
-  const q=await dev(393,760,false,url); await q.click('#login'); await q.click('#account-box .other'); await q.fill('#account-box [type=email]',from+'-real@example.com'); await q.fill('#account-box [type=password]','pass-word-1'); await q.fill('#account-box [name=nickname]','Real '+from); await q.click('#account-box .go'); await q.waitForFunction(()=>!document.querySelector('#account-box').open);
-  await q.click('#daily'); const saved=()=>q.evaluate(()=>JSON.parse(localStorage['fifty-fast-daily']));
-  for(let i=0;i<7;i++){await q.waitForFunction(i=>document.querySelector('#step').textContent.startsWith(i+1+' of'),i); await q.waitForTimeout([400,900,3000,500,7000,600,800][i]); if(i===3){await q.click('#skip');continue} await q.fill('#guess',(await saved()).set[i].a); if(await q.locator('#say.ok,#say.bad').count()===0)await q.press('#guess','Enter')}
-  await q.waitForFunction(()=>document.querySelector('#step').textContent.startsWith('8 of')); const names=await q.evaluate(()=>JSON.parse(localStorage['fifty-fast-daily']).set[7].st.map(id=>STATES.find(s=>s.id===id).n)); for(const n of names){await q.waitForTimeout(350);await q.fill('#guess',n)}
+  const q=await dev(393,760,false,url); await q.route(/\/game\.js/,async r=>{const x=await r.fetch();r.fulfill({response:x,body:(await x.text()).replace('START.ready();','START.ready();window.T={cur,isRight,settle,get G(){return G},get busy(){return waiting||wait}};')})}); await q.reload(); await q.click('#login'); await q.click('#account-box .other'); await q.fill('#account-box [type=email]',from+'-real@example.com'); await q.fill('#account-box [type=password]','pass-word-1'); await q.fill('#account-box [name=nickname]','Real '+from); await q.click('#account-box .go'); await q.waitForFunction(()=>!document.querySelector('#account-box').open);
+  await q.click('#daily');
+  for(let i=0;i<8;i++){await q.waitForFunction(i=>T.G.i===i&&!T.busy,i); await q.waitForTimeout([400,900,3000,500,7000,600,800,400][i]);
+   await q.evaluate(async i=>{const c=T.cur(),g=document.getElementById('guess'),say=t=>{g.value=t;g.dispatchEvent(new InputEvent('input',{bubbles:true}))};
+    if(c.list){for(const id of c.st){await new Promise(r=>setTimeout(r,350));say(STATES.find(s=>s.id===id).n)}}
+    else if(c.pick)[...document.querySelectorAll('#picks button')].find(b=>T.isRight(c,b.value)===(i!==3)).click();else T.settle(i!==3,i===3?0:1)},i)}
   await q.waitForSelector('#total:visible'); await q.waitForTimeout(2000); const pts=+(await q.textContent('#total')).replace(/\D/g,'');   // the total counts up
-  let got='';for(let i=0;i<30&&!got;i++){await q.waitForTimeout(200);got=sql(`select points from public.scores s join public.players p using(player) where p.name='Real ${from}'`)} assert(pts>3000); if(from==='now')assert.equal(+got,pts);else assert(+got<=pts&&+got>pts*.9,from); console.log('a real game',from,pts,+got);   // copies from before speed counted for more can show a little more than the server allows
+  let got='';for(let i=0;i<30&&!got;i++){await q.waitForTimeout(200);got=sql(`select s.points from public.scores s join public.players p using(player) where p.name='Real ${from}'`)} assert(pts>3000); if(from==='now')assert.equal(+got,pts);else assert(+got<=pts&&+got>pts*.9,from); console.log('a real game',from,pts,+got);   // copies from before speed counted for more can show a little more than the server allows
  }
  console.log(times); for(const [k,ms] of Object.entries(times.now))assert(ms<100,k+' took '+ms);
  sql(`delete from auth.users where id='${ids[0]}'`); assert(!(await board('')).some(r=>r.name==='Ann Lee')); console.log('leaderboard page ok; errors',errs); await b.close(); process.exit(errs.length?1:0);

@@ -6,7 +6,7 @@ const jwt=o=>{const h=b64({alg:'HS256',typ:'JWT'})+'.'+b64({exp:Math.floor(Date.
 const ANON=jwt({role:'anon'}),CFG=`window.KnowMy50Cloud={url:'${C}',key:'${ANON}'};`,errs=[],bad=[];
 const sql=q=>execFileSync('psql',['-qAtX','-h','127.0.0.1','-p','55432','-U','postgres','-c',q],{encoding:'utf8'}).trim();
 const dump=()=>execFileSync('pg_dump',['--data-only','--inserts','-h','127.0.0.1','-p','55432','-U','postgres','postgres'],{encoding:'utf8',maxBuffer:1e9});
-const check=async(what,f)=>{try{await f();console.log('ok  ',what)}catch(e){bad.push(what);console.log('FAIL',what,'\n    ',String(e.message).split('\n').slice(0,6).join('\n     '))}};
+const check=async(what,f)=>{try{await f();console.log('ok  ',what)}catch(e){bad.push(what);console.log('FAIL',what,'\n    ',String(e.message).split('\n').slice(0,16).join('\n     '))}};
 const api=async(path,t,o={})=>{const r=await fetch(C+path,{...o,headers:{apikey:ANON,authorization:'Bearer '+(t||ANON),'content-type':'application/json',prefer:'return=representation'}});let j=null;try{j=await r.json()}catch{}return [r.status,j]};
 const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify(o)});
 (async()=>{
@@ -17,7 +17,8 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
  // one more right answer to a made-up question, or n
  const answer=(p,q,n=1)=>p.evaluate(([q,n])=>{const s=JSON.parse(localStorage['fifty-fast-stats']||'{"v":1,"q":{},"lists":{},"days":{},"long":0}'),x=s.q[q]||[0,0,0,0,0,0];s.q[q]=[x[0]+n,x[1]+n,x[2]+n,1,Date.now(),0];localStorage['fifty-fast-stats']=JSON.stringify(s)},[q,n]);
  const count=async(p,q)=>(await get(p,'stats')).q[q]?.[0]||0;
- const sync=async p=>{const at=(await get(p,'account'))?.at;await p.evaluate(()=>dispatchEvent(new Event('online')));await p.waitForFunction(at=>{const a=JSON.parse(localStorage['fifty-fast-account']||'null');return !a||a.out||a.at>at},at,{timeout:6000}).catch(()=>{});await p.waitForTimeout(150)};
+ // Saves, and looks for news from other devices, which the game does by itself once the last save is five minutes old.
+ const sync=async p=>{const at=await p.evaluate(()=>{const a=JSON.parse(localStorage['fifty-fast-account']||'null');if(a&&!a.out)localStorage['fifty-fast-account']=JSON.stringify({...a,at:1});dispatchEvent(new Event('online'));return 1});await p.waitForFunction(at=>{const a=JSON.parse(localStorage['fifty-fast-account']||'null');return !a||a.out||a.at>at},at,{timeout:6000}).catch(()=>{});await p.waitForTimeout(150)};
  const token=p=>p.evaluate(()=>JSON.parse(localStorage['knowmy50-session']).access_token);
  const ann='ann'+id%1e8,bob='bob'+id%1e8,a=await dev(),z=await dev();
  await answer(a,'x|y',3);await sign(a,ann,true);await answer(z,'secret of bob|y',2);await sign(z,bob,true);
@@ -89,6 +90,23 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
   for(let i=0;i<3;i++){await answer(a,'traffic '+'cab'[i]+'|y');await sync(a)}assert.deepEqual([full,await a.evaluate(()=>drawn)],[0,0]);
   const c=await dev();await sign(c,ann);await answer(c,'traffic c|y',4);await sync(c);await sync(a);assert.deepEqual([full,await a.evaluate(()=>drawn),await count(a,'traffic c|y')],[1,1,5]);
   assert.equal(sql(`select data#>>'{progress,stats,q,traffic b|y,0}' from public.progress where player='${ua}'`),'1');await c.context().close();a.off('request',seen);
+ });
+ await check('a save is one request, practice waits, and coming back soon asks nothing',async()=>{
+  const p=await dev(),asked=[];await sign(p,ann);await p.waitForTimeout(500);p.on('request',r=>{const u=new URL(r.url());if(u.origin===C&&r.method()!=='OPTIONS'&&!/leaderboard/.test(u))asked.push(r.method()+' '+u.pathname.replace('/rest/v1/',''))});
+  const over=()=>p.evaluate(()=>document.dispatchEvent(new Event('round-over'))),took=()=>asked.splice(0).join(),hide=yes=>p.evaluate(yes=>{Object.defineProperty(document,'hidden',{value:yes,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},yes);
+  await answer(p,'one|y');await over();await p.waitForTimeout(2200);assert.equal(took(),'','practice was saved at once');assert.match(await p.textContent('#stats-where'),/in a few minutes/);
+  await hide(true);await p.waitForTimeout(700);assert.equal(took(),'PATCH progress');assert.equal(sql(`select data#>>'{progress,stats,q,one|y,0}' from public.progress where player='${ua}'`),'1');
+  await hide(false);await p.reload();await p.waitForTimeout(1200);assert.equal(took(),'','coming back soon');
+  await answer(p,'two|y');await p.reload();await p.waitForTimeout(1200);assert.equal(took(),'PATCH progress','left without saving');
+  // in the middle of a game: saved when the player leaves, and nothing on the device changes even when another device has saved
+  await answer(p,'three|y');await p.evaluate(()=>document.body.classList.add('play'));await hide(true);await p.waitForTimeout(700);assert.equal(took(),'PATCH progress');await hide(false);
+  await answer(a,'away|y');await sync(a);await answer(p,'four|y');await hide(true);await p.waitForTimeout(700);assert.equal(took(),'PATCH progress');assert.equal(await count(p,'away|y'),0);await hide(false);
+  await p.evaluate(()=>document.body.classList.remove('play'));await sync(p);await sync(a);for(const x of [p,a])for(const q of ['one|y','two|y','three|y','four|y','away|y'])assert.equal(await count(x,q),1,q);
+  // the daily game is saved at once, then a round of practice after it waits again
+  took();const day=+sql("select (now() at time zone 'utc')::date - date '2026-12-26'");
+  await p.evaluate(day=>{localStorage['fifty-fast-daily']=JSON.stringify({mode:'daily',day,i:8,set:[...Array(7).fill({q:'x',a:'Ohio',st:['OH']}),{list:1,secs:45,st:[...'abcdefghij']}],done:[...Array(7).fill({pts:500,t:3,tier:'fast'}),{pts:3000,t:30,got:[...'abcdefghij']}]});document.dispatchEvent(new Event('round-over'))},day);
+  await p.waitForTimeout(2200);assert.equal(took(),'PATCH progress');assert.equal(sql(`select points from public.scores where player='${ua}' and day=${day}`),'6500');await answer(p,'five|y');await over();await p.waitForTimeout(2200);assert.equal(took(),'');
+  await p.context().close();
  });
  await check('deleting an account leaves nothing of it',async()=>{
   await rpc('leaderboard',B);const tag=sql(`select tag from public.tags where player='${ua}'`);assert.equal((await rpc('report_name',B,{tag,seen:ann}))[1],'ok');

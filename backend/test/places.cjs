@@ -3,10 +3,12 @@ const {chromium}=require(process.argv[2]),assert=require('assert'),{createHmac}=
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),head=b64({alg:'HS256',typ:'JWT'})+'.'+b64({exp:Math.floor(Date.now()/1000)+3000,role:'anon'});
 const key=head+'.'+createHmac('sha256',process.argv[3]).update(head).digest('base64url'),email=`places${Date.now()}@example.com`,errs=[];
 const log=(states,cities,airports)=>{const o=a=>Object.fromEntries(a.map(x=>[x,[1,1700000000]]));return {v:1,states:o(states),cities:o(cities),airports:o(airports)}};
+// The game looks for news from other devices once its last save is two minutes old. Here every opening and return comes later than that.
+const LATER=()=>{if(!location.host)return;const old=()=>{const a=JSON.parse(localStorage['fifty-fast-account']||'null');if(a&&a.at)localStorage['fifty-fast-account']=JSON.stringify({...a,at:1})};old();addEventListener('online',old)};
 (async()=>{
  const b=await chromium.launch();
  const dev=async(size,places)=>{const c=await b.newContext({viewport:size,serviceWorkers:'block'});await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:`window.KnowMy50Cloud={url:'http://localhost:54321',key:'${key}'};`}));
-  const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8123/fifty-fast/');await p.evaluate(l=>localStorage.setItem('fifty-fast-places',JSON.stringify(l)),places);await p.reload();await p.waitForTimeout(600);await p.click('[data-tab=places]');return p};
+  await c.addInitScript(LATER);const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8123/fifty-fast/');await p.evaluate(l=>localStorage.setItem('fifty-fast-places',JSON.stringify(l)),places);await p.reload();await p.waitForTimeout(600);await p.click('[data-tab=places]');return p};
  const tiles=p=>p.evaluate(()=>[...document.querySelectorAll('#places-tiles b')].map(b=>b.textContent).join()),wait=(p,t)=>p.waitForFunction(t=>[...document.querySelectorAll('#places-tiles b')].map(b=>b.textContent).join()===t,t).catch(async()=>{throw Error(`${t} expected, but ${await tiles(p)}`)});
  const wake=p=>p.evaluate(()=>dispatchEvent(new Event('online')));
  const sign=async(p,up)=>{await p.click(up?'#account-places':'#login');if(!up&&await p.locator('text=I have an account').isVisible())await p.click('text=I have an account');await p.fill('#account-box [type=email]',email);await p.fill('#account-box [type=password]','a-long-password');await p.click('#account-box .go');await p.waitForSelector('#places-note:has-text("saved to your account")')};

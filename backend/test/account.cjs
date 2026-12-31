@@ -3,9 +3,11 @@ const S=process.argv[3],{createHmac}=require('crypto'),b64=o=>Buffer.from(JSON.s
 const jwt=o=>{const h=b64({alg:'HS256',typ:'JWT'})+'.'+b64({exp:Math.floor(Date.now()/1000)+3000,...o});return h+'.'+createHmac('sha256',S).update(h).digest('base64url')};
 const ANON=jwt({role:'anon'}),C='http://localhost:54321',CFG=`window.KnowMy50Cloud={url:'${C}',key:'${ANON}'};`;
 const errs=[];
+// The game looks for news from other devices once its last save is two minutes old. Here every opening and return comes later than that.
+const LATER=()=>{if(!location.host)return;const old=()=>{const a=JSON.parse(localStorage['fifty-fast-account']||'null');if(a&&a.at)localStorage['fifty-fast-account']=JSON.stringify({...a,at:1})};old();addEventListener('online',old)};
 (async()=>{
  const b=await chromium.launch();;
- const dev=async(who,o={})=>{const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',...o});  await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));const p=await c.newPage();p.who=who;p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto(U);return p};
+ const dev=async(who,o={})=>{const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',...o});  await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));await c.addInitScript(LATER);const p=await c.newPage();p.who=who;p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto(U);return p};
  const get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem('fifty-fast-'+k)),k);
  const seed=(p,o)=>p.evaluate(o=>{for(const k in o)localStorage.setItem('fifty-fast-'+k,JSON.stringify(o[k]))},o);
  // Phones leave Places and Stats through the tab bar, and other screens through Back.
