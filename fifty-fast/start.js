@@ -133,6 +133,9 @@ const START = (() => {
       $('dare').hidden = false; $('dare').style.visibility = 'hidden';
       $('step').textContent = 'Challenge'; $('score').textContent = '';
     }
+    // A link such as #play=schools, from the pages in ../knowmy50/, opens that mode, or #play=daily today's game. game.js's home() takes it out of the address.
+    const asked = location.hash.match(/^#play=([\w-]+)$/)?.[1];
+    if (asked === 'daily' || CARDS[asked]) pressed = asked === 'daily' ? asked : 'mode-' + asked;
     addEventListener('click', press);
     $('login').addEventListener('click', () => account ? account() : wanted = true);
   }

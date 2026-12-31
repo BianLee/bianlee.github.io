@@ -5,6 +5,6 @@
 @media(max-width:600px){#top .row .go{flex:1;padding-inline:8px}}   /* after a round, the main button takes the room that Share leaves */
 /* About KnowMy50, under the modes. Only on the start page, and on phones not while a group is open. */
 #about{display:none}.home #about{display:block;grid-area:4/1/5/-1;max-width:68ch;margin-top:48px}
-#about h2{margin-bottom:12px}#about h3{margin:24px 0 4px}#about a{color:inherit;margin-right:16px}#about-links{margin-top:24px}
+#about h2{margin-bottom:12px}#about h3{margin:24px 0 4px}#about a{color:inherit;margin-right:16px}#about-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:24px}#about #about-links a{margin:0}
 #about ul{margin:0;padding-left:20px}#about li{display:list-item;padding:0;border:0}#about li+li{margin-top:4px}
 @media(max-width:600px){.home #about{grid-row:6;margin-top:32px}[data-group] .home #about{display:none}}

@@ -7,6 +7,7 @@ The site at https://bianlee.github.io/
   - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
   - `../knowmy50/` only forwards to this folder, with any challenge in the link. So `fifty-fast/` is the address search engines are told to use (`canonical`).
   - The About section in `index.html` describes the game for new players, search engines and AI assistants. Keep it true when modes change.
+  - `../knowmy50/` also has a page for each of three questions people ask, such as a daily US geography game, all styled by `page.css`. Their Play buttons use `#play=` and a mode's name from `start.js`. A new page goes in `version.mjs` and `sitemap.xml`.
   - `data.js` holds the questions, lists, schools and teams.
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
