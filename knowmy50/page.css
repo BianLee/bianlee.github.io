@@ -1,16 +1,20 @@
-/* The pages that each answer one question about the game. They look like help.html. Sizes come from ../fifty-fast/sizes.css. */
+/* The pages that each answer one question about the game. The parts are white cards, as in help.html, under a photo from the start page (public domain or CC0, so without a credit). Sizes come from ../fifty-fast/sizes.css. */
 @font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(../fifty-fast/fonts/overpass.woff2) format("woff2")}
 :root{color-scheme:light;--sea:#fff;--ink:#000;--page:#f1f1f2;--fill:#fff;--rule:#dcdcde}
 :root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--page:#000;--fill:#242426;--rule:#434347}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-main{max-width:66ch;margin:auto;padding:28px max(16px,3vw) 60px}
-h1{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;margin:24px 0 16px;text-wrap:balance}
-h2{font-weight:600;font-size:var(--t-title);margin:32px 0 8px}h3{font-weight:500;font-size:var(--t-body);margin:16px 0 4px}
+main{max-width:720px;margin:auto;padding:0 max(16px,3vw) 48px}
+header{display:flex;align-items:center;height:var(--h-top)}header a{font-weight:800;font-size:var(--t-large);letter-spacing:-.02em;text-decoration:none}
+#hero{position:relative;margin-bottom:16px;border-radius:var(--r-box);overflow:hidden;background:#000}#hero img{display:block;width:100%;height:clamp(180px,30vw,240px);object-fit:cover}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgb(0 0 0/.8))}
+section{margin-top:12px;padding:16px;border-radius:var(--r-box);background:var(--fill)}section>:last-child{margin-bottom:0}
+h1{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;position:absolute;z-index:1;inset:auto 16px 16px;margin:0;color:#fff;text-wrap:balance}
+h2{font-weight:600;font-size:var(--t-title);margin:0 0 8px}h3{font-weight:500;font-size:var(--t-body);margin:16px 0 4px}
 p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
 ul,ol{margin:0 0 12px;padding-left:24px}li+li{margin-top:4px}
 a.go{display:inline-block;margin:4px 0 8px;padding:var(--p-main);border-radius:var(--r-button);background:var(--ink);color:var(--sea);font-weight:500;font-size:var(--t-title);line-height:var(--l-button);text-decoration:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-table{width:100%;border-collapse:collapse;background:var(--fill);border-radius:var(--r-box);overflow:hidden}
-th,td{padding:var(--p-row);text-align:left;vertical-align:top}th{font-weight:600}td{border-top:1px solid var(--rule)}
-#more{margin-top:48px;display:flex;flex-wrap:wrap;gap:8px 24px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{font-weight:600}td{border-top:1px solid var(--rule)}
+#more{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 24px}
