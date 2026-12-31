@@ -1,4 +1,4 @@
-// Practice rounds: driving distances, interstates, cities in order of size, and Pin the city, which is in pin.js.
+// Practice rounds: driving distances, interstates, cities in order of size, the closest city, and Pin the city, which is in pin.js.
 // Drives and interstates come from drives.txt, city sizes from populations.txt. bank.js reads both and hands over the rows.
 // drives: {drives, well, harder}, each a list of {from, to, miles, road, wrong, path}.  people: {well, harder}, each a list of {city, st, now, lat, lon}.
 function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash, look, whole, say, settle, waiting, busy, closeAt, overview}) {
@@ -54,6 +54,36 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     }
     return [...out, ...rest].slice(0, 10);
   }
+  // Which of four cities is closest to another one, in a straight line. For each city asked about, i picks another right answer, and again
+  // everything follows from the names. The right city has to be nearer by a clear margin, and no two choices may be neighbors, so that
+  // where exactly a city begins never matters. Alaska and Hawaii are left out, because the map draws them somewhere else.
+  const NEAR = new Map(), nearKey = c => `${c.q}|${c.a}`;   // {home, right, wrong: [three], miles: a city's distance from home} behind each question
+  const brief = c => pin.called(c, `${c.city}, ${c.st}`);   // with its state only where another city has the same name
+  function closest(homes, pool, each, {times, more, far, room, apart}) {
+    const out = [];
+    for (const home of homes) for (let i = 0, had = []; i < each; i++) {
+      const order = pool.filter(c => c !== home && c.city !== home.city).map(c => ({c, miles: pin.apart([home.lon, home.lat], [c.lon, c.lat]), by: seeded(`${home.city} ${home.st} ${c.city} ${c.st}`, i)()})).sort((a, b) => a.by - b.by);
+      for (const right of order) {
+        if (right.miles < 60 || right.miles > far || had.includes(right.c)) continue;
+        const four = [right];
+        for (const o of order) if (four.length < 4 && o.miles >= Math.max(right.miles * times, right.miles + more) && o.miles <= right.miles + room
+          && four.every(x => x.c.city !== o.c.city && pin.apart([x.c.lon, x.c.lat], [o.c.lon, o.c.lat]) >= apart)) four.push(o);
+        if (four.length < 4) continue;
+        had.push(right.c);
+        const c = {q: `Which of these is closest to ${tie(brief(home))}?`, a: brief(right.c), st: [], pick: 1, near: 1};
+        NEAR.set(nearKey(c), {home, right: right.c, wrong: four.slice(1).map(x => x.c), miles: new Map(four.map(x => [brief(x.c), Math.round(x.miles)]))}); out.push(c);
+        break;
+      }
+    }
+    return out;
+  }
+  const mainland = list => list.filter(c => c.st !== 'AK' && c.st !== 'HI');
+  Q.near = once(() => { const big = mainland(people.well.slice(0, 60)); return closest(big, big, 3, {times: 1.4, more: 100, far: 700, room: 900, apart: 100}); });
+  Q.nearHard = once(() => { const all = mainland([...people.well, ...people.harder]); return closest(mainland([...people.well.slice(60), ...people.harder]), all, 2, {times: 1.2, more: 50, far: 500, room: 400, apart: 60}); });
+  const nearOf = c => { if (!c?.near) return; Q.near(); Q.nearHard(); return NEAR.get(nearKey(c)); };
+  // Ten questions about ten different cities.
+  const tenNear = list => { const used = new Set(); return fresh(list).filter(c => !used.has(c.q) && used.add(c.q)).slice(0, 10); };
+
   const ready = Q.drive.length && Q.road.length, sized = people.well.length && people.harder.length;
   const modes = {
     ...ready && {
@@ -63,7 +93,9 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     },
     ...sized && {
       ranks: ['Biggest to smallest, easy', '10 sets of big cities', () => tenSets(Q.rank())],
-      sizes: ['Biggest to smallest, hard', '10 sets of close calls', () => tenSets(Q.rankHard())]
+      sizes: ['Biggest to smallest, hard', '10 sets of close calls', () => tenSets(Q.rankHard())],
+      near: ['Closest city, easy', '10 big cities', () => tenNear(Q.near())],
+      nearer: ['Closest city, hard', '10 smaller cities', () => tenNear(Q.nearHard())]
     }
   };
 
@@ -124,7 +156,7 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
       if (i === names.length) { best = {cost, chosen}; return; }
       const free = names[i].spots.filter(s => !chosen.some(c => c && hits(s.b, c.b)));
       for (const s of few ? free : free.slice(0, 1)) place(i + 1, [...chosen, s], cost + s.cost);
-      if (few || !free.length) place(i + 1, [...chosen, null], cost + 100);   // left out
+      if (few || !free.length) place(i + 1, [...chosen, null], cost + 100 - i);   // left out, the later ones first
     })(0, [], 0);
     names.forEach(({e}, i) => {
       const s = best.chosen[i];
@@ -171,16 +203,24 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     pins(four.map((c, i) => [places[i], c.city, answered ? Math.max(4, 22 * Math.sqrt(c.now) / top) : 5]), box);
   }
 
+  // The city asked about, and once it is answered the right one, the one picked and the way between.
+  function drawNear({home, right, wrong}, answered) {
+    look(whole); scale(whole); fx.replaceChildren();
+    const from = spot(home), to = spot(right);
+    if (answered) make('path', {d: `M${from}L${to}`, class: 'gap'});
+    pins([[from, home.city, 7], ...answered ? [[to, right.city, 5], ...wrong.filter(c => brief(c) === picked).map(c => [spot(c), c.city, 5])] : []], whole);
+  }
+
   /* ---------- playing ---------- */
-  let now = null, over = false, order = [], guess = 0;
-  const draw = () => { if (now) RANK.has(now.a) ? drawCities(RANK.get(now.a), over) : drawDrive(DRIVE.get(now.q), over); };
-  const mine = c => !!c && (pin.mine(c) || DRIVE.has(c.q) || RANK.has(c.a) && !!c.rank);
+  let now = null, over = false, order = [], guess = 0, picked = '';
+  const draw = () => { if (now) now.near ? drawNear(nearOf(now), over) : RANK.has(now.a) ? drawCities(RANK.get(now.a), over) : drawDrive(DRIVE.get(now.q), over); };
+  const mine = c => !!c && (pin.mine(c) || DRIVE.has(c.q) || RANK.has(c.a) && !!c.rank || !!nearOf(c));
 
   // Called for every question, these or not.
   function ask(c) {
-    pin.ask(c); now = mine(c) && !c.pin ? c : null; over = false; order = []; guess = 0;
-    document.body.classList.toggle('rank', !!c.rank);
-    document.body.classList.toggle('drive', !!now && !c.rank);
+    pin.ask(c); now = mine(c) && !c.pin ? c : null; over = false; order = []; guess = 0; picked = '';
+    document.body.classList.toggle('rank', !!c.rank); document.body.classList.toggle('near', !!now && !!c.near);
+    document.body.classList.toggle('drive', !!now && !c.rank && !c.near);
     if (!now) return;
     draw();
     if (c.rank) { $('source').hidden = false; $('source').className = 'seen'; $('source').textContent = 'Inside the city limits, without suburbs. Census Bureau, July 2025'; }
@@ -219,8 +259,16 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
   function done(c, r, right) {
     if (!mine(c)) return;
     if (c.pin) return pin.done(c, r, right);
-    over = true; draw();
+    over = true;
     const points = r.pts ? `, +${fmt(r.pts)}` : '';
+    if (c.near) {
+      const {home, miles} = nearOf(c); picked = right ? c.a : $('picks').querySelector('.wrong')?.value || ''; draw();
+      for (const b of $('picks').children) { const name = document.createElement('span'), small = document.createElement('small'); name.textContent = b.value; small.textContent = `${fmt(miles.get(b.value))} miles`; b.replaceChildren(name, small); }
+      say(right ? 'ok' : 'bad', `${right ? '' : 'It was '}${c.a}${right ? `, ${fmt(miles.get(c.a))} miles${points}` : ''}`);
+      r.note = `${fmt(miles.get(c.a))} miles from ${brief(home)}${picked && !right ? `. ${picked} is ${fmt(miles.get(picked))}` : ''}`;
+      return;
+    }
+    draw();
     if (c.rank) {
       const four = RANK.get(c.a), said = order.length === 4 ? order.map(x => x.city) : null;
       for (const b of [...$('picks').children].sort((a, b) => b.city.now - a.city.now)) {
@@ -245,17 +293,17 @@ function Rounds({once, drives, people, state, shuffle, fresh, seeded, rng, hash,
     now = null;
     const all = set.filter(mine); if (!all.length) return;
     look(whole); scale(whole);
-    for (const c of all) if (!c.rank && !c.pin) line(DRIVE.get(c.q).path, 'thin');
+    for (const c of all) if (c.near) { const {home, right} = nearOf(c); make('path', {d: `M${spot(home)}L${spot(right)}`, class: 'gap'}); } else if (!c.rank && !c.pin) line(DRIVE.get(c.q).path, 'thin');
     const inside = at => at.map((v, i) => Math.max(whole[i] + 6 * u, Math.min(whole[i] + whole[i + 2] - 6 * u, v)));   // a tap at the very edge keeps its whole dot
     const taps = set.flatMap((c, i) => c.pin && mine(c) && done[i].at ? [{at: inside(done[i].at), home: spot(pin.cityOf(c))}] : []);
     for (const {at, home} of taps) make('path', {d: `M${at}L${home}`, class: 'gap'});
     for (const {at: [cx, cy]} of taps) make('circle', {cx, cy, r: 4 * u, class: 'town yours'});
-    for (const c of all) for (const x of c.rank ? RANK.get(c.a) : c.pin ? [pin.cityOf(c)] : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
+    for (const c of all) for (const x of c.rank ? RANK.get(c.a) : c.pin ? [pin.cityOf(c)] : c.near ? [nearOf(c).home, nearOf(c).right] : []) { const [cx, cy] = spot(x); make('circle', {cx, cy, r: 5 * u, class: 'town'}); }
   }
   // The space for the map changes when a phone's keyboard opens.
   new ResizeObserver(() => { if (cities && fx.contains(cities.group)) showCities(cities.all, cities.named); if (now && document.body.classList.contains('play')) draw(); }).observe(svg);
 
-  const wrong = c => c.miles ? null : DRIVE.get(c.q)?.wrong;
-  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get pin() { return pin.all; }, get rank() { return [...Q.rank(), ...Q.rankHard()]; }};
-  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf};
+  const wrong = c => c.miles ? null : c.near ? nearOf(c)?.wrong.map(brief) : DRIVE.get(c.q)?.wrong;
+  const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get pin() { return pin.all; }, get rank() { return [...Q.rank(), ...Q.rankHard()]; }, get near() { return [...Q.near(), ...Q.nearHard()]; }};
+  return {modes, topics, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf, nearOf};
 }

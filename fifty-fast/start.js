@@ -14,6 +14,7 @@ const CARDS = {
   parks: ['National parks', 'Which state is it in?'],
   cities: ['Cities', 'Which state is it in?'],
   pins: ['Pin the city', 'Tap where it is'],
+  near: ['Closest city', 'Which is nearest?'],
   ranks: ['Biggest to smallest', 'Put cities in order'],
   airports: ['Airports', 'Match codes to cities'],
   drives: ['Driving distance', 'Guess the miles'],
@@ -42,7 +43,7 @@ const CARDS = {
 const GROUPS = {
   states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'mystery', 'list']],
   photos: ['Identify', 'Flags, shapes, skylines, parks', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
-  cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'pins', 'ranks', 'airports', 'drives', 'roads']],
+  cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'pins', 'near', 'ranks', 'airports', 'drives', 'roads']],
   duels: ['This or that', 'Bigger or hotter?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],
   trivia: ['Trivia', 'Questions on anything', ['quick', 'trivia', 'missed']]

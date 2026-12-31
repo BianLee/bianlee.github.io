@@ -10,8 +10,9 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
   const $ = id => document.getElementById(id), svg = $('map'), NS = 'http://www.w3.org/2000/svg', rad = Math.PI / 180, fmt = n => n.toLocaleString('en-US');
   const PIN = new Map();   // the city behind each question
   // Alaska and Hawaii are drawn at another size, so miles can't be told from a tap there.
+  const fullOf = c => c.st === 'DC' ? 'Washington, DC' : `${c.city}, ${state(c.st)}`, called = (c, full = fullOf(c)) => c.st === 'DC' || SHARED.includes(c.city) ? full : c.city;
   const ask1 = c => {
-    const dc = c.st === 'DC', full = dc ? 'Washington, DC' : `${c.city}, ${state(c.st)}`, q = `Where is ${dc || SHARED.includes(c.city) ? full : c.city}?`;
+    const full = fullOf(c), q = `Where is ${called(c)}?`;
     PIN.set(q, c); return {q, a: full, st: [], tap: 1, pin: 1};
   };
   const make = list => list.filter(c => c.st !== 'AK' && c.st !== 'HI').map(ask1), well = make(cities.well);
@@ -132,6 +133,6 @@ function PinCity({cities, spot, place, state, some, whole, say, settle, busy, cl
       pins: ['Pin the city, easy', '10 big cities', () => some(easy, 10)],
       pinpoint: ['Pin the city, hard', '10 smaller cities', () => some(hard, 10)]
     } : {},
-    all: [...easy, ...hard], cityOf: c => PIN.get(c.q), mine: c => !!c?.pin && PIN.has(c.q), ask, done
+    all: [...easy, ...hard], cityOf: c => PIN.get(c.q), mine: c => !!c?.pin && PIN.has(c.q), ask, done, called, apart
   };
 }

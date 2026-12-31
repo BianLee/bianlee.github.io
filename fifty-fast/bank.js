@@ -311,6 +311,7 @@ const DUELS = Versus.build(FIGURES, {seeded, shuffle, fresh, code: p => p.st || 
 function choices(c, day, practice) {
   if (SQUADS().has(c.q)) return squadChoices(c, day);
   const roads = rounds.wrong(c);
+  if (roads && c.near) return shuffle([c.a, ...roads], seeded(c.q + c.a, day));
   if (roads) return [c.a, ...shuffle(roads, seeded(c.q, day)).slice(0, 3)].sort((a, b) => a.slice(2) - b.slice(2));
   const duel = DUELS.of.get(c.q); if (duel) return duel.two.map(([name]) => name);
   if (c.q === PARK) return parkChoices(c, day);
@@ -412,11 +413,11 @@ const TIMED = {all: 'Three minutes', list: `${LIST_SECS} seconds`, caps: `${QUIC
 
 // Rounds that run straight through and count how many you got.
 const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'skyline', sights: 'photo', parks: 'park', airports: 'airport',
-  airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', pins: 'city', pinpoint: 'city',
+  airfields: 'airport', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', near: 'city', nearer: 'city', pins: 'city', pinpoint: 'city',
   caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 
 // Rounds with one button that asks for easy or hard: {easy round: hard round}.
-const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes'}, ...rounds.modes.pins && {pins: 'pinpoint'}, schools: 'colleges'};
+const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes', near: 'nearer'}, ...rounds.modes.pins && {pins: 'pinpoint'}, schools: 'colleges'};
 
 const ids = s => s ? s.split(' ') : [];
 const FACT_DECKS = Object.keys(DECKS).filter(k => !['states', 'routes', 'skylines'].includes(k));   // the topics with a question on each card
@@ -449,7 +450,7 @@ const cardOf = once(() => {
   for (const c of caps) put(c, 'capitals', cards('capitals').findIndex(x => x.ask[2] === c.st[0]));
   for (const s of FIFTY) put(flagQ(s.id), 'flags', cards('flags').findIndex(x => ids(x.flags).includes(s.id)));
   for (const c of [...caps, ...BANK.map, ...BANK.nick, ...BANK.edge, ...FIND, ...SHAPES, ...MYSTERIES, ...LEFT_OUT(), ...FIFTY.map(s => flagQ(s.id))]) put(c, 'states', JOINED.findIndex(j => j[0] === c.st[0]));
-  for (const c of rounds.topics.pin) { const {city, st} = rounds.pinned(c), at = all.get(`Which state is ${city} in?|${S[st].n}`); if (at) all.set(`${c.q}|${c.a}`, at); }   // the card of the same city
+  for (const c of [...rounds.topics.pin, ...rounds.topics.near]) { const {city, st} = c.near ? rounds.nearOf(c).right : rounds.pinned(c), at = all.get(`Which state is ${city} in?|${S[st].n}`); if (at) all.set(`${c.q}|${c.a}`, at); }   // the card of the same city, or of the right one
   return all;
 });
 // This or That has one button too, which opens a list of its topics.

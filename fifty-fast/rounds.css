@@ -15,3 +15,11 @@
 @media(max-width:359px){.rank #picks button{min-height:70px;font-size:var(--t-note);gap:8px;padding-inline:6px}.rank #picks i{width:24px;height:24px;font-size:var(--t-note);border-radius:var(--r-mark)}}
 /* A drive shows part of the country, so the map gets a frame and nothing spills out of it. */
 .drive.play #map{overflow:hidden}
+/* The closest city: once it is answered, each choice says how far it is, at its right end. */
+.near #picks button{display:flex;align-items:center;gap:8px}
+.near #picks button::before{margin-right:4px}
+.near #picks .wrong{text-decoration:none}.near #picks .wrong span{text-decoration:line-through;text-decoration-thickness:2px}
+.near #picks small{margin-left:auto;font-weight:400;font-size:var(--t-note);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Two to a line on a short screen: the miles go under the name, and the buttons have room for them from the start. */
+@media(max-height:660px){.near #picks button{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:52px}.near #picks button::before{content:none}.near #picks small{margin-left:0}}
+@media(max-height:660px) and (max-width:359px){.near #picks button{font-size:var(--t-note)}.near #picks small{font-size:var(--t-tiny)}}
