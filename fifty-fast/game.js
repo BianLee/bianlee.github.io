@@ -7,7 +7,7 @@ const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/',
 // The questions and the modes; see bank.js.
 const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS, COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
-  isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, MODES, RUNS, TIMED, HARD} = await Bank({
+  isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, vary, varied, mixOf, mixedKind, finds, MODES, RUNS, TIMED, HARD} = await Bank({
   look: b => look(b), say: (cls, text) => say(cls, text), settle: (right, share) => settle(right, share), waiting: () => wait, busy: () => wait || waiting || tooSoon(),
   closeAt: b => { CLOSE.splice(0, 4, ...b || NORTHEAST); closeUp(null); }, overview: () => zoomTo(null)
 });
@@ -89,10 +89,12 @@ function preload() {
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
 const idle = () => whenIdle(preload);
 // The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
-function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, () => rounds.all, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
+function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, ...varied(), () => rounds.all, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
   if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
 }
-const opened = () => { START.shown().then(idle); prepare(); };
+// variety.js, with more ways to ask, is not needed to open the game, so it comes after the start page and before a round is drawn ahead.
+const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
+const opened = () => { const more = loadVariety(); Promise.all([START.shown(), more]).then(idle); more.then(() => prepare()); };
 document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load', opened);
 
 // What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
@@ -203,6 +205,7 @@ function spotOf(name, st) {
 }
 function citiesIn(c) {
   if (!SPOTS || c.list || rounds.mine(c)) return [];
+  const mix = mixOf(c); if (mix) return mix.spot ? spotOf(...mix.spot) : [];
   const duel = DUELS.of.get(c.q), port = AIRPORT_OF.get(c.q), area = AREA_OF.get(c.q), sky = skyOf(c);
   if (duel) {   // counties and states have no spot, and a dot for one side only would be odd
     const two = duel.names.flatMap(n => { const [, name, st] = n.match(/^(.+), (\w\w)$/) || []; return st ? spotOf(name, st) : []; });
@@ -484,6 +487,7 @@ function settle(right, share = +right) {
   if (port?.was) { r.note = `${c.a}. ${port.code} was ${port.was}`; $('say').textContent += `. ${port.code} was ${port.was}`; }
   const duel = DUELS.of.get(c.q);
   if (duel) { $('source').className = 'seen'; $('picks').classList.add('seen'); r.note = `${duel.ask} ${duel.two.map(two => two.join(': ')).join('. ')}`; }
+  const mix = mixOf(c); if (mix?.tell && !c.photo) r.note = `${Stats.words(c)} ${mix.tell}`;
   rounds.done(c, r, right);
   Stats.record(c, r);
   if (G.timer) G.spent += t;
@@ -764,7 +768,7 @@ async function share(text) {
 }
 $('copy').addEventListener('click', () => share(shareText()));
 $('dare-go').addEventListener('click', takeDare); $('dare-home').addEventListener('click', home);
-addEventListener('hashchange', dare);   // a second link opened in the same tab
+addEventListener('hashchange', () => loadVariety().then(dare));   // a second link opened in the same tab
 addEventListener('pagehide', keep);
 // account.js brought in progress from another device. Only screens that show it are drawn again.
 document.addEventListener('progress-changed', e => {
@@ -773,11 +777,12 @@ document.addEventListener('progress-changed', e => {
 });
 Stats.init({leftOut, answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS,
   name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => ({...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
+  questions: () => { const all = {...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
     ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, left: LEFT_OUT(), school: picked(COLLEGES), team: picked(BANK.team),
-    flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]})});
+    flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]}; for (const k in all) all[k] = [...all[k], ...mixedKind(k), ...k === 'find' ? finds() : []]; return all; }});
 Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
+if (location.hash.startsWith('#vs=')) await loadVariety();   // the link may hold questions from it
 dare() || home();
 START.ready();
 // Nothing on the first screen needs these scripts, so they load once the game answers taps: accounts and the leaderboard.
