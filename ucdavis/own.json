@@ -515,7 +515,9 @@
     "https://www.akshitagandra.com/": {"fields": ["Cognitive Science"]},
     "https://www.brandenocon.com/": {"fields": ["Economics"]},
     "https://knhnguyen.github.io/": {"fields": ["Computer Science"]},
-    "https://micheleter.github.io/": {"status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science"], "year": 2020}
+    "https://micheleter.github.io/": {"status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science"], "year": 2020},
+    "https://www.brunobeltran.com/": {},
+    "https://nredick.github.io/": {}
   },
-  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io", "www.prempsingh.com", "dorrianweber.github.io/Portfolio", "yeasirhugais.com"]
+  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io", "www.prempsingh.com", "dorrianweber.github.io/Portfolio", "yeasirhugais.com", "www.chhs.ca.gov", "www.artbook.com", "racheldeane.com", "nuttycooking.weebly.com"]
 }

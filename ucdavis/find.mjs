@@ -116,6 +116,8 @@ const around = (html, base) => [...html.matchAll(/<a\b[^>]*?href\s*=\s*["'](http
 
 const label = ({level, status, year, fields = []}) => ({...(status && {status}), ...(level && {level}), ...(fields.length && {fields}), ...(year && {year})});
 
+/* An old address that a betting site or shop has taken over. */
+const TAKEN = /\bonline casinos?\b|\bcasino (?:experience|games|bonus)\b|\bpokies\b|\bslot (?:gacor|online)\b|\bsitus (?:judi|slot)\b|\bsports?book\b|\bbetting (?:site|odds)\b|\btogel\b/i;
 /* What the directory shows for one site, or why it isn't listed. */
 async function look({name, login, url, bio, sure, loose, listed, guess}) {
   const may = sure || await welcome(url);
@@ -124,7 +126,7 @@ async function look({name, login, url, bio, sure, loose, listed, guess}) {
   if (!page) return {why: 'does not open'};
   const {html} = page, words = text(html), title = plain((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
   const final = address(page.url);
-  if (!final) return {why: 'leads elsewhere'};
+  if (!final || /\.(?:gov|mil)$/.test(new URL(final).hostname)) return {why: 'leads elsewhere'};
   if (/noindex/i.test(meta(html, 'robots'))) return {why: 'asks not to be indexed'};
   /* The pages about the person, and the script of a site that is empty until its script writes the page. */
   let found = null;
@@ -142,7 +144,7 @@ async function look({name, login, url, bio, sure, loose, listed, guess}) {
     return found;
   };
   if (!sure) {
-    if (PARKED.test(title + ' ' + meta(html, 'description') + ' ' + words.slice(0, 3000))) return {why: 'parked'};
+    if (PARKED.test(title + ' ' + meta(html, 'description') + ' ' + words.slice(0, 3000)) || TAKEN.test(title + ' ' + meta(html, 'description') + ' ' + words.slice(0, 1500))) return {why: 'parked'};
     const {hostname, pathname} = new URL(final), about = meta(html, 'description'), lead = `${title} . ${about}`;
     /* Found through a link, so nobody has said whose it is: the title has to be a name that is also in the address. */
     if (loose) { name = owner(title); if (!name) return {why: 'not clearly theirs'}; }
@@ -316,6 +318,8 @@ async function main() {
   console.log(`${linked.size} more sites linked from those`);
   if (!QUICK) for (const u of linked.values()) jobs.push({login: '', name: '', url: u, bio: '', loose: true, from: 'link'});
   await open();
+  /* Tags that are given by hand win: in "add" and "look", or under "tags" by address. */
+  const hand = new Map([...own.add, ...own.look || []].map(x => [key(x.url), label(x)]));
   const names = new Set();
   results.forEach((r, i) => {
     const j = jobs[i];
@@ -323,7 +327,10 @@ async function main() {
     if (!s) { why[r.why] = (why[r.why] || 0) + 1; if (r.why === 'does not open' || r.why === 'no time left') down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
     if (!s && QUICK) s = before.get(key(j.url));
     if (!s || hidden(s.url) || list.has(key(s.url)) || names.has(s.name.toLowerCase())) return;
-    names.add(s.name.toLowerCase()); list.set(key(s.url), s); by[j.from || 'by hand'] = (by[j.from || 'by hand'] || 0) + 1;
+    names.add(s.name.toLowerCase()); list.set(key(s.url), s);
+    /* A site may lead on to another address of its own, such as /home.html. */
+    if (hand.has(key(j.url)) && !hand.has(key(s.url))) hand.set(key(s.url), hand.get(key(j.url)));
+    by[j.from || 'by hand'] = (by[j.from || 'by hand'] || 0) + 1;
   });
   /* A site that is down, or that the searches missed this time, stays for three weeks. */
   for (const [k, s] of before) if (!list.has(k) && (down.has(k) || !tried.has(k)) && !hidden(s.url) && !names.has(s.name.toLowerCase()) && (s.down || 0) < 3) list.set(k, {...s, down: (s.down || 0) + 1});
@@ -331,8 +338,6 @@ async function main() {
   const all = [...list.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   console.log(`${all.length} listed:`, by, 'Left out:', why);
   if (all.length < old.length / 2) throw new Error(`Only ${all.length} sites, there were ${old.length}. Nothing was changed.`);
-  /* Tags that are given by hand win: in "add" and "look", or under "tags" by address. */
-  const hand = new Map([...own.add, ...own.look || []].map(x => [key(x.url), label(x)]));
   for (const [u, t] of Object.entries(own.tags || {})) hand.set(key(address(u)), t);
   for (const s of all) {
     const t = hand.get(key(s.url)); if (!t || !Object.keys(t).length && !(own.tags || {})[s.url]) continue;
