@@ -4,7 +4,7 @@ const book = () => {
 if (!made) { made = new Map(); for (const [kind, list] of Object.entries(g.questions())) for (const c of list) if (!made.has(key(c))) made.set(key(c), {c, kind}); }
 return made;
 };
-const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', parks: 'park', airports: 'air', area: 'area', duels: 'duel', find: 'find', mystery: 'mystery', shapes: 'shape', drives: 'drive', roads: 'road', ranks: 'rank', near: 'near', pins: 'pin', caps: 'cap', flags: 'flag', schools: 'school', teams: 'team'};
+const KINDS = {cities: 'city', skylines: 'sky', sights: 'sight', parks: 'park', capitols: 'hall', airports: 'air', area: 'area', duels: 'duel', find: 'find', mystery: 'mystery', shapes: 'shape', drives: 'drive', roads: 'road', ranks: 'rank', near: 'near', pins: 'pin', caps: 'cap', flags: 'flag', schools: 'school', teams: 'team'};
 const roundOf = kind => Object.keys(KINDS).find(k => KINDS[k] === kind) || 'trivia';
 const homeOf = mode => mode.startsWith('vs-') ? 'duels' : g.easier(mode) || mode;
 const ROUND = 10, SHOWN = 30, ROWS = 8, SPAN = 14;

@@ -6,7 +6,7 @@ const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/',
 
 // The questions and the modes; see bank.js.
 const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS, COLLEGES, ALL_CITIES, SPORTS,
-  SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
+  SIGHTS, PARKS, PARK_QS, HALLS, HALL_CLUES, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
   isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, vary, varied, mixOf, mixedKind, finds, MODES, RUNS, TIMED, HARD} = await Bank({
   look: b => look(b), say: (cls, text) => say(cls, text), settle: (right, share) => settle(right, share), waiting: () => wait, busy: () => wait || waiting || tooSoon(),
   closeAt: b => { CLOSE.splice(0, 4, ...b || NORTHEAST); closeUp(null); }, overview: () => zoomTo(null)
@@ -82,7 +82,7 @@ function pump() {
 // a few more photos. Someone who only looks in downloads much less this way.
 function preload() {
   if (navigator.connection?.saveData) return;
-  const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
+  const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'capitols', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
   ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => flagQ(s.id)), ...firsts(3), ...learnPage.firsts()] : [])]);
   learnPage.coversAhead();
 }
@@ -217,6 +217,7 @@ function citiesIn(c) {
   if (port) return spotOf(port.city, port.home);
   if (area) return spotOf(area.city, area.st);
   if (sky) return spotOf(sky[1], sky[2]);
+  if (c.photo && c.q === HALLS[0].q) return spotOf(CAPITALS[c.st[0]], c.st[0]);
   if (c.photo) return [];   // a park or a state
   if (c.st.length !== 1) return [];
   const [, asked] = c.q.match(/^Which state is (.+) in\?$/) || c.q.match(/^(.+) is the capital of which state\?$/) || [];
@@ -490,7 +491,7 @@ function settleOne(c, t, right, share) {
   if (c.tap) { r.note = mapGame.note(right); if (!right && small) dot(S[state].c, 30, 'ring'); }
   return r;
 }
-const NAMES_PHOTO = /^Wh\w+( city| state)? is this( skyline)?( in)?\?$/;   // the answer and what the photo shows say enough on the result screen. Other questions are written out there
+const NAMES_PHOTO = /^Wh\w+( city| state)? is this( skyline)?( in)?\?$|^Which state’s capitol is this|^Which city is this capitol in/;   // the answer and what the photo shows say enough on the result screen. Other questions are written out there
 // The answer is in. share is the part of the points earned, for answers that can be close.
 function settle(right, share = +right) {
   cancelAnimationFrame(raf); settled = performance.now();
@@ -816,7 +817,7 @@ document.addEventListener('progress-changed', e => {
 });
 Stats.init({flagUrl, leftOut, answerLink, stateCard, load, save, wipe, paint, start, show: view => { G = null; show(view); }, sports: SPORTS,
   name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).find(e => HARD[e] === k), stateAt: el => STATES.find(s => path[s.id] === el)?.id,
-  questions: () => { const all = {...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, duel: DUELS.all,
+  questions: () => { const all = {...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, hall: [...HALLS, ...HALL_CLUES()], duel: DUELS.all,
     ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, left: LEFT_OUT(), school: picked(COLLEGES), team: picked(BANK.team),
     flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]}; for (const k in all) all[k] = [...all[k], ...mixedKind(k), ...k === 'find' ? finds() : []]; return all; }});
 Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,

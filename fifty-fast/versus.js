@@ -28,7 +28,7 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
 
   // An ask is one way of putting a topic: the question, the figure that decides it (the bigger one wins), how to show it, and how far
   // apart two places must be to count as easy or hard. `gap` measures that, as a plain difference unless told otherwise.
-  function topics({populations, states, counties, weather}) {
+  function topics({populations, states, counties, weather, capitols}) {
     const known = populations.filter(p => p.well), ratio = (a, b) => a / b;
     const census = 'Census Bureau estimate, July 2025', noaa = 'NOAA averages, 1991 to 2020';
     // The same places and gaps are asked about in both directions, so neither party is the answer more often.
@@ -75,7 +75,11 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
         wet('Which city gets more rain and snow in a typical year', 2, x => `${inches(x)}, with snow melted`, 18, [4, 12])]},
       growth: {name: 'Growth since 2020', run: 'question', asks: [
         {q: 'Which city has grown faster since 2020', source: 'Census Bureau, April 2020 to July 2025', by: grown, show: p => `${grown(p) < 0 ? 'Down' : 'Up'} ${one(Math.abs(grown(p)))}%`, easy: [known, 7], hard: [populations, 2, 5]},
-        {q: 'Which city gained more people since 2020', source: 'Census Bureau, April 2020 to July 2025', by: gained, show: p => `${gained(p) < 0 ? 'Lost' : 'Gained'} ${n(Math.abs(gained(p)))} people`, easy: [known, 30000], hard: [populations, 5000, 15000]}]}
+        {q: 'Which city gained more people since 2020', source: 'Census Bureau, April 2020 to July 2025', by: gained, show: p => `${gained(p) < 0 ? 'Lost' : 'Gained'} ${n(Math.abs(gained(p)))} people`, easy: [known, 30000], hard: [populations, 5000, 15000]}]},
+      // The figures are in learn.js.
+      capitols: {name: 'Capitol buildings', run: 'question', asks: [
+        {q: 'Which state has the taller capitol', source: 'Feet to the top of the building', by: p => p.v[0], show: p => `${n(p.v[0])} feet`, gap: ratio, easy: [capitols, 1.6], hard: [capitols, 1.12, 1.5], more: 1},
+        {q: 'Which state has the older capitol', source: 'The year the building was finished', by: p => -p.v[1], show: p => `Finished in ${p.v[1]}`, easy: [capitols, 45], hard: [capitols, 10, 35], more: 1}]}
     };
   }
 

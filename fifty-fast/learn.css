@@ -46,6 +46,7 @@
 #facts{order:3;flex:1;padding:14px 0 6px}
 #why{max-width:60ch;text-wrap:pretty}
 #rows h3{margin:0 0 8px}#rows section+section{margin-top:24px}#rows .starred::after{content:' ★'}
+#rows button{position:relative;min-height:0;padding:0;background:none;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px}#rows button::after{content:'';position:absolute;inset:-12px -8px}   /* more room for a finger */
 #fills{margin:12px 0 0;font-size:var(--t-note)}
 #credit{font-size:var(--t-tiny);line-height:var(--l-text);margin-top:12px}#credit a{color:inherit}
 #turn{order:4;display:flex;flex-wrap:wrap;gap:12px;position:sticky;bottom:0;z-index:1;background:var(--page);padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}

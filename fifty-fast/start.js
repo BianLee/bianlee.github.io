@@ -12,6 +12,8 @@ const CARDS = {
   skylines: ['Skylines', 'Which city is it?'],
   sights: ['State photos', 'Which state is it?'],
   parks: ['National parks', 'Which state is it in?'],
+  capitols: ['State capitols', 'Whose capitol is it?'],
+  domes: ['Capitol facts', 'Match each to its state'],
   cities: ['Cities', 'Which state is it in?'],
   pins: ['Pin the city', 'Tap where it is'],
   near: ['Closest city', 'Which is nearest?'],
@@ -21,7 +23,7 @@ const CARDS = {
   drives: ['Driving distance', 'Guess the miles'],
   roads: ['Interstates', 'Which one gets you there?'],
   // This or that: the topics in versus.js, each easy or hard.
-  'vs-mix': ['A bit of everything', 'All nine topics'],
+  'vs-mix': ['A bit of everything', 'All ten topics'],
   'vs-people': ['City population', 'Which is bigger'],
   'vs-growth': ['Growth since 2020', 'Which grew faster'],
   'vs-prices': ['Cost of living', 'Which costs more'],
@@ -31,6 +33,7 @@ const CARDS = {
   'vs-land': ['State size and age', 'Bigger or older'],
   'vs-states': ['2024 vote by state', 'More red or more blue'],
   'vs-counties': ['2024 vote by county', 'More red or more blue'],
+  'vs-capitols': ['Capitol buildings', 'Taller or older'],
   schools: ['College mascots', 'Match them to schools'],
   teams: ['Pro teams', 'Match them to cities'],
   quick: ['Quick questions', '10 on anything'],
@@ -42,8 +45,8 @@ const CARDS = {
 // Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
 const GROUPS = {
-  states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'mystery', 'list']],
-  photos: ['Identify', 'Flags, shapes, skylines, parks', ['flags', 'shapes', 'skylines', 'sights', 'parks']],
+  states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'domes', 'mystery', 'list']],
+  photos: ['Identify', 'Flags, skylines, capitols', ['flags', 'shapes', 'skylines', 'sights', 'capitols', 'parks']],
   cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'pins', 'near', 'ranks', 'airports', 'area', 'drives', 'roads']],
   duels: ['This or that', 'Bigger or hotter?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],

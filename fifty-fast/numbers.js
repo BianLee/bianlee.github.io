@@ -9,11 +9,11 @@ const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', {month: 
 const say = text => { $('wait').textContent = text; $('wait').hidden = !text; };
 
 const NAMES = {find: 'Find it on the map', caps: 'State capitals', mystery: 'Mystery state', list: 'Lists', all: 'All 50 states', flags: 'State flags', shapes: 'State outlines', skylines: 'Skylines, easy', horizons: 'Skylines, hard',
-  sights: 'State photos', parks: 'National parks', cities: 'Cities, easy', towns: 'Cities, hard', pins: 'Pin the city, easy', pinpoint: 'Pin the city, hard', near: 'Closest city, easy', nearer: 'Closest city, hard',
+  sights: 'State photos', parks: 'National parks', capitols: 'State capitols', domes: 'Capitol facts', cities: 'Cities, easy', towns: 'Cities, hard', pins: 'Pin the city, easy', pinpoint: 'Pin the city, hard', near: 'Closest city, easy', nearer: 'Closest city, hard',
   ranks: 'Biggest to smallest, easy', sizes: 'Biggest to smallest, hard', airports: 'Airports, easy', airfields: 'Airports, hard', area: 'Area codes, easy', areas: 'Area codes, hard', drives: 'Driving distance',
   roads: 'Interstates, easy', highways: 'Interstates, hard', schools: 'College mascots, easy', colleges: 'College mascots, hard', teams: 'Pro teams', quick: 'Quick questions', trivia: 'Trivia', missed: 'Missed questions',
   weak: 'Weak states', challenge: 'Friend challenge'};
-const TOPICS = {mix: 'a bit of everything', people: 'city population', growth: 'growth', prices: 'cost of living', income: 'income', weather: 'weather', place: 'north or west', land: 'state size and age', states: 'vote by state', counties: 'vote by county'};
+const TOPICS = {mix: 'a bit of everything', people: 'city population', growth: 'growth', prices: 'cost of living', income: 'income', weather: 'weather', place: 'north or west', land: 'state size and age', states: 'vote by state', counties: 'vote by county', capitols: 'capitol buildings'};
 function called(k) {
   const [, topic, level] = k.match(/^vs-(\w+?)(?:-(easy|hard))?$/) || [], [, test] = k.match(/^test-(.+)$/) || [];
   return NAMES[k] || (topic ? `This or that: ${TOPICS[topic] || topic}${level ? ', ' + level : ''}` : test ? `Learn test: ${test}` : k);
