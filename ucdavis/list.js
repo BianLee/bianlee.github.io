@@ -23,7 +23,7 @@ function lay() {
     style.width = wide[c] + 'px'; style.left = lefts[c] + 'px'; style.top = ends[c] + 'px';
     ends[c] += r.h[wide[c]] + GAP;
   });
-  list.style.height = Math.max(0, ...ends) + 'px';
+  list.style.height = (seen.length ? Math.max(...ends) : 0) + 'px';
 }
 const again = () => { for (const r of rows) r.h = null; lay(); };
 

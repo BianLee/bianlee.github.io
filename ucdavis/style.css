@@ -4,7 +4,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.5 Figtree,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.5 Figtree,"Segoe UI",sans-serif}
 button,input,select{font:inherit;color:inherit}
 button,select{cursor:pointer}
 :focus-visible{outline:1px solid #5b8fc4;outline-offset:2px}
@@ -42,7 +42,7 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(17px,1.5vw,20px);color:#
 @media (max-width:900px){.wall,#top:after{display:none}}
 @media (prefers-reduced-motion:reduce){.wall div{animation:none}html{scroll-behavior:auto}}
 
-main{padding:1px var(--side) 64px;background:radial-gradient(circle,#c6d4e4 1.2px,transparent 1.6px) 0 0/26px 26px}
+main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,#c6d4e4 1.2px,transparent 1.6px) 0 0/26px 26px}
 /* It stays in view while the cards scroll under it. */
 #tools{position:sticky;top:10px;z-index:4;display:flex;gap:10px;margin-top:-36px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
 .slim #tools{margin-top:16px}
