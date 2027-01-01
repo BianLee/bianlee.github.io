@@ -32,6 +32,6 @@ The site at https://bianlee.github.io/
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
   - `index.html` is the page.
   - `engine.js` holds the poker rules, charts, bots and the coach's maths.
-  - `icon.svg` is its icon on the homepage.
+  - `icon.svg` is its icon. The homepage does not list this page.
 
 There is no build step, except for `fifty-fast/cloud.js` (see `backend/README.md`). To run it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
