@@ -304,7 +304,7 @@ const byPhoto = (list, n, by = c => c.a, used) => {
 };
 // Two kinds of question about the same things in one round: n of the first list and the rest from the second.
 const byTurns = (first, n, second, all, by, draw = spread) => { const used = new Set(), out = draw(first, second.length ? n : all, by, used); out.push(...draw(second, all - out.length, by, used)); return shuffle(out.length < all ? [...out, ...draw(first, all - out.length, by, used)] : out, Math.random); };
-const cityIn = c => skyName(skyRow(c.photo)), skyRound = famous => byTurns(famous ? FAMED_SKIES : OTHER_SKIES, famous ? 7 : 10, mixed('sky').filter(c => FAMOUS.includes(skyRow(c.photo)[0]) === famous), 20, cityIn, byPhoto);
+const cityIn = c => skyName(skyRow(c.photo)), skyRound = famous => byTurns(famous ? FAMED_SKIES : OTHER_SKIES, 7, mixed('sky').filter(c => FAMOUS.includes(skyRow(c.photo)[0]) === famous), 20, cityIn, byPhoto);
 const sightQ = (s, photo) => ({q: 'Which state is this in?', a: s.n, st: [s.id], pick: 1, photo});
 const SIGHTS = [...FIFTY.map(s => sightQ(s, 'state-' + s.id)), ...FIFTY.map(s => sightQ(s, SECOND[s.id] || 'also-' + s.id)), ...Object.entries(MORE_SIGHTS).flatMap(([id, keys]) => keys.split(' ').map(k => sightQ(S[id], k)))].filter(c => PHOTOS[c.photo]);
 const EASY_SIGHTS = once(() => SIGHTS.filter(c => !DULL_SIGHTS.includes(c.photo)));

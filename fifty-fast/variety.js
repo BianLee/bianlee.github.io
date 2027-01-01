@@ -405,7 +405,7 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   };
   // list(name, make) sets up one list. make gets add(question, answer, state, {wrong, spot, tell, from, by, photo, shape}):
   //   wrong(rand) gives three wrong answers, or is left out where any nearby state will do (not: states that would be right too).
-  //   spot: [city, state] for the dot. tell: what the result adds. from: the question whose Learn card fits. by: what it is about, so that a round has one of each.
+  //   spot: [city, state] for the dot. tell: what the result adds. where: the state to name after a miss, where a photo's question didn't ask for it. from: the question whose Learn card fits. by: what it is about, so that a round has one of each.
   const list = (name, make) => { lists[name] = once(() => {
     const out = [];
     make((q, a, st, {photo, shape, ...more} = {}) => {
@@ -491,6 +491,9 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   /* ---------- photos ---------- */
   const NICKS = MORE.flatMap(b => b.called || []), LEAGUES = ['NFL', 'NBA', 'MLB', 'NHL'];
   const squad = ([st, place, names]) => ({st, place, names: names.split('/')});
+  // Two more questions about a photo, by way of its state: the capital, and another city there. Both are for when the photo itself is known.
+  const townsOf = id => [...new Set(Object.values(CITY).flat().filter(r => r[1] === id && r[0] !== CAPITALS[id] && !(id === 'MN' && r[0] === 'St. Paul')).map(r => r[0]))];
+  const mate = (id, city, photo) => pickOf(famous.filter(r => r[1] === id && r[0] !== city), photo)[0], elsewhere = (id, city) => rand => around(id, famous.filter(r => r[1] !== id && r[0] !== city && !r[2].includes(id)), r => r[1], rand, 16).slice(0, 3).map(r => r[0]);
   list('sky', add => {
     for (const c of SKIES) {
       const row = skyRow(c.photo), [, city, st] = row, more = {photo: c.photo, spot: [city, st], from: `${c.q}|${c.a}`, by: c.a};
@@ -499,6 +502,10 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       if (nick) add('What is this city’s nickname?', bare(nick[0]), st, {...more, wrong: rand => three(shuffle(NICKS.filter(n => n[1] !== nick[1]), rand)).map(n => bare(n[0]))});
       for (const l of LEAGUES) for (const t of TEAMS[l].map(squad)) if (t.place === city && t.st === st)
         add(`Which ${l} team plays in this city?`, t.names[0], st, {...more, wrong: rand => three(shuffle(TEAMS[l].map(squad).filter(o => o.place !== city && !(city === 'New York' && o.place === 'Brooklyn')), rand)).map(o => o.names[0]), tell: city});
+      const code = AREA_ALL.find(p => p.city === city && p.st === st), road = pickOf(stops.filter(x => x.at === `${city}, ${st}`), c.photo)[0], other = mate(st, city, c.photo);
+      if (code) add('What is this city’s area code?', code.code, st, {...more, tell: city, wrong: rand => around(st, AREA_ALL.filter(o => o.st !== st), o => o.st, rand, 24).slice(0, 3).map(o => o.code)});
+      if (road) add('Which interstate goes to this city?', `I-${road.no}`, st, {...more, tell: city, wrong: rand => three(shuffle(roads.flat().filter(r => !r.st.includes(st)), rand)).map(r => `I-${r.no}`)});
+      if (other) add('Which of these is in the same state as this city?', other[0], st, {...more, where: named(st), wrong: elsewhere(st, city)});
       const port = AIRPORT.well.find(p => p.city === city && p.home === st);
       if (port && AIRPORT.well.filter(p => p.city === city).length === 1) add('What is this city’s airport code?', port.code, st, {...more, tell: city, wrong: rand => three(shuffle(AIRPORT.well.filter(p => p.city !== city && !port.near.includes(p.city)), rand)).map(p => p.code)});
     }
@@ -506,6 +513,9 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   const kindOf = name => SIGHT_KINDS.findIndex(k => k.test(name)), wild = name => [1, 2, 3].includes(kindOf(name)), sights = Object.entries(SIGHT_NAMES);
   list('sight', add => {
     for (const c of SIGHTS) {
+      const id = c.st[0], more = {photo: c.photo, from: `${c.q}|${c.a}`, by: id, where: named(id)}, towns = townsOf(id), other = mate(id, '', c.photo);
+      if (towns.length > 2) add('What is the capital of the state this is in?', CAPITALS[id], id, {...more, spot: [CAPITALS[id], id], wrong: () => three(towns)});
+      if (other) add('Which of these cities is in the same state as this?', other[0], id, {...more, spot: [other[0], id], wrong: elsewhere(id, '')});
       const name = SIGHT_NAMES[c.photo]; if (!name) continue;
       const others = sights.filter(([, n]) => n !== name), like = others.filter(([, n]) => kindOf(n) === kindOf(name));
       add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))});
@@ -544,7 +554,7 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
     const used = new Set(), asked = new Set();   // asked: neighbors, each the answer once, since a question is known by its words and answer
     for (const {id} of FIFTY) {
       const more = {shape: 1, tell: named(id), by: id}, mine = famous.filter(r => r[1] === id && r[0] !== CAPITALS[id]);
-      const cities = [...new Set(Object.values(CITY).flat().filter(r => r[1] === id && r[0] !== CAPITALS[id] && !(id === 'MN' && r[0] === 'St. Paul')).map(r => r[0]))];
+      const cities = townsOf(id);
       if (cities.length > 2) add('What is the capital of this state?', CAPITALS[id], id, {...more, spot: [CAPITALS[id], id], from: `What is the capital of ${named(id)}?|${CAPITALS[id]}`, wrong: () => three(cities)});
       add('What is this state’s nickname?', bare(NICKNAMES[id]), id, {...more, wrong: rand => three(shuffle(FIFTY.filter(s => s.id !== id && s.id !== 'WV'), rand)).map(s => bare(NICKNAMES[s.id]))});
       for (const r of pickOf(mine.filter(r => !used.has(r[0])), id, 2)) { used.add(r[0]); add(cityHere, r[0], id, {...more, spot: r.slice(0, 2), from: `${inState(r)}|${named(id)}`,
