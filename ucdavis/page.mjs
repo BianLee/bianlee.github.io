@@ -34,8 +34,8 @@ const tag = (k, value, text) => `<button type="button" class="tag ${k}" data-k="
 const card = (s, i) => {
   const pic = picture(s), tags = [s.status && tag('status', s.status, s.status), s.level && tag('level', s.level, s.level), ...(s.fields || []).map(f => tag('field', f, f)), s.year && tag('year', s.year, 'Class of ' + s.year)].filter(Boolean);
   const data = [['status', s.status], ['level', s.level], ['field', (s.fields || []).join('|')], ['year', s.year]].filter(x => x[1]).map(([k, x]) => ` data-${k}="${esc(x)}"`).join('');
-  return `<li${i ? '' : ' class="maker"'}${data}>
-<div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}${i ? '' : '<span class="made">Made this list</span>'}</div>
+  return `<li${data}>
+<div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}</div>
 <h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>
 <p class="at">${esc(shown(s.url))}</p>${s.about ? `
 <p class="say" dir="auto">${esc(s.about)}</p>` : ''}${tags.length ? `

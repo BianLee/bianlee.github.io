@@ -99,9 +99,6 @@ li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
 .tag.level{background:#d5ece5;color:#0f4a3e}
 .tag.year{background:#f8ddd5;color:#7a2413}
 .tag:hover{text-decoration:underline;text-underline-offset:3px}
-.maker{box-shadow:0 0 0 1px var(--gold),0 2px 10px rgba(2,40,81,.07)}
-.maker:hover{box-shadow:0 0 0 1px var(--gold),0 14px 30px rgba(2,40,81,.16)}
-.made{position:absolute;z-index:1;right:6px;top:6px;padding:2px 8px;border-radius:999px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:500}
 #none{padding:40px 0;font-size:16px}
 
 footer{background:var(--navy);color:#cbd9ea}
@@ -119,6 +116,6 @@ footer a{color:#fff}
 .pick{flex:1 1 100%}.pick button{flex:1;padding:0 6px}#more select{flex:1 1 40%;max-width:none}
 }
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.made{padding:1px 7px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#find,select,.pick,#filters{min-height:42px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#find,select,.pick,#filters{min-height:42px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
 @media (max-width:760px){.bar{top:10px}h1{margin-top:32px}.slim .bar strong{font-size:15px}.slim .bar button{min-height:36px;padding:0 14px;font-size:14px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}
