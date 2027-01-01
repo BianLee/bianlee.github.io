@@ -93,6 +93,7 @@ const YEAR = new Date().getFullYear() + (new Date().getMonth() > 6 ? 1 : 0);
 
 const degreeIn = s => /\b(?:BSc?|BA|BE|MSc?|MA|MEng|MBA|MFA|MSBA|PhD|DVM|JD|bachelor\S*|master\S*|doctora\w+|degree|major\w*)\b/i.test(s);
 
+const both = (b, a) => { const y = /\b(?:19[6-9]|20[0-4])\d\b/g, x = b.match(y)?.at(-1), z = a.match(y)?.[0]; return !!x && !!z && x !== z; };
 function mention(before, after) {
   const all = before + ' · ' + after, r = {fields: []};
   if (/\bstudent[- ](?:run|led|org\w*|club)|\bawards? - |\bclub\b|\bcontest\b|\bhackathon\b/i.test(before.slice(-70) + ' · ' + after.slice(0, 60)) && !/\b(?:i am|i['’]?m|major|BS|BA|MS|PhD|candidate)\b/i.test(all)) return r;
@@ -117,6 +118,7 @@ function mention(before, after) {
     else if (short) r.year = 2000 + +short.m[1];
     else if (torn) r.torn = true;
     else if (span && span.d < 110 && clean(span)) { if (/\d/.test(span.m[1])) r.year = +span.m[1]; else r.now = true; }
+    else if (plain && both(before.slice(-45), after.slice(0, 70))) r.torn = true;
     else if (plain && plain.d < 45 && clean(plain.back ? {...plain, m: {index: plain.m.index + Math.max(0, before.length - 70), 0: plain.m[0]}} : plain)) { r.year = +plain.m[1]; r.weak = true; }
     if (r.year && (r.year < 1965 || r.year > YEAR + 7)) delete r.year;
     /* Fields: the nearest one, and a second that is named right beside it. */
