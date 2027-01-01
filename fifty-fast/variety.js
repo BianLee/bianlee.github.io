@@ -296,7 +296,8 @@ center of North America: Minot, Bismarck, Fargo
 children’s Christmas: North Pole, Bethlehem, Snowflake
 Akron, Ohio: Michelin, Pirelli, Yokohama`;
 // What the photos in State photos show, for "What is this?". Those with no name most people would know are left out.
-const SIGHT_NAMES = {'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama', 'state-AK': 'Mendenhall Glacier', denali: 'Denali', 'horseshoe-bend': 'Horseshoe Bend', 'grand-canyon': 'Grand Canyon', 'monument-valley': 'Monument Valley',
+const SIGHT_NAMES = {antelope: 'Antelope Canyon', breakers: 'The Breakers', 'fort-sumter-now': 'Fort Sumter', 'painted-ladies': 'Painted Ladies', shiprock: 'Shiprock', snoqualmie: 'Snoqualmie Falls', 'twain-house': 'Mark Twain’s home', 'mount-vernon': 'George Washington’s home',
+  'cumberland-falls': 'Cumberland Falls', 'seneca-rocks': 'Seneca Rocks', 'valley-of-fire': 'Valley of Fire', ryman: 'Ryman Auditorium', gettysburg: 'Gettysburg battlefield', 'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama', 'state-AK': 'Mendenhall Glacier', denali: 'Denali', 'horseshoe-bend': 'Horseshoe Bend', 'grand-canyon': 'Grand Canyon', 'monument-valley': 'Monument Valley',
   'state-CA': 'Golden Gate Bridge', hollywood: 'Hollywood Sign', 'state-CO': 'Maroon Bells', 'mesa-verde': 'Mesa Verde', 'red-rocks': 'Red Rocks Amphitheatre', 'state-FL': 'Seven Mile Bridge', everglades: 'Everglades', apollo: 'Apollo 11',
   okefenokee: 'Okefenokee Swamp', 'state-HI': 'Na Pali Coast', 'diamond-head': 'Diamond Head', 'mauna-loa': 'Mauna Loa', 'state-ID': 'Shoshone Falls', craters: 'Craters of the Moon', 'state-IL': 'Wrigley Field', 'also-IL': 'Abraham Lincoln’s home',
   'state-IN': 'Indianapolis Motor Speedway', 'also-IA': 'American Gothic house', 'state-KY': 'Churchill Downs', 'mammoth-cave': 'Mammoth Cave', 'fort-knox': 'Fort Knox', 'state-LA': 'St. Louis Cathedral', 'also-MD': 'Chesapeake Bay Bridge',
