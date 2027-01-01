@@ -1,0 +1,3 @@
+# Made by fifty-fast/version.mjs. A merge keeps both sides, and running it again makes them right.
+fifty-fast/packed/** merge=union -diff linguist-generated
+knowmy50/index.html merge=union linguist-generated

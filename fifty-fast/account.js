@@ -29,7 +29,7 @@ const alone = job => navigator.locks ? navigator.locks.request('fifty-fast-accou
 
 /* ---------- Supabase ---------- */
 let loading = null, db, email = '';
-const connect = () => loading ??= import('./cloud.js').then(({createClient}) => {
+const connect = () => loading ??= import(new URL('cloud.js', document.baseURI)).then(({createClient}) => {
   // The sign-in is kept under a name the iPhone app doesn't back up. It is renewed when it is needed, not every hour the game is open.
   db = createClient(config.url, config.key, {auth: {detectSessionInUrl: false, storageKey: SESSION, autoRefreshToken: false}});
 }).catch(e => { loading = null; throw e; });

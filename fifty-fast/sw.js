@@ -1,12 +1,12 @@
 // Keeps KnowMy50 playable with no connection. It only looks after /fifty-fast/, where its files are, and /knowmy50/, where people play
-// (../knowmy50/sw.js loads this file), not the rest of the site. The page is the same at both, and so is what is saved.
+// (../knowmy50/sw.js loads this file), not the rest of the site. Both open the page at /knowmy50/, whose files are smaller, and share what is saved.
 //
 // The page itself comes from the network first, so players get each new version the next time they open the game. When the network
 // fails or takes longer than WAIT_PAGE, the saved copy opens at once, and the new one is saved for the next time. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
 // Each ?v= there is made from what is in the file (version.mjs), so save() downloads only what changed.
 const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 600, WAIT = 3000, WAIT_PAGE = 600;
-const SCOPE = self.registration.scope, HOME = new URL('/fifty-fast/', SCOPE).href;
+const SCOPE = self.registration.scope, HOME = new URL('/fifty-fast/', SCOPE).href, PAGE = new URL('/knowmy50/', SCOPE).href;   // what is saved of the page is under HOME
 const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
 
 const fresh = url => fetch(url, {cache: 'no-cache'});   // skips the ten minutes that GitHub Pages lets browsers reuse a file
@@ -14,7 +14,7 @@ const fromSaved = new Set();                            // open pages that came 
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(fresh(HOME).then(r => save(r, true)));
+  e.waitUntil(fresh(PAGE).then(r => save(r, true)));
 });
 self.addEventListener('activate', e => e.waitUntil(Promise.all([self.clients.claim(), dropOld()])));
 
@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
     const at = url.origin + url.pathname;
     // Learn, Places, Stats and the daily game open in the game at their own address, so loading one again changes nothing on the way. Someone
     // without this worker yet gets the page that is there, which leads to the game.
-    if ([SCOPE, SCOPE + 'index.html', ...['learn', 'states-visited-map', 'stats', 'daily-us-geography-game'].map(x => SCOPE + x + '/')].includes(at)) e.respondWith(page(e, SCOPE));
+    if ([SCOPE, SCOPE + 'index.html', ...['learn', 'states-visited-map', 'stats', 'daily-us-geography-game'].map(x => SCOPE + x + '/')].includes(at)) e.respondWith(page(e));
     // The page of one mode isn't saved. Without a connection the game opens instead.
     else if (at.startsWith(SCOPE)) e.respondWith(fetch(request).catch(() => Response.redirect(SCOPE)));
     return;
@@ -56,8 +56,8 @@ async function networkFirst(live, saved, wait = WAIT) {
   return first || await saved() || live;
 }
 
-async function page(e, at = e.request.url) {
-  const live = fresh(at);
+async function page(e) {
+  const live = fresh(PAGE);
   // Saved as soon as it arrives, even if the player was given the older copy meanwhile.
   e.waitUntil(live.then(r => save(r.clone())).catch(() => {}));
   return networkFirst(live, async () => {

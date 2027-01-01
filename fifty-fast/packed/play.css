@@ -1,0 +1,60 @@
+.play:not(.tap) :is(#map,#stage){order:1}
+.play:not(.tap) #ask{order:2;flex:none}
+.play:not(.tap) #stage.clues{order:3}
+.play:not(.tap) #map{flex:0 1 78vw;margin:0}
+.play #stage.shape{margin:0}
+:root:not([data-tight]) .play:not(.tap) #map{min-height:110px}
+.play #q{margin-top:16px}
+:is(#shot,#flag){order:-1}
+#shot{margin:0}
+#maker{min-height:2lh}   
+@media(max-width:899px){
+.play #ask:has(>#flag:not([hidden])){display:flex;flex-direction:column}
+.play #ask:has(>#flag:not([hidden]))~#map{display:none}
+.play #flag{width:100%;height:min(58vw,calc(var(--seen,100dvh) - 270px));margin:0;object-position:center}
+#view{max-height:max(110px,calc(var(--seen,100dvh) - 420px))}
+.pick.play #ask:has(>#flag:not([hidden])){display:grid}
+.pick.play #flag{height:min(58vw,max(110px,calc(var(--seen,100dvh) - 400px)))}
+@media(max-height:660px){#picks{grid-template-columns:repeat(2,minmax(0,1fr))}.duel #picks{grid-template-columns:minmax(0,1fr)}}
+}
+@media(orientation:portrait){[data-tight] .play #flag{height:min(58vw,calc(var(--seen,100dvh) - 188px - env(safe-area-inset-top)))}}
+[data-tight] #picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-tight] .play #q{margin-top:8px}
+@media(orientation:portrait) and (max-width:600px){[data-tight] .play:not(.tap) #map{flex-basis:62vw}}
+@media(min-width:900px) and (min-height:521px){
+.play:not(.tap) #app{display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) 340px;column-gap:32px}
+.play:not(.tap) :is(header,#clock){grid-column:1/-1}
+.play:not(.tap) :is(#map,#stage){grid-area:3/1/5/2;align-self:start;width:100%;height:auto;min-height:0;aspect-ratio:1021/640;max-height:calc(var(--seen,100dvh) - 120px)}
+.play:not(.tap) #ask{grid-area:3/2}
+.play:not(.tap) #stage.clues{grid-area:4/2;aspect-ratio:auto;max-height:100%}
+.play #q{margin-top:8px}
+.play #flag{order:0;width:100%;height:auto;aspect-ratio:5/3;object-position:left top;margin-block:16px 0}
+.shown.play #ask{grid-area:3/1/5/3;grid-template-columns:minmax(0,1fr) 246px auto;grid-template-rows:auto auto auto 1fr;column-gap:0}
+.shown #ask>*{grid-column:2/4}
+.shown #ask>#shot{grid-column:1;grid-row:1/5;margin-right:32px;max-width:calc((var(--seen,100dvh) - 150px)*1.5)}
+.shown #ask>#form{grid-column:3}.shown #ask>#say{grid-column:2}
+}
+#so-far{display:none}
+@media(min-width:900px) and (min-height:760px){
+.play:not(.tap,.clued) #so-far:not([hidden]){display:block;margin-top:24px}
+#so-far h3{margin:0 0 8px;font-size:var(--t-body)}
+#so-far ul{margin:0;padding:0;list-style:none;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
+#so-far li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:var(--p-row);font-size:var(--t-note);line-height:var(--l-note)}
+#so-far li+li{border-top:1px solid var(--rule)}
+@media(max-height:859px){#so-far li:nth-child(n+4){display:none}}   
+@media(max-height:899px){.pick.play #ask:has(>#flag:not([hidden])) #so-far:not([hidden]){display:none}}   
+#so-far b{font-weight:400}#so-far li>span{color:color-mix(in srgb,var(--ink) 65%,var(--sea))}
+}
+@media(orientation:landscape) and (max-height:520px){
+[data-tight] .play:not(.tap) #stage{grid-area:3/1;height:100%;min-height:0}
+[data-tight=""] .clued.play:not(.tap) #stage{grid-area:4/2}   
+.shown.play #ask,.play #ask:has(>#flag:not([hidden])){grid-area:3/1/4/3;display:grid;grid-template-columns:calc(50% - 12px) minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr;column-gap:0;align-content:start}
+.play #ask:is(:has(>#flag:not([hidden])),.shown *)>*{grid-column:2/4;margin-left:24px}
+.play:not(.tap) #ask>:is(#shot,#flag):not([hidden]){grid-column:1;grid-row:1/5;margin:0;align-self:start}
+.play #ask:has(>#flag:not([hidden]))~#map{display:none}
+.pick.shown #ask>#form{grid-column:3}.pick.shown #ask>#say{grid-column:2}
+.pick.play #ask:has(>#flag:not([hidden]))>#form{grid-column:3}.pick.play #ask:has(>#flag:not([hidden]))>#say{grid-column:2}
+.pick.play #flag{height:calc(var(--seen,100dvh) - 100px)}
+.play #flag{order:0;width:100%;height:calc(var(--seen,100dvh) - 100px);object-position:left top}
+#view{max-height:calc(var(--seen,100dvh) - 100px)}
+}

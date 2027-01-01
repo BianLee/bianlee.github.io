@@ -1,0 +1,14 @@
+.pins{pointer-events:none}
+.pins circle{fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--px)*2px)}
+.pins .yours{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--px)*2.5px)}
+.pins .gap,#fx .pins .gap{fill:none;stroke:var(--ink);stroke-width:calc(var(--px)*2px);stroke-dasharray:calc(var(--px)*6px) calc(var(--px)*4px)}
+#map .pins text,#close .pins text{font-family:Overpass,sans-serif;font-weight:600;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--px)*4px);stroke-linejoin:round;paint-order:stroke}
+#fx .gap{fill:none;stroke:var(--ink);stroke-width:calc(var(--px)*2px);stroke-dasharray:calc(var(--px)*4px) calc(var(--px)*3px)}
+#fx .town.yours{fill:var(--sea);stroke:var(--ink)}
+.pinned{width:12px;height:12px;fill:var(--ink);stroke:var(--ink);stroke-width:2}.pinned.yours{fill:var(--sea)}
+#cross{fill:none;stroke:var(--ink);stroke-width:calc(var(--px)*2.5px);stroke-linecap:round;pointer-events:none}
+@media(max-aspect-ratio:1/1){.pin.tap #zoom{display:none}}   
+@media(min-aspect-ratio:1/1){
+.pin #close,.pin #lens{display:none}
+.pin.tap #map,[data-tight] .pin.tap.play #map{grid-column:1/-1;max-height:none}
+}

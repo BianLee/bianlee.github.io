@@ -20,7 +20,7 @@ document.addEventListener('counted', ({detail: name}) => {
   else if (name === 'app-store') send('App Store button tapped');
 });
 
-const from = new URL(`posthog.js?v=${VERSION}`, document.currentScript.src);
+const from = new URL(`posthog.js?v=${VERSION}`, document.currentScript.src.replace('/packed/', '/'));   // this file may be the copy in packed/
 const load = () => import(from).then(({default: posthog, extensionClasses}) => {
   posthog.init(KEY, {
     extensionClasses, api_host: HOST, defaults: '2026-08-30', persistence: 'localStorage', person_profiles: 'identified_only', respect_dnt: true,

@@ -1,0 +1,29 @@
+@media(hover:hover) and (pointer:fine){
+button{--hover:color-mix(in srgb,var(--ink) 9%,transparent)}
+:root[data-theme=dark] button{--hover:color-mix(in srgb,var(--ink) 18%,transparent)}
+:root button:is(.go,[aria-pressed=true]){--hover:color-mix(in srgb,var(--sea) 24%,transparent)}
+:root #home button{--hover:rgb(0 0 0/.16)}   
+:root.trying #home .go{--hover:rgb(255 255 255/.16)}
+#try-picks.seen button:hover{background-image:none!important}
+button:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
+#tabs button:hover{border-radius:var(--r-button)}
+#picks:has(.right,.wrong) button:hover{background-image:none!important}
+:is(.deck:hover .pic,#day-fact:hover img,#next-cards button:hover img){filter:brightness(.8)}
+button:is(.bare,.log-go,.names .chip):hover{background-image:none!important}
+.log-go:hover b,.names .chip:hover{text-decoration:underline;text-underline-offset:4px}
+button.bare:hover,summary:hover,#tabs b:hover,#app a:hover,dialog a:hover{color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
+#zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 25%,var(--sea))}
+:root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 42%,var(--sea))}
+}
+@media(forced-colors:active){
+button:not(.bare,:focus-visible){outline:1px solid ButtonBorder;outline-offset:-1px}
+input:not(:focus){outline:1px solid ButtonBorder;outline-offset:-1px}
+input:focus{outline:3px solid Highlight}
+button:is(.go,[aria-pressed=true],[aria-current],.right),.rank #picks .on i{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+#clock{outline:1px solid CanvasText}
+#clock i,#clock.low i{forced-color-adjust:none;background-color:CanvasText}
+:is(i.right,i.wrong) svg{stroke:CanvasText}
+dialog{outline:2px solid CanvasText}
+#stage.shape,#stats-key i{forced-color-adjust:none}
+.rank #picks i{outline:1px solid ButtonBorder}
+}
