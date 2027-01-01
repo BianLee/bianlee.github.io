@@ -20,6 +20,45 @@ const TREE = 'M16 2l9 11h-4l8 12H18.5v5h-5v-5H3l8-12H7z';   // the same, for a n
 let CITIES = [], AIRPORTS = [], CITY = new Map(), AIRPORT = new Map(), PARKS = [], PARK = new Map();
 let tab = 'states';   // the list that is open: states, cities, airports or parks
 const SOME = {cities: 8, airports: 4}, MOST = 12;   // how many to offer before the player searches, and how many states with cities to show at first
+// Parts of a bigger city, second names and the like in places.txt. They aren't offered when a state opens, so that its real cities are, but they can be searched for.
+const PARTS = new Set(`
+AK Eagle River|Badger|Knik-Fairview|College|Lakes|Tanaina|Kalifornsky|Meadow Lakes|Elmendorf Air Force Base|Gateway|Farmers Loop|Fishhook
+AL East Florence
+AR Hot Springs National Park
+AZ Maryvale|Deer Valley|Tempe Junction|Alhambra|Ahwatukee Foothills|Central City|Encanto
+CO Southglenn
+CT North Stamford|East Norwalk|West Torrington
+DC Shaw|Adams Morgan|Chevy Chase|Bloomingdale
+DE Brookside|Pike Creek Valley|North Star|Wilmington Manor|Edgemoor|Highland Acres|Dover Base Housing
+HI East Honolulu|Makakilo City|Schofield Barracks|Royal Kunia|Hālawa Heights
+ID Lewiston Orchards
+IL North Peoria|West Town|Near North Side|Belmont Cragin|South Lawndale|Logan Square|West Ridge|Lincoln Park|Portage Park|Irving Park|Chicago Lawn|Uptown|Edgewater|Rogers Park|Albany Park|South Shore
+KY Lexington-Fayette|Ironville|Meads|Pleasure Ridge Park|Valley Station|Newburg
+LA Metairie Terrace
+MA South Boston|Framingham Center|North Chicopee
+MD South Bel Air
+ME West Scarborough|South Portland Gardens|Wells Beach Station|North Bath
+MN West Coon Rapids|Minnetonka Mills
+MO East Independence
+MS West Gulfport
+MT Helena Valley Southeast|Helena Valley West Central|Lockwood|Orchard Homes
+NC West Raleigh
+ND Minot Air Force Base|Grand Forks Air Force Base
+NH East Concord|Derry Village
+NJ South Vineland
+NM Enchanted Hills|South Valley|North Valley
+NV Paradise|Sunrise Manor|Spring Valley|Enterprise|Whitney|Winchester|Summerlin South|Sun Valley|Spanish Springs|Cold Springs
+NY Jamaica|East Flatbush|East New York|Washington Heights|Astoria|Borough Park|Sunset Park|Sheepshead Bay|Harlem|East Harlem|Elmhurst|Bushwick|Gravesend|Corona|Richmond Hill|Fordham|West Albany|Flatbush|Chinatown|Canarsie|Kings Bridge|Brownsville|Ridgewood|Forest Hills|Jackson Heights|Bayside|Parkchester
+PA Center City|Wharton|Whitman|Pennsport
+RI Newport East|Valley Falls
+SC Hilton Head
+SD Rapid Valley
+TN New South Memphis|East Chattanooga|Brentwood Estates
+UT Sandy Hills|South Jordan Heights
+VA East Hampton|Portsmouth Heights|South Suffolk|West Lynchburg
+WI North La Crosse
+WV Weirton Heights|Cheat Lake|Pea Ridge
+WY Ranchettes|South Greeley|Fox Farm-College`.trim().split('\n').flatMap(l => l.slice(3).split('|').map(n => `${n}, ${l.slice(0, 2)}`)));
 const $ = id => document.getElementById(id);
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const read = () => ({v: 1, states: {}, cities: {}, airports: {}, ...g.load('places', {}), parks: g.load('parks', {})});
@@ -294,7 +333,7 @@ function pick(kind, id, yes) {
 function open(id = null) {
   const now = been(); st = id; $('places-find').value = '';
   // The player's own first, then the biggest. The order holds while the state is open, so nothing moves under a finger.
-  const some = (mine, all) => [...mine, ...all.filter(p => p.st === st || p.site === st).map(p => p.id).filter(x => !mine.includes(x)).slice(0, all === CITIES ? SOME.cities : SOME.airports)];
+  const some = (mine, all) => [...mine, ...all.filter(p => p.st === st || p.site === st).map(p => p.id).filter(x => !mine.includes(x) && !PARTS.has(x)).slice(0, all === CITIES ? SOME.cities : SOME.airports)];
   if (st) shown = {cities: some(now.cities.filter(c => stateOf(c) === st).sort(byName), CITIES), airports: some(now.airports.filter(a => AIRPORT.get(a) && inState(AIRPORT.get(a))), AIRPORTS), parks: PARKS.filter(inState).map(p => p.id)};
   draw(); document.body.classList.toggle('inside', !!st);
 }

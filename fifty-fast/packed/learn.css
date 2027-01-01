@@ -72,6 +72,7 @@
 #start-with .about{display:none}
 .peek button{min-height:48px}.peek button:nth-child(n+4){display:none}
 #fifty{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#fifty button{grid-template-rows:40px auto;padding-inline:2px}#fifty img{padding-inline:6px}
+@media(min-width:360px) and (max-width:400px){#fifty button{font-size:var(--t-tiny)}}@media(min-width:360px) and (max-width:374px){#fifty{gap:4px}}   
 @media(max-width:359px){#decks>.deck:not(:first-child) .about{display:none}#fifty{grid-template-columns:repeat(3,minmax(0,1fr))}}
 }
 @media(max-width:699px) and (orientation:portrait){
