@@ -593,6 +593,16 @@ add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: 
 list('hall', add => {
 for (const {photo, part: id} of DECKS.statehouses.cards) if (!gives(CAPITALS[id], id)) add('Which city is this capitol in?', CAPITALS[id], id,
 {photo, by: id, from: `Which state’s capitol is this?|${named(id)}`, spot: [CAPITALS[id], id], where: named(id), wrong: rand => around(id, FIFTY.filter(s => s.id !== id), s => s.id, rand, 12).slice(0, 3).map(s => CAPITALS[s.id])});
+for (const {photo, part: id} of DECKS.statehouses.cards) for (const o of pickOf(famous.filter(r => r[1] === id && r[0] !== CAPITALS[id]), photo, 2)) add('Which of these cities is in the same state as this capitol?', o[0], id,
+{photo, by: id, from: `Which state’s capitol is this?|${named(id)}`, spot: [o[0], id], where: named(id), wrong: elsewhere(id, '')});
+});
+list('halls', add => {
+const rows = FIFTY.map(s => ({id: s.id, tall: +CAPITOLS[s.id][0], year: +CAPITOLS[s.id][1]}));
+const ask = (q, of, by, tell) => { for (const x of rows.filter(of)) { const less = rows.filter(o => of(o) && by(x, o) > 0).sort((a, b) => by(x, a) - by(x, b)).slice(0, 8).map(o => named(o.id));
+if (less.length > 2) add(q, named(x.id), x.id, {by: x.id, tell: tell(x), from: `Which state’s capitol is this?|${named(x.id)}`, wrong: rand => three(shuffle(less, rand))}); } };
+ask('Which of these states has the tallest capitol?', x => x.tall, (x, o) => x.tall - o.tall * 1.25, x => `It is ${x.tall} feet tall`);
+ask('Which of these states has the oldest capitol?', x => x.year, (x, o) => o.year - x.year - 24, x => `It was finished in ${x.year}`);
+ask('Which of these states has the newest capitol?', x => x.year, (x, o) => x.year - o.year - 24, x => `It was finished in ${x.year}`);
 });
 list('dome', add => {
 for (const row of CAPITOL_CLUES.split('\n')) { const id = row.slice(0, 2); for (const q of row.slice(4).match(/[^?]+\?/g)) add(q.trim(), named(id), id, {by: id, from: `Which state’s capitol is this?|${named(id)}`}); }

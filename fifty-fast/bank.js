@@ -336,7 +336,7 @@ function parkRound() {
 const CAPITOL = 'Which state’s capitol is this?', HALLS = DECKS.statehouses.cards.map(c => ({q: CAPITOL, a: S[c.part].n, st: [c.part], pick: 1, photo: c.photo}));
 const HALL_CLUES = once(() => picked(cardQs('statehouses')));
 // Rounds with photos are drawn one ahead, so their first photos can load before the player starts them.
-const DRAW = {quick: quickSet, skylines: () => skyRound(true), sights: () => byTurns(EASY_SIGHTS(), 8, mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo)), 20, c => c.st[0], byPhoto), parks: parkRound, capitols: () => byTurns(HALLS, 14, mixed('hall'), 20, c => c.st[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
+const DRAW = {quick: quickSet, skylines: () => skyRound(true), sights: () => byTurns(EASY_SIGHTS(), 8, mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo)), 20, c => c.st[0], byPhoto), parks: parkRound, capitols: () => byTurns(HALLS, 9, mixed('hall'), 20, c => c.st[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, made = {}, upcoming = k => { if (!coming[k]) { coming[k] = DRAW[k](); made[k] = Date.now() / 1000; } return coming[k]; };
 // Back on the start page, a round drawn ahead is drawn again if another mode has asked one of its questions since.
 const redraw = () => { past = Stats.history(); for (const k in coming) if (k !== 'flags' && coming[k]?.some(c => recall(c) > made[k])) delete coming[k]; };
@@ -462,7 +462,7 @@ const MODES = {
   sights: [...CARDS.sights, () => drawn('sights')],
   parks: [...CARDS.parks, () => drawn('parks')],
   capitols: [...CARDS.capitols, () => drawn('capitols')],
-  domes: [...CARDS.domes, () => spread([...HALL_CLUES(), ...mixed('dome')], 20, c => c.st[0])],
+  domes: [...CARDS.domes, () => byTurns([...HALL_CLUES(), ...mixed('dome')], 15, mixed('halls'), 20, c => c.st[0])],
   airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   area: ['Area codes, easy', '20 from big cities', () => areaRound(AREA.well)],
@@ -546,7 +546,7 @@ const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS,
   ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.big, ...BANK.edge, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...AREA_ALL.flatMap(areaQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
   ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES, ...variety ? [...variety.all(), ...variety.finds()] : []];
 // The same by the kinds that Stats counts, see KINDS in stats.js.
-const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], hall: ['hall', 'dome'], shape: ['shape'], school: ['school', 'schools'], team: ['team'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
+const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], hall: ['hall', 'dome', 'halls'], shape: ['shape'], school: ['school', 'schools'], team: ['team'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
 const mixedKind = k => (MIX_KINDS[k] || []).flatMap(mixed), finds = () => variety ? variety.finds() : [];
 return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS: AREA_ALL.flatMap(areaQs), COLLEGES, ALL_CITIES, SPORTS,
   SIGHTS, PARKS, PARK_QS, HALLS, HALL_CLUES, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
