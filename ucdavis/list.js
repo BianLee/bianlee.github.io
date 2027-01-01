@@ -9,17 +9,17 @@ let order = '';
    and down. The nudges come from the card's number, so a card keeps its size and the page looks the same on each visit. */
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 function lay() {
-  const full = list.clientWidth, cols = Math.max(1, Math.floor(full / 325)), col = full / cols, ends = [];
-  for (let c = 0; c < cols; c++) ends.push(c ? 18 + Math.round(rnd(c, 5) * 30) + (c % 2 ? 56 : 0) : 0);
+  const full = list.clientWidth, cols = Math.max(1, Math.floor(full / 300)), col = full / cols, ends = [];
+  for (let c = 0; c < cols; c++) ends.push(c ? Math.round(rnd(c, 5) * 16) + (c % 2 ? 34 : 6) : 0);
   const byLi = new Map(rows.map(r => [r.li, r])), seen = [...list.children].filter(li => !li.hidden).map(li => byLi.get(li));
   const fresh = seen.filter(r => r.col !== col);
-  for (const r of fresh) { r.col = col; r.w = Math.round(col * (cols > 1 ? .79 + .15 * rnd(r.i, 1) : .87 + .08 * rnd(r.i, 1))); r.li.style.width = r.w + 'px'; }
+  for (const r of fresh) { r.col = col; r.w = Math.round((col - 8) * (.93 + .06 * rnd(r.i, 1))); r.li.style.width = r.w + 'px'; }
   for (const r of fresh) r.h = r.li.offsetHeight;
   seen.forEach((r, n) => {
-    const c = n < cols ? n : ends.indexOf(Math.min(...ends)), spare = col - r.w - 10;
-    const x = r.i || n ? c * col + 5 + spare * rnd(r.i, 2) : 0;
+    const c = n < cols ? n : ends.indexOf(Math.min(...ends)), spare = col - r.w - 8;
+    const x = r.i || n ? c * col + 4 + spare * rnd(r.i, 2) : 0;
     r.li.style.left = Math.round(x) + 'px'; r.li.style.top = ends[c] + 'px';
-    ends[c] += r.h + 18 + Math.round((cols > 1 ? 62 : 30) * rnd(r.i, 3));
+    ends[c] += r.h + 8 + Math.round(10 * rnd(r.i, 3));
   });
   list.style.height = Math.max(0, ...ends) + 'px';
 }
