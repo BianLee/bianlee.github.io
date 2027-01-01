@@ -352,7 +352,9 @@ alamo: 'The Alamo', 'state-UT': 'Delicate Arch', bryce: 'Bryce Canyon', zion: 'Z
 'great-salt-lake': 'Great Salt Lake', arches: 'Landscape Arch', jamestown: 'Jamestown Settlement'};
 const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette', 'Roswell', 'Bowling Green', 'Burlington'];
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
-const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/, /./];
+const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
+/[Hh]ouse$|home$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon/, /University|College|High$/,
+/^Fort |battlefield|Alamo|Settlement|monument$|Mounds|USS|Motel/, /./];
 const PARK_CLUES = `Yellowstone: was the first in the US; is home to Old Faithful; lies in Wyoming, Montana and Idaho
 Great Smoky Mountains: gets the most visitors; lies on the line between Tennessee and North Carolina
 Grand Canyon: was carved 277 miles long by the Colorado River
@@ -417,6 +419,21 @@ Gates of the Arctic: is the farthest north; has no roads and no trails
 Kobuk Valley: has sand dunes north of the Arctic Circle; is crossed by a great herd of caribou each year
 Virgin Islands: covers more than half of St. John
 American Samoa: is about 2,600 miles beyond Hawaii`;
+const PARK_KIN = `Arches, Bryce Canyon, Canyonlands, Capitol Reef, Zion, Grand Canyon, Black Canyon of the Gunnison, Mesa Verde, Petrified Forest, Badlands
+Badlands, Theodore Roosevelt, Wind Cave, Great Sand Dunes, Mesa Verde, Petrified Forest
+Death Valley, Joshua Tree, Saguaro, White Sands, Great Sand Dunes, Great Basin, Big Bend, Guadalupe Mountains, Petrified Forest, Chiricahua
+Rocky Mountain, Grand Teton, Glacier, Mount Rainier, North Cascades, Olympic, Yosemite, Yellowstone, Crater Lake
+Yosemite, Sequoia, Kings Canyon, Redwood, Pinnacles, Crater Lake, Olympic, Grand Teton
+Denali, Wrangell-St. Elias, Kenai Fjords, Glacier Bay, Katmai, Lake Clark, Gates of the Arctic, Kobuk Valley, Glacier, Mount Rainier, North Cascades, Olympic, Yellowstone
+Carlsbad Caverns, Mammoth Cave, Wind Cave, Great Basin, Mesa Verde
+Hawaii Volcanoes, Haleakalā, Lassen Volcanic, Mount Rainier, Crater Lake, Katmai, Lake Clark, Yellowstone
+Virgin Islands, American Samoa, Dry Tortugas, Biscayne, Channel Islands, Isle Royale, Acadia, Haleakalā, Hawaii Volcanoes
+Great Smoky Mountains, Shenandoah, Cuyahoga Valley, New River Gorge, Mammoth Cave, Congaree, Hot Springs, Acadia
+Everglades, Biscayne, Dry Tortugas, Congaree, Virgin Islands, Great Smoky Mountains
+Voyageurs, Isle Royale, Indiana Dunes, Cuyahoga Valley, Acadia, Glacier
+Gateway Arch, Hot Springs, Indiana Dunes, Cuyahoga Valley, Mammoth Cave, Ocmulgee Mounds
+Ocmulgee Mounds, Mesa Verde, Congaree, Hot Springs, Mammoth Cave`.split('\n').map(l => l.split(', '));
+const PARK_TWINS = `Carlsbad Caverns, Guadalupe Mountains; Black Canyon of the Gunnison, Zion; Haleakalā, Acadia; Great Basin, Sequoia; Great Basin, Redwood; Great Basin, Kings Canyon; Great Basin, Bryce Canyon; Great Basin, Death Valley`.split('; ').map(l => l.split(', '));
 const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 20 TX LA MS AL GA SC; 25 NM CO WY; 35 TX OK KS MO IA MN; 40 CA AZ NM TX OK AR TN NC; 55 LA MS TN AR MO IL; 65 AL TN KY IN;
 70 UT CO KS MO IL IN OH WV PA MD; 75 FL GA TN KY OH MI; 80 CA NV UT WY NE IA IL IN OH PA NJ; 90 WA ID MT WY SD MN WI IL IN OH PA NY MA; 95 FL GA SC NC VA DC MD DE PA NJ NY CT RI MA NH ME`,
 `24 IL KY TN GA; 26 TN NC SC; 29 MO IA SD ND; 44 TX OK MO; 64 MO IL IN KY WV VA; 71 KY OH; 77 SC NC VA WV OH; 79 WV PA; 81 TN VA WV MD PA NY; 84 OR ID UT PA NY CT MA; 85 AL GA SC NC VA; 89 NH VT; 91 CT MA VT; 93 MA NH VT; 94 MT ND MN WI IL IN MI`];
@@ -539,7 +556,7 @@ if (towns.length > 2) add('What is the capital of the state this is in?', CAPITA
 if (other) add('Which of these cities is in the same state as this?', other[0], id, {...more, spot: [other[0], id], wrong: elsewhere(id, '')});
 const name = SIGHT_NAMES[c.photo]; if (!name) continue;
 const others = sights.filter(([, n]) => n !== name), like = others.filter(([, n]) => kindOf(n) === kindOf(name));
-add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))});
+add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([...new Set([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))])});
 }
 });
 list('hall', add => {
@@ -552,7 +569,10 @@ for (const row of CAPITOL_CLUES.split('\n')) { const id = row.slice(0, 2); for (
 list('park', add => {
 for (const p of PARKS) for (const st of p.st.slice(0, 1)) if (!p.st.some(x => gives(p.name, x))) add(`Which of these national parks is in ${named(st)}?`, p.name, p.st,
 {by: p.name, from: `Which national park is this?|${p.name}`, wrong: rand => around(st, PARKS.filter(o => o.st.length && !o.st.includes(st) && !gives(o.name, o.st[0])), o => o.st[0], rand, 16).slice(0, 3).map(o => o.name)});
-const card = p => `Which national park is this?|${p.name}`, apart = p => PARKS.filter(o => o !== p && !(o.st.some(x => p.st.includes(x)))), three_ = p => rand => three(shuffle(apart(p), rand)).map(o => o.name);
+const card = p => `Which national park is this?|${p.name}`, apart = p => PARKS.filter(o => o !== p && !(o.st.some(x => p.st.includes(x)))), three_ = p => rand => {
+const twins = PARK_TWINS.filter(t => t.includes(p.name)).flat(), all = shuffle(apart(p).filter(o => !twins.includes(o.name)), rand), kin = PARK_KIN.filter(k => k.includes(p.name)).flat();
+return three([...all.filter(o => kin.includes(o.name)), ...all.filter(o => !kin.includes(o.name))]).map(o => o.name);
+};
 for (const row of PARK_CLUES.split('\n')) {
 const p = PARKS.find(p => p.name === row.split(': ')[0]); if (!p) continue;
 for (const clue of row.slice(p.name.length + 2).split('; ')) add(`Which national park ${clue}?`, p.name, p.st, {by: p.name, from: card(p), wrong: three_(p)});
@@ -562,7 +582,10 @@ for (const p of PARKS) if (p.st.length) {
 const most = Object.keys(count).filter(st => count[st].length > 2 && !p.st.includes(st)).sort((a, b) => far(a, p.st[0]) - far(b, p.st[0]))[0], plain = count[most].filter(o => !gives(o.name, most));
 if (plain.length > 2 && !p.st.some(x => gives(p.name, x))) add(`Which of these national parks is not in ${named(most)}?`, p.name, p.st, {by: p.name, tell: p.st.length === 1 ? `It is in ${named(p.st[0])}` : '', from: card(p), wrong: rand => three(shuffle(plain, rand)).map(o => o.name)});
 }
-for (const c of cardQs('parks')) if (/^(What|Which( president has a)? national park)/.test(c.q) && PARKS.some(p => p.name === c.a)) add(c.q, c.a, c.st, {by: c.a, wrong: rand => three(shuffle(PARKS.filter(p => p.name !== c.a && p.st.length && !p.st.some(x => c.st.includes(x))), rand)).map(p => p.name)});
+for (const c of cardQs('parks')) if (/^(What|Which( president has a)? national park)/.test(c.q) && PARKS.some(p => p.name === c.a)) {
+const p = PARKS.find(p => p.name === c.a), beside = /largest .* in /.test(c.q) ? PARKS.filter(o => o !== p && o.st.includes(c.st[0])) : [];
+add(c.q, c.a, c.st, {by: c.a, wrong: beside.length > 2 ? rand => three(shuffle(beside, rand)).map(o => o.name) : three_(p)});
+}
 });
 /* ---------- states ---------- */
 const onePark = once(() => PARKS.filter(p => p.st.length === 1 && !gives(p.name, p.st[0])));
@@ -593,7 +616,7 @@ add('What is this state’s nickname?', bare(NICKNAMES[id]), id, {...more, wrong
 for (const r of pickOf(mine.filter(r => !used.has(r[0])), id, 3)) { used.add(r[0]); add(cityHere, r[0], id, {...more, spot: r.slice(0, 2), from: `${inState(r)}|${named(id)}`,
 wrong: rand => around(id, famous.filter(([c, s, not]) => s !== id && s !== TWIN[id] && !not.includes(id) && c !== r[0]), o => o[1], rand).slice(0, 3).map(o => o[0])}); }
 const top = CITY.biggest.find(r => r[1] === id), others = [...new Set(Object.values(CITY).flat().filter(r => r[1] === id && r[0] !== top?.[0] && !(id === 'NY' && r[0] === 'New York')).map(r => r[0]))];
-if (top && !gives(top[0], id) && others.length > 2) add('What is the biggest city in this state?', top[0], id, {...more, spot: [top[0], id], from: `What is the biggest city in ${named(id)}?|${top[0]}`, wrong: rand => three(shuffle(others, rand))});
+if (top && !gives(top[0], id) && others.length > 2) add('What is the biggest city in this state?', top[0], id, {...more, spot: [top[0], id], from: `What is the biggest city in ${named(id)}?|${top[0]}`, wrong: rand => three(shuffle(others.slice(0, 5), rand))});
 for (const sight of pickOf(sightsIn().filter(([st, x]) => st === id && !TOWNS_TOO.test(x)), id, 3)) add('Which of these is in this state?', cap(sight[1]), id, {...more, from: `Which state is home to ${sight[1]}?|${named(id)}`,
 wrong: rand => around(id, sightsIn().filter(([st, x]) => ![id, TWIN[id]].includes(st) && !TOWNS_TOO.test(x) && !x.includes(named(id))), o => o[0], rand).slice(0, 3).map(o => cap(o[1]))});
 const {beside, apart} = sides(id), next = pickOf(beside.filter(x => !asked.has(x) && !gives(named(x), id) && !gives(named(id), x)), id)[0];
