@@ -18,9 +18,9 @@ const DOT = 'M16 4a12 12 0 1 0 .01 0z';
 // Names stand around the map, in places that stay free of land: a column on each side, and two rows above and below.
 // Each: where the text starts or ends or its middle, its baseline, where its line starts from there, and how wide a name can be.
 const PLACES = [
-  ...Array.from({length: 14}, (_, i) => ({side: 'left', x: 36, y: 886 + i * 27, room: 150})),
-  ...Array.from({length: 14}, (_, i) => ({side: 'right', x: W - 36, y: 1050 + i * 27, room: i < 2 ? 125 : 168})),
-  ...[822, 850, 1388, 1416].flatMap((y, row) => Array.from({length: 6}, (_, i) => ({side: y < 1000 ? 'center' : 'below', x: 118 + i * 158 + (row % 2) * 40, y, room: 150})))
+  ...Array.from({length: 14}, (_, i) => ({side: 'left', x: 36, y: 870 + i * 27, room: 150})),
+  ...Array.from({length: 14}, (_, i) => ({side: 'right', x: W - 36, y: 1034 + i * 27, room: i < 2 ? 125 : 168})),
+  ...[806, 834, 1372, 1400].flatMap((y, row) => Array.from({length: 6}, (_, i) => ({side: y < 1000 ? 'center' : 'below', x: 118 + i * 158 + (row % 2) * 40, y, room: 150})))
 ];
 const MOST = 40;   // names, unless there are more states than that
 
@@ -71,7 +71,7 @@ function arrange(names) {
 }
 
 // Instagram covers about 250 pixels at the top and 340 at the bottom with its own buttons, so everything stays between.
-function paint({states, flags, cities, airports, parks, dots, towns, flights, trees}) {
+function paint({states, flags, cities, airports, parks, dots, towns, flights, trees}, icon, badge) {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   const write = (text, x, y, style, colour) => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); };
@@ -93,7 +93,7 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
   write('I’ve been to', W / 2, 308, font(600, 60), NAVY);
 
   const count = [...states].filter(id => id !== 'DC').length;
-  within(W / 2 - 512 * .43, 300, .43, () => {
+  within(W / 2 - 512 * .41, 301, .41, () => {
     const d = new Path2D(SHIELD);
     c.lineWidth = 56; c.fillStyle = c.strokeStyle = '#fff';
     c.save(); shadow('rgba(150,60,0,.45)', 50, 24); c.stroke(d); c.restore();
@@ -110,13 +110,13 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
     }
     write(count, 512, 588, font(800, 400), '#fff');
   });
-  write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 774, font(600, 60), NAVY);
+  write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 758, font(600, 60), NAVY);
 
   // What else was logged, each with its mark from the map.
   const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'national park', 'national parks', Places.TREE, 1.3]].filter(([n]) => n)
     .map(([n, one, more, d, size]) => [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`, d, size]);
 
-  const [x, y] = MAP, scale = .82, left = 110, down = also.length ? 0 : 30, top = 875 + down;
+  const [x, y] = MAP, scale = .82, left = 110, down = also.length ? 0 : 30, top = 859 + down;
   within(left, top, scale, () => {
     c.translate(-x, -y);
     const shapes = STATES.map(s => [states.has(s.id), new Path2D(s.d), flags[s.id]]), all = new Path2D();
@@ -159,12 +159,17 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
   c.font = font(600, 46); c.textAlign = 'left';
   const gap = 52, wide = also.map(([text]) => c.measureText(text).width + 54), line = wide.reduce((a, b) => a + b, 0) + gap * (also.length - 1), fit = Math.min(1, (W - 2 * EDGE) / line);
   let at = 0;
-  within((W - line * fit) / 2, 1462, fit, () => also.forEach(([text, d, size], i) => {
+  within((W - line * fit) / 2, 1445, fit, () => also.forEach(([text, d, size], i) => {
     within(at + 20, 0, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
     write(text, at + 54, 16, font(600, 46), NAVY); at += wide[i] + gap;
   }));
-  write('KnowMy50', EDGE, 1572, font(800, 46), NAVY);
-  c.textAlign = 'right'; write('bianlee.github.io/knowmy50', W - EDGE, 1572, font(400, 36), NAVY);
+  // At the bottom: the app's icon and name, and Apple's badge as it is. Without a connection they may be missing, so the words stand in.
+  const foot = 1500, tall = 84;
+  if (icon) { c.save(); shadow('rgba(150,60,0,.45)', 18, 6); c.drawImage(icon, EDGE, foot, tall, tall); c.restore(); }
+  write('KnowMy50', EDGE + (icon ? tall + 20 : 0), foot + 59, font(800, 46), NAVY);
+  const broad = tall * 119.66407 / 40;
+  if (badge) c.drawImage(badge, W - EDGE - broad, foot, broad, tall);
+  else { c.textAlign = 'right'; write('On the App Store', W - EDGE, foot + 57, font(600, 38), NAVY); }
   return new Promise((done, fail) => canvas.toBlob(b => b ? done(b) : fail(new Error('No picture')), 'image/png'));
 }
 
@@ -192,7 +197,9 @@ async function send() {
 async function open(log) {
   const states = [...log.states].filter(id => id !== 'DC').length;
   await Promise.all([400, 600, 800].map(w => document.fonts.load(font(w, 60)))).catch(() => {});
-  try { blob = await paint(log); } catch { return; }
+  const picture = src => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); };
+  const [icon, badge] = await Promise.all([picture('icons/icon-192.png'), picture(document.querySelector('#app-store img')?.src || 'app-store.svg')]);   // the app has no badge on its page
+  try { blob = await paint(log, icon, badge); } catch { return; }
   URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
   $('story-picture').src = url; $('story-picture').alt = `A map with the ${states} of 50 states you’ve been to filled in`;
   const shares = APP || menu();
