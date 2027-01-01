@@ -1,14 +1,14 @@
 name: KnowMy50 App Store page
 on:
-  # Started by hand. Shows or fills in the App Store page. Submit sends it to review and release makes it public, both only after Bian's yes.
+  # Started by hand. Shows or fills in the App Store page. Withdraw takes a waiting version out of review, submit sends it there and release makes it public, all only after Bian's yes.
   workflow_dispatch:
     inputs:
       do:
         description: show changes nothing
         type: choice
-        options: [show, fill, update, submit, release]
+        options: [show, fill, update, withdraw, submit, release]
       build:
-        description: the build, for fill, update, submit and release
+        description: the build, for fill, update, withdraw, submit and release
         default: ''
       version:
         description: the new version, for update, such as 1.1

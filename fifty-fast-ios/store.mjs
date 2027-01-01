@@ -1,4 +1,4 @@
-// Shows or fills in KnowMy50's App Store page. node store.mjs show, or fill <build> <folder of pictures>, or update <build> <folder> <version>, or submit <build>, or release <build>. Needs KEY, KEY_ID and ISSUER, as send.sh does.
+// Shows or fills in KnowMy50's App Store page. node store.mjs show, or fill <build> <folder of pictures>, or update <build> <folder> <version>, or withdraw <build>, or submit <build>, or release <build>. Needs KEY, KEY_ID and ISSUER, as send.sh does.
 // Only submit sends anything to review. The log is public, so contact details and the reviewer's test account are only ever "set" or "empty".
 import {createHash, createPrivateKey, sign} from 'node:crypto';
 import {readdirSync, readFileSync} from 'node:fs';
@@ -142,12 +142,26 @@ async function upload(set, folder, f) {
   }
   await patch(shot, {uploaded: true, sourceFileChecksum: createHash('md5').update(bytes).digest('hex')});
 }
+// Takes a version that is still waiting back out of review, so that it can be changed and sent again. It loses its place in Apple's line, so only after Bian's yes.
+async function withdraw(number) {
+  const {app, version, build} = await look(), is = version?.attributes.appVersionState;
+  if (is !== 'WAITING_FOR_REVIEW' || !number || build?.attributes.version !== number) { console.log(`NOT WITHDRAWN: the version is ${is}, its build ${build?.attributes.version}, asked for ${number}`); process.exit(1); }
+  const open = (await api(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW`)).data;
+  if (open.length !== 1) { console.log('NOT WITHDRAWN: ' + open.length + ' submissions are waiting'); process.exit(1); }
+  await patch(open[0], {canceled: true});
+  for (let i = 0; i < 20; i++) {
+    await new Promise(d => setTimeout(d, 15000));
+    const now = (await api(`/v1/appStoreVersions/${version.id}`)).data.attributes.appVersionState; console.log('the version is', now);
+    if (['DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION'].includes(now)) { console.log('WITHDRAWN'); return; }
+  }
+  console.log('Apple has not finished withdrawing it yet. Look again with show.'); process.exit(1);
+}
 // Sends the version to Apple's review, but only with the build that was named and nothing left empty. Only after Bian's clear yes.
 async function submit(number) {
   const {app, version, build, review} = await look();
   console.log('\n--- submitting ---');
   const stop = [];
-  if (!version || version.attributes.appVersionState !== 'PREPARE_FOR_SUBMISSION') stop.push('the version is ' + version?.attributes.appVersionState);
+  if (!['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED'].includes(version?.attributes.appVersionState)) stop.push('the version is ' + version?.attributes.appVersionState);
   if (!number || build?.attributes.version !== number) stop.push(`the build chosen is ${build?.attributes.version}, not ${number}`);
   const r = review?.attributes ?? {};
   for (const k of ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', ...r.demoAccountRequired ? ['demoAccountName', 'demoAccountPassword'] : []]) if (!r[k]) stop.push(k + ' is empty');
@@ -168,4 +182,4 @@ async function release(number) {
   console.log('RELEASED'); await look();
 }
 const [mode, number, folder, name] = process.argv.slice(2);
-if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'update') await update(number, folder, name); else if (mode === 'submit') await submit(number); else if (mode === 'release') await release(number);
+if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'update') await update(number, folder, name); else if (mode === 'withdraw') await withdraw(number); else if (mode === 'submit') await submit(number); else if (mode === 'release') await release(number);
