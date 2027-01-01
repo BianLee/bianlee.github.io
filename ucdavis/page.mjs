@@ -57,7 +57,7 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 <meta name="theme-color" content="#022851">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
-<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${v('style.css')}">
 <script>try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}</script>
 </head>
