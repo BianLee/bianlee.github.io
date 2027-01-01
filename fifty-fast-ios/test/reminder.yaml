@@ -1,20 +1,10 @@
-# Sets a daily reminder in the built app on a simulated iPhone, with Maestro.
+# Opens the built app on a simulated iPhone, with Maestro, and checks that the daily reminder of version 1.0 is gone.
 appId: io.github.bianlee.knowmy50
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil: {visible: "Which state is highlighted.", timeout: 60000}
 - takeScreenshot: 1-home
-- scrollUntilVisible: {element: "Set a daily reminder"}
-- tapOn: "Set a daily reminder"
-- takeScreenshot: 2-reminder
-- tapOn: {text: "Save", retryTapIfNoChange: false}
-- waitForAnimationToEnd
-- takeScreenshot: 2b-permission
-- tapOn: {text: "Allow", optional: true, retryTapIfNoChange: false}
-- waitForAnimationToEnd
-- takeScreenshot: 2c-saved
-# The tap on Allow sometimes counts twice here and opens the group behind the box.
-- tapOn: {text: "Back", optional: true}
-- scrollUntilVisible: {element: "Daily reminder: .*"}
-- takeScreenshot: 3-reminder-on
+- scrollUntilVisible: {element: "Fact of the day.*"}
+- assertNotVisible: "Set a daily reminder"
+- takeScreenshot: 2-home-end

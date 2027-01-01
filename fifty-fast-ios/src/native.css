@@ -2,11 +2,6 @@
 #install{display:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-#modes #remind{margin-top:16px;padding-inline:0}
-#remind-box p{margin:0 0 16px}
-#remind-box label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500;margin-bottom:16px}
-#remind-box input{flex:none;width:auto;height:var(--h-input);font-size:var(--t-title)}
-#remind-box .row{margin:0}
 /* The page scrolls under the clock and battery, so a strip in its own color keeps them readable. */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);z-index:4;background:inherit}
 /* This describes the website to people who haven't tried it. */

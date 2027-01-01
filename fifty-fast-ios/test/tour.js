@@ -73,7 +73,7 @@ const pass = boxes().find(b => b.type === 'password'); if (pass) { type(pass, 'n
 $$('dialog[open] .x')?.click(); await wait(500);
 
 await tab('learn'); await look('learn');
-await tab('home'); $$('#remind')?.click(); await wait(500); await look('reminder'); $$('#remind-close')?.click();
+await tab('home'); scrollTo(0, 1e5); await look('home-end'); scrollTo(0, 0);
 // one question of every mode, and its answer
 for (const id of [...document.querySelectorAll('[id^=mode-]')].filter(b => !b.disabled).map(b => b.id)) {
   $$('#' + id).click(); await wait(500);

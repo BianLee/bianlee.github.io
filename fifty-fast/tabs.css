@@ -133,7 +133,7 @@
 #practice h3 span{padding-inline:16px;font-size:var(--t-head)}
 
 /* One group, open. */
-#modes #practice,[data-group] #home,[data-group] .home #lobby,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install,[data-group] #remind{display:none}
+#modes #practice,[data-group] #home,[data-group] .home #lobby,[data-group] .home #map,[data-group] #modes #groups,[data-group] .home #step,[data-group] .home #score,[data-group] .home #login,[data-group] #install{display:none}
 [data-group] .home #group-back{display:block;margin-right:auto}
 [data-group] #group-name{display:block;position:absolute;clip-path:inset(50%);outline:none}[data-group] .home #modes{margin-top:8px}   /* its name is on its photo */
 }

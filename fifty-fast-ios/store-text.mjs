@@ -27,7 +27,7 @@ Mark the states, cities, airports and national parks you’ve visited. Each stat
 NO ADS, NO ACCOUNT NEEDED
 It works offline. Make a free account only if you want the leaderboard or your progress on every device.`};
 export const version = {copyright: '2026 Bian Lee', releaseType: 'MANUAL'};
-export const notes = `KnowMy50 needs no account to play. The whole game is inside the app and works with no connection. Beyond the web version, the app adds daily reminders the player schedules, haptic feedback and the iOS share sheet. To see a reminder, scroll to the bottom of the first screen and tap Set a daily reminder. In Places, players log states, cities, airports and national parks by hand. The app never asks for location, and the log is private.
+export const notes = `KnowMy50 needs no account to play. The whole game is inside the app and works with no connection. Beyond the web version, the app adds haptic feedback and the iOS share sheet. In Places, players log states, cities, airports and national parks by hand. The app never asks for location, and the log is private.
 
 Accounts are optional and use only an email and password. To delete one, tap the profile icon, then Delete account.
 
