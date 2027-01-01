@@ -1,0 +1,9 @@
+{
+  "add": [
+    {"name": "Bian Lee", "url": "https://bianlee.me/"},
+    {"name": "Shrey Gupta", "url": "https://shreygups.com/"},
+    {"name": "Vijit Dua", "url": "https://vijitdua.com/"},
+    {"name": "Andrew Kuang", "url": "https://andrewkuang.com/"}
+  ],
+  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos"]
+}
