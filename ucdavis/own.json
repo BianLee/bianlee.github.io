@@ -72,7 +72,6 @@
     {"name": "Rhea Matsumoto", "url": "https://rheamatsumoto.com/"},
     {"name": "Julian Montana", "url": "https://julianmontana.com/"},
     {"name": "Julianna Chan", "url": "https://juliannachan.com/"},
-    {"name": "Luis Avalos Trujillo", "url": "https://sites.google.com/a/ucdavis.edu/luis-avalos-trujillo/"},
     {"name": "Gal Koss", "url": "https://sites.google.com/view/gal-koss/home"},
     {"name": "Denis Sosinskiy", "url": "https://sites.google.com/view/denis-sosinskiy"},
     {"name": "Justin Ku", "url": "https://sites.google.com/view/justinku"},
@@ -206,5 +205,5 @@
     {"name": "Maddie Spangler", "url": "https://maddiespangler.wordpress.com/"},
     {"name": "Vivienne Aguilar", "url": "https://vivaguilar.wordpress.com/"}
   ],
-  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick"]
+  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io"]
 }

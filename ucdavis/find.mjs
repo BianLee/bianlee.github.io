@@ -116,7 +116,7 @@ async function look({name, login, url, bio, sure, loose}) {
   if (!final) return {why: 'leads elsewhere'};
   if (/noindex/i.test(meta(html, 'robots'))) return {why: 'asks not to be indexed'};
   if (!sure) {
-    if (PARKED.test(title + ' ' + words.slice(0, 3000))) return {why: 'parked'};
+    if (PARKED.test(title + ' ' + meta(html, 'description') + ' ' + words.slice(0, 3000))) return {why: 'parked'};
     const {hostname, pathname} = new URL(final), about = meta(html, 'description'), lead = `${title} . ${about}`;
     /* Found through a link, so nobody has said whose it is: the title has to be a name that is also in the address. */
     if (loose) { name = owner(title); if (!name) return {why: 'not clearly theirs'}; }
@@ -261,8 +261,8 @@ async function main() {
     if (!s || hidden(s.url) || list.has(key(s.url)) || names.has(s.name.toLowerCase())) return;
     names.add(s.name.toLowerCase()); list.set(key(s.url), s); by[j.from || 'by hand'] = (by[j.from || 'by hand'] || 0) + 1;
   });
-  /* A site that is down stays for three weeks. */
-  for (const [k, s] of before) if (!list.has(k) && down.has(k) && !hidden(s.url) && !names.has(s.name.toLowerCase()) && (s.down || 0) < 3) list.set(k, {...s, down: (s.down || 0) + 1});
+  /* A site that is down, or that the searches missed this time, stays for three weeks. */
+  for (const [k, s] of before) if (!list.has(k) && (down.has(k) || !tried.has(k)) && !hidden(s.url) && !names.has(s.name.toLowerCase()) && (s.down || 0) < 3) list.set(k, {...s, down: (s.down || 0) + 1});
 
   const all = [...list.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   console.log(`${all.length} listed:`, by, 'Left out:', why);
