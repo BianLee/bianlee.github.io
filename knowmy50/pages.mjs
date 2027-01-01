@@ -204,7 +204,10 @@ if (ALL.length !== HAND.length + PAGES.length) throw new Error('A page has a gro
 for (const [k, slug] of Object.entries(ADDRESS)) if (k !== 'stats' && !ALL.some(x => x.slug === slug && (x.open || x.play?.replace(/^vs-.*/, 'vs')) === k)) throw new Error(`app.js sends ${k} to ${slug}, which has no page here`);
 const games = own => `<nav id="more" aria-label="More games"><h2>More from KnowMy50</h2>\n${Object.entries(Object.groupBy(ALL, x => x.group)).map(([g, l]) => `<div><h3>${g}</h3><ul>${l.filter(x => x.slug !== own).map(x => `<li><a href="../${x.slug}/">${x.link}</a></li>`).join('')}</ul></div>`).join('\n')}</nav>`;
 // Inside the game the address is this page's. Learn and Places open again in the game when loaded again from there; a mode shows its page, with Play.
-const again = to => `<script>if (history.state?.deep) location.replace("../${to}");</script>\n`;
+// sw.js sees to that. Where it isn't there (a first visit, a hard reload, a browser without service workers) this writes the game in place of the page,
+// so the address stays and nothing else is seen. It goes before the title, waits for the game on purpose, and <plaintext> keeps the rest of the page out.
+// The same line is written by hand in the pages of the daily game and Stats.
+const again = to => `<script>if (history.state?.deep) { try { const r = new XMLHttpRequest(); r.open("GET", "../", false); r.send(); if (r.status !== 200) throw 0; document.write(r.responseText + "<plaintext hidden>"); addEventListener("DOMContentLoaded", () => document.querySelector("plaintext")?.remove()); } catch { location.replace("../${to}"); } }</script>\n`;
 const credit = key => { const [what, by, licence, file] = D.PHOTOS[key] || []; return !what || /public domain|CC0/i.test(licence) ? '' : `<p id="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}">${esc(what)}</a>, ${esc(by)}, ${esc(licence)}</p>\n`; };
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const write = (f, made) => { const at = new URL(f, here); mkdirSync(new URL('.', at), {recursive: true}); writeFileSync(at, made); };
@@ -217,7 +220,7 @@ for (const g of PAGES) {
   write(g.slug + '/index.html', `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <!-- Made by ../pages.mjs. Edit that, then run it. -->
-<title>${esc(title)} | KnowMy50</title>
+${g.open ? again(to) : ''}<title>${esc(title)} | KnowMy50</title>
 <meta name="description" content="${esc(g.about)}">
 <link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(title)}">
@@ -227,7 +230,7 @@ for (const g of PAGES) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../../fifty-fast/icons/icon-192.png">
-${g.open ? again(to) : ''}<script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="stylesheet" href="../../fifty-fast/sizes.css?v=${v('sizes.css')}">
 <link rel="stylesheet" href="../page.css?v=${v('page.css')}">
 <script type="application/ld+json">${json(ld)}</script>

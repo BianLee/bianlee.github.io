@@ -36,8 +36,8 @@ const homeTitle = document.title, TITLES = {daily: 'Today’s game', learn: 'Lea
 // Only on the website, and not in a copy on the home screen, which has no address bar and would show one.
 const SITE = !window.FiftyFastApp && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /^\/(fifty-fast\/|knowmy50\/)(index\.html|(learn|states-visited-map|stats|daily-us-geography-game)\/)?$/.test(location.pathname) && '/knowmy50/';
 const going = () => root.hasAttribute('data-going');   // Learn, for one, is about to open (start.js)
-// Opened at the address of Learn, the address stays as it is meanwhile.
-if (SITE && !(going() && /\w\/\w[\w-]*\/$/.test(location.pathname))) history.replaceState(history.state?.deep ? {deep: false} : history.state, '', SITE + location.search + location.hash);
+// Opened at the address of Learn, the address stays as it is. Learn may be open by now or not yet.
+if (SITE && !START.stays) history.replaceState(history.state?.deep ? {deep: false} : history.state, '', SITE + location.search + location.hash);
 function address() {
   if (!SITE) return;
   const name = START.card || ['learn', 'places', 'stats'].find(k => document.body.classList.contains(k)), slug = ADDRESS[name?.startsWith('vs-') ? 'vs' : name];
