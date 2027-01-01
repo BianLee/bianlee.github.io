@@ -68,6 +68,9 @@ body:not(.places) #place-flags{display:none}
 .places.inside #back{left:auto;right:max(16px,3vw);width:320px;text-align:left}
 }
 /* The story picture, seen before it is shared; see story.js. */
-#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 270px);margin:12px auto 0;border-radius:var(--r-box)}
+#story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 318px);margin:12px auto 0;border-radius:var(--r-box)}
+#story-colours{display:flex;justify-content:center;gap:12px;margin-top:12px}
+#story-colours button{position:relative;flex:none;width:32px;height:32px;min-height:0;padding:0;background-image:var(--sky)!important;border-radius:50%}   /* also under the mouse, where hover.css has its own */
+#story-colours button[aria-pressed=true]{box-shadow:0 0 0 3px var(--fill),0 0 0 5px var(--ink)}
 #story-say{margin:12px 0;font-size:var(--t-note)}
 #story-go{width:100%}

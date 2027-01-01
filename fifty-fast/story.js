@@ -15,6 +15,15 @@ const MAP = [-58, 14];   // where all states together begin in map.js; they are 
 // Cities get a dot like the one on the map; in a 32 by 32 box, as Places.PLANE and Places.TREE are.
 const DOT = 'M16 4a12 12 0 1 0 .01 0z';
 
+// The colors to choose from. sky: the background from top to bottom; ink: the text; land: states not visited; shade: what shadows are made of.
+const COLOURS = {
+  Orange: {sky: ['#ffd840', '#ffb52e', '#ff7d1a'], ink: '12,42,120', land: '#ffcf87', shade: '150,60,0'},
+  Blue: {sky: ['#4f8dff', '#2459d6', '#0f2f8c'], ink: '255,255,255', land: '#8fb1f2', shade: '4,16,70'},
+  Green: {sky: ['#35c48d', '#0f8f6c', '#075547'], ink: '255,255,255', land: '#8ed3b9', shade: '0,45,35'},
+  Pink: {sky: ['#ffc2d1', '#ff8fab', '#f2557f'], ink: '74,12,62', land: '#ffc9d6', shade: '140,10,60'},
+  Night: {sky: ['#2b2f45', '#171a2b', '#08090f'], ink: '255,255,255', land: '#5d6482', shade: '0,0,0'}
+};
+
 // Names stand around the map, in places that stay free of land: a column on each side, and two rows above and below.
 // Each: where the text starts or ends or its middle, its baseline, where its line starts from there, and how wide a name can be.
 const PLACES = [
@@ -23,6 +32,8 @@ const PLACES = [
   ...[916, 944, 1482, 1510].flatMap((y, row) => Array.from({length: 6}, (_, i) => ({side: y < 1200 ? 'center' : 'below', x: 118 + i * 158 + (row % 2) * 40, y, room: 150})))
 ];
 const MOST = 40;   // names, unless there are more states than that
+
+const placed = new WeakMap();   // where the names of a log went, so another color doesn't work it out again
 
 // Which name goes where: short lines that don't cross each other or run through another name.
 function arrange(names) {
@@ -71,7 +82,8 @@ function arrange(names) {
 }
 
 // Instagram covers about 250 pixels at the top and up to 340 at the bottom with its own buttons, so what matters most stays between. Only the logo and the badge are lower, at the very bottom, as Bian asked.
-function paint({states, flags, cities, airports, parks, dots, towns, flights, trees}, icon, badge) {
+function paint({states, flags, cities, airports, parks, dots, towns, flights, trees}, icon, badge, {sky: [high, middle, low], ink, land, shade}) {
+  const INK = `rgb(${ink})`;
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   const write = (text, x, y, style, colour) => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); };
@@ -80,7 +92,7 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
   c.lineJoin = 'round'; c.textAlign = 'center';
 
   const sky = c.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#ffd840'); sky.addColorStop(.5, '#ffb52e'); sky.addColorStop(1, '#ff7d1a');
+  sky.addColorStop(0, high); sky.addColorStop(.5, middle); sky.addColorStop(1, low);
   c.fillStyle = sky; c.fillRect(0, 0, W, H);
   // Rays from behind the shield, fading out.
   const rays = c.createRadialGradient(W / 2, 575, 100, W / 2, 575, 1250);
@@ -90,13 +102,13 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
   c.fill();
 
   // Read from the top: I've been to, the number on the shield, of 50 states.
-  write('I’ve been to', W / 2, 326, font(600, 60), NAVY);
+  write('I’ve been to', W / 2, 326, font(600, 60), INK);
 
   const count = [...states].filter(id => id !== 'DC').length;
   within(W / 2 - 512 * .5, 318, .5, () => {
     const d = new Path2D(SHIELD);
     c.lineWidth = 56; c.fillStyle = c.strokeStyle = '#fff';
-    c.save(); shadow('rgba(150,60,0,.45)', 50, 24); c.stroke(d); c.restore();
+    c.save(); shadow(`rgba(${shade},.45)`, 50, 24); c.stroke(d); c.restore();
     c.fill(d); c.save(); c.clip(d);
     for (let i = 1; i < 7; i += 2) { c.fillStyle = RED; c.fillRect(127 + i * 110, 620, 111, 400); }
     const top = c.createLinearGradient(0, 120, 0, 630); top.addColorStop(0, '#2a63e0'); top.addColorStop(1, '#1440a8');
@@ -110,7 +122,7 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
     }
     write(count, 512, 588, font(800, 400), '#fff');
   });
-  write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 866, font(600, 60), NAVY);
+  write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 866, font(600, 60), INK);
 
   // What else was logged, each with its mark from the map.
   const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'national park', 'national parks', Places.TREE, 1.3]].filter(([n]) => n)
@@ -123,9 +135,9 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
     for (const [, d] of shapes) all.addPath(d);
     // The sticker: a white edge around everything, with its shadow.
     c.lineWidth = 13; c.strokeStyle = c.fillStyle = '#fff';
-    c.save(); shadow('rgba(150,60,0,.5)', 34, 16); c.stroke(all); c.restore();
+    c.save(); shadow(`rgba(${shade},.5)`, 34, 16); c.stroke(all); c.restore();
     c.fill(all);
-    c.fillStyle = '#ffcf87'; c.lineWidth = 1.6;
+    c.fillStyle = land; c.lineWidth = 1.6;
     for (const [been, d] of shapes) if (!been) { c.fill(d); c.stroke(d); }
     // Filled with its flag, or blue if that didn't load.
     for (const [been, d, flag] of shapes) if (been) {
@@ -149,9 +161,9 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
   for (const name of names) { c.font = name.style; name.wide = c.measureText(name.text).width; }
   const fits = names.filter(name => name.wide <= 168).slice(0, Math.max(MOST, states.size));
   c.textAlign = 'left'; c.lineCap = 'round'; c.save(); c.translate(0, down);
-  for (const {text, style, from, to, left: start, y: line} of arrange(fits)) {
+  for (const {text, style, from, to, left: start, y: line} of placed.get(towns) || placed.set(towns, arrange(fits)).get(towns)) {
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(...from); c.lineTo(...to); c.stroke();
-    write(text, start, line, style, 'rgba(12,42,120,.8)');
+    write(text, start, line, style, `rgba(${ink},.8)`);
   }
   c.restore();
 
@@ -160,25 +172,26 @@ function paint({states, flags, cities, airports, parks, dots, towns, flights, tr
   const gap = 52, wide = also.map(([text]) => c.measureText(text).width + 54), line = wide.reduce((a, b) => a + b, 0) + gap * (also.length - 1), fit = Math.min(1, (W - 2 * EDGE) / line);
   let at = 0;
   within((W - line * fit) / 2, 1562, fit, () => also.forEach(([text, d, size], i) => {
-    within(at + 20, 0, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
-    write(text, at + 54, 16, font(600, 46), NAVY); at += wide[i] + gap;
+    within(at + 20, 0, size, () => { c.translate(-16, -16); c.fillStyle = INK; c.fill(new Path2D(d)); });
+    write(text, at + 54, 16, font(600, 46), INK); at += wide[i] + gap;
   }));
   // At the bottom: the app's icon and name, and Apple's badge as it is. Without a connection they may be missing, so the words stand in.
   const tall = 100, foot = H - EDGE - tall;
-  if (icon) { c.save(); shadow('rgba(150,60,0,.45)', 18, 6); c.drawImage(icon, EDGE, foot, tall, tall); c.restore(); }
-  write('KnowMy50', EDGE + (icon ? tall + 24 : 0), foot + 70, font(800, 54), NAVY);
+  if (icon) { c.save(); shadow(`rgba(${shade},.45)`, 18, 6); c.drawImage(icon, EDGE, foot, tall, tall); c.restore(); }
+  write('KnowMy50', EDGE + (icon ? tall + 24 : 0), foot + 70, font(800, 54), INK);
   const broad = tall * 119.66407 / 40;
   if (badge) c.drawImage(badge, W - EDGE - broad, foot, broad, tall);
-  else { c.textAlign = 'right'; write('On the App Store', W - EDGE, foot + 67, font(600, 42), NAVY); }
+  else { c.textAlign = 'right'; write('On the App Store', W - EDGE, foot + 67, font(600, 42), INK); }
   return new Promise((done, fail) => canvas.toBlob(b => b ? done(b) : fail(new Error('No picture')), 'image/png'));
 }
 
 const box = document.createElement('dialog');
 box.id = 'story'; box.setAttribute('aria-labelledby', 'story-name');
-box.innerHTML = '<div><h3 id="story-name">Share your map</h3><img id="story-picture" width="1080" height="1920"><p id="story-say" role="status"></p><button id="story-go" class="go" type="button"></button></div>';
+box.innerHTML = '<div><h3 id="story-name">Share your map</h3><img id="story-picture" width="1080" height="1920"><div id="story-colours" role="group" aria-label="Color">' +
+  Object.entries(COLOURS).map(([name, {sky}]) => `<button type="button" aria-label="${name}" title="${name}" data-colour="${name}" style="--sky:linear-gradient(${sky})"></button>`).join('') + '</div><p id="story-say" role="status"></p><button id="story-go" class="go" type="button"></button></div>';
 document.body.append(box);
 
-let blob = null, url = '';
+let blob = null, url = '', colour = 'Orange', last = null;   // last: what is drawn, to draw it again in another color
 // Computers can have a share menu too, but Instagram isn't in it, so they get the file.
 const file = () => new File([blob], NAME, {type: 'image/png'});
 const menu = () => !APP && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({files: [file()]});
@@ -194,20 +207,29 @@ async function send() {
   try { await navigator.share({files: [file()]}); } catch (e) { if (e.name !== 'AbortError') download(); }   // AbortError: the menu was closed
 }
 
+async function draw() {
+  const mine = last, chosen = colour;
+  for (const b of box.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed', b.dataset.colour === chosen);
+  let made; try { made = await paint(mine.log, mine.icon, mine.badge, COLOURS[chosen]); } catch { return false; }
+  if (mine !== last || chosen !== colour) return true;   // another color was picked meanwhile
+  blob = made; URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('story-picture').src = url;
+  return true;
+}
 async function open(log) {
   const states = [...log.states].filter(id => id !== 'DC').length;
   await Promise.all([400, 600, 800].map(w => document.fonts.load(font(w, 60)))).catch(() => {});
   const picture = src => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); };
   const [icon, badge] = await Promise.all([picture('icons/icon-192.png'), picture(document.querySelector('#app-store img')?.src || 'app-store.svg')]);   // the app has no badge on its page
-  try { blob = await paint(log, icon, badge); } catch { return; }
-  URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
-  $('story-picture').src = url; $('story-picture').alt = `A map with the ${states} of 50 states you’ve been to filled in`;
+  last = {log, icon, badge};
+  if (!await draw()) return;
+  $('story-picture').alt = `A map with the ${states} of 50 states you’ve been to filled in`;
   const shares = APP || menu();
   $('story-go').textContent = shares ? 'Share picture' : 'Save picture';
   $('story-say').textContent = shares ? 'Choose Instagram, then Story.' : 'To post it on Instagram, send the file to your phone.';
   if (!box.open) box.showModal();
 }
 $('story-go').addEventListener('click', send);
+$('story-colours').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.colour !== colour) { colour = b.dataset.colour; draw(); } });
 START.closer(box, 'story-close');
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 return {open, ready: !APP || !!APP.sharePicture};
