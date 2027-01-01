@@ -6,6 +6,10 @@ const WAYS = '#tabs button,#tabs b,#groups button,#group-back,#back,#places-back
 const FURTHER = '#groups button,#places-rows button,#day-fact,#go-on [data-for=reading],#decks button,#start-with button,#fifty button,#stats-tap button,#list .bare';
 let now = null, changing = false, how = '';
 addEventListener('click', e => {
+if (now && how && e.isTrusted && e.target === root && e.clientX + e.clientY) {
+const {clientX: x, clientY: y} = e, was = now; was.skipTransition();
+was.finished.then(() => document.elementFromPoint(x, y)?.closest('button,a')?.click(), () => {}); return;
+}
 const b = e.isTrusted && !calm.matches && document.startViewTransition && e.target.closest?.(WAYS);
 if (!b) return;
 if (now && !changing && !how) { e.preventDefault(); e.stopImmediatePropagation(); return; }

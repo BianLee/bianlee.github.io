@@ -10,6 +10,11 @@ let now = null, changing = false, how = '';   // the movement under way; the scr
 
 // With a picture of the old screen, both can move. The browser takes it first, so the tap is held for that moment and then passed on.
 addEventListener('click', e => {
+  // While the pictures move, a tap lands on them and not on the button the player sees. The movement ends there and the button gets it.
+  if (now && how && e.isTrusted && e.target === root && e.clientX + e.clientY) {
+    const {clientX: x, clientY: y} = e, was = now; was.skipTransition();
+    was.finished.then(() => document.elementFromPoint(x, y)?.closest('button,a')?.click(), () => {}); return;
+  }
   const b = e.isTrusted && !calm.matches && document.startViewTransition && e.target.closest?.(WAYS);
   if (!b) return;
   if (now && !changing && !how) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // the second tap of a double tap

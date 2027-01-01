@@ -38,10 +38,11 @@ dialog{outline:2px solid CanvasText}
    the way back, while the tabs stay where they are. Wider screens move a little and fade, since sliding a whole computer screen is a lot. */
 :root{--slide:cubic-bezier(.32,.72,0,1);--in:28px;--beneath:0px;--seethrough:0}
 @media(max-width:600px){:root{--in:100%;--beneath:-28%;--seethrough:1}#tabs{view-transition-name:tabs}}
-::view-transition{pointer-events:none;background:var(--page)}   /* a tap on the way already counts */
+::view-transition{background:var(--page)}
 ::view-transition-group(*){animation-duration:.36s;animation-timing-function:var(--slide)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-old(tabs),::view-transition-new(tabs){animation-duration:.18s}
+::view-transition-new(tabs):not(:only-child){animation:none;mix-blend-mode:normal}   /* or the photos behind shine through */
+::view-transition-old(tabs),::view-transition-new(tabs),[data-move=fade]::view-transition-group(*){animation-duration:.16s}
 [data-move=push]::view-transition-new(root){animation:come .36s var(--slide) both}
 [data-move=push]::view-transition-old(root){animation:sink .36s var(--slide) both}
 [data-move=pop]::view-transition-new(root){animation:surface .36s var(--slide) both}
