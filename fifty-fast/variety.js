@@ -542,12 +542,21 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
 
   /* ---------- states ---------- */
   // Find it on the map, by something other than its name. No choices here: the answer is a tap.
+  // National parks in one state, and teams known by their name alone. The Giants and the Jets are New York's but play in New Jersey.
+  const onePark = once(() => PARKS.filter(p => p.st.length === 1 && !gives(p.name, p.st[0])));
+  const homeTeams = once(() => {
+    const names = Object.values(TEAMS).flat().flatMap(r => r[2].split('/'));
+    return LEAGUES.flatMap(l => TEAMS[l].map(squad).flatMap(t => t.names.map(name => ({...t, l, name})))).filter(t => t.st !== 'DC' && !['Giants', 'Jets'].includes(t.name) && !gives(t.name, t.st) && names.filter(n => n === t.name).length === 1);
+  });
   const finds = once(() => {
     const out = [], add = (q, id) => out.push({q, a: named(id), st: [id], tap: 1});
     for (const {id} of FIFTY) { add(`Find ${NICKNAMES[id]}`, id); if (!gives(CAPITALS[id], id)) add(`Find the state whose capital is ${CAPITALS[id]}`, id); }
     for (const r of famous) if (!Object.values(CAPITALS).includes(r[0])) add(`Find the state that ${r[0]} is in`, r[1]);
     for (const c of BANK.edge) if (!out.some(o => o.q === c.q)) add(c.q.replace('Which state', 'Find the state that').replace('?', ''), c.st[0]);
     for (const [id, x] of sightsIn()) add(`Find the state that is home to ${x}`, id);
+    for (const p of onePark()) if (!out.some(o => o.q.includes(p.name))) add(`Find the state that is home to ${p.name} National Park`, p.st[0]);
+    for (const t of homeTeams()) add(`Find the state that is home to the ${t.name} (${t.l})`, t.st);
+    for (const p of AREA_ALL) if (famous.some(r => r[0] === p.city && r[1] === p.st)) add(`Find the state with area code ${p.code}`, p.st);
     return out;
   });
   const cityHere = 'Which of these cities is in this state?';
@@ -559,14 +568,18 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       const cities = townsOf(id);
       if (cities.length > 2) add('What is the capital of this state?', CAPITALS[id], id, {...more, spot: [CAPITALS[id], id], from: `What is the capital of ${named(id)}?|${CAPITALS[id]}`, wrong: () => three(cities)});
       add('What is this state’s nickname?', bare(NICKNAMES[id]), id, {...more, wrong: rand => three(shuffle(FIFTY.filter(s => s.id !== id && s.id !== 'WV'), rand)).map(s => bare(NICKNAMES[s.id]))});
-      for (const r of pickOf(mine.filter(r => !used.has(r[0])), id, 2)) { used.add(r[0]); add(cityHere, r[0], id, {...more, spot: r.slice(0, 2), from: `${inState(r)}|${named(id)}`,
+      for (const r of pickOf(mine.filter(r => !used.has(r[0])), id, 3)) { used.add(r[0]); add(cityHere, r[0], id, {...more, spot: r.slice(0, 2), from: `${inState(r)}|${named(id)}`,
         wrong: rand => around(id, famous.filter(([c, s, not]) => s !== id && s !== TWIN[id] && !not.includes(id) && c !== r[0]), o => o[1], rand).slice(0, 3).map(o => o[0])}); }
       const top = CITY.biggest.find(r => r[1] === id), others = [...new Set(Object.values(CITY).flat().filter(r => r[1] === id && r[0] !== top?.[0] && !(id === 'NY' && r[0] === 'New York')).map(r => r[0]))];
       if (top && !gives(top[0], id) && others.length > 2) add('What is the biggest city in this state?', top[0], id, {...more, spot: [top[0], id], from: `What is the biggest city in ${named(id)}?|${top[0]}`, wrong: rand => three(shuffle(others, rand))});
-      const sight = pickOf(sightsIn().filter(([st, x]) => st === id && !TOWNS_TOO.test(x)), id, 1)[0];
-      if (sight) add('Which of these is in this state?', cap(sight[1]), id, {...more, from: `Which state is home to ${sight[1]}?|${named(id)}`,
+      for (const sight of pickOf(sightsIn().filter(([st, x]) => st === id && !TOWNS_TOO.test(x)), id, 3)) add('Which of these is in this state?', cap(sight[1]), id, {...more, from: `Which state is home to ${sight[1]}?|${named(id)}`,
         wrong: rand => around(id, sightsIn().filter(([st, x]) => ![id, TWIN[id]].includes(st) && !TOWNS_TOO.test(x) && !x.includes(named(id))), o => o[0], rand).slice(0, 3).map(o => cap(o[1]))});
       const {beside, apart} = sides(id), next = pickOf(beside.filter(x => !asked.has(x) && !gives(named(x), id) && !gives(named(id), x)), id)[0];
+      const not = o => o !== id && o !== TWIN[id];
+      for (const p of pickOf(onePark().filter(p => p.st[0] === id), id, 2)) add('Which national park is in this state?', p.name, id, {...more, from: `Which national park is this?|${p.name}`,
+        wrong: rand => around(id, onePark().filter(o => not(o.st[0])), o => o.st[0], rand).slice(0, 3).map(o => o.name)});
+      for (const t of pickOf(homeTeams().filter(t => t.st === id), id, 2)) add(`Which ${t.l} team is from this state?`, t.name, id, {...more, wrong: rand => three(shuffle(homeTeams().filter(o => o.l === t.l && not(o.st)), rand)).map(o => o.name)});
+      for (const p of pickOf(AREA_ALL.filter(p => p.st === id), id)) add('Which area code is in this state?', p.code, id, {...more, tell: `${p.city}, ${named(id)}`, wrong: rand => around(id, AREA_ALL.filter(o => o.st !== 'DC' && not(o.st)), o => o.st, rand, 24).slice(0, 3).map(o => o.code)});
       if (next) asked.add(next), add('Which of these states borders this one?', named(next), id, {...more, wrong: rand => three(shuffle(apart.filter(x => !TWIN[id] || !S[TWIN[id]].nb.includes(x)).slice(0, 7), rand)).map(named)});
     }
   });
