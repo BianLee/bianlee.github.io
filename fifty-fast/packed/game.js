@@ -61,20 +61,18 @@ const u = queue.shift(), i = held[u] = new Image(); busy++;
 i.onload = () => { busy--; pump(); }; i.onerror = () => { delete held[u]; busy--; pump(); }; i.src = u;
 }
 }
+const AHEAD = ['quick', 'skylines', 'sights', 'parks', 'capitols', 'flags'];
 function preload() {
 if (navigator.connection?.saveData) return;
-const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'capitols', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
+const [quick, ...rounds] = AHEAD.map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
 ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => flagQ(s.id)), ...firsts(3), ...learnPage.firsts()] : [])]);
 learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);
-const idle = () => whenIdle(preload);
-function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, ...varied(), () => rounds.all, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
-if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
-}
+const inTurn = jobs => jobs.length && whenIdle(() => { const until = performance.now() + 10; do jobs.shift()(); while (jobs.length && performance.now() < until); inTurn(jobs); });
+const draws = () => AHEAD.map(k => () => upcoming(k)), idle = () => inTurn([...draws(), preload]);
+const prepare = () => inTurn([loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
 const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
-const opened = () => { const more = loadVariety(); Promise.all([START.shown(), more]).then(idle); more.then(() => prepare()); };
-document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load', opened);
 const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
 const whenIn = job => document.addEventListener('cards-in', job, {once: true});
 function credit(to, key, how) {
@@ -723,4 +721,5 @@ if (location.hash.startsWith('#vs=')) await loadVariety();
 dare() || home();
 START.ready();
 for (const {href} of document.querySelectorAll('link[rel=soon]')) { const e = document.createElement('script'); e.async = false; e.src = href; document.head.append(e); }
+START.shown().then(loadVariety).then(prepare);
 })();

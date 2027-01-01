@@ -80,22 +80,22 @@ function pump() {
 // While the start page is open: the pictures in Quick questions, and the first ones of the other rounds, which load the rest
 // themselves. From the second visit on, when sw.js looks after the page, also what rounds need to work offline: every flag and
 // a few more photos. Someone who only looks in downloads much less this way.
+const AHEAD = ['quick', 'skylines', 'sights', 'parks', 'capitols', 'flags'];
 function preload() {
   if (navigator.connection?.saveData) return;
-  const [quick, ...rounds] = ['quick', 'skylines', 'sights', 'parks', 'capitols', 'flags'].map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
+  const [quick, ...rounds] = AHEAD.map(k => upcoming(k).filter(pictureOf)), firsts = n => rounds.flatMap(r => r.slice(0, n));
   ahead([...firsts(1), ...quick, ...(navigator.serviceWorker?.controller ? [...FIFTY.map(s => flagQ(s.id)), ...firsts(3), ...learnPage.firsts()] : [])]);
   learnPage.coversAhead();
 }
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);   // Safari has no idle callbacks
-const idle = () => whenIdle(preload);
-// The slow lists are made while the start page is open, a few at a time so that no tap has to wait for them all.
-function prepare(jobs = [loadSpots, loadOutlines, ...DUELS.parts, ...varied(), () => rounds.all, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]) {
-  if (jobs.length) whenIdle(() => { jobs[0](); prepare(jobs.slice(1)); });
-}
-// variety.js, with more ways to ask, is not needed to open the game, so it comes after the start page and before a round is drawn ahead.
+// A few jobs at a time, for a hundredth of a second, so that no tap has to wait for them all.
+const inTurn = jobs => jobs.length && whenIdle(() => { const until = performance.now() + 10; do jobs.shift()(); while (jobs.length && performance.now() < until); inTurn(jobs); });
+// The rounds are drawn one by one too, before their pictures load.
+const draws = () => AHEAD.map(k => () => upcoming(k)), idle = () => inTurn([...draws(), preload]);
+// The slow lists are made while the start page is open. Those that the rounds are drawn from come first.
+const prepare = () => inTurn([loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
+// variety.js, with more ways to ask, is not needed to open the game, so it comes after the photos on the first screen and before a round is drawn ahead.
 const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
-const opened = () => { const more = loadVariety(); Promise.all([START.shown(), more]).then(idle); more.then(() => prepare()); };
-document.readyState === 'complete' ? setTimeout(opened) : addEventListener('load', opened);
 
 // What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
 const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
@@ -828,4 +828,5 @@ dare() || home();
 START.ready();
 // Nothing on the first screen needs these scripts, so they load once the game answers taps: what the cards say, accounts and the leaderboard.
 for (const {href} of document.querySelectorAll('link[rel=soon]')) { const e = document.createElement('script'); e.async = false; e.src = href; document.head.append(e); }
+START.shown().then(loadVariety).then(prepare);
 })();

@@ -393,7 +393,7 @@ shapes: [...CARDS.shapes, () => byTurns(SHAPES, 4, mixed('shape'), 25, c => c.st
 ...rounds.modes,
 caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
 flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],
-schools: ['College mascots, easy', '25 well-known schools', () => spread([...picked(EASY_SCHOOLS), ...mixed('school').filter(c => EASY_SCHOOLS.some(x => x.q === mixOf(c).by)), ...mixed('schools').filter(c => EASY_SCHOOLS.some(x => x.q === mixOf(c).by))], 25, sportBy)],
+schools: ['College mascots, easy', '25 well-known schools', () => { const known = new Set(EASY_SCHOOLS.map(c => c.q)); return spread([...picked(EASY_SCHOOLS), ...['school', 'schools'].flatMap(mixed).filter(c => known.has(mixOf(c).by))], 25, sportBy); }],
 colleges: ['College mascots, hard', `25 from all ${COLLEGES.length.toLocaleString('en-US')} colleges`, () => spread([...picked(COLLEGES), ...mixed('school'), ...mixed('schools')], 25, sportBy)],
 teams: [...CARDS.teams, () => shuffle([...spread([...BIG_TEAMS(), ...mixed('team')], 22, sportBy), ...some(OTHER_TEAMS(), 3)], Math.random)],
 trivia: [...CARDS.trivia, triviaRound],

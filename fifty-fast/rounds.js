@@ -333,5 +333,7 @@ function Rounds({once, drives, people, states, state, shuffle, fresh, spread, se
 
   const wrong = c => c.miles ? null : c.near ? nearOf(c)?.wrong.map(brief) : DRIVE.get(c.q)?.wrong;
   const topics = {drive: Q.drive, road: [...Q.road, ...Q.roadHard], get pin() { return pin.all; }, get rank() { return [...Q.rank(), ...Q.rankHard(), ...Q.order(), ...Q.orderHard()]; }, get near() { return [...Q.near(), ...Q.nearHard(), ...Q.far(), ...Q.farHard()]; }};
-  return {modes, topics, plainPins: pin.plain, vary: (ways, mixed, by) => { pin.vary(ways); more = {mixed, by}; }, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf, nearOf};
+  // The slow ones of these, to be made one at a time.
+  const parts = [() => pin.all, Q.rank, Q.rankHard, Q.order, Q.orderHard, Q.near, Q.nearHard, Q.far, Q.farHard];
+  return {modes, topics, parts, plainPins: pin.plain, vary: (ways, mixed, by) => { pin.vary(ways); more = {mixed, by}; }, get all() { return Object.values(topics).flat(); }, mine, ask, cityButtons, miles, done, recap, wrong, showCities, pinned: pin.cityOf, nearOf};
 }
