@@ -1,6 +1,6 @@
 {
   "add": [
-    {"name": "Bian Lee", "url": "https://bianlee.me/", "status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science", "Economics"]},
+    {"name": "Bian Lee", "url": "https://bianlee.me/", "status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science", "Economics"], "year": 2025},
     {"name": "Shrey Gupta", "url": "https://shreygups.com/"},
     {"name": "Vijit Dua", "url": "https://vijitdua.com/"},
     {"name": "Andrew Kuang", "url": "https://andrewkuang.com/", "status": "Alumni"}
@@ -205,6 +205,9 @@
     {"name": "Maddie Spangler", "url": "https://maddiespangler.wordpress.com/"},
     {"name": "Vivienne Aguilar", "url": "https://vivaguilar.wordpress.com/"}
   ],
-  "tags": {},
+  "tags": {
+    "https://anyastewartphd.com/": {"status": "Alumni", "level": "Graduate", "fields": ["Political Science"], "year": 2026},
+    "https://www.codymarkelz.com/": {}
+  },
   "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io"]
 }

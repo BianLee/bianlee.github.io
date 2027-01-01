@@ -45,11 +45,13 @@ const ENT = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash:
 const plain = s => s.replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(Math.min(0x10ffff, /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) || 32) : ENT[e.toLowerCase()] ?? m).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff\s]+/g, ' ').trim();
 const text = html => plain(html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '));
 
+/* Nor does the coding bootcamp that another company runs under the university's name. */
+const CAMP = /^(?:['’]s)?(?:[ :|-]+[\w&-]+){0,5}[ -]+boot ?camp/i;
 /* True when the words next to "UC Davis" are about being a student there. */
 export function studies(s) {
   for (const m of s.matchAll(DAVIS)) {
     const near = n => s.slice(Math.max(0, m.index - n), m.index + m[0].length + n);
-    if (STUDENT.test(near(90)) && !COURSE.test(near(160))) return true;
+    if (STUDENT.test(near(90)) && !COURSE.test(near(160)) && !CAMP.test(s.slice(m.index + m[0].length, m.index + 120))) return true;
   }
   return false;
 }
@@ -278,6 +280,7 @@ async function main() {
     const j = jobs[i];
     let s = r.site;
     if (!s) { why[r.why] = (why[r.why] || 0) + 1; if (r.why === 'does not open' || r.why === 'no time left') down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
+    if (!s && QUICK) s = before.get(key(j.url));
     if (!s || hidden(s.url) || list.has(key(s.url)) || names.has(s.name.toLowerCase())) return;
     names.add(s.name.toLowerCase()); list.set(key(s.url), s); by[j.from || 'by hand'] = (by[j.from || 'by hand'] || 0) + 1;
   });
@@ -290,7 +293,14 @@ async function main() {
   /* Tags that are given by hand win: in "add" and "look", or under "tags" by address. */
   const hand = new Map([...own.add, ...own.look || []].map(x => [key(x.url), label(x)]));
   for (const [u, t] of Object.entries(own.tags || {})) hand.set(key(address(u)), t);
-  for (const s of all) Object.assign(s, hand.get(key(s.url)) || {});
+  for (const s of all) {
+    const t = hand.get(key(s.url)); if (!t || !Object.keys(t).length && !(own.tags || {})[s.url]) continue;
+    /* A year from the site stays only when it fits the status given by hand. */
+    const fits = s.year && t.status && (s.year > new Date().getFullYear() - 1) === (t.status === 'Student') && (!t.level || t.level === s.level);
+    if (!fits || t.year) delete s.year;
+    for (const k of ['status', 'level', 'fields']) if (k in t || (own.tags || {})[s.url]) delete s[k];
+    Object.assign(s, t);
+  }
   const count = k => all.filter(s => s[k]).length;
   console.log(`Tags: status ${count('status')}, level ${count('level')}, field ${count('fields')}, year ${count('year')}`);
   if (process.env.SHOW_TAGS) results.forEach(r => { if (r.site) console.log('TAG ' + JSON.stringify([r.site.name, r.site.status || '', r.site.level || '', (r.site.fields || []).join('+'), r.site.year || '', r.say || ''])); });

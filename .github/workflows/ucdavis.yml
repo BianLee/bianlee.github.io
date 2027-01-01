@@ -31,7 +31,7 @@ jobs:
       - name: Find the sites
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SHOW_TAGS: ${{ inputs.mode == 'quick' && '1' || '' }}
+          SHOW_TAGS: ${{ github.ref_name != 'main' && '1' || '' }}
           # many addresses are looked up at the same time
           UV_THREADPOOL_SIZE: 64
         run: node ucdavis/find.mjs ${{ inputs.mode == 'quick' && 'quick' || '' }}

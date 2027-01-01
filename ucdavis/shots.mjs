@@ -18,11 +18,16 @@ async function main() {
   /* A site that gave no picture isn't tried again for a month. */
   const month = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   const todo = sites.filter(s => { const f = shotOf(s.url), day = (taken[f] || '').slice(0, 10); return !day || day < (existsSync(at(f)) ? old : month); }), total = todo.length, stop = Date.now() + 20 * 6e4;
-  const browser = await chromium.launch({channel: 'chrome'});
   let good = 0; const bad = [];
-  await Promise.all(Array.from({length: 10}, async () => {
+  /* One heavy page can hold up every other page in the same browser, so there are several, and each is replaced often. */
+  await Promise.all(Array.from({length: 8}, async () => {
+    let browser = null, used = 0;
+    const shut = async () => { const b = browser; browser = null; used = 0; if (b) await Promise.race([b.close().catch(() => {}), new Promise(r => setTimeout(r, 5000))]); };
     while (todo.length && Date.now() < stop) {
-      const s = todo.pop(), f = shotOf(s.url), context = await browser.newContext({viewport: {width: 1280, height: 800}, acceptDownloads: false, serviceWorkers: 'block'});
+      const s = todo.pop(), f = shotOf(s.url); let slow = false;
+      if (used++ > 25) await shut();
+      browser ||= await chromium.launch({channel: 'chrome'});
+      const context = await browser.newContext({viewport: {width: 1280, height: 800}, acceptDownloads: false, serviceWorkers: 'block'});
       try {
         const page = await context.newPage();
         page.on('dialog', d => d.dismiss().catch(() => {}));
@@ -34,11 +39,12 @@ async function main() {
         if (Math.max(...channels.slice(0, 3).map(c => c.stdev)) < 4) throw new Error('blank');
         await image.resize(560, 350).webp({quality: 62, effort: 6}).toFile(at(f).pathname);
         good++; taken[f] = today;
-      } catch (e) { bad.push(`${s.url} ${e.message.split('\n')[0].slice(0, 80)}`); taken[f] = today; }
+      } catch (e) { bad.push(`${s.url} ${e.message.split('\n')[0].slice(0, 80)}`); slow = /Timeout|closed/.test(e.message); if (!slow) taken[f] = today; }
       await Promise.race([context.close().catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+      if (slow) await shut();
     }
+    await shut();
   }));
-  await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
   writeFileSync(new URL('shots.json', here), JSON.stringify(Object.fromEntries(Object.entries(taken).sort()), null, 0).replace(/,/g, ',\n') + '\n');
   console.log(`${good} pictures taken of ${total}, ${todo.length} left for next time\n${bad.join('\n')}`);
 }
