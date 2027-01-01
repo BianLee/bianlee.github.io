@@ -66,7 +66,8 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
         {q: 'Which state has more people per square mile', source: 'People per square mile of land, July 2025', by: crowd, show: p => `${crowd(p) < 10 ? one(crowd(p)) : n(Math.round(crowd(p)))} people per square mile`, gap: ratio, easy: [states, 2.5, 20], hard: [states, 1.15, 1.7]},
         {q: 'Which state’s highest point is higher', source: 'Feet above sea level', by: p => p.v[7], show: p => `${n(p.v[7])} feet`, gap: ratio, easy: [states, 2.5], hard: [states, 1.1, 1.8]},
         {q: 'Which state joined the US first', source: 'The year it became a state', by: p => -p.v[8], show: p => `Joined in ${p.v[8]}`, easy: [states, 50], hard: [states, 5, 25]},
-        {q: 'Which state has more national parks', source: 'National Park Service, 2026', by: p => p.v[9], show: p => p.v[9] === 1 ? '1 national park' : `${p.v[9] || 'No'} national parks`, easy: [states, 2], hard: [states, 1, 1]},
+        {q: 'Which state has more national parks', source: 'National Park Service, 2026', by: p => p.name === 'Georgia' ? 0 : p.v[9], show: p => p.v[9] === 1 ? '1 national park' : `${p.v[9] || 'No'} national parks`, easy: [states, 2], hard: [states, 1, 1],
+          off: (a, b) => a.v[9] === b.v[9]},   // Georgia got its first park at the end of 2026. Pairs are still made as before, so that the daily games stay the same, and those it now ties in are left out
         {q: 'Which state has more people', source: census, by: p => p.v[6], show: p => `${n(p.v[6])} people`, gap: ratio, easy: [states, 1.6, 12], hard: [states, 1.05, 1.35]}]},
       weather: {name: 'Snow, heat and rain', run: 'question', asks: [
         wet('Which city gets more snow in a typical year', 0, x => `${inches(x)}${x ? ' of snow' : ''}`, 25, [6, 20]),
@@ -94,7 +95,7 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
     } };
     for (let i = 0; places.some(p => p.batch >= i); i++) meet(places.filter(p => p.batch === i), places.filter(p => p.batch <= i), PARTNERS);
     if (ask.more) meet(places, places, MORE);   // last, so the pairs above stay as they were
-    return out;
+    return ask.off ? out.filter(two => !ask.off(...two)) : out;
   }
 
   // Gives {parts: functions that each make one topic's questions, for making them bit by bit, all: every question, of: question's text -> what its screen shows, rounds: {topic: {name, run, easy(), hard()}}}.

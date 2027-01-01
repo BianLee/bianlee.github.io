@@ -319,10 +319,10 @@ const PARKS = DECKS.parks.cards.map(c => {
     ...one ? [{q: `Which state is ${name} National Park in?`, a: S[st[0]].n, st, pick: 1, photo: c.photo}] : []]};
 });
 const PARK_QS = PARKS.flatMap(p => p.qs);
-// The right park and three in other states.
+// The right park and three in other states. The daily game asks this too, in the iPhone app as well, so a park added later is never one of the three.
 function parkChoices(c, day) {
   const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
-  return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
+  return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && p.name !== 'Ocmulgee Mounds' && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
 function parkRound() {
   const extra = mixed('park'), qs = new Map(PARKS.map(p => [p, [...p.qs, ...extra.filter(c => c.a === p.name)]]));
@@ -457,9 +457,9 @@ const MODES = {
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   area: ['Area codes, easy', '20 from big cities', () => areaRound(AREA.well)],
   areas: ['Area codes, hard', '20 from smaller cities', () => areaRound(AREA.harder)],
-  find: [...CARDS.find, () => byTurns(FIND, 7, drawnFinds(), 25, c => c.st[0])],
+  find: [...CARDS.find, () => byTurns(FIND, 6, drawnFinds(), 25, c => c.st[0])],
   mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
-  shapes: [...CARDS.shapes, () => byTurns(SHAPES, 8, mixed('shape'), 25, c => c.st[0])],
+  shapes: [...CARDS.shapes, () => byTurns(SHAPES, 6, mixed('shape'), 25, c => c.st[0])],
   ...rounds.modes,
   caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
   flags: [...CARDS.flags, () => { const set = upcoming('flags'); delete coming.flags; return set; }],

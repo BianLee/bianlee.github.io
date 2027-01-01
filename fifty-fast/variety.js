@@ -305,14 +305,17 @@ const SIGHT_NAMES = {'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama
   'also-NC': 'Biltmore House', wright: 'Wright Brothers monument', 'state-OH': 'Rock and Roll Hall of Fame', 'blue-whale': 'Blue Whale of Catoosa', 'state-OR': 'Haystack Rock', 'crater-lake': 'Crater Lake', 'mount-hood': 'Mount Hood', multnomah: 'Multnomah Falls',
   'state-PA': 'Liberty Bell', 'independence-hall': 'Independence Hall', 'state-SC': 'Angel Oak', 'state-SD': 'Mount Rushmore', badlands: 'Badlands', 'corn-palace': 'Corn Palace', 'state-TN': 'Graceland', 'also-TN': 'Parthenon copy', 'state-TX': 'River Walk',
   alamo: 'The Alamo', 'state-UT': 'Delicate Arch', bryce: 'Bryce Canyon', zion: 'Zion Canyon', bonneville: 'Bonneville Salt Flats', 'state-VA': 'Monticello', 'also-VA': 'Natural Bridge', pentagon: 'The Pentagon', 'state-WA': 'Mount Rainier',
-  'st-helens': 'Mount St. Helens', 'sky-seattle': 'Space Needle', 'state-WV': 'New River Gorge Bridge', lambeau: 'Lambeau Field', 'state-WY': 'Devils Tower', teton: 'Grand Teton', yellowstone: 'Grand Prismatic Spring'};
+  'st-helens': 'Mount St. Helens', 'sky-seattle': 'Space Needle', 'state-WV': 'New River Gorge Bridge', lambeau: 'Lambeau Field', 'state-WY': 'Devils Tower', teton: 'Grand Teton', yellowstone: 'Grand Prismatic Spring',
+  'central-high': 'Little Rock Central High', 'petrified-forest': 'Petrified Forest', 'joshua-tree': 'Joshua Tree', 'sand-dunes': 'Great Sand Dunes', daytona: 'Daytona Beach', 'dry-tortugas': 'Fort Jefferson', ocmulgee: 'Ocmulgee Mounds',
+  'fort-mchenry': 'Fort McHenry', katahdin: 'Mount Katahdin', bighorn: 'Little Bighorn battlefield', congaree: 'Congaree', lorraine: 'Lorraine Motel', 'rio-grande': 'Santa Elena Canyon',
+  'great-salt-lake': 'Great Salt Lake', arches: 'Landscape Arch', jamestown: 'Jamestown Settlement'};
 // Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
 // Well-known cities with a namesake that is well known too, so nobody is asked to find the state of one on the whole map.
 // Friend links made while they still were keep working.
 const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette', 'Roswell', 'Bowling Green', 'Burlington'];
 // Sights that share their name with towns in many states, so they are never offered as a wrong answer to "Which of these is in ...?"
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
-const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Glacier|Coast|Swamp|Everglades/, /./];
+const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/, /./];
 
 // What sets a park apart, from its Learn card: "park: what it does; another". Asked as "Which national park ...?", so nothing here may name it or fit another.
 const PARK_CLUES = `Yellowstone: was the first in the US; is home to Old Faithful; lies in Wyoming, Montana and Idaho
@@ -367,6 +370,7 @@ Isle Royale: belongs to Michigan but is closer to Minnesota; closes every winter
 Indiana Dunes: is on Lake Michigan; is a beach not far from Chicago
 New River Gorge: has a road bridge 876 feet above the water; is in West Virginia
 Congaree: is a forest that floods, near Columbia, South Carolina
+Ocmulgee Mounds: has hills with flat tops, built by people about 1,100 years ago; is in Macon, Georgia
 Biscayne: is about 95 percent under water; has coral reefs within sight of Miami
 Dry Tortugas: has a huge fort on a tiny island
 Haleakalā: is a volcano on Maui; is where people watch the sun rise above the clouds
@@ -524,15 +528,23 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
     return out;
   });
   const cityHere = 'Which of these cities is in this state?';
+  const TWIN = {CO: 'WY', WY: 'CO'};   // these look alike, so nothing in one is a wrong answer about the other
   list('shape', add => {
-    const used = new Set();
+    const used = new Set(), asked = new Set();   // asked: neighbors, each the answer once, since a question is known by its words and answer
     for (const {id} of FIFTY) {
       const more = {shape: 1, tell: named(id), by: id}, mine = famous.filter(r => r[1] === id && r[0] !== CAPITALS[id]);
       const cities = [...new Set(Object.values(CITY).flat().filter(r => r[1] === id && r[0] !== CAPITALS[id] && !(id === 'MN' && r[0] === 'St. Paul')).map(r => r[0]))];
       if (cities.length > 2) add('What is the capital of this state?', CAPITALS[id], id, {...more, spot: [CAPITALS[id], id], from: `What is the capital of ${named(id)}?|${CAPITALS[id]}`, wrong: () => three(cities)});
       add('What is this state’s nickname?', bare(NICKNAMES[id]), id, {...more, wrong: rand => three(shuffle(FIFTY.filter(s => s.id !== id && s.id !== 'WV'), rand)).map(s => bare(NICKNAMES[s.id]))});
       for (const r of pickOf(mine.filter(r => !used.has(r[0])), id, 2)) { used.add(r[0]); add(cityHere, r[0], id, {...more, spot: r.slice(0, 2), from: `${inState(r)}|${named(id)}`,
-        wrong: rand => around(id, famous.filter(([c, s, not]) => s !== id && !not.includes(id) && c !== r[0]), o => o[1], rand).slice(0, 3).map(o => o[0])}); }
+        wrong: rand => around(id, famous.filter(([c, s, not]) => s !== id && s !== TWIN[id] && !not.includes(id) && c !== r[0]), o => o[1], rand).slice(0, 3).map(o => o[0])}); }
+      const top = CITY.biggest.find(r => r[1] === id), others = [...new Set(Object.values(CITY).flat().filter(r => r[1] === id && r[0] !== top?.[0] && !(id === 'NY' && r[0] === 'New York')).map(r => r[0]))];
+      if (top && !gives(top[0], id) && others.length > 2) add('What is the biggest city in this state?', top[0], id, {...more, spot: [top[0], id], from: `What is the biggest city in ${named(id)}?|${top[0]}`, wrong: rand => three(shuffle(others, rand))});
+      const sight = pickOf(sightsIn().filter(([st, x]) => st === id && !TOWNS_TOO.test(x)), id, 1)[0];
+      if (sight) add('Which of these is in this state?', cap(sight[1]), id, {...more, from: `Which state is home to ${sight[1]}?|${named(id)}`,
+        wrong: rand => around(id, sightsIn().filter(([st, x]) => ![id, TWIN[id]].includes(st) && !TOWNS_TOO.test(x) && !x.includes(named(id))), o => o[0], rand).slice(0, 3).map(o => cap(o[1]))});
+      const {beside, apart} = sides(id), next = pickOf(beside.filter(x => !asked.has(x) && !gives(named(x), id) && !gives(named(id), x)), id)[0];
+      if (next) asked.add(next), add('Which of these states borders this one?', named(next), id, {...more, wrong: rand => three(shuffle(apart.filter(x => !TWIN[id] || !S[TWIN[id]].nb.includes(x)).slice(0, 7), rand)).map(named)});
     }
   });
 
@@ -587,9 +599,11 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   });
   // States that touch only at a corner or across water are neither neighbors here nor wrong answers.
   const UNCLEAR = ['AZ CO', 'NM UT', 'IL MI', 'MI MN', 'NY RI', 'DE NJ'], unclear = (a, b) => UNCLEAR.includes([a, b].sort().join(' '));
+  const sides = id => ({beside: S[id].nb.filter(x => x !== 'DC' && !unclear(id, x)),
+    apart: FIFTY.map(o => o.id).filter(o => o !== id && !S[id].nb.includes(o) && !unclear(id, o) && !['AK', 'HI'].includes(o)).sort((a, b) => far(a, id) - far(b, id))});
   list('border', add => {
     for (const s of FIFTY) {
-      const beside = s.nb.filter(x => x !== 'DC' && !unclear(s.id, x)), apart = FIFTY.filter(o => o !== s && !s.nb.includes(o.id) && !unclear(s.id, o.id) && !['AK', 'HI'].includes(o.id)).map(o => o.id).sort((a, b) => far(a, s.id) - far(b, s.id));
+      const {beside, apart} = sides(s.id);
       const fits = (a, b) => !gives(named(a), b) && !gives(named(b), a);
       for (const id of beside) if (fits(id, s.id)) add(`Which of these states borders ${s.n}?`, named(id), id, {by: s.id, wrong: rand => three(shuffle(apart.slice(0, 7), rand)).map(named)});
       if (beside.length > 2) for (const id of apart.slice(0, 3)) add(`Which of these states does not border ${s.n}?`, named(id), id, {by: s.id, wrong: rand => three(shuffle(beside, rand)).map(named)});

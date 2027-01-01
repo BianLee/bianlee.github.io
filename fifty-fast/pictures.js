@@ -259,6 +259,7 @@ const PHOTOS = {
   'sedona': ['Red rocks in Sedona, Arizona', 'Beyond My Ken', 'CC BY-SA 4.0', '2021 View from Sedona 5.jpg'],
   'mount-hood': ['Mount Hood and Trillium Lake, Oregon', 'US Forest Service', 'Public domain', 'Mt Hood National Forest, Trillium Lake-2 (36379628033).jpg'],
   'multnomah': ['Multnomah Falls, Oregon', 'Jeff Gunn', 'CC BY 2.0', 'Columbia River Gorge (9297010258).jpg'],
+  'ocmulgee': ['Ocmulgee Mounds, Georgia', 'Bubba73', 'CC BY-SA 3.0', 'Mounds at Ocmulgee National Monument, Bibb County, GA, US.jpg'],
   'okefenokee': ['A canal in the Okefenokee Swamp, Georgia', 'Michael Rivera', 'CC BY-SA 4.0', 'Kingfisher landing (looking SW).JPG'],
   'walden': ['Walden Pond, Massachusetts', 'Cbaile19', 'CC0', '2012-06-27-Walden-Pond-03 73.jpg'],
   'bar-harbor': ['A lobster boat at Bar Harbor, Maine', 'Lee Coursey', 'CC BY 2.0', 'A Lobster Boat at Bar Harbor.jpg'],
@@ -555,7 +556,11 @@ const SECOND = {AK: 'denali', AZ: 'horseshoe-bend', AR: 'hot-springs', CA: 'paci
   PA: 'independence-hall', RI: 'newport', SD: 'badlands', TX: 'alamo', UT: 'bryce', VT: 'new-england', WV: 'harpers-ferry', WY: 'teton'};
 
 // More places for State photos, most of them with a photo on a Learn card too, and the photos it no longer shows because nobody could place them.
-const MORE_SIGHTS = {AL: 'space-rocket', AZ: 'grand-canyon sedona monument-valley', CA: 'hollywood yosemite redwood', CO: 'red-rocks pikes-peak', FL: 'everglades apollo', GA: 'okefenokee', HI: 'mauna-loa', ID: 'craters', KS: 'dodge-city', KY: 'fort-knox bourbon',
-  MA: 'plymouth', ME: 'll-bean', MN: 'mall-of-america', MT: 'glacier', NC: 'wright', NH: 'bretton-woods', NJ: 'cape-may', NV: 'sky-las-vegas sky2-las-vegas', NY: 'times-square cooperstown', OK: 'blue-whale', OR: 'mount-hood multnomah', PA: 'cheesesteak',
-  SC: 'hilton-head', SD: 'corn-palace', UT: 'zion bonneville spike', VA: 'pentagon williamsburg', WA: 'st-helens sky-seattle', WI: 'lambeau', WY: 'yellowstone'};
+const MORE_SIGHTS = {AK: 'alaska-big wrangell kenai-fjords', AL: 'space-rocket', AR: 'central-high', AZ: 'grand-canyon sedona monument-valley petrified-forest',
+  CA: 'hollywood yosemite redwood joshua-tree sequoia zabriskie', CO: 'red-rocks pikes-peak sand-dunes', FL: 'everglades apollo daytona biscayne dry-tortugas', GA: 'okefenokee ocmulgee',
+  HI: 'mauna-loa haleakala', ID: 'craters', IN: 'indiana-dunes', KS: 'dodge-city', KY: 'fort-knox bourbon', LA: 'food-tabasco', MA: 'plymouth', MD: 'fort-mchenry',
+  ME: 'll-bean katahdin acadia bar-harbor', MI: 'isle-royale', MN: 'mall-of-america voyageurs', MT: 'glacier bighorn', NC: 'wright', NH: 'bretton-woods', NJ: 'cape-may', NM: 'santa-fe chile carlsbad',
+  NV: 'sky-las-vegas sky2-las-vegas great-basin', NY: 'times-square cooperstown', OH: 'cuyahoga', OK: 'blue-whale', OR: 'mount-hood multnomah', PA: 'cheesesteak pittsburgh food-hershey',
+  SC: 'hilton-head congaree', SD: 'corn-palace', TN: 'lorraine', TX: 'rio-grande guadalupe', UT: 'zion bonneville spike great-salt-lake arches canyonlands',
+  VA: 'pentagon williamsburg jamestown shenandoah', WA: 'st-helens sky-seattle olympic i-90', WI: 'lambeau door-county', WY: 'yellowstone'};
 const DULL_SIGHTS = 'state-AR state-NV state-OK also-DE also-KS also-NH also-NV also-OK'.split(' ');

@@ -4,7 +4,7 @@
 # Income: median household income in 2025 dollars. Census Bureau, American Community Survey 2025, table B19013.
 # Area: square miles, with and without water. Census Bureau. People: Census Bureau estimate for July 2025.
 # Highest point: feet above sea level, as in learn.js. Joined: the year it became a state, or ratified the Constitution.
-# National parks: the 64 with that title, counted in every state they reach into. National Park Service, December 2026.
+# National parks: the 65 with that title, counted in every state they reach into. National Park Service, December 2026.
 
 [States]
 Alabama | 34.10 | 64.57 | 89.9 | 67663 | 52420 | 50645 | 5193088 | 2405 | 1819 | 0
@@ -16,7 +16,7 @@ Colorado | 54.13 | 43.14 | 103.6 | 99729 | 104094 | 103642 | 6012561 | 14440 | 1
 Connecticut | 56.40 | 41.89 | 104.1 | 100056 | 5543 | 4842 | 3688496 | 2386 | 1788 | 0
 Delaware | 56.63 | 41.89 | 98.3 | 92520 | 2489 | 1949 | 1059952 | 449 | 1787 | 0
 Florida | 42.99 | 56.09 | 102.1 | 80846 | 65758 | 53625 | 23462518 | 345 | 1845 | 3
-Georgia | 48.53 | 50.73 | 95.4 | 81847 | 59425 | 57513 | 11302748 | 4784 | 1788 | 0
+Georgia | 48.53 | 50.73 | 95.4 | 81847 | 59425 | 57513 | 11302748 | 4784 | 1788 | 1
 Hawaii | 60.59 | 37.48 | 109.8 | 105013 | 10932 | 6423 | 1432820 | 13803 | 1959 | 2
 Idaho | 30.39 | 66.89 | 97.4 | 84234 | 83569 | 82643 | 2029733 | 12668 | 1890 | 1
 Illinois | 54.37 | 43.47 | 99.7 | 86676 | 57914 | 55519 | 12719141 | 1235 | 1818 | 0
