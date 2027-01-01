@@ -295,6 +295,56 @@ Delaware, Maryland and Virginia: Cape Cod, Olympic, Outer Banks
 center of North America: Minot, Bismarck, Fargo
 children’s Christmas: North Pole, Bethlehem, Snowflake
 Akron, Ohio: Michelin, Pirelli, Yokohama`;
+// More about each state’s capitol, besides the question on its Learn card. Each has to fit one state only. From the same sources as the cards.
+const CAPITOL_CLUES = `AL: Which state’s capitol was the Confederacy’s first?
+AK: Which state’s capitol has front columns of marble from Prince of Wales Island?
+AZ: Which state’s capitol has a winged goddess for a weather vane?
+CA: Which state’s capitol keeps two chairs in its Senate that are never used?
+CO: Which state’s capitol used up the world’s known supply of rose onyx?
+CT: Which state’s capitol stands beside Bushnell Park?
+DE: Which state has the only capitol in the Colonial Revival style, in red brick?
+FL: Which state’s old capitol has red and white striped awnings?
+GA: Which state’s capitol has a statue called Miss Freedom on top?
+HI: Which state’s capitol stands in a pool that represents the ocean?
+ID: Which state’s capitol is built of sandstone from nearby Table Rock?
+IL: Which state’s capitol lost its lamp statues because lawmakers found them too lightly dressed?
+IN: Which state’s capitol had electric wiring before its city had a power grid?
+IA: Which state’s capitol has a law library with four stories of balconies?
+KS: Which state’s capitol has an archer on its dome, aiming at the North Star?
+KY: Which state’s capitol has a giant clock made of flowers behind it?
+LA: In which state’s capitol was Huey Long shot in 1935? Which state’s capitol has front steps carved with the names of the states?
+ME: Which state’s capitol is built of granite from Hallowell?
+MD: In which state’s capitol did George Washington resign from the army in 1783? Which state’s capitol has the largest wooden dome in the US built without nails?
+MA: Which state’s capitol is home to the Sacred Cod? Which state’s gold dome was painted gray in World War II?
+MI: Which state’s capitol, opened in 1879, has a dome and wings modeled on the US Capitol’s?
+MN: Which state’s capitol has the largest self-supported marble dome after St. Peter’s in Rome?
+MS: Which state’s capitol opened in 1903 with 4,750 electric lights?
+MO: Which state’s capitol has murals by Thomas Hart Benton in its House Lounge?
+MT: Which state’s capitol was a model for South Dakota’s?
+NE: Which state’s capitol is a tower you can see from 20 miles away on the plains?
+NV: Which state’s lawmakers moved out of their capitol in 1971, after 100 years?
+NH: Which state has the oldest capitol where both houses still meet in their original rooms?
+NJ: Which state’s capitol, begun in 1792, stands near the Delaware River?
+NM: Which state’s capitol is shaped like the sun symbol on its flag?
+NY: Which state’s capitol was meant to have a dome, but it was never finished?
+NC: Which state’s capitol lost its lawmakers in 1963 but kept its governor?
+ND: Which state’s capitol burned down in December 1930?
+OH: Which state’s capitol is built of limestone dug beside the Scioto River?
+OK: Which state’s capitol stands on top of an oil field?
+OR: Which state’s capitol was finished in 1938, after fires had destroyed two before it?
+PA: Which state’s capitol has a dome of bright green tiles?
+RI: Which state’s capitol has the fourth largest self-supported marble dome in the world?
+SC: Which state’s capitol was shelled by Sherman’s army while it was half built?
+SD: Which state’s capitol was given features of Montana’s?
+TN: Which state’s capitol has President James K. Polk’s tomb on its grounds?
+TX: Which state has the largest capitol by floor space? Which state’s capitol is built of sunset red granite?
+UT: Which state’s capitol rests on 280 supports that protect it from earthquakes?
+VT: Which state’s capitol has a statue of Ethan Allen at its front door?
+VA: Which state’s capitol is modeled on a Roman temple in France?
+WA: Which state’s capitol looks out at Puget Sound and the Olympic Mountains?
+WV: Which state’s capitol faces the Kanawha River?
+WI: Which state’s capitol has a statue on top with a badger on her helmet?
+WY: Which state’s capitol hosted the meetings that wrote votes for women into its constitution?`;
 // What the photos in State photos show, for "What is this?". Those with no name most people would know are left out.
 const SIGHT_NAMES = {'fly-geyser': 'Fly Geyser', 'notre-dame': 'University of Notre Dame', dartmouth: 'Dartmouth College', princeton: 'Princeton University',
   'burnside-bridge': 'Burnside’s Bridge', 'turner-falls': 'Turner Falls', 'hampton-beach': 'Hampton Beach', 'mount-scott': 'Mount Scott', chocorua: 'Mount Chocorua', antelope: 'Antelope Canyon', breakers: 'The Breakers', 'fort-sumter-now': 'Fort Sumter', 'painted-ladies': 'Painted Ladies', shiprock: 'Shiprock', snoqualmie: 'Snoqualmie Falls', 'twain-house': 'Mark Twain’s home', 'mount-vernon': 'George Washington’s home',
@@ -522,6 +572,14 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       const others = sights.filter(([, n]) => n !== name), like = others.filter(([, n]) => kindOf(n) === kindOf(name));
       add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))});
     }
+  });
+  // Capitol buildings: the city one stands in, and more facts for Capitol facts.
+  list('hall', add => {
+    for (const {photo, part: id} of DECKS.statehouses.cards) if (!gives(CAPITALS[id], id)) add('Which city is this capitol in?', CAPITALS[id], id,
+      {photo, by: id, from: `Which state’s capitol is this?|${named(id)}`, spot: [CAPITALS[id], id], where: named(id), wrong: rand => around(id, FIFTY.filter(s => s.id !== id), s => s.id, rand, 12).slice(0, 3).map(s => CAPITALS[s.id])});
+  });
+  list('dome', add => {
+    for (const row of CAPITOL_CLUES.split('\n')) { const id = row.slice(0, 2); for (const q of row.slice(4).match(/[^?]+\?/g)) add(q.trim(), named(id), id, {by: id, from: `Which state’s capitol is this?|${named(id)}`}); }
   });
   list('park', add => {
     for (const p of PARKS) for (const st of p.st.slice(0, 1)) if (!p.st.some(x => gives(p.name, x))) add(`Which of these national parks is in ${named(st)}?`, p.name, p.st,

@@ -5,7 +5,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const LONG = 20;   // topics with this many cards get a list to jump from
   // The groups Learn opens with: name, cover photo and topics. A new topic needs a place in one of them.
   const SHELVES = {
-    states: ['The states', 'state-UT', 'states flags capitals only extremes growth'],
+    states: ['The states', 'state-UT', 'states flags capitals statehouses only extremes growth'],
     cities: ['Cities and travel', 'sky-new-york', 'skylines cities codes routes numbers'],
     nature: ['Nature', 'horseshoe-bend', 'parks water outdoors'],
     places: ['Landmarks and history', 'hollywood', 'sights visits screen events history moments'],
@@ -37,7 +37,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       HOME ??= ranked(id => STATE_FACTS[id].home); AGE ??= ranked(id => STATE_FACTS[id].age);
       const grown = v && Math.round((v[7] / f.census - 1) * 1000) / 10, prices = v && Math.round(v[3] - 100), [first, ...next] = f.cities.map(c => c[1]);
       return [['Overview', [
-        ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Largest city', `${first}, ${inMillions(f.big)} people`], ['Next largest', next.slice(0, 2).join(', ')],
+        ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Capitol', 'See the building'], ['Largest city', `${first}, ${inMillions(f.big)} people`], ['Next largest', next.slice(0, 2).join(', ')],
         ['Joined', `${ordinal(i + 1)} state, ${date}`], ['Time zone', f.time]
       ]], ['People and money', [
         ['Population', v && `${inMillions(v[7])}, ${PEOPLE_IN[id].rank}`], ['Since 2020', v && (grown ? `${grown > 0 ? 'Up' : 'Down'} ${Math.abs(grown).toFixed(1)}%` : 'About the same')],
@@ -104,6 +104,15 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   // A first visit loads only the groups (`again` is asked at the start); the topics in them wait for Learn to open.
   const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft(again);
   async function coversAhead() { for (let i; (i = soon()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
+  // From a state to its capitol's card, and Back to the same place.
+  function hallLink(e, id) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = e.textContent; b.setAttribute('aria-label', `See ${S[id].n}’s capitol`);
+    b.addEventListener('click', () => {
+      const {i, back = null} = L, at = scrollY;
+      learn('statehouses', DECKS.statehouses.cards.findIndex(c => c.see === id), () => { learn('states', i, back); scrollTo(0, at); }); scrollTo(0, 0);
+    });
+    e.replaceChildren(b); return e;
+  }
   // back: where Back goes when the card was opened from an answer. The player's place in the topic is then left as it was.
   function learn(k, i = load('learn', {})[k] || 0, back = L?.back) {
     if (!window.CARDS_IN) return whenIn(() => learn(k, i, back));
@@ -119,7 +128,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('why').hidden = !$('why').textContent;
     $('rows').replaceChildren(...(c?.groups || []).map(([name, rows]) => {
       const box = document.createElement('section'), head = document.createElement('h3'), list = document.createElement('dl'); head.textContent = name;
-      list.append(...rows.flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; if (t === 'Capital' && !j) e.className = 'starred'; return e; })));
+      list.append(...rows.flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; if (t === 'Capital' && !j) e.className = 'starred'; return r[0] === 'Capitol' && j ? hallLink(e, c.state) : e; })));
       box.append(head, list); return box;
     }));
     const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];

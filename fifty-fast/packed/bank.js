@@ -220,7 +220,7 @@ const LIVELY = once(() => Object.fromEntries(['land', 'food', 'fact', 'past'].ma
 const TEAM_IN = leagues => BANK.team.filter(c => leagues.test(c.q));
 const BIG_TEAMS = once(() => picked(TEAM_IN(/ (NFL|NBA|MLB|NHL) /))), OTHER_TEAMS = once(() => picked(TEAM_IN(/ (MLS|WNBA) /)));
 function quickSet() {
-const used = new Set(), out = [], photos = {sky: FAMED_SKIES, sight: EASY_SIGHTS(), park: PARK_QS.filter(c => c.q === PARK)};
+const used = new Set(), out = [], photos = {hall: HALLS, sky: FAMED_SKIES, sight: EASY_SIGHTS(), park: PARK_QS.filter(c => c.q === PARK)};
 const bank = {...LIVELY(), ...photos, pin: rounds.modes.pins?.[2]() || [], find: FIND, shape: SHAPES, city: BANK.city, air: BANK.air, team: BIG_TEAMS(), flag: picked(BANK.flag),
 ...Object.fromEntries(['map', 'nick', 'cap', 'big', 'edge'].map(k => [k, picked(BANK[k])]))};
 photos.sky = bank.sky = [...bank.sky, ...mixed('sky').filter(c => FAMED_SKIES.some(x => x.photo === c.photo))]; photos.sight = bank.sight = [...bank.sight, ...mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo))];
@@ -274,7 +274,9 @@ function parkRound() {
 const extra = mixed('park'), qs = new Map(PARKS.map(p => [p, [...p.qs, ...extra.filter(c => c.a === p.name)]]));
 return some(PARKS, 20, p => qs.get(p)).map(p => fresh(qs.get(p))[0]);
 }
-const DRAW = {quick: quickSet, skylines: () => skyRound(true), sights: () => byTurns(EASY_SIGHTS(), 8, mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo)), 20, c => c.st[0], byPhoto), parks: parkRound, flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
+const CAPITOL = 'Which state’s capitol is this?', HALLS = DECKS.statehouses.cards.map(c => ({q: CAPITOL, a: S[c.part].n, st: [c.part], pick: 1, photo: c.photo}));
+const HALL_CLUES = once(() => picked(cardQs('statehouses')));
+const DRAW = {quick: quickSet, skylines: () => skyRound(true), sights: () => byTurns(EASY_SIGHTS(), 8, mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo)), 20, c => c.st[0], byPhoto), parks: parkRound, capitols: () => byTurns(HALLS, 14, mixed('hall'), 20, c => c.st[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, made = {}, upcoming = k => { if (!coming[k]) { coming[k] = DRAW[k](); made[k] = Date.now() / 1000; } return coming[k]; };
 const redraw = () => { past = Stats.history(); for (const k in coming) if (k !== 'flags' && coming[k]?.some(c => recall(c) > made[k])) delete coming[k]; };
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); delete coming[k]; handed = set.map(c => c.photo); upcoming(k); return set; };
@@ -289,7 +291,7 @@ const TWINS = {CO: 'WY', WY: 'CO'};
 const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
 const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
 landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
-const DUELS = Versus.build(FIGURES, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
+const DUELS = Versus.build({...FIGURES, capitols: FIGURES.states.length ? FIFTY.map(s => ['states', [s.n, ...CAPITOLS[s.id]].join(' | ')]) : []}, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
 function choices(c, day, practice) {
 const mix = mixOf(c); if (mix) return mix.wrong ? shuffle([c.a, ...mix.wrong(seeded(c.q + c.a, day))], seeded(c.a + c.q, day)) : stateChoices(c, day, practice, mix.not);
 if (SQUADS().has(c.q)) return squadChoices(c, day);
@@ -378,6 +380,8 @@ skylines: ['Skylines, easy', '20 famous ones', () => drawn('skylines')],
 horizons: ['Skylines, hard', `20 from ${new Set(OTHER_SKIES.map(c => c.a)).size} smaller cities`, () => skyRound(false)],
 sights: [...CARDS.sights, () => drawn('sights')],
 parks: [...CARDS.parks, () => drawn('parks')],
+capitols: [...CARDS.capitols, () => drawn('capitols')],
+domes: [...CARDS.domes, () => spread([...HALL_CLUES(), ...mixed('dome')], 20, c => c.st[0])],
 airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
 airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
 area: ['Area codes, easy', '20 from big cities', () => areaRound(AREA.well)],
@@ -397,7 +401,7 @@ all: [...CARDS.all, () => [{list: 1, q: 'Name all 50 states', st: FIFTY.map(s =>
 missed: [...CARDS.missed, () => shuffle(Stats.round(), Math.random)]
 };
 const TIMED = {all: 'Three minutes', list: `${LIST_SECS} seconds`, caps: `${QUICK_SECS} seconds each`, flags: `${QUICK_SECS} seconds each`};
-const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'skyline', sights: 'photo', parks: 'park', airports: 'airport',
+const RUNS = {cities: 'city', towns: 'city', skylines: 'skyline', horizons: 'skyline', sights: 'photo', parks: 'park', capitols: 'capitol', domes: 'capitol', airports: 'airport',
 airfields: 'airport', area: 'area code', areas: 'area code', find: 'state', mystery: 'state', shapes: 'state', drives: 'drive', roads: 'interstate', highways: 'interstate', ranks: 'set', sizes: 'set', near: 'city', nearer: 'city', pins: 'city', pinpoint: 'city',
 caps: 'capital', flags: 'flag', schools: 'school', colleges: 'school', teams: 'team', trivia: 'question', missed: 'question'};
 const HARD = {cities: 'towns', skylines: 'horizons', airports: 'airfields', area: 'areas', ...rounds.modes.roads && {roads: 'highways'}, ...rounds.modes.ranks && {ranks: 'sizes', near: 'nearer'}, ...rounds.modes.pins && {pins: 'pinpoint'}, schools: 'colleges'};
@@ -420,6 +424,7 @@ SKIES.forEach((c, i) => put(c, 'skylines', i));
 const about = (c, city) => c.q === `Which state is ${city} in?` || [city, `${city} City`].includes(c.a) && /^Which city is |^What is the (second-)?biggest city in /.test(c.q);
 SKYLINES.forEach(([, city, st], i) => { for (const c of asked.values()) if (c.st[0] === st && about(c, city)) put(c, 'skylines', i); });
 PARKS.forEach((p, i) => { put(p.qs, 'parks', i); put(BANK.land.filter(c => c.q === homeTo(`${p.name} National Park`)), 'parks', i); });
+HALLS.forEach((c, i) => put(c, 'statehouses', i));
 for (const p of AIRPORTS) put(airportQs(p), 'codes', cards('codes').findIndex(c => c.pins.some(x => x[1] === p.code)));
 const caps = Object.entries(CAPITALS).flatMap(([id, a]) => [{q: `What is the capital of ${S[id].n}?`, a, st: [id]}, {q: `${a} is the capital of which state?`, a: S[id].n, st: [id]}]);
 for (const c of caps) put(c, 'capitals', cards('capitals').findIndex(x => x.ask[2] === c.st[0]));
@@ -435,12 +440,12 @@ MODES[`vs-${k}-${level}`] = [`${r.name}, ${level}`, level === 'easy' ? '20 clear
 }
 MODES.weak = ['Your weakest states', '', () => Stats.drill(ids => weakSet(ids))]; RUNS.weak = 'question';
 MODES.challenge = ['Challenge', '', () => []];
-const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all,
+const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...HALLS, ...HALL_CLUES(), ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all,
 ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.big, ...BANK.edge, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...AREA_ALL.flatMap(areaQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
 ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES, ...variety ? [...variety.all(), ...variety.finds()] : []];
-const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], shape: ['shape'], school: ['school', 'schools'], team: ['team'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
+const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], hall: ['hall', 'dome'], shape: ['shape'], school: ['school', 'schools'], team: ['team'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
 const mixedKind = k => (MIX_KINDS[k] || []).flatMap(mixed), finds = () => variety ? variety.finds() : [];
 return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS: AREA_ALL.flatMap(areaQs), COLLEGES, ALL_CITIES, SPORTS,
-SIGHTS, PARKS, PARK_QS, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
+SIGHTS, PARKS, PARK_QS, HALLS, HALL_CLUES, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,
 isRight, cardOf, today, dailySet, apart, upcoming, redraw, everyQuestion, vary, varied: () => variety ? variety.parts : [], mixOf, mixedKind, finds, MODES, RUNS, TIMED, HARD};
 }

@@ -17,7 +17,7 @@ setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 &
 /* ---------- addresses ---------- */
 const ADDRESS = {
 daily: 'daily-us-geography-game', find: 'us-states-map-quiz', all: 'name-all-50-states', caps: 'state-capitals-quiz', mystery: 'guess-the-state', list: 'us-states-lists-quiz',
-flags: 'state-flags-quiz', shapes: 'state-shapes-quiz', skylines: 'city-skylines-quiz', sights: 'state-photos-quiz', parks: 'national-parks-quiz',
+flags: 'state-flags-quiz', shapes: 'state-shapes-quiz', skylines: 'city-skylines-quiz', sights: 'state-photos-quiz', parks: 'national-parks-quiz', capitols: 'state-capitol-buildings-quiz', domes: 'state-capitol-facts-quiz',
 cities: 'us-cities-quiz', pins: 'us-cities-map-quiz', near: 'closest-city-quiz', ranks: 'biggest-cities-quiz', airports: 'airport-codes-quiz', area: 'area-codes-quiz',
 drives: 'driving-distance-game', roads: 'interstate-quiz', vs: 'this-or-that-states', schools: 'college-mascot-game', teams: 'pro-sports-teams-quiz',
 quick: 'us-geography-quiz', trivia: 'us-trivia', learn: 'learn', places: 'states-visited-map', stats: 'stats'
