@@ -17,6 +17,8 @@
 .play #ask:has(>#flag:not([hidden]))~#map{display:none}
 .play #flag{width:100%;height:min(58vw,calc(var(--seen,100dvh) - 270px));margin:0;object-position:center}
 #view{max-height:max(110px,calc(var(--seen,100dvh) - 420px))}
+/* With the four choices one to a line, they need more room, or Skip would sit below the screen on many iPhones. */
+@media(max-width:600px) and (min-height:661px){.pick.play #view{max-height:max(110px,calc(var(--seen,100dvh) - 282px - 4*var(--h-choice)))}}
 /* With four states to pick from, a flag is laid out as a photo is. */
 .pick.play #ask:has(>#flag:not([hidden])){display:grid}
 .pick.play #flag{height:min(58vw,max(110px,calc(var(--seen,100dvh) - 400px)))}
