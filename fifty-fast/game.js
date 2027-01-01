@@ -320,6 +320,7 @@ function run() {
 function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
+  window.COUNT?.(G);   // see count.js
   const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
   if (!c.tap || c.pin) unzoom();
   $('map').setAttribute('preserveAspectRatio', `xMidYM${c.tap ? 'in' : 'id'} meet`);   // in the middle of its panel, which is as tall as the question leaves room for
@@ -553,13 +554,14 @@ function shake() { $('form').classList.remove('no'); void $('form').offsetWidth;
 // Ending one of these rounds early still shows the results so far.
 function leave() {
   if (!$('end').hidden || !RUNS[G?.mode] || !G.done.length) { home(); START.reopen(); return; }
-  G.set.length = G.i = G.done.length; finish();
+  G.set.length = G.i = G.done.length; finish(true);
 }
 
 // The result screen with its map. finish() fills in the rest, which stays there while a Learn card is open.
 function result() { show('end'); repaint(); $('joy').replaceChildren(); rounds.recap(G.set.slice(0, G.done.length), G.done); dots(); }
-function finish() {
+function finish(early) {
   const other = further(); if (other && other.i >= other.set.length) G = other;
+  if (!early) window.COUNT?.(G, true);
   stop(); result(); $('guess').blur();
   const daily = G.mode === 'daily', run = RUNS[G.mode], quick = G.set.filter(c => !c.list).length;
   const right = G.done.filter((r, i) => !G.set[i].list && r.tier !== 'miss').length, perfect = quick > 4 && right === quick;
