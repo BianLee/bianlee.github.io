@@ -295,9 +295,9 @@ CT: Which state’s capitol stands beside Bushnell Park?
 DE: Which state has the only capitol in the Colonial Revival style, in red brick?
 FL: Which state’s old capitol has red and white striped awnings?
 GA: Which state’s capitol has a statue called Miss Freedom on top?
-HI: Which state’s capitol stands in a pool that represents the ocean?
+HI: Which state’s capitol was built with a pool around it that stands for the ocean?
 ID: Which state’s capitol is built of sandstone from nearby Table Rock?
-IL: Which state’s capitol lost its lamp statues because lawmakers found them too lightly dressed?
+IL: Which state’s capitol did without its lamp statues because lawmakers found them too lightly dressed?
 IN: Which state’s capitol had electric wiring before its city had a power grid?
 IA: Which state’s capitol has a law library with four stories of balconies?
 KS: Which state’s capitol has an archer on its dome, aiming at the North Star?
@@ -328,7 +328,7 @@ SC: Which state’s capitol was shelled by Sherman’s army while it was half bu
 SD: Which state’s capitol was given features of Montana’s?
 TN: Which state’s capitol has President James K. Polk’s tomb on its grounds?
 TX: Which state has the largest capitol by floor space? Which state’s capitol is built of sunset red granite?
-UT: Which state’s capitol rests on 280 supports that protect it from earthquakes?
+UT: Which state’s capitol rests on 265 supports that protect it from earthquakes?
 VT: Which state’s capitol has a statue of Ethan Allen at its front door?
 VA: Which state’s capitol is modeled on a Roman temple in France?
 WA: Which state’s capitol looks out at Puget Sound and the Olympic Mountains?
