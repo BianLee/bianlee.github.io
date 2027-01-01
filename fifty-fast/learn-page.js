@@ -24,7 +24,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const FIGURE = Object.fromEntries(figures.map(([, row]) => row.split('|').map(x => x.trim())).map(v => [idOf(v[0]), v.map(Number)])), column = of => ranked(id => FIGURE[id] && of(FIGURE[id]));
   const PEOPLE_IN = column(v => v[7]), SIZE_OF = column(v => v[5]), DENSITY = column(v => v[7] / v[6]), INCOME = column(v => v[4]);
   const inMillions = n => n < 1e6 ? fmt(Math.round(n / 1000) * 1000) : `${(n / 1e6).toFixed(1)} million`;
-  const some = (list, n) => list.slice(0, n).join(', ') + (list.length > n ? ` and ${list.length - n} more` : '');
+  const some = (list, n) => list.length <= n + 1 ? list.join(', ') : `${list.slice(0, n).join(', ')} and ${list.length - n} more`;   // never "and 1 more"
   let HOME, AGE;
   function stateCard([id, date], i) {
     const schools = [...SCHOOLS, ...MORE.flatMap(b => b.school || []), ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
