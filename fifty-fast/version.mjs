@@ -7,7 +7,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
 
-const PAGES = ['index.html', 'privacy.html', 'help.html', '../index.html',
+const PAGES = ['index.html', 'privacy.html', 'help.html', 'numbers.html', '../index.html',
   ...['daily-us-geography-game', 'us-states-game-for-adults', 'college-mascot-game'].map(p => `../knowmy50/${p}/index.html`)], check = process.argv.includes('--check'), old = new Set();
 const stamp = url => createHash('sha256').update(readFileSync(url)).digest('hex').slice(0, 8);
 const text = file => readFileSync(new URL(file, import.meta.url), 'utf8');

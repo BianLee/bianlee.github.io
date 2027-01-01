@@ -28,7 +28,18 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
   for(const[t,can]of Object.entries(tables))assert.deepEqual(can,{progress:['authenticated select','authenticated insert','authenticated update'],players:['authenticated select']}[t]||[],t);
   assert.equal(sql("select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity"),'0');
   const f=JSON.parse(sql(`select json_object_agg(proname,array(select r from unnest('{anon,authenticated}'::text[]) r where has_function_privilege(r,oid,'execute'))) from pg_proc where pronamespace='public'::regnamespace`));
-  for(const[n,can]of Object.entries(f))assert.deepEqual(can,{leaderboard:['anon','authenticated'],set_name:['authenticated'],report_name:['authenticated'],delete_account:['authenticated']}[n]||[],n);
+  for(const[n,can]of Object.entries(f))assert.deepEqual(can,{leaderboard:['anon','authenticated'],set_name:['authenticated'],report_name:['authenticated'],delete_account:['authenticated'],tally:['anon','authenticated'],numbers:['authenticated']}[n]||[],n);
+ });
+ await check('only a listed account gets the numbers',async()=>{
+  const u=ua;sql("insert into public.counts values ((now() at time zone 'America/New_York')::date,'age/0',3)");
+  for(const t of [A,B])assert.deepEqual(await rpc('numbers',t),[200,null]);assert.ok((await rpc('numbers',null))[0]>=400);
+  for(const t of [A,null]){assert.ok((await api('/rest/v1/watchers',t,{method:'POST',body:JSON.stringify({player:u})}))[0]>=400);for(const x of ['watchers','counts'])assert.ok((await api('/rest/v1/'+x+'?select=*',t))[0]>=400)}
+  sql(`insert into public.watchers values ('${u}')`);const [s,got]=await rpc('numbers',A);assert.equal(s,200);assert.equal(got.totals.new,3);assert.equal(got.days.at(-1).new,3);assert.equal(got.daily.length,9);assert.equal(got.later.length,7);
+  assert.deepEqual(await rpc('numbers',B),[200,null]);
+  const q=await dev();await q.goto(U+'numbers.html');const sign=async who=>{await q.fill('#email',who+'@example.com');await q.fill('#password','pass-'+who);await q.click('#go')};
+  await sign(bob);await q.waitForFunction(()=>/can’t see/.test(document.querySelector('#wrong').textContent));assert.ok(await q.isHidden('#numbers'));
+  await sign(ann);await q.waitForSelector('#numbers:not([hidden])');assert.equal(await q.textContent('#n-new'),'3');await q.reload();await q.waitForSelector('#numbers:not([hidden])');await q.click('#out');await q.waitForSelector('#enter:not([hidden])');
+  await a.goto(U+'numbers.html');await a.waitForSelector('#numbers:not([hidden])');assert.ok(await a.isHidden('#out'));await a.goto(U);await q.context().close();   // signed in to the game already
  });
  await check('daily games finished offline all reach the leaderboard',async()=>{
   const day=+sql("select (now() at time zone 'utc')::date - date '2026-12-26'"),who='lea'+id%1e8,p=await dev(),q=await dev(),has=u=>sql(`select string_agg(day||':'||points,',' order by day) from public.scores where player='${u}'`);

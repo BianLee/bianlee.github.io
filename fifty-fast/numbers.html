@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Numbers, KnowMy50</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="sizes.css?v=87b66b5f"><style>
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(fonts/overpass.woff2) format("woff2")}
+:root{color-scheme:light;--sea:#fff;--ink:#000;--more:#a6a6ab;--rule:#dcdcde}:root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--tint:0%;--fill:#242426;--more:#77777d;--rule:#434347}
+body{margin:0;background:color-mix(in srgb,var(--ink) var(--tint,5.5%),var(--sea));color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:auto;padding:0 max(16px,3vw) 48px}
+header{display:flex;align-items:center;height:var(--h-top)}
+h1{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;margin:8px 0 12px}h2{font-weight:600;font-size:var(--t-title);margin:0 0 8px}p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
+section{margin-top:12px;padding:16px;border-radius:var(--r-box);background:var(--fill,#fff)}section p:last-child{margin-bottom:0}
+.arrow{padding:12px 12px 12px 0;text-decoration:none}.arrow::before{content:'';display:inline-block;width:9px;height:9px;margin:0 8px 1px 4px;border:solid;border-width:0 0 1.8px 1.8px;transform:rotate(45deg)}
+[hidden]{display:none!important}
+#figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#figures section b{display:block;font-weight:600;font-size:var(--t-number);line-height:var(--l-head);margin-bottom:4px}
+section>p:not([class]),.note{color:color-mix(in srgb,var(--ink) 68%,var(--sea))}
+.key{display:flex;gap:16px;font-size:var(--t-note);margin:0 0 8px}.key i{display:inline-block;width:12px;height:12px;border-radius:var(--r-mark);margin-right:8px;background:var(--ink)}.key i.new{background:var(--more)}
+#told{min-height:1.35em;margin:0 0 12px}
+#plot{position:relative;display:flex;height:220px;margin:24px 0 24px;padding-left:36px}
+.line{position:absolute;left:0;right:0;border-bottom:1px solid var(--rule);font-size:var(--t-tiny);line-height:1;padding-bottom:2px;pointer-events:none}
+.col{position:relative;flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;display:flex;justify-content:center}
+.col:hover,.col:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent);outline:none}
+.stack{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:60%;max-width:32px;height:100%}.stack i{display:block;flex:none;min-height:2px;background:var(--ink)}.stack i.new{background:var(--more)}.stack i:first-child{border-radius:var(--r-mark) var(--r-mark) 0 0}
+.col small{position:absolute;top:calc(100% + 8px);font-size:var(--t-tiny);white-space:nowrap}.col.end small{right:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 88px;gap:12px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:12px;background:var(--ink);border-radius:var(--r-mark)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;font-weight:400;padding:8px 0 8px 12px;border-bottom:1px solid var(--rule)}th{font-size:var(--t-note)}:is(th,td):first-child{text-align:left;padding-left:0}tbody tr:last-child td{border-bottom:0}
+#enter{max-width:400px}#enter input{box-sizing:border-box;display:block;width:100%;height:var(--h-input);margin:0 0 12px;padding:8px 14px 4px;border:0;border-radius:var(--r-button);font:400 var(--t-large)/var(--l-button) Overpass,sans-serif;color:inherit;background:color-mix(in srgb,var(--ink) 8%,var(--sea))}
+#enter button{font:500 var(--t-title)/var(--l-button) Overpass,sans-serif;padding:var(--p-main);border:0;border-radius:var(--r-button);background:var(--ink);color:var(--sea);cursor:pointer}#enter button:disabled{opacity:.35}#wrong{margin:12px 0 0}
+#out{font:400 var(--t-body)/var(--l-button) Overpass,sans-serif;color:inherit;background:none;border:0;padding:12px 0 12px 12px;margin-left:auto;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-width:800px){#figures{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr);gap:0}}#figures section{margin-top:0}
+</style></head><body><main>
+<header><a class="arrow" href="./">Back</a><button id="out" type="button" hidden>Sign out</button></header>
+<h1>Numbers</h1>
+<p id="wait" role="status">Loading…</p>
+<form id="enter" hidden><p>Sign in with your KnowMy50 account.</p><input id="email" type="email" autocomplete="username" aria-label="Email" placeholder="Email"><input id="password" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password"><button id="go">Sign in</button><p id="wrong" role="alert"></p></form>
+<div id="numbers" hidden>
+<p class="note">Website only. The iPhone app and browsers that ask not to be tracked aren’t counted. A player is one browser on one device.</p>
+<div id="figures"><section><b id="n-week"></b><p>Players since Monday</p></section><section><b id="n-new"></b><p>New players in 28 days</p></section><section><b id="n-started"></b><p>Games and rounds started in 28 days</p></section><section><b id="n-store"></b><p>App Store button taps in 28 days</p></section></div>
+<section><h2>Players each day</h2><div class="key"><span><i></i>Returning</span><span><i class="new"></i>New</span></div><p id="told" class="told" role="status"></p><div id="plot"></div></section>
+<div class="two"><section><h2>Where people stop in the daily game</h2><p>Games that got to each question in the last 28 days.</p><div id="daily"></div></section>
+<section><h2>New players who come back</h2><p>How many were back exactly this long after their first visit.</p><div id="later"></div></section></div>
+<section><h2>Practice modes people pick</h2><p>The last 28 days. A round ended early isn’t finished.</p><p id="no-modes">No rounds yet.</p><table id="table"><thead><tr><th>Mode</th><th>Started</th><th>Finished</th><th>Share</th></tr></thead><tbody id="modes"></tbody></table></section>
+</div>
+</main><script src="cloud-config.js?v=e56e9f8e"></script><script src="numbers.js?v=e9a955f0"></script></body></html>
