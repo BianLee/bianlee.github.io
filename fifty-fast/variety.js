@@ -346,7 +346,7 @@ WV: Which state’s capitol faces the Kanawha River?
 WI: Which state’s capitol has a statue on top with a badger on her helmet?
 WY: Which state’s capitol hosted the meetings that wrote votes for women into its constitution?`;
 // What the photos in State photos show, for "What is this?". Those with no name most people would know are left out.
-const SIGHT_NAMES = {'gillette-castle': 'Gillette Castle', 'yale-bowl': 'Yale Bowl', 'windsor-ruins': 'Windsor Ruins', 'mushroom-rock': 'Mushroom Rock', 'elephant-rocks': 'Elephant Rocks', 'salem-sue': 'Salem Sue', 'blackwater-falls': 'Blackwater Falls', 'independence-rock': 'Independence Rock', 'tallulah-gorge': 'Tallulah Gorge', 'navy-pier': 'Navy Pier', 'crazy-horse': 'Crazy Horse Memorial', sunsphere: 'Sunsphere', 'cadillac-ranch': 'Cadillac Ranch', 'stone-arch': 'Stone Arch Bridge', 'redfish-lake': 'Redfish Lake',
+const SIGHT_NAMES = {'gillette-castle': 'Gillette Castle', 'windsor-ruins': 'Windsor Ruins', 'mushroom-rock': 'Mushroom Rock', 'elephant-rocks': 'Elephant Rocks', 'salem-sue': 'Salem Sue', 'blackwater-falls': 'Blackwater Falls', 'independence-rock': 'Independence Rock', 'tallulah-gorge': 'Tallulah Gorge', 'navy-pier': 'Navy Pier', 'crazy-horse': 'Crazy Horse Memorial', sunsphere: 'Sunsphere', 'cadillac-ranch': 'Cadillac Ranch', 'stone-arch': 'Stone Arch Bridge', 'redfish-lake': 'Redfish Lake',
   'fly-geyser': 'Fly Geyser', 'notre-dame': 'University of Notre Dame', dartmouth: 'Dartmouth College', princeton: 'Princeton University',
   'burnside-bridge': 'Burnside’s Bridge', 'turner-falls': 'Turner Falls', 'hampton-beach': 'Hampton Beach', 'mount-scott': 'Mount Scott', chocorua: 'Mount Chocorua', antelope: 'Antelope Canyon', breakers: 'The Breakers', 'fort-sumter-now': 'Fort Sumter', 'painted-ladies': 'Painted Ladies', shiprock: 'Shiprock', snoqualmie: 'Snoqualmie Falls', 'twain-house': 'Mark Twain’s home', 'mount-vernon': 'George Washington’s home',
   'cumberland-falls': 'Cumberland Falls', 'seneca-rocks': 'Seneca Rocks', 'valley-of-fire': 'Valley of Fire', ryman: 'Ryman Auditorium', gettysburg: 'Gettysburg battlefield', 'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama', 'state-AK': 'Mendenhall Glacier', denali: 'Denali', 'horseshoe-bend': 'Horseshoe Bend', 'grand-canyon': 'Grand Canyon', 'monument-valley': 'Monument Valley',
@@ -362,14 +362,14 @@ const SIGHT_NAMES = {'gillette-castle': 'Gillette Castle', 'yale-bowl': 'Yale Bo
   'central-high': 'Little Rock Central High', 'petrified-forest': 'Petrified Forest', 'joshua-tree': 'Joshua Tree', 'sand-dunes': 'Great Sand Dunes', daytona: 'Daytona Beach', 'dry-tortugas': 'Fort Jefferson', ocmulgee: 'Ocmulgee Mounds',
   'fort-mchenry': 'Fort McHenry', katahdin: 'Mount Katahdin', bighorn: 'Little Bighorn battlefield', congaree: 'Congaree', lorraine: 'Lorraine Motel', 'rio-grande': 'Santa Elena Canyon',
   'great-salt-lake': 'Great Salt Lake', arches: 'Landscape Arch', jamestown: 'Jamestown Settlement'};
-// Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
 // Well-known cities with a namesake that is well known too, so nobody is asked to find the state of one on the whole map.
 // Friend links made while they still were keep working.
 const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette', 'Roswell', 'Bowling Green', 'Burlington'];
 // Sights that share their name with towns in many states, so they are never offered as a wrong answer to "Which of these is in ...?"
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
-const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
-  /[Hh]ouse$|home$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon/, /University|College|High$/,
+// Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
+const SIGHT_KINDS = [/Bridge$/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Gorge$|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
+  /[Hh]ouse$|home$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral|Castle$|Ruins$/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon/, /University|College|High$/,
   /^Fort |battlefield|Alamo|Settlement|monument$|Mounds|USS|Motel/, /./];
 
 // Wrong answers in practice for trivia that would otherwise offer something nobody would pick, such as Tennessee for the longest coast. As in LURES, which the daily game keeps.
@@ -486,6 +486,19 @@ Voyageurs, Isle Royale, Indiana Dunes, Cuyahoga Valley, Acadia, Glacier
 Gateway Arch, Hot Springs, Indiana Dunes, Cuyahoga Valley, Mammoth Cave, Ocmulgee Mounds
 Ocmulgee Mounds, Mesa Verde, Congaree, Hot Springs, Mammoth Cave`.split('\n').map(l => l.split(', '));
 const PARK_TWINS = `Carlsbad Caverns, Guadalupe Mountains; Black Canyon of the Gunnison, Zion; Haleakalā, Acadia; Great Basin, Sequoia; Great Basin, Redwood; Great Basin, Kings Canyon; Great Basin, Bryce Canyon; Great Basin, Death Valley`.split('; ').map(l => l.split(', '));
+// The same by what a photo shows, where that isn't what its park is known for: a forest, a beach, buildings.
+const PHOTO_KIN = Object.fromEntries(`park2-haleakala: American Samoa, Congaree, Olympic, Redwood, Great Smoky Mountains
+park2-acadia: Channel Islands, Isle Royale, Olympic, Redwood
+park2-olympic: Acadia, Redwood, Channel Islands, Kenai Fjords
+park2-yellowstone: Yosemite, Zion, Black Canyon of the Gunnison, North Cascades
+park2-wrangell: Mammoth Cave, Cuyahoga Valley, New River Gorge, North Cascades
+park2-guadalupe: Zion, Capitol Reef, Canyonlands, Chiricahua
+park2-great-basin: Rocky Mountain, Grand Teton, Glacier, Yosemite
+park2-lassen: Mount Rainier, Yellowstone, Grand Teton, Rocky Mountain, Crater Lake
+park2-pinnacles: Zion, Chiricahua, Big Bend, Arches
+park2-sequoia: Rocky Mountain, Zion, North Cascades, Acadia
+park2-zion: Grand Canyon, Black Canyon of the Gunnison, Big Bend, Yosemite
+park2-hot-springs: Gateway Arch, Cuyahoga Valley, Mammoth Cave, Indiana Dunes`.split('\n').map(l => l.split(': ')).map(([photo, names]) => [photo, names.split(', ')]));
 // The states each interstate crosses. The first row is the ones most people know, which are all the easy round asks about.
 const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 20 TX LA MS AL GA SC; 25 NM CO WY; 35 TX OK KS MO IA MN; 40 CA AZ NM TX OK AR TN NC; 55 LA MS TN AR MO IL; 65 AL TN KY IN;
 70 UT CO KS MO IL IN OH WV PA MD; 75 FL GA TN KY OH MI; 80 CA NV UT WY NE IA IL IN OH PA NJ; 90 WA ID MT WY SD MN WI IL IN OH PA NY MA; 95 FL GA SC NC VA DC MD DE PA NJ NY CT RI MA NH ME`,
@@ -733,9 +746,9 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   });
 
   // Three other parks to go with this one: kin of them easy to mix it up with, if there are that many, and then any. None shares a state with it.
-  function parksLike(p, rand, kin = 3, not = []) {
+  function parksLike(p, rand, kin = 3, not = [], names = PARK_KIN.filter(k => k.includes(p.name)).flat()) {
     const twins = PARK_TWINS.filter(t => t.includes(p.name)).flat(), all = shuffle(PARKS.filter(o => o !== p && !o.st.some(x => p.st.includes(x)) && !twins.includes(o.name) && !not.includes(o.name)), rand);
-    const names = PARK_KIN.filter(k => k.includes(p.name)).flat(), like = all.filter(o => names.includes(o.name)).slice(0, kin);
+    const like = all.filter(o => names.includes(o.name)).slice(0, kin);
     return three([...like, ...all.filter(o => !like.includes(o) && (kin > 2 || !names.includes(o.name))), ...all.filter(o => !like.includes(o))]).map(o => o.name);
   }
   // Skylines: two cities of about the same size and not too far away, and one from anywhere. Neighbors such as Dallas and Fort Worth are never offered for each other, since a photo can show both.
@@ -753,7 +766,7 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   // Better wrong answers in practice, which bank.js asks for first. Nothing where the usual ones do well.
   function closer(c, rand) {
     if (c.photo && c.q === 'Which city is this?') return citiesLike(c.photo, rand);
-    if (c.photo && c.q === 'Which national park is this?') return parksLike(PARKS.find(p => p.name === c.a), rand, 2, ALIKE.find(a => a.includes(c.a)));
+    if (c.photo && c.q === 'Which national park is this?') return parksLike(PARKS.find(p => p.name === c.a), rand, 2, ALIKE.find(a => a.includes(c.a)), PHOTO_KIN[c.photo]);
     return CLOSER.find(([words]) => c.q.includes(words))?.[1].filter(x => x !== c.a);
   }
 
