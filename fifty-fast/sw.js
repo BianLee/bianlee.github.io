@@ -34,9 +34,11 @@ self.addEventListener('fetch', e => {
   }
   if (request.mode === 'navigate' && SCOPE !== HOME) {
     const at = url.origin + url.pathname;
-    if ([SCOPE, SCOPE + 'index.html'].includes(at)) e.respondWith(page(e));
-    // The page of one mode isn't saved. Without a connection the game opens instead, at the same part where it can.
-    else if (at.startsWith(SCOPE)) { const tab = {learn: 'learn', 'states-visited-map': 'places', stats: 'stats'}[at.slice(SCOPE.length).split('/')[0]]; e.respondWith(fetch(request).catch(() => Response.redirect(SCOPE + (tab ? '#open=' + tab : '')))); }
+    // Learn, Places, Stats and the daily game open in the game at their own address, so loading one again changes nothing on the way. Someone
+    // without this worker yet gets the page that is there, which leads to the game.
+    if ([SCOPE, SCOPE + 'index.html', ...['learn', 'states-visited-map', 'stats', 'daily-us-geography-game'].map(x => SCOPE + x + '/')].includes(at)) e.respondWith(page(e, SCOPE));
+    // The page of one mode isn't saved. Without a connection the game opens instead.
+    else if (at.startsWith(SCOPE)) e.respondWith(fetch(request).catch(() => Response.redirect(SCOPE)));
     return;
   }
   if (!url.href.startsWith(HOME)) return;
@@ -54,8 +56,8 @@ async function networkFirst(live, saved, wait = WAIT) {
   return first || await saved() || live;
 }
 
-async function page(e) {
-  const live = fresh(e.request.url);
+async function page(e, at = e.request.url) {
+  const live = fresh(at);
   // Saved as soon as it arrives, even if the player was given the older copy meanwhile.
   e.waitUntil(live.then(r => save(r.clone())).catch(() => {}));
   return networkFirst(live, async () => {

@@ -4,7 +4,8 @@
 .sym text{font:600 var(--t-note) Overpass,sans-serif;text-anchor:middle;letter-spacing:-.02em;fill:currentColor;stroke:none}
 @media(max-width:600px){#top .row .go{flex:1;padding-inline:8px}}   /* after a round, the main button takes the room that Share leaves */
 /* About KnowMy50, under the modes. Only on the start page, and on phones not while a group is open. */
-[data-going] #app{visibility:hidden}
+/* Loaded again on Learn, for one: nothing is drawn until that is ready, so the browser keeps showing the page as it was. */
+[data-going] #app,[data-going=again] body{visibility:hidden}[data-going] #lost{visibility:visible}
 #about{display:none}.home #about{display:block;grid-area:5/1/6/-1;margin-top:16px;padding:20px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #about h2{margin-bottom:12px}#about h3{margin:0 0 4px}#about :is(p,ul){margin-bottom:16px}#about :is(p,div){break-inside:avoid}@media(min-width:900px){.home #about{columns:2;column-gap:48px}#about h2{column-span:all}}#about a{color:inherit}#about #about-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0}#about #about-links a{margin:0}
 #about ul{margin:0 0 16px;padding-left:20px}#about li{display:list-item;padding:0;border:0}#about li+li{margin-top:4px}

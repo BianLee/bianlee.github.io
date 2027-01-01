@@ -187,11 +187,7 @@ const START = (() => {
       $('dare').hidden = false; $('dare').style.visibility = 'hidden';
       $('step').textContent = 'Challenge'; $('score').textContent = '';
     }
-    // A link such as #play=schools, from the pages in ../knowmy50/, opens that mode, or #play=daily today's game. game.js's home() takes it out of the address.
-    const asked = location.hash.match(/^#play=([\w-]+)$/)?.[1];
-    if (asked === 'daily' || CARDS[asked]) pressed = asked === 'daily' ? asked : 'mode-' + asked;
-    const tab = location.hash.match(/^#open=(learn|places|stats)$/)?.[1]; if (tab) pressed = TABS[tab][2];   // from the same pages
-    if (pressed) root.dataset.going = '';   // the start page would show only for a moment
+    for (const b of $('tabs').querySelectorAll('button')) if (TABS[opens]) b.dataset.tab === opens ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
     addEventListener('click', press);
     $('go-on').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $(b.dataset.for).click(); });
     $('login').addEventListener('click', () => account ? account() : wanted = true);
@@ -212,5 +208,14 @@ const START = (() => {
     box.showModal = () => { HTMLDialogElement.prototype.showModal.call(box); if (!document.activeElement.matches('input')) box.focus(); };
     return x;
   }
+  // What opens at once. Settled here in the head, before there is a page to show, or the start page could be seen for a moment.
+  // A link such as #play=schools, from the pages in ../knowmy50/, opens that mode, or #play=daily today's game. game.js's home() takes it out of the address.
+  const asked = location.hash.match(/^#play=([\w-]+)$/)?.[1];
+  if (asked === 'daily' || CARDS[asked]) pressed = asked === 'daily' ? asked : 'mode-' + asked;
+  // Learn, Places and Stats open from the same pages, or by their own address. The daily game goes on only where it was loaded again in the middle.
+  const again = !!history.state?.deep, own = {learn: 'learn', 'states-visited-map': 'places', stats: 'stats', 'daily-us-geography-game': 'daily'}[location.pathname.match(/^\/knowmy50\/([\w-]+)\/$/)?.[1]];
+  const opens = location.hash.match(/^#open=(learn|places|stats)$/)?.[1] || own;
+  if (TABS[opens]) pressed = TABS[opens][2]; else if (own && again) pressed = own;
+  if (pressed) root.dataset.going = own && again ? 'again' : '';
   return {get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
 })();

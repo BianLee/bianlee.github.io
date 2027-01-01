@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 
 // The iPhone app (../fifty-fast-ios) sets FiftyFastApp, so links still point at the website and results open the share sheet.
-const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/', location).href;   // the address players share, which opens this page
+const APP = window.FiftyFastApp, SITE = APP ? APP.site : new URL('../knowmy50/', document.baseURI).href;   // the address players share, which opens this page
 
 // The questions and the modes; see bank.js.
 const {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS, COLLEGES, ALL_CITIES, SPORTS,

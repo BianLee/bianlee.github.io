@@ -34,8 +34,10 @@ const ADDRESS = {
 };
 const homeTitle = document.title, TITLES = {daily: 'Today’s game', learn: 'Learn', places: 'Places you’ve been', stats: 'Stats'};
 // Only on the website, and not in a copy on the home screen, which has no address bar and would show one.
-const SITE = !window.FiftyFastApp && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /^\/(fifty-fast|knowmy50)\/(index\.html)?$/.test(location.pathname) && '/knowmy50/';
-if (SITE) history.replaceState(history.state, '', SITE + location.search + location.hash);
+const SITE = !window.FiftyFastApp && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /^\/(fifty-fast\/|knowmy50\/)(index\.html|(learn|states-visited-map|stats|daily-us-geography-game)\/)?$/.test(location.pathname) && '/knowmy50/';
+const going = () => root.hasAttribute('data-going');   // Learn, for one, is about to open (start.js)
+// Opened at the address of Learn, the address stays as it is meanwhile.
+if (SITE && !(going() && /\w\/\w[\w-]*\/$/.test(location.pathname))) history.replaceState(history.state?.deep ? {deep: false} : history.state, '', SITE + location.search + location.hash);
 function address() {
   if (!SITE) return;
   const name = START.card || ['learn', 'places', 'stats'].find(k => document.body.classList.contains(k)), slug = ADDRESS[name?.startsWith('vs-') ? 'vs' : name];
@@ -51,8 +53,8 @@ function address() {
 const atStart = () => !document.querySelector('dialog[open]') && (document.body.classList.contains('home') && !root.dataset.group || document.body.classList.contains('dare'));
 let quiet = false;   // the game itself is taking the extra step away
 function steps() {
-  if (quiet) return;
-  if (!history.state) history.replaceState({deep: false}, '');
+  if (quiet || going()) return;
+  if (!history.state) history.replaceState({deep: false}, '', SITE ? SITE + location.search + location.hash : undefined);   // the start page comes before whatever was opened
   if (atStart() === !history.state.deep) { if (history.state.deep) address(); else document.title = homeTitle; return; }
   if (atStart()) { document.title = homeTitle; quiet = true; history.back(); } else { history.pushState({deep: true}, ''); address(); }
 }
@@ -69,7 +71,7 @@ addEventListener('popstate', () => {
 });
 history.scrollRestoration = 'manual';   // game.js puts the start page back where it was
 const screens = new MutationObserver(steps);
-screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group']});
+screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group', 'data-going']});
 new MutationObserver(steps).observe(document.body, {attributeFilter: ['open'], subtree: true}); steps();   // pop-ups. An observer watches one element in one way only
 
 /* ---------- keyboard ---------- */
