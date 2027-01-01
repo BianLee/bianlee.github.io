@@ -138,7 +138,7 @@ g.wipe(); for (const id of states) { g.paint(id, 'got'); const shape = shapeOf(i
 for (const f of $('place-flags')?.children || []) f.toggleAttribute('hidden', !states.has(f.id.slice(5)));
 marks(now);
 for (const b of $('places-tiles').children) { b.firstChild.textContent = size[b.dataset.kind].toLocaleString('en-US'); b.setAttribute('aria-pressed', b.dataset.kind === tab); }
-$('places-here').hidden = $('places-state').hidden = !st; $('places-tiles').hidden = !!st; $('places-share').hidden = !!st || !states.size || !Story.ready;
+$('places-here').hidden = $('places-state').hidden = !st; $('places-tiles').hidden = !!st; $('places-share').hidden = !!st || !states.size || typeof Story === 'undefined' || !Story.ready;
 $('places-undo').hidden = !!st || !lost;
 if (lost) $('places-undo').textContent = `Put ${g.name(lost.id)} and its ${held(lost)} back`;
 $('places-find').placeholder = st ? 'Add a city, airport or park' : {states: 'Add a state', cities: 'Add a city', airports: 'Add an airport', parks: 'Add a national park'}[tab];

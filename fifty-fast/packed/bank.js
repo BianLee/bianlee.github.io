@@ -278,6 +278,7 @@ const CAPITOL = 'Which state’s capitol is this?', HALLS = DECKS.statehouses.ca
 const HALL_CLUES = once(() => picked(cardQs('statehouses')));
 const DRAW = {quick: quickSet, skylines: () => skyRound(true), sights: () => byTurns(EASY_SIGHTS(), 8, mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo)), 20, c => c.st[0], byPhoto), parks: parkRound, capitols: () => byTurns(HALLS, 9, mixed('hall'), 20, c => c.st[0]), flags: () => shuffle(FIFTY, Math.random).map(s => flagQ(s.id))};
 const coming = {}, made = {}, upcoming = k => { if (!coming[k]) { coming[k] = DRAW[k](); made[k] = Date.now() / 1000; } return coming[k]; };
+redone.push(() => { for (const k in coming) delete coming[k]; });
 const redraw = () => { past = Stats.history(); for (const k in coming) if (k !== 'flags' && coming[k]?.some(c => recall(c) > made[k])) delete coming[k]; };
 const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); delete coming[k]; handed = set.map(c => c.photo); upcoming(k); return set; };
 const apart = set => {

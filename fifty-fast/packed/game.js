@@ -71,7 +71,7 @@ learnPage.coversAhead();
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);
 const inTurn = jobs => jobs.length && whenIdle(() => { const until = performance.now() + 10; do jobs.shift()(); while (jobs.length && performance.now() < until); inTurn(jobs); });
 const draws = () => AHEAD.map(k => () => upcoming(k)), idle = () => inTurn([...draws(), preload]);
-const prepare = () => inTurn([loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
+const prepare = () => inTurn([() => { prepared = true; }, loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
 const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
 const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
 const whenIn = job => document.addEventListener('cards-in', job, {once: true});
@@ -224,11 +224,11 @@ $('places-top').hidden = $('places-side').hidden = $('places-rest').hidden = vie
 $('lesson').hidden = view !== 'learn'; if (view !== 'learn') learnPage.close();
 if (view !== 'ask') scrollTo(0, 0);
 }
-let warm = false;
+let warm = false, prepared = false;
 function home() {
 stop(); G = null; show('home'); fill();
 redraw();
-if (document.readyState === 'complete') idle();
+if (prepared) idle();
 if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
 warm ? countMissed() : START.player(load('missed-left', 0));
 }

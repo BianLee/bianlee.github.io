@@ -93,7 +93,7 @@ const inTurn = jobs => jobs.length && whenIdle(() => { const until = performance
 // The rounds are drawn one by one too, before their pictures load.
 const draws = () => AHEAD.map(k => () => upcoming(k)), idle = () => inTurn([...draws(), preload]);
 // The slow lists are made while the start page is open. Those that the rounds are drawn from come first.
-const prepare = () => inTurn([loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
+const prepare = () => inTurn([() => { prepared = true; }, loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
 // variety.js, with more ways to ask, is not needed to open the game, so it comes after the photos on the first screen and before a round is drawn ahead.
 const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
 
@@ -277,11 +277,11 @@ function show(view) {
   $('lesson').hidden = view !== 'learn'; if (view !== 'learn') learnPage.close();
   if (view !== 'ask') scrollTo(0, 0);
 }
-let warm = false;   // the slow lists are made
+let warm = false, prepared = false;   // the slow lists are made, and prepare() has begun. No round is drawn before that, or it would lack the questions of variety.js
 function home() {
   stop(); G = null; show('home'); fill();
   redraw();
-  if (document.readyState === 'complete') idle();   // photos for the rounds drawn since
+  if (prepared) idle();   // photos for the rounds drawn since
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   warm ? countMissed() : START.player(load('missed-left', 0));   // the first time, the count from last time does until prepare() has checked it
 }
