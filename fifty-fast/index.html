@@ -110,7 +110,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 @keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
 #clock{flex:none;height:8px;border-radius:var(--r-pill);overflow:hidden;margin:8px 0 16px;background:var(--quiet)}
 body:not(.play) #clock{display:none}
-#clock i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+#clock i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;will-change:transform}   /* moved by the graphics chip, so the page isn't drawn again in every frame */
 #clock.low i{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px)}
 form{display:flex;gap:12px;margin-top:16px}
 input{flex:1;font:400 var(--t-large)/var(--l-button) Overpass,sans-serif;color:var(--ink);background:var(--fill);box-shadow:var(--lift);border:0;border-radius:var(--r-button);padding:8px 14px 4px;height:var(--h-input)}
