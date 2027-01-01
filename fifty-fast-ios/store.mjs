@@ -129,5 +129,13 @@ async function submit(number) {
   if (stop.length) { console.log('NOT SUBMITTED\n- ' + stop.join('\n- ')); process.exit(1); }
   const done = await patch(open, {submitted: true}); console.log('SUBMITTED, now', done.data.attributes.state);
 }
+// Puts an approved version in the App Store, where everyone can get it. Only after Bian's clear yes: it can't be undone, only taken off sale.
+async function release(number) {
+  const {version, build} = await look();
+  const is = version?.attributes.appVersionState;
+  if (is !== 'PENDING_DEVELOPER_RELEASE' || !number || build?.attributes.version !== number) { console.log(`NOT RELEASED: the version is ${is}, its build ${build?.attributes.version}, asked for ${number}`); process.exit(1); }
+  await api('/v1/appStoreVersionReleaseRequests', 'POST', {type: 'appStoreVersionReleaseRequests', relationships: {appStoreVersion: one('appStoreVersions', version.id)}});
+  console.log('RELEASED'); await look();
+}
 const [mode, number, folder] = process.argv.slice(2);
-if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'submit') await submit(number);
+if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'submit') await submit(number); else if (mode === 'release') await release(number);

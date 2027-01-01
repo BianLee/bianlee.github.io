@@ -1,14 +1,14 @@
 name: KnowMy50 App Store page
 on:
-  # Started by hand. Shows or fills in the App Store page. Only submit sends it to review, after Bian's yes.
+  # Started by hand. Shows or fills in the App Store page. Submit sends it to review and release makes it public, both only after Bian's yes.
   workflow_dispatch:
     inputs:
       do:
         description: show changes nothing
         type: choice
-        options: [show, fill, submit]
+        options: [show, fill, submit, release]
       build:
-        description: the build, for fill and submit
+        description: the build, for fill, submit and release
         default: ''
 permissions:
   contents: read
