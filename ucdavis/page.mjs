@@ -34,7 +34,7 @@ const card = (s, i) => {
   const data = [['status', s.status], ['level', s.level], ['field', (s.fields || []).join('|')], ['year', s.year]].filter(x => x[1]).map(([k, x]) => ` data-${k}="${esc(x)}"`).join('');
   return `<li${i ? '' : ' class="maker"'}${data}>
 <div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i < 4 ? '' : ' loading="lazy"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}${i ? '' : '<span class="made">Made this list</span>'}</div>
-<h2 dir="auto"><a href="${esc(s.url)}" rel="noopener">${esc(s.name)}</a></h2>
+<h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>
 <p class="at">${esc(shown(s.url))}</p>${s.about ? `
 <p class="say" dir="auto">${esc(s.about)}</p>` : ''}${tags.length ? `
 <div class="tags">${tags.join('')}</div>` : ''}
@@ -59,15 +59,19 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${v('style.css')}">
+<script>try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}</script>
 </head>
 <body>
 <header>
+<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="filters" aria-expanded="false" aria-controls="tools" hidden>Filters</button><button type="button" id="fold" aria-expanded="true" aria-controls="top" hidden><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div id="top">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
 <p>${COUNT} sites made by students and alumni, and a program looks for more every week.</p>
-<div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}">Add yours</a></div>
+<div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}" target="_blank" rel="noopener">Add yours</a></div>
 </div>
 ${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => { const col = wall.filter((_, i) => i % 3 === c).map(s => `<img src="${picture(s)}" alt="" width="560" height="350" decoding="async">`).join(''); return `<div>${col}${col}</div>`; }).join('')}</div>` : ''}
+</div>
 </header>
 <main>
 <form id="tools" role="search" hidden>
@@ -86,8 +90,8 @@ ${sites.map(card).join('\n')}
 <footer>
 <div class="in">
 <p>This list has people who say in public, on GitHub, on their own site or through their department, that they study or studied at UC Davis. The tags are read from the same places by a program. When a card has no tag for something, the site didn't say it clearly.</p>
-<p>Is this you? <a href="${FIX}">Correct your card</a> or <a href="${REMOVE}">ask to be taken off</a>.</p>
-<p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/">Bian Lee</a>. <a href="../">More from Bian</a></p>
+<p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>.</p>
+<p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../">More from Bian</a></p>
 </div>
 </footer>
 <script src="${v('list.js')}"></script>
