@@ -20,6 +20,9 @@ th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{font-weight:6
 #more{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 24px}
 /* The pages that pages.mjs makes: long tables scroll inside their card, pictures sit in a grid, and sample questions open with a tap. */
 .wide{overflow-x:auto}.wide td,.wide th{font-variant-numeric:tabular-nums}.wide td:last-child{padding-right:0}
+/* Phones: smaller text, so most tables fit. The names stay in view while the big table of distances scrolls. */
+@media (max-width:480px){.wide th,.wide td{padding-right:6px;font-size:var(--t-note)}.wide th:last-child{padding-right:0}}
+.wide table:has(th:first-child:empty) :is(th,td):first-child{position:sticky;left:0;background:var(--fill)}
 .flags,.shapes,.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px;margin-bottom:16px}.photos{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 figure{margin:0}figcaption{margin-top:4px;font-size:var(--t-note)}.flags img{display:block;height:60px;width:auto;max-width:100%;object-fit:contain;object-position:left;filter:drop-shadow(0 0 1px rgb(0 0 0/.4))}
 .shapes svg{display:block;width:100%;height:88px;fill:var(--ink)}.map{margin-bottom:12px}.map img{display:block;width:100%;height:auto;border-radius:var(--r-button)}
