@@ -389,6 +389,10 @@ const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 
 // Cities that drives.txt puts at the end of a drive on an interstate that itself stops short of them.
 const NOT_ON = '15 Los Angeles, CA; 55 New Orleans, LA; 80 Newark, NJ; 80 Cleveland, OH; 89 Manchester, NH; 95 Boston, MA; 84 Salt Lake City, UT; 65 Chicago, IL';
 
+// Newer area codes of the big cities, each laid over the city's first one. Only codes that take in the city itself.
+const SECOND_CODES = `718 New York; 917 New York; 323 Los Angeles; 773 Chicago; 281 Houston; 832 Houston; 786 Miami; 267 Philadelphia; 469 Dallas; 972 Dallas; 720 Denver; 678 Atlanta; 725 Las Vegas;
+857 Boston; 858 San Diego; 443 Baltimore; 971 Portland; 984 Raleigh; 737 Austin; 980 Charlotte; 628 San Francisco; 669 San Jose; 385 Salt Lake City; 682 Fort Worth; 629 Nashville; 771 Washington`;
+
 function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}) {
   const key = c => `${c.q}|${c.a}|${c.photo || ''}`, about = new Map(), lists = {}, named = id => S[id].n, cap = t => t[0].toUpperCase() + t.slice(1), bare = t => cap(t.replace(/^the /, ''));
   const gives = (text, id) => text.includes(named(id).slice(0, 7)), three = list => list.slice(0, 3), pickOf = (list, name, n = 1) => shuffle(list, seeded(name, 1)).slice(0, n);
@@ -457,6 +461,13 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       {spot: [p.city, p.st], tell: `It is for ${p.city}`, from: `Which city has area code ${p.code}?|${p.city}, ${p.st}`, by: p.code, wrong: rand => around(p.st, others(p.st), o => o.st, rand).slice(0, 3).map(o => o.code)});
     for (const [st, mine] of Object.entries(in_)) if (mine.length > 2) for (const o of around(st, others(st), o => o.st, seeded(st, 5), 10).slice(0, 5)) add(`Which of these area codes is not in ${named(st)}?`, o.code, o.st,
       {spot: [o.city, o.st], tell: `It is for ${o.city}, ${named(o.st)}`, from: `Which city has area code ${o.code}?|${o.city}, ${o.st}`, by: o.code, wrong: rand => three(shuffle(mine, rand)).map(p => p.code)});
+    for (const x of SECOND_CODES.split(';')) {
+      const [, code, city] = x.trim().match(/^(\d+) (.+)$/), p = AREA_ALL.find(p => p.city === city), more = {spot: [city, p.st], from: `Which city has area code ${p.code}?|${city}, ${p.st}`, by: p.code}, known = AREA_ALL.slice(0, AREA_CODES.well.split(';').length);
+      const wrong = show => rand => around(p.st, known.filter(o => o.st !== p.st), o => o.st, rand, 20).slice(0, 3).map(show);
+      add(`Which city has area code ${code}?`, `${city}, ${p.st}`, p.st, {...more, wrong: wrong(o => `${o.city}, ${o.st}`)});
+      add(`Besides ${p.code}, which is an area code for ${city}${{OR: ', Oregon', DC: ', DC'}[p.st] || ''}?`, code, p.st, {...more, wrong: wrong(o => o.code)});
+      if (p.st !== 'DC') add(`Which state has area code ${code}?`, named(p.st), p.st, {...more, tell: `It is for ${city}`});
+    }
   });
 
   /* ---------- interstates ---------- */
