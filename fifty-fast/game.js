@@ -143,7 +143,7 @@ function look(to = part || WHOLE, done) {
   step(began);
 }
 // The map has come to rest, so names and marks are placed again to suit what is on show.
-const zoomed = () => { learnPage.zoomed(box); Places.marks(); };
+const zoomed = () => { learnPage.zoomed(box); if (hasPlaces()) Places.marks(); };
 // Zooming by hand, on every map with something to tap; see zoom.js.
 // While zoomed, the map fills its frame and is cut off there. That has to last until it is all the way out again, or it would spill over
 // the page on its way. The whole map has a margin in the frame, so a glide starts from and ends at the box that looks the same without one.
@@ -821,12 +821,26 @@ Stats.init({flagUrl, leftOut, answerLink, stateCard, load, save, wipe, paint, st
   questions: () => { const all = {...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, hall: [...HALLS, ...HALL_CLUES()], duel: DUELS.all,
     ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, left: LEFT_OUT(), school: picked(COLLEGES), team: picked(BANK.team),
     flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]}; for (const k in all) all[k] = [...all[k], ...mixedKind(k), ...k === 'find' ? finds() : []]; return all; }});
-Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
+const initPlaces = () => Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
   view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
+// Nothing on the first screen needs these scripts, so they load once the game answers taps: Places, what the cards say, accounts and the
+// leaderboard. Places comes first, after the story picture it opens. Someone who taps it before it is here gets it a moment later.
+const hasPlaces = () => typeof Places !== 'undefined';
+const loadSoon = once(() => new Promise(done => {
+  for (const {href} of document.querySelectorAll('link[rel=soon]')) {
+    const e = document.createElement('script'); e.async = false; e.src = href;
+    if (href.includes('/places.js')) { e.onload = () => { initPlaces(); done(); }; e.onerror = done; }
+    document.head.append(e);
+  }
+}));
+$('places-open').addEventListener('click', () => {
+  const screen = document.body.className;
+  if (!hasPlaces()) loadSoon().then(() => { if (hasPlaces() && document.body.className === screen) $('places-open').click(); });
+});
 if (location.hash.startsWith('#vs=')) await loadVariety();   // the link may hold questions from it
+if (START.wants === 'places-open') await loadSoon();
 dare() || home();
 START.ready();
-// Nothing on the first screen needs these scripts, so they load once the game answers taps: what the cards say, accounts and the leaderboard.
-for (const {href} of document.querySelectorAll('link[rel=soon]')) { const e = document.createElement('script'); e.async = false; e.src = href; document.head.append(e); }
+loadSoon();
 START.shown().then(loadVariety).then(prepare);
 })();

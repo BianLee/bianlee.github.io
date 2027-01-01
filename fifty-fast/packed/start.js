@@ -192,5 +192,5 @@ const again = !!history.state?.deep, own = {learn: 'learn', 'states-visited-map'
 const opens = location.hash.match(/^#open=(learn|places|stats)$/)?.[1] || own;
 if (TABS[opens]) pressed = TABS[opens][2]; else if (own && again) pressed = own;
 if (pressed) root.dataset.going = own && again ? 'again' : '';
-return {stays: !!(own && pressed), get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
+return {stays: !!(own && pressed), get wants() { return pressed; }, get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
 })();

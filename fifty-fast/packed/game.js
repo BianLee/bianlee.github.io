@@ -112,7 +112,7 @@ if (t < 1) glide = requestAnimationFrame(step); else done();
 };
 step(began);
 }
-const zoomed = () => { learnPage.zoomed(box); Places.marks(); };
+const zoomed = () => { learnPage.zoomed(box); if (hasPlaces()) Places.marks(); };
 function zoomTo(b, slow) {
 const whole = slow ? unpadded() : WHOLE; if (box === WHOLE) box = whole;
 part = b; $('map').classList.add('zoomed');
@@ -715,11 +715,24 @@ name: id => S[id].n, title: k => MODES[k]?.[0], easier: k => Object.keys(HARD).f
 questions: () => { const all = {...BANK, city: ALL_CITIES, air: AIRPORTS.flatMap(airportQs), area: AREA_QS, sky: SKIES, sight: SIGHTS, park: PARK_QS, hall: [...HALLS, ...HALL_CLUES()], duel: DUELS.all,
 ...rounds.topics, find: FIND, shape: SHAPES, mystery: MYSTERIES, left: LEFT_OUT(), school: picked(COLLEGES), team: picked(BANK.team),
 flag: FIFTY.map(s => flagQ(s.id)), fact: [...BANK.fact, ...FACT_DECKS.flatMap(cardQs)]}; for (const k in all) all[k] = [...all[k], ...mixedKind(k), ...k === 'find' ? finds() : []]; return all; }});
-Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
+const initPlaces = () => Places.init({load, save, wipe, paint, flagUrl, parks: learnPage.parkSpots(PARKS), show: view => { G = null; show(view); }, name: id => S[id]?.n, states: [...STATES].sort((a, b) => a.n.localeCompare(b.n)), stateAt: mapGame.at,
 view: () => ({box, u: box[2] / ($('map').clientWidth || 1), whole: WHOLE[2]})});
+const hasPlaces = () => typeof Places !== 'undefined';
+const loadSoon = once(() => new Promise(done => {
+for (const {href} of document.querySelectorAll('link[rel=soon]')) {
+const e = document.createElement('script'); e.async = false; e.src = href;
+if (href.includes('/places.js')) { e.onload = () => { initPlaces(); done(); }; e.onerror = done; }
+document.head.append(e);
+}
+}));
+$('places-open').addEventListener('click', () => {
+const screen = document.body.className;
+if (!hasPlaces()) loadSoon().then(() => { if (hasPlaces() && document.body.className === screen) $('places-open').click(); });
+});
 if (location.hash.startsWith('#vs=')) await loadVariety();
+if (START.wants === 'places-open') await loadSoon();
 dare() || home();
 START.ready();
-for (const {href} of document.querySelectorAll('link[rel=soon]')) { const e = document.createElement('script'); e.async = false; e.src = href; document.head.append(e); }
+loadSoon();
 START.shown().then(loadVariety).then(prepare);
 })();
