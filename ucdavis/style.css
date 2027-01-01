@@ -46,8 +46,10 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(17px,1.5vw,20px);color:#
 
 main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,#c6d4e4 1.2px,transparent 1.6px) 0 0/26px 26px}
 /* It stays in view while the cards scroll under it. */
-#tools{position:sticky;top:10px;z-index:4;display:flex;gap:10px;margin-top:-36px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
+#tools{position:sticky;top:0;z-index:4;display:flex;gap:10px;margin-top:-36px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
 .slim #tools{margin-top:16px}
+#tools.stuck{padding-inline:0;border-radius:0;box-shadow:none}
+#tools.stuck:before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--side));background:#fff;box-shadow:0 4px 16px rgba(2,40,81,.14)}
 #more{display:contents}
 .pick{flex:none}
 #filters{display:none}
@@ -68,8 +70,8 @@ select.on{background-color:var(--gold)}
 #clear:hover{background:#fff}
 #state #sort{min-height:38px;margin-left:auto;background-color:#fff;font-size:15px}
 
-ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin:0;padding:0;list-style:none}
-li{position:relative;display:flex;flex-direction:column;padding:6px 6px 11px;border-radius:12px;background:#fff;transition:transform .18s,box-shadow .18s;box-shadow:0 2px 10px rgba(2,40,81,.07)}
+ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+li{position:relative;display:flex;flex-direction:column;padding:7px 7px 12px;border-radius:12px;background:#fff;transition:transform .18s,box-shadow .18s;box-shadow:0 2px 10px rgba(2,40,81,.07)}
 /* list.js lays the cards out loosely. Without it they stay in the plain grid above. */
 .js #list{display:block;position:relative;min-height:100vh}
 .js #list[style]{min-height:0}
@@ -83,15 +85,15 @@ li:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(2,40,81,.16)}
 .pic:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(2,40,81,.12)}
 .none{display:grid;place-items:center;height:100%;font:700 44px/1 Bricolage,Figtree,sans-serif;letter-spacing:-.04em}
 .c0{background:#022851;color:#ffbf00}.c1{background:#ffbf00;color:#022851}.c2{background:#b8dcd2;color:#0f4a3e}.c3{background:#f6c9bd;color:#7a2413}.c4{background:#c3d6ee;color:#022851}
-li h2{margin:9px 6px 0;font-size:17px;line-height:1.15;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+li h2{margin:10px 6px 0;font-size:18px;line-height:1.15;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 li h2 a{color:inherit;text-decoration:none}
 li h2 a:after{content:"";position:absolute;inset:0;border-radius:12px}
 li h2 a:focus-visible{outline:0}
 li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
-.at{margin:2px 6px 0;font-size:13px;color:#1f5c99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.say{margin:6px 6px 0;font-size:13px;line-height:1.4;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.at{margin:2px 6px 0;font-size:13.5px;color:#1f5c99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.say{margin:6px 6px 0;font-size:14px;line-height:1.4;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:auto 6px 0;padding-top:9px}
-.tag{position:relative;z-index:1;padding:2px 8px;border:0;border-radius:999px;font-size:12px;font-weight:400;line-height:1.45;text-align:left;background:#e4edf7;color:#12406f}
+.tag{position:relative;z-index:1;padding:2px 8px;border:0;border-radius:999px;font-size:12.5px;font-weight:400;line-height:1.45;text-align:left;background:#e4edf7;color:#12406f}
 .tag[data-v=Student]{background:#ffe49a;color:#4b3700}
 .tag[data-v=Alumni]{background:var(--navy);color:#fff}
 .tag.level{background:#d5ece5;color:#0f4a3e}
@@ -113,9 +115,10 @@ footer a{color:#fff}
 #filters.on{background:var(--gold)}
 #more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:#fff;box-shadow:0 16px 40px rgba(2,40,81,.28)}
 .open #more{display:flex}
+.stuck #more{top:100%;left:calc(-1*var(--side));right:calc(-1*var(--side));padding:0 var(--side) 12px;border-radius:0 0 16px 16px;box-shadow:0 16px 24px rgba(2,40,81,.2)}
 .pick{flex:1 1 100%}.pick button{flex:1;padding:0 6px}#more select{flex:1 1 40%;max-width:none}
 }
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){li{padding:5px 5px 10px}li h2{margin-inline:5px;font-size:16px}.at{margin-inline:5px;font-size:12px}.say{display:none}.tags{margin-inline:5px}.tag{padding-inline:7px}}
+@media (max-width:620px){li{padding:5px 5px 10px}li h2{margin-inline:5px;font-size:16px}.at{margin-inline:5px;font-size:12px}.say{display:none}.tags{margin-inline:5px}.tag{padding-inline:7px;font-size:12px}}
 @media (max-width:760px){.bar{top:10px}h1{margin-top:32px}.slim .bar strong{font-size:16px}.slim .bar button{padding:0 14px;font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:34px}#find,#filters{padding-inline:12px}#more .pick button{font-size:14px}}

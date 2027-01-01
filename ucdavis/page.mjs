@@ -97,7 +97,7 @@ ${sites.map(card).join('\n')}
 </main>
 <footer>
 <div class="in">
-<p>This list has people who say in public, on GitHub, on their own site or through their department, that they study or studied at UC Davis. The tags are read from the same places by a program. When a card has no tag for something, the site didn't say it clearly.</p>
+<p>These are UC Davis students and alumni, found from public pages. Tags are added automatically, so some may be missing or wrong.</p>
 <p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>.</p>
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../">More from Bian</a></p>
 </div>
