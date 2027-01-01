@@ -30,6 +30,7 @@
 #modes #practice button:focus-visible,#go-on button:focus-visible,#day-fact:focus-visible{outline-offset:-5px}
 #modes #practice button:disabled{opacity:1;color:color-mix(in srgb,var(--ink) 62%,var(--sea))}#modes #practice button:disabled small{color:inherit}
 #app-store{display:block;border-radius:var(--r-button)}#app-store[hidden]{display:none}#app-store img{display:block;width:120px;height:40px}
+#home .row #get:not([hidden]){display:block}#home .row #get{height:40px;font-size:var(--t-body);font-weight:400;padding:var(--p-button);background:#3a4664;color:#fff}
 #week{display:flex;gap:12px;font-size:var(--t-tiny);line-height:1;text-align:center}#week span{display:grid;gap:4px;justify-items:center}
 #week i{display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px rgb(255 255 255/.75)}#week .done i{background:#fff;box-shadow:none}
 #week svg{width:14px;fill:none;stroke:#0a3161;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -68,7 +69,7 @@
 #practice [data-in=duels]{grid-area:2/1/3/3}#practice [data-in=duels]>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 #practice [data-in=cities]{grid-area:3/1/5/2}#practice [data-in=teams]{grid-area:3/2}#practice [data-in=trivia]{grid-area:4/2}
 }
-@media(min-width:601px){:root:has(#app-store:not([hidden])):not(.new) #home .row{grid-template-columns:auto auto;justify-content:start}:root:not(.new) :is(#today,#week){grid-column:1/-1}:root:not(.new) :is(#daily,#app-store){grid-row:2}}
+@media(min-width:601px){:root:has(:is(#app-store,#get):not([hidden])):not(.new) #home .row{grid-template-columns:auto auto;justify-content:start}:root:not(.new) :is(#today,#week){grid-column:1/-1}:root:not(.new) :is(#daily,#app-store,#get){grid-row:2}}
 @media(min-width:760px){#tabs{gap:8px}#tabs b{font-size:var(--t-number);margin-right:16px}}
 @media(min-width:900px){
 .home #lobby{grid-template-columns:repeat(3,minmax(0,1fr))}#day-fact{grid-column:span 2}
@@ -104,8 +105,8 @@
 #home .row .go{font-size:var(--t-body);padding:var(--p-button);min-width:72px}
 .home #lobby{display:contents}#go-on{grid-row:5;margin-top:12px}#day-fact{grid-row:7;height:200px;margin-top:12px}
 :root:not(:has(#week:not([hidden]))) #home{--foot:136px}
-#app-store{grid-column:1/-1;justify-self:start}:root:has(#app-store:not([hidden])) #home{--foot:236px}:root:has(#app-store:not([hidden])):not(:has(#week:not([hidden]))) #home{--foot:188px}
-:root:has(#app-store:not([hidden])):not(.new) #home::before{background-size:auto,100% calc(100% - 52px);background-repeat:no-repeat;background-color:rgb(6 22 56)}   
+#app-store,#home .row #get{grid-column:1/-1;justify-self:start}:root:has(:is(#app-store,#get):not([hidden])) #home{--foot:236px}:root:has(:is(#app-store,#get):not([hidden])):not(:has(#week:not([hidden]))) #home{--foot:188px}
+:root:has(:is(#app-store,#get):not([hidden])):not(.new) #home::before{background-size:auto,100% calc(100% - 52px);background-repeat:no-repeat;background-color:rgb(6 22 56)}   
 #week{grid-column:1/-1;justify-content:space-between;gap:8px}
 .home #modes{grid-row:6;display:flex;flex-direction:column;margin-top:12px}
 #modes #groups{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:120px;gap:12px}   

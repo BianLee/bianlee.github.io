@@ -8,6 +8,7 @@ const here = p => fileURLToPath(new URL(p, import.meta.url));
 rmSync(here('www'), {recursive: true, force: true});
 cpSync(here('../fifty-fast'), here('www'), {recursive: true});
 for (const f of ['sw.js', 'manifest.webmanifest', 'check-style.mjs', 'version.mjs', 'numbers.html', 'numbers.js', 'posthog.js']) rmSync(here('www/' + f));   // the app is already offline and already installed, the next two are tools, two are a page for the website's owner, and the last is analytics, which the app doesn't have
+rmSync(here('www/shots'), {recursive: true, force: true});   // shown by Android when it installs the website
 rmSync(here('www/packed'), {recursive: true, force: true});   // the website's copies without notes; this packs the code itself
 for (const f of readdirSync(here('www/photos'))) if (f.endsWith('.webp')) rmSync(here('www/photos/' + f));   // for browsers without AVIF; iOS 16, which the app needs, has it
 // Accounts are off in the app until native.js sets FiftyFastApp.accounts, and only they need Supabase's library.
