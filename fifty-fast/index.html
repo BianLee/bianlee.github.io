@@ -144,7 +144,7 @@ li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #dare h1{font-size:var(--t-show);text-wrap:balance}#dare p{max-width:36ch;margin:16px 0 0;font-size:var(--t-title);text-wrap:pretty}
 #share{width:100%;font:400 var(--t-title)/var(--l-text) Overpass,sans-serif;background:var(--fill);color:var(--ink);border:0;border-radius:var(--r-button);padding:12px;margin-top:16px}
 #home .row button{font-size:var(--t-title);padding:var(--p-main)}
-#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}#rows:empty,#fills:empty{display:none}dt{color:color-mix(in srgb,var(--ink) 68%,var(--sea))}dd{margin:0}
+#rows dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}#rows:empty,#fills:empty{display:none}dt{color:color-mix(in srgb,var(--ink) 68%,var(--sea))}dd{margin:0}
 #fills{display:flex;flex-wrap:wrap;gap:8px 24px}#fills span{display:flex;align-items:center;gap:8px}i.part{display:inline-block;width:22px;height:22px;border:1px solid var(--rule);border-radius:var(--r-mark);background:repeating-linear-gradient(135deg,var(--accent) 0 1.4px,var(--sea) 1.4px 5px)}i.got{display:inline-block;width:22px;height:22px;border-radius:var(--r-mark);background:var(--accent)}
 #flag{display:block;object-fit:contain;object-position:left;margin-block:16px 16px;max-width:100%;width:auto;height:min(clamp(96px,24vh,168px),44vw);filter:drop-shadow(0 1px 3px rgb(0 0 0/.35))}   /* no outline: the soft shadow keeps white flags from vanishing */
 :root[data-theme=dark] #flag{filter:none;clip-path:inset(1px)}
@@ -154,8 +154,8 @@ button:disabled{opacity:.35;pointer-events:none}
 #fx path.case,#fx path.river,#fx path.real{fill:none;stroke-linecap:round}
 .learn #fx path.case{stroke:var(--sea);stroke-width:calc(var(--u)*9px)}.learn #fx path.river{stroke-width:calc(var(--u)*4px)}
 .learn #fx path.real{transform-box:view-box;transform-origin:0 0;stroke-width:calc(var(--u)*.9px)}.learn #fx path.real.case{stroke-width:calc(var(--u)*2.3px)}
-#map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .frame{fill:var(--sea);stroke:var(--rule);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
-#map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}
+#map .spot{fill:var(--sea);stroke:var(--ink);stroke-width:calc(var(--u)*3.5px)}#map .spot.star{stroke-width:calc(var(--u)*2px)}#map .spot.big{stroke-width:calc(var(--u)*2.5px)}#map .frame{fill:var(--sea);stroke:var(--rule);stroke-width:calc(var(--u)*1.5px)}#map .here{fill:none;stroke:var(--ink);stroke-width:9}
+#map text{font-family:Overpass,sans-serif;font-weight:500;fill:var(--ink);stroke:var(--sea);stroke-width:calc(var(--u)*5px);stroke-linejoin:round;paint-order:stroke;pointer-events:none}#map text.pin{font-weight:600}#map text.big{font-weight:500}
 #fx{pointer-events:none}
 #top{padding-top:8px}
 @media(max-width:600px){#levels button{padding:24px 12px 16px}#levels .sym{width:64px;height:64px;margin-bottom:12px}#modes button{padding:var(--p-row)}button.go,#top .row button{font-size:var(--t-body)}.row{margin-top:16px}input{padding-inline:12px}#home,#dare,#top,#topics,#stats-top,#places-top{padding-top:8px}#clock{margin:4px 0 12px}#q{min-height:calc(2em*var(--l-head));display:flex;align-items:center}form{margin-top:12px}}
@@ -186,7 +186,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="photos.css?v=83e47f79">
 <link rel="stylesheet" href="play.css?v=ea5c633f">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
-<link rel="stylesheet" href="learn.css?v=4849414b">
+<link rel="stylesheet" href="learn.css?v=c801caf3">
 <link rel="stylesheet" href="account.css?v=029c724f">
 <link rel="stylesheet" href="tabs.css?v=1e9d4350">
 <link rel="stylesheet" href="welcome.css?v=7051005c">
@@ -199,7 +199,7 @@ header{grid-column:1/-1}
 <link id="counties" rel="preload" as="fetch" fetchpriority="low" crossorigin href="counties.txt?v=f7ce138e">
 <link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=7e2e438b">
 <link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="trips.txt?v=5f45f430">
-<link rel="soon" href="cards-more.js?v=d14332ac">
+<link rel="soon" href="cards-more.js?v=8aade6a2">
 <link rel="soon" href="progress.js?v=2c91b01c">
 <link rel="soon" href="cloud-config.js?v=e56e9f8e">
 <link rel="soon" href="visits.js?v=41f151af">
@@ -228,7 +228,7 @@ header{grid-column:1/-1}
 <section id="top" hidden><h3 aria-level="1" id="which"></h3><div id="total"></div><p id="versus" hidden></p><div id="marks" hidden></div><p id="sum"></p><div class="row"><button id="again" class="go">Play again</button><button id="copy">Share</button><button id="menu" hidden>Start page</button></div><textarea id="share" rows="4" readonly hidden aria-label="Your result to copy"></textarea></section>
 <section id="lesson" hidden><div id="topics"><h2 aria-level="1">Learn the facts</h2><p>One fact at a time, each shown on the map. No clock and no score.</p><div id="decks"></div><div id="shelved" hidden></div><div id="start-with"><h3 aria-level="2"></h3><div></div></div><div id="by-state"><h3 aria-level="2">State by state</h3><div id="fifty"></div></div><p id="covers"></p></div>
 <div id="card" hidden><div id="hero"><img id="photo" alt="" hidden><div id="flags" hidden></div><h2 aria-level="1" id="fact" aria-live="polite"></h2></div>
-<div id="facts" aria-live="polite"><p id="why"></p><dl id="rows"></dl><p id="fills"></p><p id="credit"></p></div>
+<div id="facts" aria-live="polite"><p id="why"></p><div id="rows"></div><p id="fills"></p><p id="credit"></p></div>
 <div id="next-cards"><h3 aria-level="2">Coming up</h3><div></div><p></p></div>
 <div id="turn"><button id="prev" title="Previous"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>Previous</span></button><button id="jump" type="button" hidden></button><button id="more" class="go" title="Next"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg><span>Next</span></button><button id="restart" class="bare">Start over</button><p id="tap">Tap another state on the map to jump to it.</p></div></div></section>
 <section id="stats-top" hidden><h2 aria-level="1">Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><div id="stats-empty"><p id="stats-new">Play a round and your results show up here: how many you get right, how fast you are, and which states you know best.</p><button id="stats-first" class="go" type="button">Play today’s game</button></div></section>
@@ -277,11 +277,11 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="data.js?v=c4a884c7"></script>
 <script fetchpriority="low" src="questions.js?v=5cd550af"></script>
 <script fetchpriority="low" src="colleges.js?v=52f15623"></script>
-<script fetchpriority="low" src="cards.js?v=b99b5fca"></script>
+<script fetchpriority="low" src="cards.js?v=cd094acc"></script>
 <script fetchpriority="low" src="stats.js?v=9605d796"></script>
 <script fetchpriority="low" src="challenge.js?v=fba09200"></script>
 <script fetchpriority="low" src="maptap.js?v=7c1a3b6b"></script>
-<script fetchpriority="low" src="zoom.js?v=5db7f5fc"></script>
+<script fetchpriority="low" src="zoom.js?v=c141c220"></script>
 <script fetchpriority="low" src="daily.js?v=7f061eeb"></script>
 <script fetchpriority="low" src="versus.js?v=1dc276ac"></script>
 <script fetchpriority="low" src="pin.js?v=ca0f615b"></script>
@@ -289,8 +289,8 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="mystery.js?v=1d5bfd83"></script>
 <script fetchpriority="low" src="story.js?v=d6c32d11"></script>
 <script fetchpriority="low" src="places.js?v=a7bd095d"></script>
-<script fetchpriority="low" src="learn-page.js?v=c9ace98f"></script>
+<script fetchpriority="low" src="learn-page.js?v=87743bcf"></script>
 <script fetchpriority="low" src="bank.js?v=9c68cac1"></script>
-<script fetchpriority="low" src="game.js?v=1795d649"></script>
+<script fetchpriority="low" src="game.js?v=ce0c0fc9"></script>
 <script fetchpriority="low" src="app.js?v=c3bb9487"></script>
 </body></html>

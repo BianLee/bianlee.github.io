@@ -31,16 +31,16 @@ const make = (file, made) => { const at = new URL(file, import.meta.url); if (!e
   const FILES = ['learn-map.js', 'learn.js', 'pictures.js'], AT_ONCE = ['ask', 'answers', 'photo', 'flags', 'pins', 'part', 'list'];   // the fields of a card that bank.js reads
   const names = FILES.flatMap(f => [...text(f).matchAll(/^const (\w+) = (?!\w+ =>)/gm)].map(m => m[1]));
   const all = JSON.parse(runInNewContext(`${['data.js', 'questions.js', ...FILES].map(text).join('\n')};JSON.stringify({${names}})`));
-  const {LINES, DECKS, PHOTOS, SKYLINES, ...rest} = all, json = JSON.stringify, lines = list => '[\n' + list.map(x => json(x)).join(',\n') + ']';
+  const {LINES, DECKS, PHOTOS, SKYLINES, STATE_FACTS, ...rest} = all, json = JSON.stringify, lines = list => '[\n' + list.map(x => json(x)).join(',\n') + ']';
   const part = (card, now) => Object.fromEntries(Object.entries(card).filter(([k]) => AT_ONCE.includes(k) === now));
   const note = '// Made by version.mjs from learn-map.js, learn.js and pictures.js. Edit those, then run it.\n';
   // trips.txt is drives.txt without the way each drive takes on the map, which is most of it. That is in cards-more.js, by where the drive goes.
   const drives = text('drives.txt').split('\n').filter(l => l && l[0] !== '#'), ways = Object.fromEntries(drives.filter(l => l.includes('|')).map(l => [l.split(' | ')[0], l.split('|').at(-1).trim()]));
   make('trips.txt', '# Made from drives.txt by version.mjs\n' + drives.map(l => l.includes('|') ? l.slice(0, l.lastIndexOf('|')).trim() : l).join('\n') + '\n');
   const of = createHash('sha256').update(json([all, ways])).digest('hex').slice(0, 8);   // the two files have to be of one version
-  make('cards.js', note + `window.CARDS_OF = '${of}';\nconst WAYS = {};\n` + Object.entries(rest).map(([k, v]) => `const ${k} = ${json(v)};\n`).join('') + `const LINES = {}, PHOTOS = Object.fromEntries(${json(Object.keys(PHOTOS).join(' '))}.split(' ').map(k => [k, []]));\n`
+  make('cards.js', note + `window.CARDS_OF = '${of}';\nconst WAYS = {};\n` + Object.entries(rest).map(([k, v]) => `const ${k} = ${json(v)};\n`).join('') + `const LINES = {}, STATE_FACTS = {}, PHOTOS = Object.fromEntries(${json(Object.keys(PHOTOS).join(' '))}.split(' ').map(k => [k, []]));\n`
     + `const SKYLINES = ${lines(SKYLINES.map(row => row.slice(0, 5)))};\nconst DECKS = {\n${Object.entries(DECKS).map(([k, {cards, ...d}]) => `${k}: {...${json(d)}, cards: ${cards ? lines(cards.map(c => part(c, true))) : 'undefined'}}`).join(',\n')}};\n`);
-  make('cards-more.js', note + `if (window.CARDS_OF !== '${of}') { LOST(); throw new Error('Two versions of the cards'); }\nObject.assign(WAYS, ${json(ways)});\nObject.assign(LINES, ${json(LINES)});\nObject.assign(PHOTOS, {\n${Object.entries(PHOTOS).map(([k, v]) => `${json(k)}: ${json(v)}`).join(',\n')}});\n`
+  make('cards-more.js', note + `if (window.CARDS_OF !== '${of}') { LOST(); throw new Error('Two versions of the cards'); }\nObject.assign(WAYS, ${json(ways)});\nObject.assign(LINES, ${json(LINES)});\nObject.assign(STATE_FACTS, ${json(STATE_FACTS)});\nObject.assign(PHOTOS, {\n${Object.entries(PHOTOS).map(([k, v]) => `${json(k)}: ${json(v)}`).join(',\n')}});\n`
     + `${lines(SKYLINES.map(row => row[5]))}.forEach((t, i) => SKYLINES[i][5] = t);\n`
     + Object.entries(DECKS).filter(([, d]) => d.cards).map(([k, d]) => `${lines(d.cards.map(c => part(c, false)))}.forEach((c, i) => Object.assign(DECKS.${k}.cards[i], c));\n`).join('')
     + "window.CARDS_IN = true; document.dispatchEvent(new Event('cards-in'));\n");

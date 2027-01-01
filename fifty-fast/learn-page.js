@@ -16,22 +16,39 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const upper = s => s[0].toUpperCase() + s.slice(1);
 
-  // People and size of each state with where it ranks, from states.txt. Size counts water.
-  const [PEOPLE_IN, SIZE_OF] = [7, 5].map(col => {
-    const all = figures.map(([, row]) => row.split('|').map(x => x.trim())).map(v => [idOf(v[0]), +v[col]]).filter(([id]) => JOINED.some(j => j[0] === id)).sort((a, b) => b[1] - a[1]);
-    return Object.fromEntries(all.map(([id, n], i) => [id, {n, rank: `${ordinal(i + 1)} of ${all.length}`}]));
-  });
+  // Each state's figures, and where it ranks among the 50, 1st being the most. From states.txt, and from STATE_FACTS once that is in (see the rows below).
+  const ranked = of => {
+    const all = JOINED.map(([id]) => [id, of(id)]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
+    return Object.fromEntries(all.map(([id, n]) => [id, {n, rank: `${ordinal(all.findIndex(r => r[1] === n) + 1)} of ${all.length}`}]));
+  };
+  const FIGURE = Object.fromEntries(figures.map(([, row]) => row.split('|').map(x => x.trim())).map(v => [idOf(v[0]), v.map(Number)])), column = of => ranked(id => FIGURE[id] && of(FIGURE[id]));
+  const PEOPLE_IN = column(v => v[7]), SIZE_OF = column(v => v[5]), DENSITY = column(v => v[7] / v[6]), INCOME = column(v => v[4]);
   const inMillions = n => n < 1e6 ? fmt(Math.round(n / 1000) * 1000) : `${(n / 1e6).toFixed(1)} million`;
+  const some = (list, n) => list.slice(0, n).join(', ') + (list.length > n ? ` and ${list.length - n} more` : '');
+  let HOME, AGE;
   function stateCard([id, date], i) {
     const schools = [...SCHOOLS, ...MORE.flatMap(b => b.school || []), ...MORE_SCHOOLS].filter(r => r[0] === id).slice(0, 2).map(r => `${upper(r[1].replace(/^the /, ''))} ${r[2].split('/')[0]}`);
     // The full name: from the other names if it is there (Golden State Warriors), or as it is when a place is already in it (Real Salt Lake)
     const full = ([, place, , also], n) => also?.split(',').find(x => x.endsWith(' ' + n)) || (/United|FC$|City|Miami|Louisville|Salt Lake|Athletics/.test(n) ? n : `${place} ${n}`);
-    const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => full(r, n))), more = teams.length - 4;
-    return {h: `${S[id].n} (${id})`, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, rows: [
-      ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Joined', `${ordinal(i + 1)} state, ${date}`],
-      ['Population', PEOPLE_IN[id] && `${inMillions(PEOPLE_IN[id].n)}, ${PEOPLE_IN[id].rank}`], ['Size', SIZE_OF[id] && `${fmt(SIZE_OF[id].n)} square miles, ${SIZE_OF[id].rank}`],   // left out if states.txt didn't load
-      ['Highest point', HIGHEST[id]], ['College teams', schools.join(', ')], ['Pro teams', teams.slice(0, 4).join(', ') + (more > 0 ? ` and ${more} more` : '')]
-    ].filter(r => r[1])};
+    const teams = Object.values(TEAMS).flat().filter(r => r[0] === id).flatMap(r => r[2].split('/').map(n => full(r, n)));
+    // In groups, each with its name. A row is left out if what it needs didn't load.
+    const groups = () => {
+      const f = STATE_FACTS[id], v = FIGURE[id], parks = DECKS.parks.cards.filter(c => ids(c.part).includes(id)).map(c => LONGER[pinned(c)] || pinned(c));
+      HOME ??= ranked(id => STATE_FACTS[id].home); AGE ??= ranked(id => STATE_FACTS[id].age);
+      const grown = v && Math.round((v[7] / f.census - 1) * 1000) / 10, prices = v && Math.round(v[3] - 100), [first, ...next] = f.cities.map(c => c[1]);
+      return [['Overview', [
+        ['Nickname', [NICKNAMES[id]].flat().map(n => upper(n.replace(/^the /, ''))).join(', ')], ['Capital', CAPITALS[id]], ['Largest city', `${first}, ${inMillions(f.big)} people`], ['Next largest', next.slice(0, 2).join(', ')],
+        ['Joined', `${ordinal(i + 1)} state, ${date}`], ['Time zone', f.time]
+      ]], ['People and money', [
+        ['Population', v && `${inMillions(v[7])}, ${PEOPLE_IN[id].rank}`], ['Since 2020', v && (grown ? `${grown > 0 ? 'Up' : 'Down'} ${Math.abs(grown).toFixed(1)}%` : 'About the same')],
+        ['Density', v && `${DENSITY[id].n < 10 ? DENSITY[id].n.toFixed(1) : fmt(Math.round(DENSITY[id].n))} per square mile, ${DENSITY[id].rank}`], ['Median age', `${f.age.toFixed(1)}, ${AGE[id].rank}`],
+        ['Median income', v && `$${fmt(v[4])} a household, ${INCOME[id].rank}`], ['Median home', `$${fmt(f.home)}, ${HOME[id].rank}`], ['Prices', v && (prices ? `${Math.abs(prices)}% ${prices > 0 ? 'above' : 'below'} the US average` : 'About the US average')]
+      ]], ['Nature and sports', [
+        ['Size', v && `${fmt(v[5])} square miles, ${SIZE_OF[id].rank}`], ['Highest point', HIGHEST[id]], [parks.length === 1 ? 'National park' : 'National parks', some(parks, 5)], ['State bird', f.bird], ['State flower', f.flower],
+        ['College teams', schools.join(', ')], ['Pro teams', some(teams, 4)]
+      ]]].map(([name, rows]) => [name, rows.filter(r => r[1])]);
+    };
+    return {h: `${S[id].n} (${id})`, state: id, photo: PHOTOS['state-' + id] && 'state-' + id, on: id, see: id, get groups() { return groups(); }};
   }
   DECKS.states.cards = JOINED.map(stateCard);
   DECKS.skylines.cards = SKYLINES.map(([photo, city, st, x, y], i) => ({photo, h: `${city}, ${S[st].n}`, get t() { return SKYLINES[i][5]; }, part: st, see: st, pins: [[[x, y], city]]}));
@@ -100,7 +117,11 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('fact').textContent = done ? `That’s all ${n} cards` : c.h;
     $('why').textContent = done ? `Next, see how much of it stuck. ${d.test ? d.test + ',' : `${n > 15 ? 'Fifteen questions' : 'One question per card'},`} against the clock.` : c.t || '';
     $('why').hidden = !$('why').textContent;
-    $('rows').replaceChildren(...(c?.rows || []).flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; return e; })));
+    $('rows').replaceChildren(...(c?.groups || []).map(([name, rows]) => {
+      const box = document.createElement('section'), head = document.createElement('h3'), list = document.createElement('dl'); head.textContent = name;
+      list.append(...rows.flatMap(r => r.map((t, j) => { const e = document.createElement(j ? 'dd' : 'dt'); e.textContent = t; if (t === 'Capital' && !j) e.className = 'starred'; return e; })));
+      box.append(head, list); return box;
+    }));
     const key = c?.solid || c?.striped ? [['got', c.solid], ['part', c.striped]].filter(x => x[1]) : [];
     $('fills').replaceChildren(...key.map(([cls, t]) => { const s = document.createElement('span'), b = document.createElement('i'); b.className = cls; s.append(b, t); return s; }));
     $('tap').hidden = k !== 'states' || done;
@@ -136,10 +157,10 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('credit').hidden = !has; if (has) credit($('credit'), c.photo);
   }
   // The part of the map to show: the states asked for, with room around them, in the map's own shape.
-  function around(list) {
+  function around(list, least = 150, more = 1.5) {
     if (!list.length) return whole;
     const b = list.map(id => path[id].getBBox()), x0 = Math.min(...b.map(b => b.x)), y0 = Math.min(...b.map(b => b.y)), x1 = Math.max(...b.map(b => b.x + b.width)), y1 = Math.max(...b.map(b => b.y + b.height));
-    const w = Math.max((x1 - x0) * 1.5, (y1 - y0) * 1.5 * whole[2] / whole[3], 150);
+    const w = Math.max((x1 - x0) * more, (y1 - y0) * more * whole[2] / whole[3], least);
     if (w >= whole[2]) return whole;
     const hgt = w * whole[3] / whole[2];
     return [(x0 + x1 - w) / 2, (y0 + y1 - hgt) / 2, w, hgt];
@@ -149,11 +170,13 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
     $('fx').replaceChildren(); ids(c.part).forEach(id => paint(id, 'part')); ids(c.on).forEach(id => paint(id, 'got'));
     // Solid states go last so their outlines stay whole.
     ids(c.on).forEach(id => $('land').append(path[id]));
-    const to = around(ids(c.see));
+    const to = around(ids(c.see), ...(c.state ? [75, 1.3] : []));   // a state is drawn bigger on its own card, so that its cities have room
     if (still) look(to);
     look(to, () => annotate(c, to));
   }
   const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; $('fx').append(e); return e; };
+  // A star for a capital: ten points around a place, every other one further in.
+  const star = ([x, y], r) => 'M' + Array.from({length: 10}, (_, i) => { const t = i * Math.PI / 5, d = i % 2 ? r * .45 : r; return `${(x + d * Math.sin(t)).toFixed(2)} ${(y - d * Math.cos(t)).toFixed(2)}`; }).join('L') + 'Z';
   const spot = ([at]) => SPOTS[at] || at;   // a pin is a key in SPOTS, or a place on the map
   function annotate(c, view) {
     const u = view[2] / ($('map').clientWidth || 1), [vx, vy, vw, vh] = view, taken = c.state ? [{x: vx + vw - 48 * u, y: vy + vh - 92 * u, width: 48 * u, height: 92 * u}] : [];   // where the zoom buttons are
@@ -163,6 +186,8 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       for (const [x, y, anchor] of spots) { e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('text-anchor', anchor); const b = e.getBBox(); if (free(b)) { taken.push(b); return true; } }
       e.remove(); return false;
     };
+    const pins = [...(c.pins || []).map(p => [spot(p), p[1]]), ...(c.state ? [[CAPITAL_AT[c.state], CAPITALS[c.state]]] : [])];
+    const towns = c.state ? STATE_FACTS[c.state].cities.filter(([, t]) => t !== CAPITALS[c.state]) : [];
     if (c.overlay) {   // the usual inset is drawn at 35% of the scale of the lower 48
       const b = path.AK.getBBox();
       for (const cls of ['real case', 'real']) add('path', {d: S.AK.d, class: cls, transform: `translate(440 300) scale(${1 / .35}) translate(${-b.x - b.width / 2} ${-b.y - b.height / 2})`});
@@ -181,7 +206,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       const cost = ([x, y]) => {
         let n = 0;
         for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) n += lit.some(id => path[id].isPointInFill(new DOMPoint(x + w * i / 8, y + h * j / 6)));
-        return n + 9 * (c.pins || []).map(spot).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length;
+        return n + 9 * [...pins, ...towns.slice(0, 3)].map(p => p[0]).filter(p => p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m).length;
       };
       const R = vx + vw - w - m, B = vy + vh - h - m, [x, y] = [...(c.state ? [] : [[R, B]]), [vx + m, B], [R, vy + m], [vx + m, vy + m]].map(p => [p, cost(p)]).sort((a, b) => a[1] - b[1])[0][0];
       add('rect', {x: x - 5 * u, y: y - 5 * u, width: w + 10 * u, height: h + 10 * u, class: 'frame'});
@@ -189,11 +214,19 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
       if (c.state && S[c.state].a < 1500) { const o = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({cx: S[c.state].c[0], cy: S[c.state].c[1], r: 42, class: 'here'})) o.setAttribute(k, v); s.append(o); }
       taken.push({x: x - 9 * u, y: y - 9 * u, width: w + 18 * u, height: h + 18 * u});
     }
-    const pins = [...(c.pins || []).map(p => [spot(p), p[1]]), ...(c.state ? [[CAPITAL_AT[c.state], CAPITALS[c.state]]] : [])];
-    for (const [[x, y]] of pins) taken.push({x: x - 7 * u, y: y - 7 * u, width: 14 * u, height: 14 * u});
-    for (const [[x, y], t] of pins) {
-      add('circle', {cx: x, cy: y, r: 6 * u, class: 'spot'});
-      label(t, [[x + 11 * u, y + 5 * u, 'start'], [x - 11 * u, y + 5 * u, 'end'], [x, y - 13 * u, 'middle'], [x, y + 23 * u, 'middle'], [x + 9 * u, y - 11 * u, 'start'], [x - 9 * u, y - 11 * u, 'end'], [x + 9 * u, y + 21 * u, 'start'], [x - 9 * u, y + 21 * u, 'end']], 'pin');
+    const room = ([x, y], r) => ({x: x - r * u, y: y - r * u, width: 2 * r * u, height: 2 * r * u}), dot = ([x, y], cls) => add('circle', {cx: x, cy: y, r: (cls ? 4.5 : 6) * u, class: 'spot' + (cls || '')});
+    const sides = ([x, y]) => [[x + 11 * u, y + 5 * u, 'start'], [x - 11 * u, y + 5 * u, 'end'], [x, y - 13 * u, 'middle'], [x, y + 23 * u, 'middle'], [x + 9 * u, y - 11 * u, 'start'], [x - 9 * u, y - 11 * u, 'end'], [x + 9 * u, y + 21 * u, 'start'], [x - 9 * u, y + 21 * u, 'end']];
+    for (const [at] of pins) taken.push(room(at, 7));
+    // The three largest cities get their dots first, so that no name covers one. A city whose dot would touch another, or whose name has no room, gives its place to the next.
+    const next = () => { for (let t; (t = towns.shift());) if (free(room(t[0], 5.5))) { taken.push(room(t[0], 5.5)); return t; } }, before = [taken.length, [...towns]];
+    let shown = [next(), next(), next()].filter(Boolean);
+    for (const [at, t] of pins) {
+      c.state ? add('path', {d: star(at, 9 * u), class: 'spot star'}) : dot(at);
+      if (!label(t, sides(at), 'pin') && c.state) { taken.length = before[0]; towns.splice(0, towns.length, ...before[1]); label(t, sides(at), 'pin'); shown = [next(), next(), next()].filter(Boolean); }   // the capital's name comes before the other cities
+    }
+    for (let i = 0, t; (t = shown[i]); i++) {
+      const e = dot(t[0], ' big');
+      if (!label(t[1], sides(t[0]), 'pin big')) { e.remove(); const other = next(); if (other) shown.push(other); }
     }
     const names = c.state ? S[c.state].nb.filter(id => id !== 'DC') : [...new Set([...ids(c.on), ...ids(c.part), ...ids(c.away && c.see)])];
     for (const id of names.sort((a, b) => S[b].a - S[a].a)) {

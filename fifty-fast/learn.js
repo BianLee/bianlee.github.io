@@ -17,6 +17,63 @@ NM Wheeler Peak 13167|NY Mount Marcy 5343|NC Mount Mitchell 6684|ND White Butte 
 SD Black Elk Peak 7244|TN Kuwohi 6643|TX Guadalupe Peak 8751|UT Kings Peak 13534|VT Mount Mansfield 4395|VA Mount Rogers 5711|WA Mount Rainier 14400|WV Spruce Knob 4862|WI Timms Hill 1951|WY Gannett Peak 13809`
   .split(/[|\n]/).map(r => { const [, id, name, ft] = r.match(/^(..) (.+) (\d+)$/); return [id, `${name}, ${(+ft).toLocaleString('en-US')} feet`]; }));
 
+// More about each state, for its card: State | people in its largest city | people in April 2020 | home value | age | time | bird | flower | its largest cities, in order, each with its spot on the map.
+// Cities: Census Bureau estimates for July 2025 (Hawaii: 2020 census), incorporated places, from Wikipedia's list of largest cities by state. Spots as in places.txt. The capital's spot is CAPITAL_AT.
+// Nine states have a city or two more at the end, smaller and farther out, for the map where the largest ones touch each other.
+// Home value (owner-occupied, table B25077) and age are medians from the Census Bureau's American Community Survey 2025, read from two republishing sites and one.
+// Time zones, birds and flowers: Wikipedia's lists. All read January 1, 2027. What states.txt has too (people, income, prices) is taken from there.
+const STATE_FACTS = Object.fromEntries(`AK | 287155 | 733391 | 385100 | 37.0 | Alaska | Willow ptarmigan | Forget-me-not | Anchorage 112 544, Juneau 177 556, Fairbanks 118 515, Wasilla 114 541, Sitka 176 567
+AL | 233627 | 5024279 | 246500 | 40.0 | Central | Yellowhammer | Camellia | Huntsville 672 387, Mobile 653 482, Birmingham 671 415, Montgomery 683 441, Tuscaloosa 657 424
+AR | 206427 | 3011524 | 228400 | 39.3 | Central | Mockingbird | Apple blossom | Little Rock 567 394, Fayetteville 532 365, Fort Smith 527 381, Springdale 532 362, Jonesboro 594 368
+AZ | 1665481 | 7151502 | 427600 | 39.5 | Mountain, mostly without daylight saving | Cactus wren | Saguaro cactus blossom | Phoenix 197 400, Tucson 214 431, Mesa 202 401, Gilbert 202 403, Chandler 201 404, Yuma 147 407, Flagstaff 212 362
+CA | 3869089 | 39538223 | 770700 | 38.7 | Pacific | California quail | California poppy | Los Angeles 87 363, San Diego 100 397, San Jose 41 274, San Francisco 35 261, Fresno 74 297
+CO | 740613 | 5773714 | 567600 | 38.1 | Mountain | Lark bunting | Blue columbine | Denver 343 274, Colorado Springs 344 295, Aurora 346 274, Fort Collins 343 254, Lakewood 341 275
+CT | 152273 | 3605944 | 423900 | 41.6 | Eastern | American robin | Mountain laurel | Bridgeport 881 202, Stamford 876 206, New Haven 884 198, Hartford 886 187, Waterbury 881 193
+DE | 73512 | 989948 | 392600 | 42.2 | Eastern | Blue hen chicken | Peach blossom | Wilmington 849 243, Dover 852 256, Newark 846 245, Middletown 847 250, Milford 855 261
+FL | 1017689 | 21538187 | 396700 | 43.1 | Eastern, Central in the west | Mockingbird | Orange blossom | Jacksonville 777 475, Miami 823 572, Tampa 770 531, Orlando 789 515, Port St. Lucie 814 539
+GA | 529110 | 10711908 | 346500 | 38.3 | Eastern | Brown thrasher | Cherokee rose | Atlanta 715 405, Columbus 707 436, Augusta 761 405, Macon 732 424, Savannah 782 434
+HI | 341868 | 1455271 | 901500 | 42.4 | Hawaii, no daylight saving | Nene (Hawaiian goose) | Yellow hibiscus | Honolulu 267 549, East Honolulu 270 550, Pearl City 264 547, Hilo 326 585, Waipahu 264 547, Kahului 296 559
+IA | 212086 | 3190369 | 237000 | 39.4 | Central | American goldfinch | Wild rose | Des Moines 538 238, Cedar Rapids 571 228, Davenport 589 238, Sioux City 491 218, Ankeny 538 235
+ID | 238429 | 1839106 | 457800 | 37.9 | Mountain, Pacific in the north | Mountain bluebird | Syringa | Boise 170 158, Meridian 167 157, Nampa 164 158, Caldwell 163 155, Idaho Falls 236 174, Coeur d’Alene 181 66
+IL | 2731585 | 12812508 | 294400 | 39.7 | Central | Cardinal | Violet | Chicago 638 227, Aurora 627 230, Naperville 630 229, Joliet 631 235, Rockford 613 219
+IN | 901116 | 6785528 | 255200 | 38.7 | Eastern, Central in two corners | Cardinal | Peony | Indianapolis 668 272, Fort Wayne 682 239, Evansville 647 315, Carmel 668 267, Fishers 670 267
+KS | 400987 | 2937880 | 252600 | 38.4 | Central, Mountain in the far west | Western meadowlark | Sunflower | Wichita 474 328, Overland Park 521 298, Kansas City 522 295, Olathe 519 301, Topeka 504 297
+KY | 641962 | 4505836 | 242000 | 39.8 | Eastern, Central in the west | Cardinal | Goldenrod | Louisville 678 306, Lexington 702 309, Bowling Green 669 336, Owensboro 656 319, Covington 698 284
+LA | 362154 | 4657757 | 231800 | 39.4 | Central | Brown pelican | Magnolia | New Orleans 614 501, Baton Rouge 592 491, Shreveport 541 446, Lafayette 576 497, Lake Charles 553 498
+MA | 672973 | 7029917 | 626900 | 40.4 | Eastern | Black-capped chickadee | Mayflower | Boston 909 167, Worcester 897 172, Springfield 885 179, Cambridge 908 167, Lowell 903 162
+MD | 569997 | 6177224 | 445800 | 39.9 | Eastern | Baltimore oriole | Black-eyed Susan | Baltimore 833 257, Frederick 819 257, Gaithersburg 824 263, Rockville 825 264, Bowie 833 265
+ME | 69911 | 1362359 | 370300 | 45.1 | Eastern | Chickadee | White pine cone and tassel | Portland 914 135, Lewiston 912 125, Bangor 930 103, South Portland 914 135, Auburn 911 125
+MI | 649095 | 10077331 | 269500 | 40.9 | Eastern, Central in the far west | American robin | Apple blossom | Detroit 713 207, Grand Rapids 668 198, Warren 713 204, Sterling Heights 713 202, Ann Arbor 702 210
+MN | 430324 | 5706494 | 353800 | 39.5 | Central | Common loon | Pink and white lady’s slipper | Minneapolis 542 161, St. Paul 545 162, Rochester 555 182, Bloomington 541 164, Duluth 559 119
+MO | 521220 | 6154913 | 271400 | 39.8 | Central | Eastern bluebird | Hawthorn | Kansas City 523 296, St. Louis 600 304, Springfield 546 338, Columbia 562 298, Independence 526 296
+MS | 141196 | 2961279 | 192700 | 40.2 | Central | Mockingbird | Magnolia | Jackson 609 448, Gulfport 633 491, Southaven 608 387, Hattiesburg 627 469, Biloxi 637 490
+MT | 121239 | 1084225 | 427500 | 41.0 | Mountain | Western meadowlark | Bitterroot | Billings 301 130, Missoula 219 92, Great Falls 263 86, Bozeman 261 127, Butte 238 116
+NC | 964784 | 10439388 | 342800 | 39.6 | Eastern | Cardinal | Flowering dogwood | Charlotte 775 362, Raleigh 813 343, Greensboro 791 340, Durham 807 339, Winston-Salem 783 341
+ND | 136275 | 779094 | 281700 | 37.4 | Central, Mountain in the southwest | Western meadowlark | Wild prairie rose | Fargo 486 119, Bismarck 423 118, Grand Forks 482 95, Minot 417 86, West Fargo 484 119
+NE | 488797 | 1961504 | 279200 | 37.9 | Central, Mountain in the west | Western meadowlark | Goldenrod | Omaha 499 247, Lincoln 487 257, Bellevue 500 249, Grand Island 458 254, Kearney 445 258
+NH | 116818 | 1377529 | 487100 | 44.2 | Eastern | Purple finch | Purple lilac | Manchester 899 155, Nashua 900 160, Concord 896 150, Dover 907 148
+NJ | 323808 | 9288994 | 530800 | 40.2 | Eastern | American goldfinch | Violet | Newark 867 216, Jersey City 868 216, Paterson 866 212, Elizabeth 867 218, Atlantic City 870 247
+NM | 556588 | 2117522 | 293400 | 40.6 | Mountain | Roadrunner | Yucca | Albuquerque 302 377, Las Cruces 293 440, Rio Rancho 303 373, Santa Fe 317 365, Roswell 338 419
+NV | 679817 | 3104614 | 459400 | 39.6 | Pacific | Mountain bluebird | Sagebrush | Las Vegas 153 328, Henderson 155 332, North Las Vegas 154 328, Reno 89 235, Sparks 91 235, Elko 164 221
+NY | 8584629 | 20201249 | 470900 | 39.8 | Eastern | Eastern bluebird | Rose | New York 870 216, Buffalo 779 184, Yonkers 870 210, Rochester 799 174, Syracuse 823 172
+OH | 938396 | 11799448 | 254100 | 40.3 | Eastern | Cardinal | Red carnation | Columbus 721 261, Cleveland 738 223, Cincinnati 698 283, Toledo 707 223, Akron 743 232
+OK | 719849 | 3959353 | 234000 | 37.8 | Central | Scissor-tailed flycatcher | Oklahoma rose | Oklahoma City 470 379, Tulsa 498 363, Norman 472 384, Broken Arrow 502 366, Edmond 471 375, Lawton 454 398
+OR | 635109 | 4237256 | 507900 | 41.3 | Pacific, Mountain in the far east | Western meadowlark | Oregon grape | Portland 79 90, Salem 70 101, Eugene 64 120, Gresham 83 92, Hillsboro 75 89
+PA | 1574281 | 13002700 | 292400 | 41.4 | Eastern | Ruffed grouse (game bird) | Mountain laurel | Philadelphia 854 237, Pittsburgh 771 242, Allentown 846 224, Reading 840 231, Erie 763 204
+RI | 195310 | 1097379 | 478700 | 41.2 | Eastern | Rhode Island Red chicken | Violet | Providence 906 180, Cranston 906 182, Warwick 907 183, Pawtucket 906 179, East Providence 907 180, Woonsocket 903 177, Newport 910 187
+SC | 159423 | 5118425 | 306200 | 41.3 | Eastern | Carolina wren | Yellow jessamine | Charleston 801 415, Columbia 776 391, North Charleston 800 413, Mount Pleasant 803 414, Rock Hill 773 370
+SD | 213748 | 886667 | 299100 | 38.5 | Central, Mountain in the west | Ring-necked pheasant | Pasque flower | Sioux Falls 487 194, Rapid City 381 178, Aberdeen 458 150, Brookings 485 177, Watertown 480 163
+TN | 721074 | 6910840 | 341200 | 39.5 | Central, Eastern in the east | Mockingbird | Iris | Nashville 665 355, Memphis 607 383, Knoxville 717 354, Chattanooga 694 378, Clarksville 654 348
+TX | 2397315 | 29145505 | 318100 | 36.2 | Central, Mountain in the far west | Mockingbird | Bluebonnet | Houston 511 509, San Antonio 449 516, Dallas 483 440, Fort Worth 473 442, Austin 464 497
+UT | 218428 | 3271616 | 543400 | 32.6 | Mountain | California gull | Sego lily | Salt Lake City 228 235, West Valley City 226 237, West Jordan 227 239, Provo 230 248, St. George 185 313, Logan 233 213
+VA | 453737 | 8631393 | 422600 | 39.5 | Eastern | Cardinal | American dogwood | Virginia Beach 855 310, Chesapeake 850 311, Richmond 826 299, Norfolk 850 311, Newport News 846 306, Roanoke 784 314
+VT | 44019 | 643077 | 359800 | 44.6 | Eastern | Hermit thrush | Red clover | Burlington 862 129, South Burlington 863 129, Rutland 871 147, Barre 875 133
+WA | 784777 | 7705281 | 605600 | 38.9 | Pacific | American goldfinch | Coast rhododendron | Seattle 98 46, Spokane 171 64, Tacoma 94 54, Vancouver 80 88, Bellevue 100 47
+WI | 562407 | 5893718 | 316500 | 41.3 | Central | American robin | Wood violet | Milwaukee 631 200, Madison 607 201, Green Bay 627 167, Kenosha 634 210, Racine 634 207
+WV | 46117 | 1793716 | 176300 | 43.5 | Eastern | Cardinal | Rhododendron | Charleston 750 294, Huntington 736 294, Morgantown 774 260, Parkersburg 748 273, Wheeling 760 253
+WY | 66507 | 576851 | 357300 | 41.5 | Mountain | Western meadowlark | Indian paintbrush | Cheyenne 349 242, Casper 328 200, Gillette 344 170, Laramie 336 237, Rock Springs 276 224`
+  .split('\n').map(r => { const [id, big, census, home, age, time, bird, flower, cities] = r.split(' | '); return [id, {big: +big, census: +census, home: +home, age: +age, time, bird, flower, cities: cities.split(', ').map(c => { const [, name, x, y] = c.match(/^(.+) ([\d.]+) ([\d.]+)$/); return [[+x, +y], name]; })}]; }));
+
 const listed = name => [...LISTS, ...MORE.flatMap(b => b.lists || [])].find(l => l[0] === name)[1];
 
 // A topic: cover its photo on the Learn page, or flags four states' flags, if not its first card's.

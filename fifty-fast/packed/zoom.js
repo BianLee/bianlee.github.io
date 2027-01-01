@@ -8,7 +8,7 @@ const box = get(), m = svg.getScreenCTM(), corner = [m.a * box[0] + m.e, m.d * b
 return {box, x, y, corner, u: 1 / m.a, under: [box[0] + (x - corner[0]) / m.a, box[1] + (y - corner[1]) / m.a]};
 }
 function place({box, corner, u, under}, [x, y], times) {
-const w = Math.min(whole[2], Math.max(whole[2] / most, box[2] / times)), k = u * w / box[2], h = w * whole[3] / whole[2];
+const w = Math.min(whole[2], Math.max(whole[2] / most(), box[2] / times)), k = u * w / box[2], h = w * whole[3] / whole[2];
 if (w > whole[2] * .999) return null;
 const keep = (v, i, size) => Math.max(Math.min(whole[i], box[i]), Math.min(v, Math.max(whole[i] + whole[i + 2], box[i] + box[i + 2]) - size));
 return [keep(under[0] - (x - corner[0]) * k, 0, w), keep(under[1] - (y - corner[1]) * k, 1, h), w, h];
@@ -80,7 +80,7 @@ function draw() {
 const b = get(), m = svg.getScreenCTM(); if (!m?.a) return;
 const r = svg.getBoundingClientRect(), pad = parseFloat(getComputedStyle(svg).paddingRight) || 0;
 all.setAttribute('transform', `translate(${(r.right - pad - m.e) / m.a} ${(r.bottom - pad - m.f) / m.a}) scale(${Math.min(1 / m.a, b[2] / 305)})`);
-nearer.setAttribute('aria-disabled', b[2] < whole[2] / most * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());
+nearer.setAttribute('aria-disabled', b[2] < whole[2] / most() * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());
 }
 new ResizeObserver(draw).observe(svg);
 return draw;

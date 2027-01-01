@@ -36,7 +36,7 @@
 @media(max-width:899px){#flags.n5{--across:5}#flags.n6{--across:6}#flags:is(.n4,.n5,.n6){gap:8px}}   
 #facts{order:3;flex:1;padding:14px 0 6px}
 #why{max-width:60ch;text-wrap:pretty}
-#rows{margin:0}
+#rows h3{margin:0 0 8px}#rows section+section{margin-top:24px}#rows .starred::after{content:' ★'}
 #fills{margin:12px 0 0;font-size:var(--t-note)}
 #credit{font-size:var(--t-tiny);line-height:var(--l-text);margin-top:12px}#credit a{color:inherit}
 #turn{order:4;display:flex;flex-wrap:wrap;gap:12px;position:sticky;bottom:0;z-index:1;background:var(--page);padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}
@@ -91,5 +91,8 @@
 #facts{grid-area:3/1;padding-top:18px}
 #turn{grid-area:3/2;align-self:start;position:static;margin:0;padding:18px 0 0;align-items:center}
 #turn button.go{flex:none}
+.states #facts:has(section){display:contents}.states #credit{grid-area:3/1;margin-top:16px}.states #rows{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px;padding-top:24px}
+.states #rows section+section{margin:0}.states #rows:not(:empty)~#credit{align-self:start}.states :has(section)~#next-cards{grid-row:5/6;padding-top:12px}
 #tap{display:block;flex-basis:100%}
 }
+@media(min-width:560px) and (max-width:1099px){.states #facts:has(section) #rows{display:block;columns:2;column-gap:32px}.states #rows section{break-inside:avoid;padding-bottom:24px}}

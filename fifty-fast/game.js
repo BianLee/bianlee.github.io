@@ -158,7 +158,7 @@ function unpadded() {
   m.classList.toggle('zoomed', on);
   return pad ? [WHOLE[0] - (w * k - WHOLE[2]) / 2, WHOLE[1] - pad * k, w * k, h * k] : WHOLE;
 }
-const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: $('map'), whole: WHOLE, most: 12, get: () => box, set: zoomTo, zoomed: () => !!part,
+const ZOOMS = ['tap', 'places', 'stats', 'states'], zoomButtons = mapZoom({svg: $('map'), whole: WHOLE, most: () => document.body.classList.contains('states') ? 24 : 12, get: () => box, set: zoomTo, zoomed: () => !!part,
   on: () => ZOOMS.some(c => document.body.classList.contains(c)), fixed: () => document.body.classList.contains('tap'), wheel: () => ['tap', 'places'].some(c => document.body.classList.contains(c)), done: () => zoomed()}).buttons();
 const unzoom = () => { part = null; $('map').classList.remove('zoomed'); };   // from the next drawing on
 const inView = ([x, y]) => x > box[0] && x < box[0] + box[2] && y > box[1] && y < box[1] + box[3];
@@ -399,7 +399,7 @@ const mapGame = mapTap({svg: $('map'), land: $('land'), path, states: FIFTY, pai
 const NORTHEAST = $('close').getAttribute('viewBox').split(' ').map(Number), CLOSE = [...NORTHEAST];   // Pin the city shows other parts in it
 let closeBox = CLOSE;
 function closeUp(b) { closeBox = b || CLOSE; $('close').setAttribute('viewBox', closeBox.join(' ')); $('close').style.setProperty('--line', .8 * Math.max(.5, closeBox[2] / CLOSE[2]) + 'px'); }
-mapZoom({svg: $('close'), whole: CLOSE, most: 5, get: () => closeBox, set: closeUp, zoomed: () => closeBox !== CLOSE, on: () => document.body.classList.contains('tap'), fixed: () => true});
+mapZoom({svg: $('close'), whole: CLOSE, most: () => 5, get: () => closeBox, set: closeUp, zoomed: () => closeBox !== CLOSE, on: () => document.body.classList.contains('tap'), fixed: () => true});
 // Time away from an open question counts, whether the game was closed or the phone was asleep. Otherwise leaving would stop the clock.
 let wall = 0;
 const go = () => { if (G.at) G.el += Math.max(0, Date.now() - G.at) / 1000; t0 = performance.now() - G.el * 1000; wall = Date.now() - performance.now(); tick(); keep(); };

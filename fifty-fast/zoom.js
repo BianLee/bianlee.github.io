@@ -1,6 +1,6 @@
 // Zooming a map the player taps: pinch, drag, the + and − in its corner, or a mouse wheel or trackpad.
 // A map is an svg whose viewBox is the part on show, as [x, y, width, height]. game.js calls mapZoom() once for each one.
-//   whole: the furthest out it goes. most: how many times closer it goes.
+//   whole: the furthest out it goes. most(): how many times closer it goes.
 //   get(): the part on show. set(box, glide): show another part, or null for the whole map.
 //   zoomed(): has the player zoomed in? If so, one finger drags the map; if not, it scrolls the page.
 //   on(): can it be zoomed now? fixed(): does the page around it stay put? wheel(): does a plain wheel zoom, and not only with ctrl?
@@ -19,7 +19,7 @@ function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, wheel = fixed, 
   }
   // The part to show when what was grabbed is now at x, y and everything is this many times larger.
   function place({box, corner, u, under}, [x, y], times) {
-    const w = Math.min(whole[2], Math.max(whole[2] / most, box[2] / times)), k = u * w / box[2], h = w * whole[3] / whole[2];
+    const w = Math.min(whole[2], Math.max(whole[2] / most(), box[2] / times)), k = u * w / box[2], h = w * whole[3] / whole[2];
     if (w > whole[2] * .999) return null;
     // Stays on the map. A fact card can start a little past the edge, so that counts as part of it.
     const keep = (v, i, size) => Math.max(Math.min(whole[i], box[i]), Math.min(v, Math.max(whole[i] + whole[i + 2], box[i] + box[i + 2]) - size));
@@ -100,7 +100,7 @@ function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, wheel = fixed, 
       const b = get(), m = svg.getScreenCTM(); if (!m?.a) return;
       const r = svg.getBoundingClientRect(), pad = parseFloat(getComputedStyle(svg).paddingRight) || 0;   // the corner of the panel, which can be wider than the map in it
       all.setAttribute('transform', `translate(${(r.right - pad - m.e) / m.a} ${(r.bottom - pad - m.f) / m.a}) scale(${Math.min(1 / m.a, b[2] / 305)})`);   // a little smaller on the smallest phones, to stay clear of Florida
-      nearer.setAttribute('aria-disabled', b[2] < whole[2] / most * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());   // at once after a +, so that a quick − counts
+      nearer.setAttribute('aria-disabled', b[2] < whole[2] / most() * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());   // at once after a +, so that a quick − counts
     }
     new ResizeObserver(draw).observe(svg);
     return draw;
