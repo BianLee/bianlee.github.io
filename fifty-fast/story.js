@@ -8,37 +8,95 @@ const W = 1080, H = 1920, EDGE = 72, NAME = 'knowmy50-map.png';
 const APP = window.FiftyFastApp, $ = id => document.getElementById(id);
 const font = (weight, size) => `${weight} ${size}px Overpass, "Segoe UI", sans-serif`;
 
+// The look of the app's icon: its shield, with the player's count where the 50 is, above the map as a raised white sticker.
+const RED = '#e5263c', BLUE = '#1747b5', NAVY = '#0c2a78';
+const SHIELD = 'M512 120C600 190 740 190 830 150C900 270 905 400 885 520C850 720 690 850 512 920C334 850 174 720 139 520C119 400 124 270 194 150C284 190 424 190 512 120Z';   // in a 1024 by 1024 box
+const MAP = [-58, 14, 1015, 592];   // x, y, width and height of all states as drawn in map.js
+// Cities get a dot like the one on the map; in a 32 by 32 box, as Places.PLANE and Places.TREE are.
+const DOT = 'M16 4a12 12 0 1 0 .01 0z';
+
 // Instagram covers about 250 pixels at the top and 340 at the bottom with its own buttons, so everything stays between.
 function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
-  const write = (text, x, y, style, colour = '#fff') => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); return c.measureText(text).width; };
-  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  const write = (text, x, y, style, colour) => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); };
+  const within = (x, y, scale, draw) => { c.save(); c.translate(x, y); c.scale(scale, scale); draw(); c.restore(); };
+  const shadow = (colour, blur, y) => { c.shadowColor = colour; c.shadowBlur = blur; c.shadowOffsetY = y; };
+  c.lineJoin = 'round'; c.textAlign = 'center';
 
-  const count = [...states].filter(id => id !== 'DC').length, many = (n, one, more) => n ? [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`] : [];
-  write('Places I’ve been', EDGE, 372, font(600, 68));
-  const lines = [`of 50 states${states.has('DC') ? ' + DC' : ''}`, ...many(cities, 'city', 'cities'), ...many(airports, 'airport', 'airports'), ...many(parks, 'national park', 'national parks')];
-  c.font = font(400, 60);
-  const beside = Math.max(...lines.map(text => c.measureText(text).width)), room = W - 2 * EDGE - 26 - beside;
-  c.font = font(800, 400);   // as large as fits next to the longest line
-  const size = Math.min(400, Math.floor(400 * room / c.measureText(count).width)), wide = write(count, EDGE - size / 40, 752, font(800, size));
-  lines.forEach((text, i) => write(text, EDGE + wide + 26, 752 - 14 - (lines.length - 1 - i) * 88, font(400, 60)));
+  const sky = c.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#ffd840'); sky.addColorStop(.5, '#ffb52e'); sky.addColorStop(1, '#ff7d1a');
+  c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  // Rays from behind the shield, fading out.
+  const rays = c.createRadialGradient(W / 2, 510, 100, W / 2, 510, 1250);
+  rays.addColorStop(0, 'rgba(255,255,255,.22)'); rays.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = rays; c.beginPath();
+  for (let i = 0, step = Math.PI / 14; i < 28; i += 2) { c.moveTo(W / 2, 510); c.arc(W / 2, 510, 1500, (i - .5) * step, (i + .5) * step); }
+  c.fill();
 
-  const [x, y, w] = [-61, 11, 1021], scale = (W - 40) / w;
-  c.save(); c.translate(20, 850); c.scale(scale, scale); c.translate(-x, -y); c.lineJoin = 'round';
-  const shapes = STATES.map(s => [states.has(s.id), new Path2D(s.d), flags[s.id]]);
-  c.lineWidth = 1.5; c.strokeStyle = '#8c8c8c'; for (const [been, d] of shapes) if (!been) c.stroke(d);
-  // Filled with its flag, or white if that didn't load.
-  c.fillStyle = '#fff'; c.strokeStyle = '#999';
-  for (const [been, d, flag] of shapes) if (been) { if (flag) { c.save(); c.clip(d); if (flag.color) { c.fillStyle = flag.color; c.fill(d); } c.drawImage(flag.img, flag.x, flag.y, flag.w, flag.h); c.restore(); } else c.fill(d); }
-  for (const [been, d] of shapes) if (been) c.stroke(d);
-  for (const [dx, dy] of dots) { c.beginPath(); c.arc(dx, dy, 4.2, 0, 7); c.fillStyle = '#000'; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#fff'; c.stroke(); }
-  for (const [spots, shape] of [[trees, new Path2D(Places.TREE)], [flights, new Path2D(Places.PLANE)]])
-    for (const [px, py] of spots) { c.save(); c.translate(px, py); c.scale(.6, .6); c.translate(-16, -16); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(shape); c.fillStyle = '#000'; c.fill(shape); c.restore(); }
-  c.restore();
+  // Read from the top: I've been to, the number on the shield, of 50 states.
+  write('I’ve been to', W / 2, 308, font(600, 60), NAVY);
 
-  write('KnowMy50', EDGE, 1560, font(800, 60));
-  c.textAlign = 'right'; write('bianlee.github.io/knowmy50', W - EDGE, 1558, font(400, 36), '#c4c4c4');
+  const count = [...states].filter(id => id !== 'DC').length;
+  within(W / 2 - 512 * .43, 300, .43, () => {
+    const d = new Path2D(SHIELD);
+    c.lineWidth = 56; c.fillStyle = c.strokeStyle = '#fff';
+    c.save(); shadow('rgba(150,60,0,.45)', 50, 24); c.stroke(d); c.restore();
+    c.fill(d); c.save(); c.clip(d);
+    for (let i = 1; i < 7; i += 2) { c.fillStyle = RED; c.fillRect(127 + i * 110, 620, 111, 400); }
+    const top = c.createLinearGradient(0, 120, 0, 630); top.addColorStop(0, '#2a63e0'); top.addColorStop(1, '#1440a8');
+    c.fillStyle = top; c.fillRect(0, 90, 1024, 540);
+    c.restore();
+    c.fillStyle = '#fff';
+    for (const [x, y, r] of [[512, 222, 48], [360, 250, 36], [664, 250, 36]]) {
+      c.beginPath();
+      for (let i = 0; i < 10; i++) { const a = (i / 5 - .5) * Math.PI, q = i % 2 ? r * .42 : r; c.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); }
+      c.fill();
+    }
+    write(count, 512, 588, font(800, 400), '#fff');
+  });
+  write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 774, font(600, 60), NAVY);
+
+  // What else was logged, each with its mark from the map.
+  const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'park', 'parks', Places.TREE, 1.3]].filter(([n]) => n)
+    .map(([n, one, more, d, size]) => [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`, d, size]);
+
+  const [x, y, w] = MAP, scale = (W - 64) / w;
+  within(32, also.length ? 818 : 860, scale, () => {
+    c.translate(-x, -y);
+    const shapes = STATES.map(s => [states.has(s.id), new Path2D(s.d), flags[s.id]]), all = new Path2D();
+    for (const [, d] of shapes) all.addPath(d);
+    // The sticker: a white edge around everything, with its shadow.
+    c.lineWidth = 13; c.strokeStyle = c.fillStyle = '#fff';
+    c.save(); shadow('rgba(150,60,0,.5)', 34, 16); c.stroke(all); c.restore();
+    c.fill(all);
+    c.fillStyle = '#ffe3b0'; c.lineWidth = 1.6;
+    for (const [been, d] of shapes) if (!been) { c.fill(d); c.stroke(d); }
+    // Filled with its flag, or blue if that didn't load.
+    for (const [been, d, flag] of shapes) if (been) {
+      c.save(); c.clip(d); c.fillStyle = flag ? flag.color || '#fff' : BLUE; c.fill(d);
+      if (flag) c.drawImage(flag.img, flag.x, flag.y, flag.w, flag.h);
+      c.restore();
+    }
+    // White lines with a thin dark edge, so white flags don't run into the white around the map.
+    for (const [colour, width] of [['rgba(12,42,120,.5)', 3.4], ['#fff', 1.6]]) { c.strokeStyle = colour; c.lineWidth = width; for (const [been, d] of shapes) if (been) c.stroke(d); }
+    for (const [spots, shape, size] of [[dots, DOT, .3], [trees, Places.TREE, .55], [flights, Places.PLANE, .55]]) {
+      const d = new Path2D(shape);
+      for (const [px, py] of spots) within(px, py, size, () => { c.translate(-16, -16); c.lineWidth = 2.6 / size; c.strokeStyle = '#fff'; c.stroke(d); c.fillStyle = NAVY; c.fill(d); });
+    }
+  });
+
+  c.font = font(600, 46);
+  const wide = also.map(([text]) => c.measureText(text).width + 54), gap = 52;
+  let at = (W - wide.reduce((a, b) => a + b, 0) - gap * (also.length - 1)) / 2;
+  c.textAlign = 'left';
+  also.forEach(([text, d, size], i) => {
+    within(at + 20, 1462, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
+    write(text, at + 54, 1478, font(600, 46), NAVY); at += wide[i] + gap;
+  });
+  c.textAlign = 'center';
+  c.textAlign = 'left'; write('KnowMy50', EDGE, 1572, font(800, 46), NAVY);
+  c.textAlign = 'right'; write('bianlee.github.io/knowmy50', W - EDGE, 1572, font(400, 36), NAVY);
   return new Promise((done, fail) => canvas.toBlob(b => b ? done(b) : fail(new Error('No picture')), 'image/png'));
 }
 
