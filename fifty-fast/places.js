@@ -331,7 +331,7 @@ function init(game) {
     const {states, cities, airports, parks} = been();
     const filled = Object.fromEntries(await Promise.all([...states].map(async id => [id, await flagOf(id)])));
     const spots = (list, from) => list.map(id => from.get(id)?.at).filter(Boolean);
-    Story.open({states, flags: filled, cities: cities.length, airports: airports.length, parks: parks.length, dots: spots(cities, CITY), flights: spots(airports, AIRPORT), trees: spots(parks, PARK)});
+    Story.open({states, flags: filled, cities: cities.length, airports: airports.length, parks: parks.length, dots: spots(cities, CITY), towns: cities.map(id => CITY.get(id)).filter(p => p?.at), flights: spots(airports, AIRPORT), trees: spots(parks, PARK)});
   });
   $('places-back').addEventListener('click', () => { open(); $('places-find').blur(); if (y != null) scrollTo(0, y); y = null; });
   const setAll = ({id, cities, parks}, been) => { for (const c of cities) set('cities', c, been); for (const p of parks) set('parks', p, been); set('states', id, been); };

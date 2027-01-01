@@ -1,7 +1,7 @@
 // The picture of a player's map, sized for an Instagram story. places.js opens it from Places you've been.
 // It is drawn on the device and goes only where the player sends it: phones open their own share menu, computers save a file.
 //
-// Story.open({states: Set of state codes, flags: {CA: {img, x, y, w, h}}, cities: how many, airports, parks: the same, dots: [[x, y], ...], flights and trees: the same for airports and parks}), with spots as on the map in map.js.
+// Story.open({states: Set of state codes, flags: {CA: {img, x, y, w, h}}, cities: how many, airports, parks: the same, dots: [[x, y], ...], towns: the cities as in places.js, flights and trees: the same for airports and parks}), with spots as on the map in map.js.
 // The iPhone app has to provide FiftyFastApp.sharePicture(blob, name), since its web view can't share or save files. Without it there is no button.
 const Story = (() => {
 const W = 1080, H = 1920, EDGE = 72, NAME = 'knowmy50-map.png';
@@ -11,12 +11,67 @@ const font = (weight, size) => `${weight} ${size}px Overpass, "Segoe UI", sans-s
 // The look of the app's icon: its shield, with the player's count where the 50 is, above the map as a raised white sticker.
 const RED = '#e5263c', BLUE = '#1747b5', NAVY = '#0c2a78';
 const SHIELD = 'M512 120C600 190 740 190 830 150C900 270 905 400 885 520C850 720 690 850 512 920C334 850 174 720 139 520C119 400 124 270 194 150C284 190 424 190 512 120Z';   // in a 1024 by 1024 box
-const MAP = [-58, 14, 1015, 592];   // x, y, width and height of all states as drawn in map.js
+const MAP = [-58, 14];   // where all states together begin in map.js; they are 1015 wide and 592 high
 // Cities get a dot like the one on the map; in a 32 by 32 box, as Places.PLANE and Places.TREE are.
 const DOT = 'M16 4a12 12 0 1 0 .01 0z';
 
+// Names stand around the map, in places that stay free of land: a column on each side, and two rows above and below.
+// Each: where the text starts or ends or its middle, its baseline, where its line starts from there, and how wide a name can be.
+const PLACES = [
+  ...Array.from({length: 14}, (_, i) => ({side: 'left', x: 36, y: 886 + i * 27, room: 150})),
+  ...Array.from({length: 14}, (_, i) => ({side: 'right', x: W - 36, y: 1050 + i * 27, room: i < 2 ? 125 : 168})),
+  ...[822, 850, 1388, 1416].flatMap((y, row) => Array.from({length: 6}, (_, i) => ({side: y < 1000 ? 'center' : 'below', x: 118 + i * 158 + (row % 2) * 40, y, room: 150})))
+];
+const MOST = 40;   // names, unless there are more states than that
+
+// Which name goes where: short lines that don't cross each other or run through another name.
+function arrange(names) {
+  const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const cross = (a, b, c, d) => turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+  // How a name would sit in a place: its box, and its line.
+  const sit = names.map(({wide, to}) => PLACES.map(({side, x, y, room}) => {
+    const left = side === 'left' ? x : side === 'right' ? x - wide : x - wide / 2;
+    const from = side === 'left' ? [x + wide + 7, y - 7] : side === 'right' ? [left - 7, y - 7] : [x, side === 'center' ? y + 7 : y - 22];
+    const box = [left - 3, y - 19, left + wide + 3, y + 5];
+    const long = Math.hypot(from[0] - to[0], from[1] - to[1]);   // one very long line is worse than a few longer ones
+    return {left, y, from, to, box, cost: long + long * long / 300 + (wide > room ? 2000 : 0)};
+  }));
+  const through = ({from, to}, [l, t, r, b]) => cross(from, to, [l, t], [r, b]) || cross(from, to, [l, b], [r, t]);
+  const overlap = ([l, t, r, b], [L, T, R, B]) => l < R && L < r && t < B && T < b;
+  const between = (a, b) => (overlap(a.box, b.box) ? 2000 : 0) + (cross(a.from, a.to, b.from, b.to) ? 400 : 0) + (through(a, b.box) ? 400 : 0) + (through(b, a.box) ? 400 : 0);
+  // Tried from a few starting orders, since one can get stuck on a crossing that another avoids.
+  const orders = [() => 0, (a, b) => names[a].to[0] - names[b].to[0], (a, b) => names[b].to[1] - names[a].to[1], (a, b) => names[b].to[0] - names[a].to[0]];
+  let least = Infinity, found = [];
+  for (const order of orders) { const {at, sum} = settle(names.map((_, i) => i).sort(order)); if (sum < least) { least = sum; found = at; } }
+  return names.map((name, i) => ({...name, ...sit[i][found[i]]}));
+
+  function settle(order) {
+    const at = [], used = PLACES.map(() => -1);   // the place of each name, and the name in each place
+    const price = (i, place, skip) => { let sum = sit[i][place].cost; for (let j = 0; j < at.length; j++) if (j !== i && j !== skip && at[j] != null) sum += between(sit[i][place], sit[j][at[j]]); return sum; };
+    for (const i of order) {
+      let best = -1, low = Infinity;
+      PLACES.forEach((_, p) => { if (used[p] < 0) { const n = price(i, p); if (n < low) { low = n; best = p; } } });
+      at[i] = best; used[best] = i;
+    }
+    // Then names move, or trade places, as long as that helps. `now` is what each costs where it is, so most tries need no adding up.
+    let now = at.map((p, i) => price(i, p));
+    for (let round = 0, better = true; better && round < 12; round++) {
+      better = false;
+      for (let i = 0; i < names.length; i++) for (let p = 0; p < PLACES.length; p++) {
+        const old = at[i], j = used[p]; if (p === old) continue;
+        const before = now[i] + (j < 0 ? 0 : now[j] - between(sit[i][old], sit[j][p])) - .5;
+        if (sit[i][p].cost + (j < 0 ? 0 : sit[j][old].cost) >= before) continue;
+        at[i] = p; if (j >= 0) at[j] = old;
+        if (price(i, p) + (j < 0 ? 0 : price(j, old, i)) < before) { used[p] = i; used[old] = j; better = true; now = at.map((q, k) => price(k, q)); }
+        else { at[i] = old; if (j >= 0) at[j] = p; }
+      }
+    }
+    return {at, sum: names.reduce((sum, _, i) => sum + price(i, at[i]) + sit[i][at[i]].cost, 0)};
+  }
+}
+
 // Instagram covers about 250 pixels at the top and 340 at the bottom with its own buttons, so everything stays between.
-function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
+function paint({states, flags, cities, airports, parks, dots, towns, flights, trees}) {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   const write = (text, x, y, style, colour) => { c.font = style; c.fillStyle = colour; c.fillText(text, x, y); };
@@ -61,8 +116,8 @@ function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
   const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'national park', 'national parks', Places.TREE, 1.3]].filter(([n]) => n)
     .map(([n, one, more, d, size]) => [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`, d, size]);
 
-  const [x, y, w] = MAP, scale = (W - 64) / w;
-  within(32, also.length ? 818 : 860, scale, () => {
+  const [x, y] = MAP, scale = .82, left = 110, down = also.length ? 0 : 30, top = 875 + down;
+  within(left, top, scale, () => {
     c.translate(-x, -y);
     const shapes = STATES.map(s => [states.has(s.id), new Path2D(s.d), flags[s.id]]), all = new Path2D();
     for (const [, d] of shapes) all.addPath(d);
@@ -70,7 +125,7 @@ function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
     c.lineWidth = 13; c.strokeStyle = c.fillStyle = '#fff';
     c.save(); shadow('rgba(150,60,0,.5)', 34, 16); c.stroke(all); c.restore();
     c.fill(all);
-    c.fillStyle = '#ffe3b0'; c.lineWidth = 1.6;
+    c.fillStyle = '#ffcf87'; c.lineWidth = 1.6;
     for (const [been, d] of shapes) if (!been) { c.fill(d); c.stroke(d); }
     // Filled with its flag, or blue if that didn't load.
     for (const [been, d, flag] of shapes) if (been) {
@@ -86,6 +141,20 @@ function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
     }
   });
 
+  // The names: every state, then cities, the biggest of each state first, as long as there is room.
+  const spot = (px, py) => [left + (px - x) * scale, top - down + (py - y) * scale], turnOf = {};
+  const names = STATES.filter(s => states.has(s.id)).map(s => ({text: s.id === 'DC' ? 'DC' : s.n, style: font(600, 20), to: spot(...s.c)}));
+  const more = [...towns].sort((a, b) => a.rank - b.rank).map(p => ({p, turn: turnOf[p.st] = (turnOf[p.st] || 0) + 1})).sort((a, b) => a.turn - b.turn || a.p.rank - b.p.rank);
+  for (const {p} of more) names.push({text: p.name === STATES.find(s => s.id === p.st).n ? `${p.name} City` : p.name, style: font(400, 20), to: spot(...p.at)});
+  for (const name of names) { c.font = name.style; name.wide = c.measureText(name.text).width; }
+  const fits = names.filter(name => name.wide <= 168).slice(0, Math.max(MOST, states.size));
+  c.textAlign = 'left'; c.lineCap = 'round'; c.save(); c.translate(0, down);
+  for (const {text, style, from, to, left: start, y: line} of arrange(fits)) {
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(...from); c.lineTo(...to); c.stroke();
+    write(text, start, line, style, 'rgba(12,42,120,.8)');
+  }
+  c.restore();
+
   // One line, drawn smaller when it wouldn't fit between the edges.
   c.font = font(600, 46); c.textAlign = 'left';
   const gap = 52, wide = also.map(([text]) => c.measureText(text).width + 54), line = wide.reduce((a, b) => a + b, 0) + gap * (also.length - 1), fit = Math.min(1, (W - 2 * EDGE) / line);
@@ -94,8 +163,7 @@ function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
     within(at + 20, 0, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
     write(text, at + 54, 16, font(600, 46), NAVY); at += wide[i] + gap;
   }));
-  c.textAlign = 'center';
-  c.textAlign = 'left'; write('KnowMy50', EDGE, 1572, font(800, 46), NAVY);
+  write('KnowMy50', EDGE, 1572, font(800, 46), NAVY);
   c.textAlign = 'right'; write('bianlee.github.io/knowmy50', W - EDGE, 1572, font(400, 36), NAVY);
   return new Promise((done, fail) => canvas.toBlob(b => b ? done(b) : fail(new Error('No picture')), 'image/png'));
 }
