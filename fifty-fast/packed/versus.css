@@ -1,8 +1,8 @@
 .duel #picks button{display:flex;flex-direction:column;justify-content:center;position:relative;align-items:flex-start}
 @media(hover:hover){.duel #picks button::before{content:none}.duel #picks span::before{counter-increment:n;content:counter(n);display:inline-block;margin-right:12px;font-size:var(--t-note)}}
 .duel #picks small{font-weight:400;font-size:var(--t-note);line-height:var(--l-note);margin-top:4px;visibility:hidden;font-variant-numeric:tabular-nums}
-.duel #ask>#source{order:1}
-#source{font-size:var(--t-tiny);margin-top:8px;visibility:hidden}
+.duel #ask>#source{order:1}.duel #ask>#so-far{order:2}
+#source{font-size:var(--t-tiny);margin-top:8px;text-wrap:balance;visibility:hidden}
 .duel #picks:not(.seen) span{transform:translateY(11px)}
 .duel #picks.seen small,#source.seen{visibility:visible}
 .duel #picks .wrong{text-decoration:none}.duel #picks .wrong span{text-decoration:line-through;text-decoration-thickness:2px}

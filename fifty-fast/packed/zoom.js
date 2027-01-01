@@ -78,7 +78,8 @@ b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e
 }
 function draw() {
 const b = get(), m = svg.getScreenCTM(); if (!m?.a) return;
-all.setAttribute('transform', `translate(${b[0] + b[2]} ${b[1] + b[3]}) scale(${Math.min(1 / m.a, b[2] / 305)})`);
+const r = svg.getBoundingClientRect(), pad = parseFloat(getComputedStyle(svg).paddingRight) || 0;
+all.setAttribute('transform', `translate(${(r.right - pad - m.e) / m.a} ${(r.bottom - pad - m.f) / m.a}) scale(${Math.min(1 / m.a, b[2] / 305)})`);
 nearer.setAttribute('aria-disabled', b[2] < whole[2] / most * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());
 }
 new ResizeObserver(draw).observe(svg);

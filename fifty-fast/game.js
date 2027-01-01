@@ -465,7 +465,7 @@ function say(cls, text) { $('say').className = cls; $('say').textContent = text;
 function settleList(c, t) {
   const f = G.got.length / c.st.length, pts = listWorth(c), all = `All ${c.st.length} in `;
   if (f < 1) say('', `${count(c)}. The rest are crossed.`);
-  else say('ok', all + (G.timer ? clockTime(t, true) : `${t.toFixed(1)} seconds, +${fmt(pts)}`));
+  else say('ok', all + (G.timer ? clockTime(t, true) : `${t.toFixed(1)} s, +${fmt(pts)}`));
   c.st.forEach(id => { if (!G.got.includes(id)) paint(id, 'miss'); });
   return {pts, t, got: G.got, tier: f === 1 ? 'fast' : f >= .6 ? 'mid' : f > 0 ? 'slow' : 'miss'};
 }
@@ -483,20 +483,21 @@ function settleOne(c, t, right, share) {
   else if (!c.tap) rounds.showCities([...G.done.flatMap((r, i) => citiesIn(G.set[i])), ...citiesIn(c)], citiesIn(c));
   if (right && state) streakAt() % 5 === 4 && !G.timer ? burst(state, 18, 120) : burst(state);   // more for every fifth in a row
   if (!right) say('bad', c.tap ? `${c.a} is the crossed one` : `It was ${c.a}`);
-  else say('ok', clue ? `${c.a} on clue ${clue}, +${fmt(r.pts)}` : `${c.a} in ${t.toFixed(1)} seconds${G.timer ? '' : `, +${fmt(r.pts)}`}`);
+  else say('ok', clue ? `${c.a} on clue ${clue}, +${fmt(r.pts)}` : `${c.a} in ${t.toFixed(1)} s${G.timer ? '' : `, +${fmt(r.pts)}`}`);
   if (clue) r.note = `${right ? `Clue ${clue}:` : 'Not found.'} ${stage.clue(clue)}`;
   if ((c.clues || c.shape) && small) dot(S[state].c, 30, 'ring');
   if (c.tap && state && !right && !inView(S[state].c)) { zoomTo(null, true); closeUp(null); }   // the answer has to be seen
   if (c.tap) { r.note = mapGame.note(right); if (!right && small) dot(S[state].c, 30, 'ring'); }
   return r;
 }
+const NAMES_PHOTO = /^Wh\w+( city| state)? is this( skyline)?( in)?\?$/;   // the answer and what the photo shows say enough on the result screen. Other questions are written out there
 // The answer is in. share is the part of the points earned, for answers that can be close.
 function settle(right, share = +right) {
   cancelAnimationFrame(raf); settled = performance.now();
   const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0);
   const r = c.list ? settleList(c, t) : settleOne(c, t, right, share);
   reveal(c);
-  if (c.photo) { credit($('maker'), c.photo); r.note = PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
+  if (c.photo) { credit($('maker'), c.photo); r.note = (NAMES_PHOTO.test(c.q) ? '' : Stats.words(c) + ' ') + PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (isRight(c, b.value)) b.className = 'right';
   const port = AIRPORT_OF.get(c.q);
   if (port?.was) { r.note = `${c.a}. ${port.code} was ${port.was}`; $('say').textContent += `. ${port.code} was ${port.was}`; }
@@ -654,7 +655,7 @@ function resultRow(r, i, said) {
   const [mark, , points] = el.children;
   mark.role = 'img'; mark.ariaLabel = r.tier === 'miss' ? 'Missed' : 'Right';
   el.querySelector('b').append(c.list ? `${r.got.length} of ${c.st.length} found` : r.tier === 'miss' ? answerLink(c, back) : c.a);
-  el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length ? `. Missed: ${missed.join(', ')}` : '');
+  el.querySelector('small').textContent = (r.note || Stats.words(c)) + (missed?.length > 25 ? `. Missed: the ${missed.length} states crossed on the map` : missed?.length ? `. Missed: ${missed.join(', ')}` : '');
   points.textContent = G.timer ? c.list ? clockTime(r.t, true) : `${r.t.toFixed(1)} s` : !c.list && r.pts ? `${r.t.toFixed(1)} s, ${fmt(r.pts)}` : fmt(r.pts);
   if (G.vs) { const f = document.createElement('small'); f.textContent = `Friend ${fmt(G.vs[i])}`; points.append(f); }
   return el;
