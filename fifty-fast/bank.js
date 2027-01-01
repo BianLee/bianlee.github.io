@@ -291,16 +291,20 @@ function weakSet(list) {
 // Photos to name, listed in pictures.js. The daily game has one a day, see daily.js.
 // Two cities can share a name. The one added later goes by its state too, and the two are never offered together.
 const skyName = row => SKYLINES.find(o => o[1] === row[1]) === row ? row[1] : `${row[1]}, ${S[row[2]].n}`;
-// The best known cities have a second photo, sky2-<key>, so that a player learns the city and not the picture.
-const skyRow = photo => SKYLINES.find(([key]) => key === photo.replace('sky2-', 'sky-'));
+// Every city has a second photo, sky2-<key>, and some a third, sky3-<key>, so that a player learns the city and not the picture.
+const skyRow = photo => SKYLINES.find(([key]) => key === photo.replace(/^sky\d-/, 'sky-'));
 const skyOf = c => c.photo && c.q === 'Which city is this?' && skyRow(c.photo);
 const skyQ = (row, photo) => ({q: 'Which city is this?', a: skyName(row), st: [row[2]], pick: 1, photo});
-const SKIES = [...SKYLINES.map(row => skyQ(row, row[0])), ...SKYLINES.map(row => skyQ(row, row[0].replace('sky-', 'sky2-')))].filter(c => PHOTOS[c.photo]);
+const SKIES = [...SKYLINES.map(row => skyQ(row, row[0])), ...['sky2-', 'sky3-'].flatMap(n => SKYLINES.map(row => skyQ(row, row[0].replace('sky-', n))))].filter(c => PHOTOS[c.photo]);
 const FAMED_SKIES = SKIES.filter(c => FAMOUS.includes(skyOf(c)[0])), OTHER_SKIES = SKIES.filter(c => !FAMED_SKIES.includes(c));
-// n questions with photos. One that can be asked with two photos shows them in turns: the player's history counts both as one question.
+// n questions with photos. Each city or state (by) comes with the photo this player hasn't had yet, or not for the longest time: Stats
+// keeps what was shown last, and handed has the round just started, as the next one is drawn before it is played. Where several fit one question, its own history takes them in turns.
+let handed = [];
 const byPhoto = (list, n, by = c => c.a, used) => {
-  const kept = new Map(); for (const c of list) { const k = `${c.q}|${c.a}`; kept.has(k) ? kept.get(k).push(c) : kept.set(k, [c]); }
-  return spread([...kept.values()].map(all => all[(Stats.history().q?.[`${all[0].q}|${all[0].a}`]?.[0] || 0) % all.length]), n, by, used);
+  const kept = new Map(), due = new Map(), shown = new Map([...Stats.photos(), ...handed].map((k, i) => [k, i + 1])), when = c => shown.get(c.photo) || 0;
+  for (const c of list) { const k = by(c), t = when(c); if (!(t >= due.get(k))) due.set(k, t); }
+  for (const c of list) if (when(c) === due.get(by(c))) { const k = `${c.q}|${c.a}`; kept.has(k) ? kept.get(k).push(c) : kept.set(k, [c]); }
+  return spread([...kept].map(([k, all]) => all[(Stats.history().q?.[k]?.[0] || 0) % all.length]), n, by, used);
 };
 // Two kinds of question about the same things in one round: n of the first list and the rest from the second.
 const byTurns = (first, n, second, all, by, draw = spread) => { const used = new Set(), out = draw(first, second.length ? n : all, by, used); out.push(...draw(second, all - out.length, by, used)); return shuffle(out.length < all ? [...out, ...draw(first, all - out.length, by, used)] : out, Math.random); };
@@ -333,7 +337,7 @@ const DRAW = {quick: quickSet, skylines: () => skyRound(true), sights: () => byT
 const coming = {}, made = {}, upcoming = k => { if (!coming[k]) { coming[k] = DRAW[k](); made[k] = Date.now() / 1000; } return coming[k]; };
 // Back on the start page, a round drawn ahead is drawn again if another mode has asked one of its questions since.
 const redraw = () => { past = Stats.history(); for (const k in coming) if (k !== 'flags' && coming[k]?.some(c => recall(c) > made[k])) delete coming[k]; };
-const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); delete coming[k]; upcoming(k); return set; };
+const drawn = k => { const set = upcoming(k); for (const c of set) given.set(c.q + c.a, Date.now() / 1000); delete coming[k]; handed = set.map(c => c.photo); upcoming(k); return set; };
 // The same answer twice running feels like a mistake, so the second one trades places with a question where both fit.
 const apart = set => {
   const clash = i => set[i]?.a && (set[i].a === set[i - 1]?.a || set[i].a === set[i + 1]?.a), swap = (i, j) => { [set[i], set[j]] = [set[j], set[i]]; };

@@ -65,7 +65,9 @@ function init(game) {
 // Anything that reads the history, or leaving the page, writes it at once.
 let waiting = [], soon = 0;
 function record(...answer) { waiting.push(answer); clearTimeout(soon); soon = setTimeout(keep, 60); }
-function keep() { clearTimeout(soon); const all = waiting; waiting = []; if (!all.length) return; const s = read(); for (const [c, r] of all) add(s, c, r); write(s); }
+function keep() { clearTimeout(soon); const all = waiting; waiting = []; if (!all.length) return; const s = read(); for (const [c, r] of all) add(s, c, r); write(s); keepPhotos(all.map(([c]) => c.photo).filter(Boolean)); }
+// The photos shown last, newest at the end, so that a city or state comes back with another one. Only on this device: an account doesn't need it.
+const photos = () => g ? g.load('photos', []) : [], keepPhotos = list => list.length && g.save('photos', [...photos().filter(k => !list.includes(k)), ...new Set(list)].slice(-500));
 addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
 
 function add(s, c, r) {
@@ -210,5 +212,5 @@ $('land').addEventListener('click', e => {
   $('stats-tap').textContent = t ? `${g.name(id)}: ${t.right} of ${t.n} right${t.right ? `, ${speed(t)} on average` : ''}` : `${g.name(id)}: not asked yet`; $('stats-tap').append(more);
 });
 const renew = () => { made = null; };   // there are more questions than before
-return {words, init, renew, history: () => g ? read() : {}, prepare: book, open, record, finished, topped, leftOut, missed, round, drill};
+return {words, init, renew, history: () => g ? read() : {}, photos: () => { if (waiting.length) keep(); return photos(); }, prepare: book, open, record, finished, topped, leftOut, missed, round, drill};
 })();
