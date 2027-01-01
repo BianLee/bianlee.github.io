@@ -31,6 +31,12 @@ window.fetch = (u, o) => /supabase\.co\/auth/.test(u?.url || u) ? Promise.resolv
 
 await until(() => document.readyState === 'complete'); await wait(3000);
 const only = window.TOUR_MODES;   // set when this run is for some modes only, because a slow simulator can't get through everything at once
+if (only === 'opening') {   // the start page, loaded eight times: is it there one second and five seconds later?
+  const k = +(sessionStorage.opened || 0); sessionStorage.opened = k + 1;
+  await log(`opening ${k}: paint ${performance.getEntriesByType('paint').map(e => Math.round(e.startTime)).join(' ') || 'none'}, loaded ${Math.round(performance.timing.loadEventEnd - performance.timing.navigationStart)}`);
+  await ask(`snap/${k}-early`); await wait(5000); await ask(`snap/${k}-late`);
+  if (k < 7) return location.reload(); await log('tour done'); return ask('done');
+}
 const extras = /extras/.test(only);   // also every photo, more photo questions, state cards, and a filled log with its share picture
 if (extras && !localStorage.getItem('fifty-fast-places')) {
   const t = Math.floor(Date.now() / 1000), all = a => Object.fromEntries(a.map(k => [k, [1, t]]));

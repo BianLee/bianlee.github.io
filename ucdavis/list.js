@@ -8,10 +8,10 @@ let order = '', line = rows;
 /* The cards lie a little off from each other, with the same gap everywhere: each column has a width and a start of its own, and
    the next card goes in the shortest one. Only the cards down to a few screens below the window are put on the page; the rest
    follow as the list is scrolled, which keeps the page quick on a phone. */
-const GAP = 12, LEAST = 210, STEP = [0, 32, 12, 44, 20, 38, 6, 28], AHEAD = 2;
+const GAP = 12, STEP = [0, 32, 12, 44, 20, 38, 6, 28], AHEAD = 2;
 let seen = [], next = 0, ends = [], lefts = [], wide = [];
 function lay() {
-  const full = list.clientWidth, cols = Math.max(full < 250 ? 1 : 2, Math.floor((full + GAP) / (LEAST + GAP))), room = full - GAP * (cols - 1);
+  const full = list.clientWidth, least = innerWidth > 620 ? 240 : 210, cols = Math.max(full < 250 ? 1 : 2, Math.floor((full + GAP) / (least + GAP))), room = full - GAP * (cols - 1);
   const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + [.03, -.04, .05, -.03, .02, -.05][c % 6] : 1), sum = size.reduce((a, b) => a + b);
   ends = []; lefts = []; wide = [];
   for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
@@ -75,7 +75,7 @@ function show(save = true) {
 
 /* After a change made further down, the list starts again right under the filter bar. */
 function toStart() {
-  const y = $('state').getBoundingClientRect().top - $('tools').offsetHeight - 30;
+  const y = $('state').getBoundingClientRect().top - $('tools').offsetHeight - 20;
   if (y < 0) scrollTo({top: scrollY + y, behavior: 'instant'});
 }
 document.addEventListener('click', e => {
@@ -91,6 +91,9 @@ $('find').oninput = e => { on.q = e.target.value; const s = on.sort; if (s === '
 $('tools').onsubmit = e => { e.preventDefault(); $('find').blur(); };
 $('clear').onclick = () => { Object.assign(on, {status: '', level: '', field: '', year: '', q: ''}); show(); toStart(); };
 $('any').onclick = () => { const from = seen.length ? seen : rows, pick = from[Math.floor(Math.random() * from.length)]; window.open(pick.li.querySelector('a').href, '_blank', 'noopener'); };
+
+/* The filter bar reaches from edge to edge while it is held at the top of the screen. */
+new IntersectionObserver(([e]) => $('tools').classList.toggle('stuck', e.boundingClientRect.top < 1), {rootMargin: '-1px 0px 0px', threshold: 1}).observe($('tools'));
 
 /* The top folds into a thin bar. The device remembers it. */
 const root = document.documentElement;
