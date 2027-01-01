@@ -20,6 +20,9 @@ import {tags} from './tags.mjs';
 
 const here = new URL('./', import.meta.url), read = f => JSON.parse(readFileSync(new URL(f, here), 'utf8'));
 const own = read('own.json');
+/* People who list UC Davis as their school in ORCID or Wikidata, with the website they give there. */
+let registers = []; try { registers = read('people.json'); } catch {}
+own.look.push(...registers);
 let old = []; try { old = read('sites.json'); } catch {}
 
 const DAVIS = /\bUC[\s-]?Davis\b|\bucdavis\b|\bUniversity of California\s*[,@–-]?\s*(?:at\s+)?Davis\b/gi;

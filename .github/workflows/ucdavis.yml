@@ -12,7 +12,7 @@ on:
         default: full
   push:
     branches: [main]
-    paths: [ucdavis/find.mjs, ucdavis/own.json]
+    paths: [ucdavis/find.mjs, ucdavis/own.json, ucdavis/people.json]
 permissions:
   contents: read
 concurrency:
