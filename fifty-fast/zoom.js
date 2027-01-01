@@ -98,7 +98,8 @@ function mapZoom({svg, whole, most, get, set, zoomed, on, fixed, wheel = fixed, 
     // Keeps them the same size in the corner, whatever part of the map is on show.
     function draw() {
       const b = get(), m = svg.getScreenCTM(); if (!m?.a) return;
-      all.setAttribute('transform', `translate(${b[0] + b[2]} ${b[1] + b[3]}) scale(${Math.min(1 / m.a, b[2] / 305)})`);   // a little smaller on the smallest phones, to stay clear of Florida
+      const r = svg.getBoundingClientRect(), pad = parseFloat(getComputedStyle(svg).paddingRight) || 0;   // the corner of the panel, which can be wider than the map in it
+      all.setAttribute('transform', `translate(${(r.right - pad - m.e) / m.a} ${(r.bottom - pad - m.f) / m.a}) scale(${Math.min(1 / m.a, b[2] / 305)})`);   // a little smaller on the smallest phones, to stay clear of Florida
       nearer.setAttribute('aria-disabled', b[2] < whole[2] / most * 1.01); further.setAttribute('aria-disabled', b[2] > whole[2] * .999 && !zoomed());   // at once after a +, so that a quick − counts
     }
     new ResizeObserver(draw).observe(svg);

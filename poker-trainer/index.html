@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Poker trainer</title>
+<title>Poker Trainer: Learn and Practice Texas Hold'em Free</title>
+<meta name="description" content="Free Texas Hold'em trainer for beginners. Learn poker hand rankings and starting hands, play practice hands against bots with a coach, and take odds quizzes.">
+<link rel="canonical" href="https://bianlee.github.io/poker-trainer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Poker Trainer: Learn and Practice Texas Hold'em Free">
+<meta property="og:description" content="Free Texas Hold'em trainer for beginners. Learn poker hand rankings and starting hands, play practice hands against bots with a coach, and take odds quizzes.">
+<meta property="og:url" content="https://bianlee.github.io/poker-trainer/">
+<meta property="og:image" content="https://bianlee.github.io/poker-trainer/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Poker trainer","url":"https://bianlee.github.io/poker-trainer/","description":"Free Texas Hold'em trainer for beginners. Learn poker hand rankings and starting hands, play practice hands against bots with a coach, and take odds quizzes.","image":"https://bianlee.github.io/poker-trainer/share.jpg","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Bian Lee","url":"https://bianlee.github.io/"}}</script>
 <meta name="claude:search" content="An interactive Texas Hold'em trainer for beginners. It shows which hands beat which, walks through a hand, charts which starting cards to play from each seat, and has a six-seat practice table against bots with a coach that grades every decision. Quizzes cover naming hands, picking winners, outs and pot odds. Claret felt look with large playing cards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Rokkitt:wght@600;700;800&display=swap">
@@ -13,14 +23,14 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rokkitt,Rockwell,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:clamp(27px,3.4vw,36px);font-weight:700}h3{font-size:22px;font-weight:700}
+.t{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:clamp(27px,3.4vw,36px);font-weight:700}h3{font-size:22px;font-weight:700}
 p{margin:0;max-width:66ch}
 .band{padding:clamp(24px,4vw,52px) max(16px,calc((100% - 1200px)/2))}
 .dark{background:var(--deep);color:var(--on)}.dark p{color:var(--onsoft)}
 .pale{background:var(--pale)}
 section[hidden],[hidden]{display:none!important}
 header{background:#330515;color:var(--on);padding:10px max(16px,calc((100% - 1200px)/2)) 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px}
-header b{font:800 24px Rokkitt,Georgia,serif}
+header h1{font:800 24px Rokkitt,Georgia,serif}
 nav{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
 nav a{flex:none;color:var(--onsoft);text-decoration:none;font-weight:600;padding:10px 13px 11px;border-bottom:3px solid transparent}
 nav a[aria-current]{color:#fff;border-color:var(--mint)}
@@ -109,13 +119,13 @@ label{font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(
 </style>
 </head>
 <body>
-<header><b>Poker trainer</b><nav aria-label="Sections">
+<header><h1>Poker trainer</h1><nav aria-label="Sections">
 <a href="#hands">Hands</a><a href="#basics">How to play</a><a href="#starting">Starting hands</a><a href="#table">Practice table</a><a href="#quiz">Quiz</a></nav></header>
 <main>
 
 <section data-v="hands">
 <div class="band dark two lab">
- <div class="stackv"><h1>Which hand beats which</h1>
+ <div class="stackv"><h2 class="t">Which hand beats which</h2>
  <p>In Texas Hold'em you get two private cards and share five on the table. Your hand is the best five of those seven. Deal a few and see what gets picked.</p></div>
  <div class="stackv"><div class="cs" id="lab7"></div><output id="labout"></output><div class="row"><button class="go" id="labgo">Deal seven cards</button></div></div>
 </div>
@@ -127,7 +137,7 @@ label{font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(
 
 <section data-v="basics" hidden>
 <div class="band dark two">
- <div class="stackv"><h1>One hand, start to finish</h1><h3 id="wt"></h3><p id="wp" style="min-height:7.8em"></p>
+ <div class="stackv"><h2 class="t">One hand, start to finish</h2><h3 id="wt"></h3><p id="wp" style="min-height:7.8em"></p>
  <div class="row"><button class="alt" id="wb">Back</button><button class="go" id="wn">Next step</button><span id="wc"></span></div></div>
  <div class="felt walk"><small>Opponent</small><div class="cs" id="wo"></div><div class="cs" id="wd"></div><div class="pot" id="wpot"></div><div class="cs" id="wh"></div><small>You</small></div>
 </div>
@@ -144,7 +154,7 @@ label{font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(
 </section>
 
 <section data-v="starting" hidden>
-<div class="band dark stackv"><h1>Which two cards to play</h1><p>Most hands should be folded before the flop. Pick your seat and what happened before you.</p>
+<div class="band dark stackv"><h2 class="t">Which two cards to play</h2><p>Most hands should be folded before the flop. Pick your seat and what happened before you.</p>
 <div class="seg" id="spos" role="group" aria-label="Your seat"></div><div class="seg" id="ssit" role="group" aria-label="What happened before you"></div></div>
 <div class="band chart"><div class="stackv"><div class="key" id="skey"></div><div class="grid" id="sgrid"></div>
 <p class="soft">Pairs run down the diagonal. Above it, both cards share a suit (s). Below it, they don't (o).</p></div>
@@ -153,7 +163,7 @@ label{font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(
 </section>
 
 <section data-v="table" hidden>
-<div class="band dark"><div class="play"><div><h1 style="font-size:30px;margin-bottom:12px">Practice table</h1><div class="felt tbl" id="tbl"></div><div class="ctl" id="ctl"></div></div>
+<div class="band dark"><div class="play"><div><h2 class="t" style="font-size:30px;margin-bottom:12px">Practice table</h2><div class="felt tbl" id="tbl"></div><div class="ctl" id="ctl"></div></div>
 <aside class="coach" aria-label="Coach"><div class="row" style="justify-content:space-between"><h3>Coach</h3><button class="alt" id="hintb">Show hint</button></div>
 <div id="hint"></div><div id="pop"></div><div id="fb" aria-live="polite" class="stackv"></div>
 <div style="border-top:1px solid #ecd5db;padding-top:10px"><div class="nums" id="pst"></div>
@@ -163,7 +173,7 @@ label{font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(
 </section>
 
 <section data-v="quiz" hidden>
-<div class="band dark stackv"><div class="row" style="justify-content:space-between"><h1 style="font-size:34px">Quiz</h1><span id="qstreak" style="font-weight:600"></span></div>
+<div class="band dark stackv"><div class="row" style="justify-content:space-between"><h2 class="t" style="font-size:34px">Quiz</h2><span id="qstreak" style="font-weight:600"></span></div>
 <div class="seg" id="qtype" role="group" aria-label="Quiz type"></div><div id="qbox"></div></div>
 <div class="band stackv"><h2>How you're doing</h2><p class="soft">Mixed quizzes ask more of the types you get wrong. Your scores are saved in this browser only.</p><div id="qsk"></div>
 <div class="row"><button class="alt" id="rst">Reset my scores</button></div></div>

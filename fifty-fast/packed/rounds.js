@@ -263,7 +263,7 @@ const i = four.indexOf(b.city), was = order.indexOf(b.city);
 b.firstChild.textContent = i + 1; b.classList.remove('on'); b.classList.toggle('right', was === i);
 b.querySelector('small').textContent = `${fmt(b.city.now)} ${b.city.unit || 'people'}`; $('picks').append(b);
 }
-say(right ? 'ok' : 'bad', right ? `All four in order in ${r.t.toFixed(1)} seconds${points}` : r.pts ? `Two neighbors were swapped${points}` : 'This is the right order');
+say(right ? 'ok' : 'bad', right ? `All four in order in ${r.t.toFixed(1)} s${points}` : r.pts ? `Two neighbors were swapped${points}` : 'This is the right order');
 r.note = right ? 'All in order' : said ? `You said ${said.join(', ')}` : 'Not finished';
 return;
 }

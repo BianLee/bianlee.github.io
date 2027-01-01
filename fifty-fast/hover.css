@@ -16,8 +16,8 @@ button:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
 button:is(.bare,.log-go,.names .chip):hover{background-image:none!important}
 .log-go:hover b,.names .chip:hover{text-decoration:underline;text-underline-offset:4px}
 button.bare:hover,summary:hover,#tabs b:hover,#app a:hover,dialog a:hover{color:color-mix(in srgb,var(--ink) 60%,var(--sea))}
-#zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 25%,var(--sea))}
-:root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect{fill:color-mix(in srgb,var(--ink) 42%,var(--sea))}
+#zoom g:not([aria-disabled=true]):hover rect:not(.reach){fill:color-mix(in srgb,var(--ink) 25%,var(--sea))}
+:root[data-theme=dark] #zoom g:not([aria-disabled=true]):hover rect:not(.reach){fill:color-mix(in srgb,var(--ink) 42%,var(--sea))}
 }
 /* Windows' high-contrast colors drop every background, so boxes get a line around them, and what is picked, right or still running is filled in. */
 @media(forced-colors:active){
