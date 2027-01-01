@@ -70,7 +70,7 @@ async function welcome(url) {
     if (!r.ok || /html/i.test(r.headers.get('content-type') || '')) { await r.body?.cancel(); return true; }
     const all = (await r.text()).slice(0, 20000).replace(/#.*/g, '').match(/user-agent:\s*\*\s*\n([\s\S]*?)(?=user-agent:|$)/i);
     return !all || !/^\s*disallow:\s*\/\s*$/im.test(all[1]) || /^\s*allow:/im.test(all[1]);
-  } catch { return true; }
+  } catch (e) { return /ENOTFOUND|ECONNREFUSED/.test(e.cause?.code) ? null : true; }
 }
 
 async function script(url) {
@@ -106,7 +106,8 @@ const around = (html, base) => [...html.matchAll(/<a\b[^>]*?href\s*=\s*["'](http
 
 /* What the directory shows for one site, or why it isn't listed. */
 async function look({name, login, url, bio, sure, loose}) {
-  if (!sure && !await welcome(url)) return {why: 'asks not to be indexed'};
+  const may = sure || await welcome(url);
+  if (!may) return {why: may === null ? 'does not open' : 'asks not to be indexed'};
   const page = await load(url);
   if (!page) return {why: 'does not open'};
   const {html} = page, words = text(html), title = plain((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
@@ -231,7 +232,18 @@ async function main() {
   const hide = new Set(own.hide.map(h => key(address(h)))), hidden = u => hide.has(key(u)) || hide.has(host(u));
   const jobs = [...own.add.map(x => ({...x, bio: '', sure: true})), ...found.values()].filter(j => !hidden(j.url));
   const list = new Map(), why = {}, by = {}, before = new Map(old.map(s => [key(s.url), s])), down = new Set();
-  const results = [], open = async () => { let next = results.length; await Promise.all(Array.from({length: 60}, async () => { while (next < jobs.length) { const i = next++; results[i] = await look(jobs[i]).catch(() => ({why: 'does not open'})); } })); };
+  const results = [], started = Date.now();
+  /* No site may hold things up, and what isn't reached in 15 minutes waits for next week. */
+  const open = async () => {
+    let next = results.length;
+    await Promise.all(Array.from({length: 100}, async () => {
+      while (next < jobs.length) {
+        const i = next++;
+        if (i % 500 === 0) console.log(`${i} of ${jobs.length} after ${Math.round((Date.now() - started) / 1000)} s`);
+        results[i] = Date.now() - started > 9e5 ? {why: 'no time left'} : await Promise.race([look(jobs[i]).catch(() => ({why: 'does not open'})), sleep(45000).then(() => ({why: 'does not open'}))]);
+      }
+    }));
+  };
   await open();
   /* Then the sites that the listed people link to, such as their friends'. */
   const tried = new Set(jobs.map(j => key(j.url))), linked = new Map();
@@ -243,7 +255,7 @@ async function main() {
   results.forEach((r, i) => {
     const j = jobs[i];
     let s = r.site;
-    if (!s) { why[r.why] = (why[r.why] || 0) + 1; if (r.why === 'does not open') down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
+    if (!s) { why[r.why] = (why[r.why] || 0) + 1; if (r.why === 'does not open' || r.why === 'no time left') down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
     if (!s || hidden(s.url) || list.has(key(s.url)) || names.has(s.name.toLowerCase())) return;
     names.add(s.name.toLowerCase()); list.set(key(s.url), s); by[j.from || 'by hand'] = (by[j.from || 'by hand'] || 0) + 1;
   });
@@ -255,4 +267,4 @@ async function main() {
   if (all.length < old.length / 2) throw new Error(`Only ${all.length} sites, there were ${old.length}. Nothing was changed.`);
   writeFileSync(new URL('sites.json', here), '[\n' + all.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
 }
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) await main();
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { await main(); process.exit(0); }

@@ -12,12 +12,13 @@ export async function campus({load, address, plain, welcome}) {
   const out = [], put = (name, url) => { if (name && /\S\s+\S/.test(name) && name.length < 60) out.push({name, url, login: '', bio: 'graduate student at UC Davis', from: 'department'}); };
   const links = (html, base) => [...html.matchAll(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m => { try { return {url: new URL(m[1].replace(/&amp;/g, '&'), base), text: plain(m[2].replace(/<[^>]+>/g, ' '))}; } catch { return null; } }).filter(Boolean);
   const outside = u => /(^|\.)ucdavis\.edu$/i.test(u.hostname) ? (/^\/~\w+/.test(u.pathname) ? address(u.href) : null) : address(u.href);
-  let lists = 0, pages = 0;
+  let lists = 0, pages = 0; const stop = Date.now() + 6e5, read = [];
   const one = async dept => {
     const root = `https://${dept}.ucdavis.edu/`;
-    if (!await load(root, 1) || !await welcome(root)) return;
+    if (!await welcome(root)) return;
     const seen = new Set(), people = new Map();
     for (const path of LISTS) for (let n = 0; n < 12; n++) {
+      if (Date.now() > stop) return;
       const url = root + path + (n ? (path.includes('?') ? '&' : '?') + 'page=' + n : ''), page = await load(url, 1);
       if (!page || new URL(page.url).hostname !== new URL(root).hostname || !/grad|student|ph\.?d|job.market/i.test(page.url + (page.html.match(/<title[^>]*>([^<]*)/i) || [])[1])) break;
       const all = links(page.html, page.url); let who = '', added = 0;
@@ -32,12 +33,12 @@ export async function campus({load, address, plain, welcome}) {
         const site = outside(u);
         if (site && !seen.has(site + who)) { seen.add(site + who); put(who, site); if (people.size) [...people.values()].at(-1).site = true; }
       }
-      if (!n) lists++;
+      if (!n) { lists++; read.push(dept + '/' + path); }
       if (!added || !/[?&]page=/.test(page.html)) break;
     }
     const todo = [...people].filter(([, p]) => !p.site).slice(0, 300);
     await Promise.all([1, 2, 3].map(async () => {
-      while (todo.length) {
+      while (todo.length && Date.now() < stop) {
         const [url, p] = todo.pop(), page = await load(url, 1);
         if (!page) continue;
         pages++;
@@ -48,6 +49,6 @@ export async function campus({load, address, plain, welcome}) {
   };
   const queue = [...new Set(DEPARTMENTS)];
   await Promise.all(Array.from({length: 20}, async () => { while (queue.length) await one(queue.shift()).catch(() => {}); }));
-  console.log(`${lists} student lists and ${pages} profiles read on campus, ${out.length} links`);
+  console.log(`${lists} student lists and ${pages} profiles read on campus, ${out.length} links: ${read.join(' ')}`);
   return out;
 }
