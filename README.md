@@ -3,6 +3,7 @@
 The site at https://bianlee.github.io/
 
 - `index.html` is the homepage, a grid of small cards. To add a page, copy one `<li>` and give it a square icon.
+- `fonts/` holds Figtree, the homepage's font, under the SIL Open Font License.
 - `fifty-fast/` is KnowMy50, a US geography and sports speed game: https://bianlee.github.io/knowmy50/
   - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
   - Players see it at `/knowmy50/`. `../knowmy50/index.html` is a copy of `index.html` that `version.mjs` makes, so never edit it there. The files stay in this folder, which the `<base>` tag says. `/fifty-fast/` still opens the game, and then shows the new address.
