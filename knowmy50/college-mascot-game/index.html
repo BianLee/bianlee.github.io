@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>A college mascot game, with the states: KnowMy50</title>
-<meta name="description" content="KnowMy50 has a free college mascot game: match teams to schools and schools to states, from the best-known names to more than 1,000 colleges.">
+<!-- Made by ../pages.mjs. Edit that, then run it. -->
+<title>College Mascot Quiz: Match Teams to Schools | KnowMy50</title>
+<meta name="description" content="Which school are the Lobos? A free college mascot quiz: match teams to schools and schools to states, from the best-known names to more than 1,000 colleges.">
 <link rel="canonical" href="https://bianlee.github.io/knowmy50/college-mascot-game/">
-<meta property="og:title" content="A college mascot game, with the states: KnowMy50">
-<meta property="og:description" content="KnowMy50 has a free college mascot game: match teams to schools and schools to states, from the best-known names to more than 1,000 colleges.">
+<meta property="og:title" content="College Mascot Quiz: Match Teams to Schools">
+<meta property="og:description" content="Which school are the Lobos? A free college mascot quiz: match teams to schools and schools to states, from the best-known names to more than 1,000 colleges.">
 <meta property="og:url" content="https://bianlee.github.io/knowmy50/college-mascot-game/">
 <meta property="og:image" content="https://bianlee.github.io/knowmy50/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -13,10 +14,11 @@
 <script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="stylesheet" href="../../fifty-fast/sizes.css?v=87b66b5f">
 <link rel="stylesheet" href="../page.css?v=d75a4002">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":["WebApplication","Game"],"name":"College mascot quiz","url":"https://bianlee.github.io/knowmy50/college-mascot-game/","description":"Which school are the Lobos? A free college mascot quiz: match teams to schools and schools to states, from the best-known names to more than 1,000 colleges.","applicationCategory":"GameApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"KnowMy50","url":"https://bianlee.github.io/knowmy50/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"KnowMy50","item":"https://bianlee.github.io/knowmy50/"},{"@type":"ListItem","position":2,"name":"College mascot quiz","item":"https://bianlee.github.io/knowmy50/college-mascot-game/"}]}]</script>
 </head><body><main>
 <header><a href="../">KnowMy50</a></header>
-<div id="hero"><picture><source srcset="../../fifty-fast/photos/tile-teams.avif" type="image/avif"><img src="../../fifty-fast/photos/tile-teams.webp" alt=""></picture><h1>A college mascot game, with the states</h1></div>
-<p>KnowMy50 has a free college mascot game. You match schools to their teams, teams to their schools, and schools to the states they’re in. The easy level has 25 questions on well-known schools, and the hard level draws from more than 1,000 NCAA colleges. There are no ads, and you don’t need an account.</p>
+<div id="hero"><picture><source srcset="../../fifty-fast/photos/tile-teams.avif" type="image/avif"><img src="../../fifty-fast/photos/tile-teams.webp" alt=""></picture><h1>College mascot quiz</h1></div>
+<p>You match schools to their teams, teams to their schools, and schools to the states they’re in. The easy level has 25 questions on well-known schools, and the hard level draws from more than 1,000 NCAA colleges.</p>
 <p><a class="go" href="../#play=schools">Play College mascots</a></p>
 <section><h2>What it asks</h2>
 <ul><li>What is the mascot of Michigan State University? The Spartans.</li>
@@ -24,31 +26,111 @@
 <li>Which state is Duke University in? North Carolina.</li></ul>
 <p>You pick from four answers. The wrong ones come from nearby schools or states, so a guess isn’t easy.</p></section>
 <section><h2>Team names that several schools share</h2>
-<table><thead><tr><th scope="col">Team</th><th scope="col">Some of the schools, with their states</th></tr></thead><tbody>
-<tr><td>Bulldogs</td><td>Georgia, Mississippi State, Gonzaga (Washington), Butler (Indiana)</td></tr>
-<tr><td>Tigers</td><td>Auburn (Alabama), LSU (Louisiana), Missouri, Memphis (Tennessee)</td></tr>
-<tr><td>Wildcats</td><td>Kentucky, Arizona</td></tr></tbody></table></section>
-<section><h2>Names only one major school uses</h2>
-<table><thead><tr><th scope="col">Team</th><th scope="col">School</th><th scope="col">State</th></tr></thead><tbody>
-<tr><td>Crimson Tide</td><td>University of Alabama</td><td>Alabama</td></tr>
-<tr><td>Razorbacks</td><td>University of Arkansas</td><td>Arkansas</td></tr>
-<tr><td>Volunteers</td><td>University of Tennessee</td><td>Tennessee</td></tr>
-<tr><td>Longhorns</td><td>University of Texas</td><td>Texas</td></tr>
-<tr><td>Sooners</td><td>University of Oklahoma</td><td>Oklahoma</td></tr>
-<tr><td>Green Wave</td><td>Tulane University</td><td>Louisiana</td></tr></tbody></table></section>
-<section><h2>When another quiz fits better</h2>
-<p>If you only want to go from a nickname straight to its state, Sporcle has a quiz called State by College Nickname. KnowMy50 mixes all three directions, and tracks which ones you miss so you can go over them.</p></section>
+<p>Among the well-known schools in the easy level:</p>
+<div class="wide"><table><thead><tr><th scope="col">Team</th><th scope="col">Schools</th></tr></thead><tbody>
+<tr><td>Tigers</td><td>Auburn University, Clemson University, Louisiana State University, University of Missouri and Princeton University</td></tr>
+<tr><td>Wildcats</td><td>University of Arizona, Kansas State University, University of Kentucky, Northwestern University and Villanova University</td></tr>
+<tr><td>Bulldogs</td><td>University of Georgia, Gonzaga University, Mississippi State University and Yale University</td></tr>
+<tr><td>Cougars</td><td>Brigham Young University, University of Houston and Washington State University</td></tr>
+<tr><td>Huskies</td><td>University of Connecticut and University of Washington</td></tr>
+<tr><td>Rebels</td><td>University of Mississippi and UNLV</td></tr></tbody></table></div></section>
+<section><h2>81 major colleges and their teams</h2>
+<p>Everything in the easy level. Play first if you don’t want to see the answers.</p>
+<div class="wide"><table><thead><tr><th scope="col">School</th><th scope="col">Team</th><th scope="col">State</th></tr></thead><tbody>
+<tr><td>University of Alabama</td><td>Crimson Tide</td><td>Alabama</td></tr>
+<tr><td>University of Arizona</td><td>Wildcats</td><td>Arizona</td></tr>
+<tr><td>Arizona State University</td><td>Sun Devils</td><td>Arizona</td></tr>
+<tr><td>University of Arkansas</td><td>Razorbacks</td><td>Arkansas</td></tr>
+<tr><td>Auburn University</td><td>Tigers</td><td>Alabama</td></tr>
+<tr><td>Baylor University</td><td>Bears</td><td>Texas</td></tr>
+<tr><td>Boise State University</td><td>Broncos</td><td>Idaho</td></tr>
+<tr><td>Boston College</td><td>Eagles</td><td>Massachusetts</td></tr>
+<tr><td>Brigham Young University</td><td>Cougars</td><td>Utah</td></tr>
+<tr><td>University of California, Berkeley</td><td>Golden Bears</td><td>California</td></tr>
+<tr><td>University of Central Florida</td><td>Knights</td><td>Florida</td></tr>
+<tr><td>University of Cincinnati</td><td>Bearcats</td><td>Ohio</td></tr>
+<tr><td>Clemson University</td><td>Tigers</td><td>South Carolina</td></tr>
+<tr><td>University of Colorado</td><td>Buffaloes</td><td>Colorado</td></tr>
+<tr><td>University of Connecticut</td><td>Huskies</td><td>Connecticut</td></tr>
+<tr><td>Duke University</td><td>Blue Devils</td><td>North Carolina</td></tr>
+<tr><td>University of Florida</td><td>Gators</td><td>Florida</td></tr>
+<tr><td>Florida State University</td><td>Seminoles</td><td>Florida</td></tr>
+<tr><td>Georgetown University</td><td>Hoyas</td><td>District of Columbia</td></tr>
+<tr><td>University of Georgia</td><td>Bulldogs</td><td>Georgia</td></tr>
+<tr><td>Georgia Tech</td><td>Yellow Jackets</td><td>Georgia</td></tr>
+<tr><td>Gonzaga University</td><td>Bulldogs</td><td>Washington</td></tr>
+<tr><td>Harvard University</td><td>Crimson</td><td>Massachusetts</td></tr>
+<tr><td>University of Houston</td><td>Cougars</td><td>Texas</td></tr>
+<tr><td>University of Illinois</td><td>Fighting Illini</td><td>Illinois</td></tr>
+<tr><td>Indiana University</td><td>Hoosiers</td><td>Indiana</td></tr>
+<tr><td>University of Iowa</td><td>Hawkeyes</td><td>Iowa</td></tr>
+<tr><td>Iowa State University</td><td>Cyclones</td><td>Iowa</td></tr>
+<tr><td>University of Kansas</td><td>Jayhawks</td><td>Kansas</td></tr>
+<tr><td>Kansas State University</td><td>Wildcats</td><td>Kansas</td></tr>
+<tr><td>University of Kentucky</td><td>Wildcats</td><td>Kentucky</td></tr>
+<tr><td>Louisiana State University</td><td>Tigers</td><td>Louisiana</td></tr>
+<tr><td>University of Louisville</td><td>Cardinals</td><td>Kentucky</td></tr>
+<tr><td>University of Maryland</td><td>Terrapins</td><td>Maryland</td></tr>
+<tr><td>University of Miami</td><td>Hurricanes</td><td>Florida</td></tr>
+<tr><td>University of Michigan</td><td>Wolverines</td><td>Michigan</td></tr>
+<tr><td>Michigan State University</td><td>Spartans</td><td>Michigan</td></tr>
+<tr><td>University of Minnesota</td><td>Golden Gophers</td><td>Minnesota</td></tr>
+<tr><td>University of Mississippi</td><td>Rebels</td><td>Mississippi</td></tr>
+<tr><td>Mississippi State University</td><td>Bulldogs</td><td>Mississippi</td></tr>
+<tr><td>University of Missouri</td><td>Tigers</td><td>Missouri</td></tr>
+<tr><td>University of Nebraska</td><td>Cornhuskers</td><td>Nebraska</td></tr>
+<tr><td>University of North Carolina</td><td>Tar Heels</td><td>North Carolina</td></tr>
+<tr><td>North Carolina State University</td><td>Wolfpack</td><td>North Carolina</td></tr>
+<tr><td>Northwestern University</td><td>Wildcats</td><td>Illinois</td></tr>
+<tr><td>University of Notre Dame</td><td>Fighting Irish</td><td>Indiana</td></tr>
+<tr><td>Ohio State University</td><td>Buckeyes</td><td>Ohio</td></tr>
+<tr><td>University of Oklahoma</td><td>Sooners</td><td>Oklahoma</td></tr>
+<tr><td>Oklahoma State University</td><td>Cowboys</td><td>Oklahoma</td></tr>
+<tr><td>University of Oregon</td><td>Ducks</td><td>Oregon</td></tr>
+<tr><td>Oregon State University</td><td>Beavers</td><td>Oregon</td></tr>
+<tr><td>Penn State University</td><td>Nittany Lions</td><td>Pennsylvania</td></tr>
+<tr><td>University of Pittsburgh</td><td>Panthers</td><td>Pennsylvania</td></tr>
+<tr><td>Princeton University</td><td>Tigers</td><td>New Jersey</td></tr>
+<tr><td>Purdue University</td><td>Boilermakers</td><td>Indiana</td></tr>
+<tr><td>Rutgers University</td><td>Scarlet Knights</td><td>New Jersey</td></tr>
+<tr><td>University of South Carolina</td><td>Gamecocks</td><td>South Carolina</td></tr>
+<tr><td>University of Southern California</td><td>Trojans</td><td>California</td></tr>
+<tr><td>Southern Methodist University</td><td>Mustangs</td><td>Texas</td></tr>
+<tr><td>Stanford University</td><td>Cardinal</td><td>California</td></tr>
+<tr><td>Syracuse University</td><td>Orange</td><td>New York</td></tr>
+<tr><td>University of Tennessee</td><td>Volunteers</td><td>Tennessee</td></tr>
+<tr><td>University of Texas</td><td>Longhorns</td><td>Texas</td></tr>
+<tr><td>Texas A&amp;M University</td><td>Aggies</td><td>Texas</td></tr>
+<tr><td>Texas Christian University</td><td>Horned Frogs</td><td>Texas</td></tr>
+<tr><td>Texas Tech University</td><td>Red Raiders</td><td>Texas</td></tr>
+<tr><td>UCLA</td><td>Bruins</td><td>California</td></tr>
+<tr><td>UNLV</td><td>Rebels</td><td>Nevada</td></tr>
+<tr><td>US Military Academy (Army)</td><td>Black Knights</td><td>New York</td></tr>
+<tr><td>US Naval Academy</td><td>Midshipmen</td><td>Maryland</td></tr>
+<tr><td>University of Utah</td><td>Utes</td><td>Utah</td></tr>
+<tr><td>Vanderbilt University</td><td>Commodores</td><td>Tennessee</td></tr>
+<tr><td>Villanova University</td><td>Wildcats</td><td>Pennsylvania</td></tr>
+<tr><td>University of Virginia</td><td>Cavaliers</td><td>Virginia</td></tr>
+<tr><td>Virginia Tech</td><td>Hokies</td><td>Virginia</td></tr>
+<tr><td>Wake Forest University</td><td>Demon Deacons</td><td>North Carolina</td></tr>
+<tr><td>University of Washington</td><td>Huskies</td><td>Washington</td></tr>
+<tr><td>Washington State University</td><td>Cougars</td><td>Washington</td></tr>
+<tr><td>West Virginia University</td><td>Mountaineers</td><td>West Virginia</td></tr>
+<tr><td>University of Wisconsin</td><td>Badgers</td><td>Wisconsin</td></tr>
+<tr><td>Yale University</td><td>Bulldogs</td><td>Connecticut</td></tr></tbody></table></div></section>
 <section><h2>Common questions</h2>
-<h3>Which colleges are in it?</h3>
+<h3>Which colleges are in the hard level?</h3>
 <p>Schools in NCAA Divisions I, II and III. The team names were taken from Wikipedia’s lists in December 2026.</p>
 <h3>Is there one for pro teams?</h3>
-<p>Yes. <a href="../#play=teams">Pro teams</a> asks you to match teams to their cities.</p></section>
+<p>Yes, the <a href="../pro-sports-teams-quiz/">pro sports teams quiz</a> asks you to match teams to their cities.</p></section>
+<p class="again"><a class="go" href="../#play=schools">Play College mascots</a></p>
 <nav id="more" aria-label="More games"><h2>More from KnowMy50</h2>
 <div><h3>States</h3><ul><li><a href="../name-all-50-states/">Name all 50 states</a></li><li><a href="../us-states-map-quiz/">US states map quiz</a></li><li><a href="../state-capitals-quiz/">State capitals quiz</a></li><li><a href="../guess-the-state/">Guess the state</a></li><li><a href="../us-states-lists-quiz/">Lists of states</a></li><li><a href="../this-or-that-states/">This or that: states and cities</a></li></ul></div>
-<div><h3>Name it from a picture</h3><ul><li><a href="../state-flags-quiz/">State flags quiz</a></li><li><a href="../state-shapes-quiz/">State shapes quiz</a></li><li><a href="../city-skylines-quiz/">City skylines quiz</a></li><li><a href="../state-photos-quiz/">Which state is this photo?</a></li><li><a href="../national-parks-quiz/">National parks quiz</a></li></ul></div>
+<div><h3>Name it from a picture</h3><ul><li><a href="../state-flags-quiz/">State flags quiz</a></li><li><a href="../state-shapes-quiz/">State shapes quiz</a></li><li><a href="../city-skylines-quiz/">City skylines quiz</a></li><li><a href="../state-photos-quiz/">Which state is this photo?</a></li><li><a href="../state-capitol-buildings-quiz/">State capitol buildings quiz</a></li><li><a href="../national-parks-quiz/">National parks quiz</a></li></ul></div>
 <div><h3>Cities and roads</h3><ul><li><a href="../us-cities-quiz/">US cities quiz</a></li><li><a href="../us-cities-map-quiz/">Find the city on the map</a></li><li><a href="../closest-city-quiz/">Which city is closest?</a></li><li><a href="../biggest-cities-quiz/">Biggest US cities quiz</a></li><li><a href="../airport-codes-quiz/">Airport codes quiz</a></li><li><a href="../area-codes-quiz/">Area codes quiz</a></li><li><a href="../driving-distance-game/">Driving distance game</a></li><li><a href="../interstate-quiz/">Interstate highways quiz</a></li></ul></div>
-<div><h3>Trivia</h3><ul><li><a href="../daily-us-geography-game/">Daily US geography game</a></li><li><a href="../us-states-game-for-adults/">US states game for adults</a></li><li><a href="../us-geography-quiz/">US geography quiz</a></li><li><a href="../us-trivia/">US trivia</a></li></ul></div>
+<div><h3>Trivia</h3><ul><li><a href="../daily-us-geography-game/">Daily US geography game</a></li><li><a href="../us-states-game-for-adults/">US states game for adults</a></li><li><a href="../state-capitol-facts-quiz/">State capitol facts quiz</a></li><li><a href="../us-geography-quiz/">US geography quiz</a></li><li><a href="../us-trivia/">US trivia</a></li></ul></div>
 <div><h3>Sports</h3><ul><li><a href="../pro-sports-teams-quiz/">Pro sports teams quiz</a></li></ul></div>
 <div><h3>Learn and keep track</h3><ul><li><a href="../learn/">Learn about the 50 states</a></li><li><a href="../states-visited-map/">States you’ve visited map</a></li></ul></div></nav>
+<p id="foot"><a href="../">KnowMy50</a> is free, with no ads, and works on phones and computers. <a href="../../fifty-fast/help.html">Help</a> <a href="../../fifty-fast/privacy.html">Privacy</a></p>
 <script async src="../../fifty-fast/visits.js?v=41f151af"></script>
 </main></body></html>
