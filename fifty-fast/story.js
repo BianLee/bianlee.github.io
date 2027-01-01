@@ -58,7 +58,7 @@ function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
   write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 774, font(600, 60), NAVY);
 
   // What else was logged, each with its mark from the map.
-  const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'park', 'parks', Places.TREE, 1.3]].filter(([n]) => n)
+  const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'national park', 'national parks', Places.TREE, 1.3]].filter(([n]) => n)
     .map(([n, one, more, d, size]) => [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`, d, size]);
 
   const [x, y, w] = MAP, scale = (W - 64) / w;
@@ -86,14 +86,14 @@ function paint({states, flags, cities, airports, parks, dots, flights, trees}) {
     }
   });
 
-  c.font = font(600, 46);
-  const wide = also.map(([text]) => c.measureText(text).width + 54), gap = 52;
-  let at = (W - wide.reduce((a, b) => a + b, 0) - gap * (also.length - 1)) / 2;
-  c.textAlign = 'left';
-  also.forEach(([text, d, size], i) => {
-    within(at + 20, 1462, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
-    write(text, at + 54, 1478, font(600, 46), NAVY); at += wide[i] + gap;
-  });
+  // One line, drawn smaller when it wouldn't fit between the edges.
+  c.font = font(600, 46); c.textAlign = 'left';
+  const gap = 52, wide = also.map(([text]) => c.measureText(text).width + 54), line = wide.reduce((a, b) => a + b, 0) + gap * (also.length - 1), fit = Math.min(1, (W - 2 * EDGE) / line);
+  let at = 0;
+  within((W - line * fit) / 2, 1462, fit, () => also.forEach(([text, d, size], i) => {
+    within(at + 20, 0, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
+    write(text, at + 54, 16, font(600, 46), NAVY); at += wide[i] + gap;
+  }));
   c.textAlign = 'center';
   c.textAlign = 'left'; write('KnowMy50', EDGE, 1572, font(800, 46), NAVY);
   c.textAlign = 'right'; write('bianlee.github.io/knowmy50', W - EDGE, 1572, font(400, 36), NAVY);
