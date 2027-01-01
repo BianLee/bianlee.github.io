@@ -45,7 +45,7 @@ drawn = text;
 const table = $('stats-board').querySelector('table'); table.hidden = !rows.length; table.classList.toggle('day', span === 'today');
 $('board-rows').replaceChildren(...rows.filter(r => !hides(r)).map(r => {
 const e = make('tr', null, r.you ? 'you' : ''), name = make('th'); name.scope = 'row';
-if (r.you || !r.tag) name.append(r.you ? r.name + ' (you)' : r.name); else name.append(press(r.name, 'bare', () => about(r)));
+if (!r.tag) name.append(r.name); else name.append(press(r.you ? r.name + ' (you)' : r.name, 'bare', () => r.you ? window.Profile.mine() : about(r)));
 e.append(make('td', plain(r.place)), name, make('td', plain(r.games)), make('td', plain(r.points))); return e;
 }));
 }
@@ -98,11 +98,11 @@ store(); show(); account.soon();
 const store = () => { try { localStorage.setItem(HIDDEN, JSON.stringify(hidden)); } catch {} };
 const box = make('dialog'); box.id = 'board-box'; box.setAttribute('aria-labelledby', 'board-who'); document.body.append(box);
 const x = START.closer(box); box.addEventListener('click', e => { if (e.target === box) box.close(); });
-function about(r) {
-const inner = make('div'), title = make('h3', r.name), say = make('p', r.masked ? 'Players reported this name, so nobody can see it.' : 'Report a name that is rude, hateful or pretends to be someone else.');
-title.id = 'board-who'; say.setAttribute('role', 'status');
-const off = press('Hide this player', 'other', () => { box.close(); hide([r.tag], 1); });
-const go = r.masked ? '' : !account.who() ? press('Sign in to report', 'other', () => { box.close(); account.signIn(); }) : press('Report this name', 'other', async () => {
+function about(r, got = window.Profile.get(r.tag)) {
+const inner = make('div'), title = make('h3', r.name), spot = make('div', 'Loading…'), foot = make('div', null, 'foot'), say = make('p', r.masked ? 'Players reported this name, so nobody can see it.' : 'Report a name that is rude, hateful or pretends to be someone else.');
+title.id = 'board-who'; say.setAttribute('role', 'status'); say.classList.add('small'); spot.setAttribute('role', 'status');
+const off = press('Hide this player', 'bare', () => { box.close(); hide([r.tag], 1); });
+const go = r.masked ? '' : !account.who() ? press('Sign in to report', 'bare', () => { box.close(); account.signIn(); }) : press('Report this name', 'bare', async () => {
 go.disabled = true;
 try {
 const said = await account.report(r.tag, r.name);
@@ -111,15 +111,21 @@ if (said === 'ok') go.remove();
 } catch { say.textContent = navigator.onLine ? 'That didn’t work. Please try again.' : 'You’re offline. Try again when you’re connected.'; }
 go.disabled = false;
 });
-inner.append(title, say, go, off); box.replaceChildren(inner, x); box.showModal();
+foot.append(go, off); inner.append(title, spot, ...(r.you ? [] : [say, foot])); box.replaceChildren(inner, x); box.showModal();
+got.then(d => { if (!spot.isConnected) return; d ? spot.replaceWith(window.Profile.show(d)) : spot.textContent = 'This player’s profile isn’t visible.'; },
+() => { spot.textContent = navigator.onLine ? 'The profile didn’t load. Please try again later.' : 'You’re offline, so the profile didn’t load.'; });
+}
+async function rename(name) {
+const wrong = await account.rename(name); if (wrong) return wrong;
+if (!name) window.Profile.off();
+await Promise.allSettled([get('all'), get('today')]); return '';
 }
 async function save(name, f) {
 const go = f.querySelector('button'), say = f.querySelector('p'); if (go.disabled) return;
 go.disabled = true; say.textContent = '';
 try {
-say.textContent = await account.rename(name);
+say.textContent = await rename(name);
 if (!say.textContent) {
-await Promise.allSettled([get('all'), get('today')]);
 f.remove(); document.activeElement?.blur(); said = ''; show();
 }
 } catch { say.textContent = navigator.onLine ? 'That didn’t work. Please try again.' : 'You’re offline. Try again when you’re connected.'; }
@@ -139,5 +145,7 @@ document.addEventListener('account-changed', () => {
 data = {}; coming = {}; said = drawn = ''; turns.all++; turns.today++; localStorage.removeItem(KEY);
 $('board-join').replaceChildren(); $('board-me').replaceChildren(); show(); if (!$('stats-top').hidden) refresh(0);
 });
+window.KnowMy50Board = {about, async rename(name) { const wrong = await rename(name); if (!wrong) { said = ''; show(); } return wrong; },
+async mine() { if (!known('all')) { await get('all'); show(); } return known('all')?.rows.find(r => r.you); }};
 if (account.who() && !known('all')) (window.requestIdleCallback || setTimeout)(() => refresh(FRESH, ['all']));
 })();

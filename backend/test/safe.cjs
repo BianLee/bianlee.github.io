@@ -28,7 +28,7 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
   for(const[t,can]of Object.entries(tables))assert.deepEqual(can,{progress:['authenticated select','authenticated insert','authenticated update'],players:['authenticated select']}[t]||[],t);
   assert.equal(sql("select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity"),'0');
   const f=JSON.parse(sql(`select json_object_agg(proname,array(select r from unnest('{anon,authenticated}'::text[]) r where has_function_privilege(r,oid,'execute'))) from pg_proc where pronamespace='public'::regnamespace`));
-  for(const[n,can]of Object.entries(f))assert.deepEqual(can,{leaderboard:['anon','authenticated'],set_name:['authenticated'],report_name:['authenticated'],delete_account:['authenticated'],tally:['anon','authenticated'],numbers:['authenticated']}[n]||[],n);
+  for(const[n,can]of Object.entries(f))assert.deepEqual(can,{leaderboard:['anon','authenticated'],profile:['anon','authenticated'],set_name:['authenticated'],report_name:['authenticated'],delete_account:['authenticated'],tally:['anon','authenticated'],numbers:['authenticated']}[n]||[],n);
  });
  await check('only a listed account gets the numbers',async()=>{
   const u=ua;sql("insert into public.counts values ((now() at time zone 'America/New_York')::date,'age/0',3)");

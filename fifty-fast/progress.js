@@ -4,7 +4,7 @@
 // the progress both had when they last matched. Counts add up, so 5 answers here and 3 on a phone make 8.
 // Everything else keeps the better or newer of the two. The shapes are described in stats.js, places.js and game.js.
 const Progress = (() => {
-const KEYS = ['stats', 'streak', 'best', 'learn', 'daily', 'places', 'parks', 'times', 'hidden'];
+const KEYS = ['stats', 'streak', 'best', 'learn', 'daily', 'places', 'parks', 'times', 'hidden', 'profile'];
 const each = (a = {}, b = {}, f) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, f(k)]));
 const tidy = n => Math.round(n * 100) / 100;
 const added = (cloud = 0, here = 0, base = 0) => tidy(cloud + Math.max(0, here - base));
@@ -43,6 +43,9 @@ const place = (c, h, b) => h === undefined || h === b ? c ?? h : c === undefined
 const visit = (c, h) => !c || !h ? c || h : c[1] === h[1] ? [Math.max(c[0], h[0]), c[1]] : c[1] > h[1] ? c : h;
 const visits = (c = {}, h = {}) => ({v: 1, ...Object.fromEntries(['states', 'cities', 'airports'].map(kind => [kind, each(c[kind], h[kind], id => visit(c[kind]?.[id], h[kind]?.[id]))]))});
 
+// What the player put on their profile (profile.js): each part is [value, changed], and the later change wins.
+const newest = (c, h) => !c || !h ? c || h : c[1] >= h[1] ? c : h;
+
 function merge(cloud, here, base) {
   const [c, h, b] = [cloud, here, base].map(p => p || {}), [cs, hs, bs] = [c, h, b].map(p => p.stats || {});
   const days = most(cs.days, hs.days), {now, long} = streaks(c.streak, h.streak, days);
@@ -58,6 +61,7 @@ function merge(cloud, here, base) {
   if (c.places || h.places) out.places = visits(c.places, h.places);
   if (c.parks || h.parks) out.parks = each(c.parks, h.parks, id => visit(c.parks?.[id], h.parks?.[id]));
   if (c.hidden || h.hidden) out.hidden = each(c.hidden, h.hidden, tag => visit(c.hidden?.[tag], h.hidden?.[tag]));   // players hidden on the leaderboard
+  if (c.profile || h.profile) out.profile = each(c.profile, h.profile, k => newest(c.profile?.[k], h.profile?.[k]));
   const d = daily(c.daily, h.daily); if (d) out.daily = d;
   return out;
 }

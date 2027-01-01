@@ -188,9 +188,10 @@ return x;
 }
 const asked = location.hash.match(/^#play=([\w-]+)$/)?.[1];
 if (asked === 'daily' || CARDS[asked]) pressed = asked === 'daily' ? asked : 'mode-' + asked;
+const guest = location.hash.match(/^#player=([\da-f-]{36})$/)?.[1];
 const again = !!history.state?.deep, own = {learn: 'learn', 'states-visited-map': 'places', stats: 'stats', 'daily-us-geography-game': 'daily'}[location.pathname.match(/^\/knowmy50\/([\w-]+)\/$/)?.[1]];
 const opens = location.hash.match(/^#open=(learn|places|stats)$/)?.[1] || own;
 if (TABS[opens]) pressed = TABS[opens][2]; else if (own && again) pressed = own;
 if (pressed) root.dataset.going = own && again ? 'again' : '';
-return {stays: !!(own && pressed), get wants() { return pressed; }, get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
+return {guest, stays: !!(own && pressed), get wants() { return pressed; }, get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
 })();

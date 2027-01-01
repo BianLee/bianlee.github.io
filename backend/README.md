@@ -6,6 +6,7 @@ Accounts and saved progress are kept in [Supabase](https://supabase.com).
 - `leaderboard.sql` came next: the names players choose, their daily game points, and `leaderboard()`, the only way to read them.
 - `safety.sql` came after that: reporting names, a limit on changing them, and checks on daily game points. Reported names are in the `reports` table, and names nobody can use in `refused_names`.
 - `totals.sql` keeps each player's total beside their name, so that a look at the leaderboard costs the database next to nothing, however many games have been played.
+- `profiles.sql` is for profiles other players can open: it copies out what a player chose to show, and nothing else.
 - `counts.sql` is for seeing how much the website is played: one number a day for each thing counted, and nothing about any player. `fifty-fast/count.js` sends the counts and lists what they mean.
 - `numbers.sql` is for `fifty-fast/numbers.html`, the page with those numbers. Only accounts listed in `watchers` get an answer; the file says how to add one.
 - `safety-undo.sql` takes `safety.sql` back, except the room for bigger saves.

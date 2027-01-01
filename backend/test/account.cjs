@@ -34,7 +34,7 @@ const LATER=()=>{if(!location.host)return;const old=()=>{const a=JSON.parse(loca
  const c=await dev(ann); await seed(c,{stats:st({'x|y':[2,2,4,1.5,50,0]},{[today-1]:3000}),streak:{n:4,last:today-1},best:{quick:900}});
  await stats(c); await signin(c);
  assert.deepEqual((await get(c,'stats')).q['x|y'],[7,5,13,1.5,100,1]); assert.deepEqual(await get(c,'streak'),{n:5,last:today}); assert.equal((await get(c,'best')).quick,900);
- await a.reload(); await a.waitForFunction(()=>JSON.parse(localStorage['fifty-fast-streak']).n===5); assert.match(await a.textContent('#score'),/5-day/); console.log('two devices ok');
+ await a.reload(); await a.waitForFunction(()=>JSON.parse(localStorage['fifty-fast-streak']).n===5); await a.click('[data-tab=home]'); await a.waitForFunction(()=>/5-day/.test(document.querySelector('#score').textContent)); console.log('two devices ok');
  // places: logged on one device, shown on another, taken back there, gone from both
  if(await a.locator('#back').isVisible())await home(a); await a.click('[data-tab=places]'); assert(!await a.locator('#account-places').isVisible()); await a.click('#places-more'); await a.click('#places-rows .chip:has-text("Nevada")'); await a.waitForTimeout(6500);
  await c.reload(); await c.click('[data-tab=places]'); await c.click('#places-more'); await c.waitForSelector('#places-rows .chip[aria-pressed=true]:has-text("Nevada")'); await c.waitForTimeout(1200);
@@ -71,7 +71,7 @@ const LATER=()=>{if(!location.host)return;const old=()=>{const a=JSON.parse(loca
  // delete on a, c finds out, keeps progress
  await stats(a); await a.click('#login'); await a.click('text=Delete account'); await a.waitForSelector('#account-box .go:has-text("Delete")'); await a.screenshot({path:'/tmp/del.png'}); await a.click('#account-box .go:has-text("Delete")'); await a.waitForSelector('text=Account deleted'); await a.click('#account-box .x'); assert(await a.locator('#account-stats').isVisible());
  assert.deepEqual((await go('progress?select=player',A))[1],[]); assert.equal((await go('progress?select=player',B))[1].length,1); assert.equal((await get(a,'stats')).q['x|y'][0],8); assert.equal(await get(a,'account'),null);
- await c.reload(); await c.waitForTimeout(2500); assert.equal(await get(c,'account'),null); assert.equal((await get(c,'stats')).q['x|y'][0],8);
+ await c.goto('http://localhost:8123/fifty-fast/'); await c.waitForFunction(()=>!localStorage['fifty-fast-account']); assert.equal((await get(c,'stats')).q['x|y'][0],8);
  await stats(c); made.delete(ann); await signin(c); assert.equal((await get(c,'stats')).q['x|y'][0],8); assert.deepEqual((await go('progress?select=player',A))[1],[]); console.log('delete ok');
  // offer after the daily game only
  const d=await dev('d'+id); await d.click('#daily'); for(let i=0;i<150&&!await d.locator('#end').isVisible();i++){await d.click('#skip').catch(()=>{});await d.waitForTimeout(60)} assert(await d.locator('#account-offer').isVisible()); await d.screenshot({path:'/tmp/end.png'});

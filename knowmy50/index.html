@@ -156,7 +156,7 @@ header{grid-column:1/-1}
 </style>
 <link rel="stylesheet" href="packed/home.css?v=6a6696be">
 <link rel="stylesheet" href="packed/stats.css?v=cb757253">
-<link rel="stylesheet" href="packed/board.css?v=5f1b6342">
+<link rel="stylesheet" href="packed/board.css?v=14f4940f">
 <link rel="stylesheet" href="packed/phone.css?v=bb8aff58">
 <link rel="stylesheet" href="packed/maptap.css?v=70e4bb61">
 <link rel="stylesheet" href="packed/picks.css?v=f548c2cb">
@@ -164,12 +164,13 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="packed/rounds.css?v=7a771939">
 <link rel="stylesheet" href="packed/pin.css?v=b3ef0d84">
 <link rel="stylesheet" href="packed/mystery.css?v=adfef93d">
-<link rel="stylesheet" href="packed/places.css?v=5f10b99d">
+<link rel="stylesheet" href="packed/places.css?v=c7114784">
 <link rel="stylesheet" href="packed/photos.css?v=a0065a6d">
 <link rel="stylesheet" href="packed/play.css?v=fdce6853">
 <link rel="stylesheet" href="packed/zoom.css?v=bf26339d">
 <link rel="stylesheet" href="packed/learn.css?v=98880ae4">
 <link rel="stylesheet" href="packed/account.css?v=36736c66">
+<link rel="stylesheet" href="packed/profile.css?v=7de8f444">
 <link rel="stylesheet" href="packed/tabs.css?v=e843337b">
 <link rel="stylesheet" href="packed/welcome.css?v=c7553ba9">
 <link rel="stylesheet" href="packed/hover.css?v=dac55e4f">
@@ -182,14 +183,15 @@ header{grid-column:1/-1}
 <link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=7e2e438b">
 <link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="trips.txt?v=5f45f430">
 <link rel="soon" href="packed/story.js?v=f4369f3b">
-<link rel="soon" href="packed/places.js?v=bb61a701">
+<link rel="soon" href="packed/places.js?v=1c1cd00d">
 <link rel="soon" href="cards-more.js?v=165e47c0">
-<link rel="soon" href="packed/progress.js?v=32ba43ac">
+<link rel="soon" href="packed/progress.js?v=c10a1311">
 <link rel="soon" href="packed/cloud-config.js?v=0235d1a5">
 <link rel="soon" href="packed/visits.js?v=5c61ae6b">
 <link rel="soon" href="packed/count.js?v=e029e519">
-<link rel="soon" href="packed/account.js?v=0069c156">
-<link rel="soon" href="packed/board.js?v=d3f26439">
+<link rel="soon" href="packed/account.js?v=21caa09f">
+<link rel="soon" href="packed/board.js?v=a758f7a5">
+<link rel="soon" href="packed/profile.js?v=c628dd01">
 <link id="spots" rel="idle" href="spots.txt?v=6043c814">
 <link id="variety" rel="idle" href="packed/variety.js?v=7d53c597">
 <link id="outlines" rel="idle" href="outlines.js?v=d9cde1e6">
@@ -197,7 +199,7 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="packed/symbols.js?v=127d238b"></script>
 <script src="packed/welcome.js?v=8b9c9a49"></script>
-<script src="packed/start.js?v=97b45beb"></script>
+<script src="packed/start.js?v=55a3d7f2"></script>
 <script>
 { const e = document.createElement('link'); e.rel = 'expect'; e.blocking = 'render'; e.href = location.href.split('#')[0] + '#level'; document.head.append(e); }
 </script></head><body class="home">
@@ -219,7 +221,7 @@ header{grid-column:1/-1}
 <div id="turn"><button id="prev" title="Previous"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>Previous</span></button><button id="jump" type="button" hidden></button><button id="more" class="go" title="Next"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg><span>Next</span></button><button id="restart" class="bare">Start over</button><p id="tap">Tap another state on the map to jump to it.</p></div></div></section>
 <section id="stats-top" hidden><h2 aria-level="1">Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><div id="stats-empty"><p id="stats-new">Play a round and your results show up here: how many you get right, how fast you are, and which states you know best.</p><button id="stats-first" class="go" type="button">Play today’s game</button></div></section>
 <section id="stats-board" hidden><div id="board-head"><p>Points from the daily game, where everyone gets the same questions. Faster answers earn more.</p><div id="board-span" role="group" aria-label="Rank by"><button type="button" data-span="all">All time</button><button type="button" data-span="today">Today</button></div></div>
-<div id="board-join"></div><table hidden><thead><tr><th scope="col"><span aria-hidden="true">#</span></th><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table><p id="board-say" role="status"></p><button id="board-more" class="bare" type="button" hidden>Show more</button><button id="board-back" class="bare" type="button" hidden></button><p id="board-hint" hidden>Tap a player to report their name or hide them.</p><div id="board-me"></div></section>
+<div id="board-join"></div><table hidden><thead><tr><th scope="col"><span aria-hidden="true">#</span></th><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table><p id="board-say" role="status"></p><button id="board-more" class="bare" type="button" hidden>Show more</button><button id="board-back" class="bare" type="button" hidden></button><p id="board-hint" hidden>Tap a player to see their profile.</p><div id="board-me"></div></section>
 <section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
 <div id="stats-days" hidden><h3 aria-level="2">Daily games</h3><div><p id="stats-day"></p><div id="stats-bars" role="img"></div><p id="stats-ends"><span></span><span>Today</span></p></div></div>
 <div id="stats-rounds"><h3 aria-level="2">By mode</h3><table><thead><tr><th scope="col">Mode</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>

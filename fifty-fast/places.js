@@ -72,8 +72,8 @@ const stateOf = city => city.slice(-2), nameOf = city => city.slice(0, -4);
 const byName = (a, b) => a.localeCompare(b);
 
 // Everything in the log that counts, with states worked out from their cities and parks. A park in several states marks none of them.
-function been() {
-  const log = read(), cities = on(log.cities), airports = on(log.airports), parks = on(log.parks);
+function been(log = read()) {
+  const cities = on(log.cities), airports = on(log.airports), parks = on(log.parks);
   return {cities, airports, parks, states: new Set([...on(log.states), ...cities.map(stateOf), ...parks.map(parkIn)].filter(g.name))};
 }
 
@@ -191,10 +191,11 @@ const FROM_LEFT = ['TX', 'NV', 'MN', 'FL', 'GA'];
 // Alaska's long chain of islands would push the stars out of the state, so its flag covers the mainland and the rest is its blue.
 const MAINLAND = {AK: {part: [.37, .1, .42, .5], color: '#0f1f4c'}};   // part: x, y, width and height, as shares of the state's box
 const flags = {};   // id: a promise of {img, color, box, x, y, w, h}, in the map's own units, or of null when the flag doesn't load
-const flagOf = id => flags[id] ||= new Promise(done => {
+const flagOf = (id, shape = shapeOf(id)) => flags[id] ||= new Promise(done => {   // shape: one that is on the screen, to measure
   const img = new Image();
   img.onload = () => {
-    const all = shapeOf(id).getBBox(), {part, color} = MAINLAND[id] || {}, b = part ? {x: all.x + all.width * part[0], y: all.y + all.height * part[1], width: all.width * part[2], height: all.height * part[3]} : all;
+    const all = shape.getBBox(); if (!all.width) return img.onerror();
+    const {part, color} = MAINLAND[id] || {}, b = part ? {x: all.x + all.width * part[0], y: all.y + all.height * part[1], width: all.width * part[2], height: all.height * part[3]} : all;
     const scale = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight) * 1.02;   // a little over, for the soft edge some of the pictures have
     const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
     done({img, color, box: all, x: b.x - (w - b.width) * (FROM_LEFT.includes(id) ? 0 : .5), y: b.y - (h - b.height) / 2, w, h});
@@ -202,6 +203,10 @@ const flagOf = id => flags[id] ||= new Promise(done => {
   img.onerror = () => { delete flags[id]; done(null); };   // tried again at the next drawing
   img.src = g.flagUrl(id);
 });
+// A flag cut to its state's shape. cut: an id for the shape that no other map on the page uses.
+function cloth({img, color, box, x, y, w, h}, shape, cut) {
+  return `<clipPath id="${cut}"><path d="${shape.getAttribute('d')}"/></clipPath><g clip-path="url(#${cut})">${color ? `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="${color}"/>` : ''}<image href="${img.src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>`;
+}
 // Until its flag is there, a state is gray, and plain black if it doesn't load. The flags lie under the states, each cut to its state's
 // shape, and a state lets its own show through. (As patterns filling the states, they took the browser about four times the work to
 // draw while the map zooms.)
@@ -209,9 +214,8 @@ async function fly(id) {
   const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
   shape.style.setProperty('--flag', 'var(--knob)');
   const f = await flagOf(id); if (!f) return shape.style.removeProperty('--flag');
-  const {x, y, width, height} = f.box;
   if (!$('place-flags')) $('land').insertAdjacentHTML('beforebegin', '<g id="place-flags"></g>');
-  $('place-flags').insertAdjacentHTML('beforeend', `<g id="flag-${id}"><clipPath id="cut-${id}"><path d="${shape.getAttribute('d')}"/></clipPath><g clip-path="url(#cut-${id})">${f.color ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></g></g>`);
+  $('place-flags').insertAdjacentHTML('beforeend', `<g id="flag-${id}">${cloth(f, shape, 'cut-' + id)}</g>`);
   shape.style.setProperty('--flag', 'transparent');
   $('flag-' + id).toggleAttribute('hidden', !shape.classList.contains('got'));   // taken back meanwhile
 }
@@ -219,10 +223,9 @@ async function fly(id) {
 // Marks the logged cities with dots and the airports with planes, all the same size on the screen however far the map is zoomed in.
 // Every mark stays at its real spot. A plane right by a dot joins it, as a larger dot with a plane inside, and of planes on top of
 // each other one is drawn. Zooming in pulls them apart, and gives room for names.
-function marks({cities, airports, parks} = been()) {
-  if (!document.body.classList.contains('places')) return;
-  const {box, u} = g.view(), NS = 'http://www.w3.org/2000/svg', w = box[2] / u, h = box[3] / u;
-  const svg = (tag, at, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
+const NS = 'http://www.w3.org/2000/svg', svg = (tag, at, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
+function symbols({cities, airports, parks}, {box, u}, into) {
+  const w = box[2] / u, h = box[3] / u;
   const known = (list, from) => list.map(id => from.get(id)).filter(p => p?.at).map(p => ({p, x: (p.at[0] - box[0]) / u, y: (p.at[1] - box[1]) / u})).filter(m => m.x > -9 && m.x < w + 9 && m.y > -9 && m.y < h + 9);
   const dots = known(cities, CITY).sort((a, b) => a.p.rank - b.p.rank), planes = [];
   const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
@@ -234,7 +237,12 @@ function marks({cities, airports, parks} = been()) {
     const e = mark(m, m.joined ? 'flight joined' : 'flight'); if (m.joined) svg('circle', {r: 8.5}, e);
     svg('path', {d: PLANE, transform: `scale(${m.joined ? .4 : .44}) translate(-16 -16)`}, e); return {m, e, r: 9};
   }), ...trees.map(m => { const e = mark(m, 'park'); svg('path', {d: TREE, transform: 'scale(.4) translate(-16 -16)'}, e); return {m, e, r: 8}; })];
-  $('fx').replaceChildren(all);
+  into.replaceChildren(all);
+  return {drawn, w, h};
+}
+function marks(now = been()) {
+  if (!document.body.classList.contains('places')) return;
+  const {box} = g.view(), {drawn, w, h} = symbols(now, g.view(), $('fx'));
   if (box[2] > g.view().whole * .55) return;
   const taken = [[w - 46, h - 90, w, h], ...drawn.map(({m, r}) => [m.x - r, m.y - r, m.x + r, m.y + r])];   // the zoom buttons, and every mark
   for (const {m, e} of drawn) {   // cities first, the biggest of them before the rest
@@ -389,5 +397,30 @@ function init(game) {
   });
   let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (document.body.classList.contains('places')) draw(); } });
 }
-return {init, draw, marks: () => marks(), PLANE, TREE};
+
+/* ---------- for profiles (profile.js) ---------- */
+// The cities a name could mean, for choosing a hometown or a favorite. The search looks at the open list and state, so it is told cities for a moment.
+function cityNamed(text) {
+  const was = [tab, st]; tab = 'cities'; st = null;
+  try { const sure = search(text); return [...sure, ...guesses(text, sure.length ? sure : null)].map(c => c.id); } finally { [tab, st] = was; }
+}
+// A small map of a log, which can be another player's: {states: [ids], cities, airports, parks}. Only places the game knows are in it, so
+// nothing another player typed is ever shown. Answers the map, how many there are of each, and live(), to call once the map is on the screen.
+function portrait(log) {
+  const one = list => Object.fromEntries((list || []).map(id => [id, [1, 0]])), all = been({states: one(log.states), cities: one((log.cities || []).filter(id => CITY.has(id))), airports: one((log.airports || []).filter(id => AIRPORT.has(id))), parks: one((log.parks || []).filter(id => PARK.has(id)))});
+  const map = document.createElementNS(NS, 'svg'), box = [-61, 11, 1021, 598], size = {states: [...all.states].filter(id => id !== 'DC').length, cities: all.cities.length, airports: all.airports.length, parks: all.parks.length};
+  map.setAttribute('viewBox', box.join(' ')); map.setAttribute('class', 'portrait'); map.setAttribute('role', 'img'); map.setAttribute('aria-label', `Map with ${size.states} of 50 states filled in`);
+  const flown = svg('g', {}, map), land = svg('g', {class: 'land'}, map), over = svg('g', {}, map);
+  for (const s of [...STATES].sort((a, b) => all.states.has(a.id) - all.states.has(b.id))) svg('path', {d: s.d, class: all.states.has(s.id) ? 'got' : ''}, land).dataset.st = s.id;
+  const live = () => {
+    const fit = () => { const u = box[2] / (map.clientWidth || 1); map.style.setProperty('--u', u); symbols(all, {box, u}, over); };
+    new ResizeObserver(fit).observe(map); fit();
+    for (const shape of land.querySelectorAll('.got')) flagOf(shape.dataset.st, shape).then(f => {
+      if (f) { flown.insertAdjacentHTML('beforeend', cloth(f, shape, 'seen-' + shape.dataset.st)); shape.classList.add('flown'); } else shape.classList.add('plain');
+    });
+  };
+  return {map, size, live};
+}
+const own = () => { const {cities, airports, parks, states} = been(); return {states: [...states], cities, airports, parks}; };
+return {init, draw, marks: () => marks(), PLANE, TREE, ready: () => fetchPlaces().then(() => CITIES.length > 0), cityNamed, knows: id => CITY.has(id), portrait, own};
 })();

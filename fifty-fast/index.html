@@ -174,7 +174,7 @@ header{grid-column:1/-1}
 </style>
 <link rel="stylesheet" href="home.css?v=4fb196d3">
 <link rel="stylesheet" href="stats.css?v=c2aca2d7">
-<link rel="stylesheet" href="board.css?v=4066a6c4">
+<link rel="stylesheet" href="board.css?v=c5d23b54">
 <link rel="stylesheet" href="phone.css?v=98454f32">
 <link rel="stylesheet" href="maptap.css?v=f3aed37d">
 <link rel="stylesheet" href="picks.css?v=0cc0c7d0">
@@ -182,12 +182,13 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="rounds.css?v=3c4e13b4">
 <link rel="stylesheet" href="pin.css?v=7b93d868">
 <link rel="stylesheet" href="mystery.css?v=470d915c">
-<link rel="stylesheet" href="places.css?v=46477d02">
+<link rel="stylesheet" href="places.css?v=9863ea34">
 <link rel="stylesheet" href="photos.css?v=83e47f79">
 <link rel="stylesheet" href="play.css?v=de64d74d">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9020a252">
 <link rel="stylesheet" href="account.css?v=029c724f">
+<link rel="stylesheet" href="profile.css?v=5d4c8baa">
 <link rel="stylesheet" href="tabs.css?v=17cb102d">
 <link rel="stylesheet" href="welcome.css?v=7051005c">
 <link rel="stylesheet" href="hover.css?v=cc2b10f0">
@@ -200,14 +201,15 @@ header{grid-column:1/-1}
 <link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=7e2e438b">
 <link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="trips.txt?v=5f45f430">
 <link rel="soon" href="story.js?v=d6c32d11">
-<link rel="soon" href="places.js?v=f08dddeb">
+<link rel="soon" href="places.js?v=9f3174a3">
 <link rel="soon" href="cards-more.js?v=165e47c0">
-<link rel="soon" href="progress.js?v=2c91b01c">
+<link rel="soon" href="progress.js?v=dd4fda73">
 <link rel="soon" href="cloud-config.js?v=e56e9f8e">
 <link rel="soon" href="visits.js?v=8e508890">
 <link rel="soon" href="count.js?v=965c55d1">
-<link rel="soon" href="account.js?v=d86bfbce">
-<link rel="soon" href="board.js?v=bae60e3f">
+<link rel="soon" href="account.js?v=1d7abfd4">
+<link rel="soon" href="board.js?v=d5429526">
+<link rel="soon" href="profile.js?v=94cd3ee4">
 <link id="spots" rel="idle" href="spots.txt?v=6043c814">
 <link id="variety" rel="idle" href="variety.js?v=e7c81170">
 <link id="outlines" rel="idle" href="outlines.js?v=d9cde1e6">
@@ -215,7 +217,7 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=f12a2735"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=4487f5ab"></script>
+<script src="start.js?v=71c92eaa"></script>
 <script>
 // Nothing shows until START.draw() below has run, or the page would jump as it fills. The whole address is needed, since <base> would turn #level into another page's.
 { const e = document.createElement('link'); e.rel = 'expect'; e.blocking = 'render'; e.href = location.href.split('#')[0] + '#level'; document.head.append(e); }
@@ -238,7 +240,7 @@ header{grid-column:1/-1}
 <div id="turn"><button id="prev" title="Previous"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>Previous</span></button><button id="jump" type="button" hidden></button><button id="more" class="go" title="Next"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg><span>Next</span></button><button id="restart" class="bare">Start over</button><p id="tap">Tap another state on the map to jump to it.</p></div></div></section>
 <section id="stats-top" hidden><h2 aria-level="1">Stats</h2><div id="stats-tabs" role="group" aria-label="Show" hidden><button type="button" data-show="you">Your stats</button><button type="button" data-show="board">Leaderboard</button></div><div id="stats-tiles"></div><div id="stats-empty"><p id="stats-new">Play a round and your results show up here: how many you get right, how fast you are, and which states you know best.</p><button id="stats-first" class="go" type="button">Play today’s game</button></div></section>
 <section id="stats-board" hidden><div id="board-head"><p>Points from the daily game, where everyone gets the same questions. Faster answers earn more.</p><div id="board-span" role="group" aria-label="Rank by"><button type="button" data-span="all">All time</button><button type="button" data-span="today">Today</button></div></div>
-<div id="board-join"></div><table hidden><thead><tr><th scope="col"><span aria-hidden="true">#</span></th><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table><p id="board-say" role="status"></p><button id="board-more" class="bare" type="button" hidden>Show more</button><button id="board-back" class="bare" type="button" hidden></button><p id="board-hint" hidden>Tap a player to report their name or hide them.</p><div id="board-me"></div></section>
+<div id="board-join"></div><table hidden><thead><tr><th scope="col"><span aria-hidden="true">#</span></th><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Points</th></tr></thead><tbody id="board-rows"></tbody></table><p id="board-say" role="status"></p><button id="board-more" class="bare" type="button" hidden>Show more</button><button id="board-back" class="bare" type="button" hidden></button><p id="board-hint" hidden>Tap a player to see their profile.</p><div id="board-me"></div></section>
 <section id="stats-rest" hidden><div id="stats-missed"><p id="stats-left"></p><button id="stats-go" class="go"></button><details id="stats-look"><summary>See the questions and answers</summary><ol id="stats-qs"></ol></details></div>
 <div id="stats-days" hidden><h3 aria-level="2">Daily games</h3><div><p id="stats-day"></p><div id="stats-bars" role="img"></div><p id="stats-ends"><span></span><span>Today</span></p></div></div>
 <div id="stats-rounds"><h3 aria-level="2">By mode</h3><table><thead><tr><th scope="col">Mode</th><th scope="col">Right</th><th scope="col">Best score</th></tr></thead><tbody id="stats-rows"></tbody></table><button id="stats-more" class="bare" type="button"></button></div></section>

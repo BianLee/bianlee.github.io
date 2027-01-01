@@ -1,5 +1,5 @@
 const Progress = (() => {
-const KEYS = ['stats', 'streak', 'best', 'learn', 'daily', 'places', 'parks', 'times', 'hidden'];
+const KEYS = ['stats', 'streak', 'best', 'learn', 'daily', 'places', 'parks', 'times', 'hidden', 'profile'];
 const each = (a = {}, b = {}, f) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, f(k)]));
 const tidy = n => Math.round(n * 100) / 100;
 const added = (cloud = 0, here = 0, base = 0) => tidy(cloud + Math.max(0, here - base));
@@ -28,6 +28,7 @@ return i >= 0 && y[i] > x[i] ? h : c;
 const place = (c, h, b) => h === undefined || h === b ? c ?? h : c === undefined || c === b ? h : Math.max(c, h);
 const visit = (c, h) => !c || !h ? c || h : c[1] === h[1] ? [Math.max(c[0], h[0]), c[1]] : c[1] > h[1] ? c : h;
 const visits = (c = {}, h = {}) => ({v: 1, ...Object.fromEntries(['states', 'cities', 'airports'].map(kind => [kind, each(c[kind], h[kind], id => visit(c[kind]?.[id], h[kind]?.[id]))]))});
+const newest = (c, h) => !c || !h ? c || h : c[1] >= h[1] ? c : h;
 function merge(cloud, here, base) {
 const [c, h, b] = [cloud, here, base].map(p => p || {}), [cs, hs, bs] = [c, h, b].map(p => p.stats || {});
 const days = most(cs.days, hs.days), {now, long} = streaks(c.streak, h.streak, days);
@@ -43,6 +44,7 @@ if (c.learn || h.learn) out.learn = each(c.learn, h.learn, k => place(c.learn?.[
 if (c.places || h.places) out.places = visits(c.places, h.places);
 if (c.parks || h.parks) out.parks = each(c.parks, h.parks, id => visit(c.parks?.[id], h.parks?.[id]));
 if (c.hidden || h.hidden) out.hidden = each(c.hidden, h.hidden, tag => visit(c.hidden?.[tag], h.hidden?.[tag]));
+if (c.profile || h.profile) out.profile = each(c.profile, h.profile, k => newest(c.profile?.[k], h.profile?.[k]));
 const d = daily(c.daily, h.daily); if (d) out.daily = d;
 return out;
 }

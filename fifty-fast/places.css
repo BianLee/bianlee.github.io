@@ -12,11 +12,11 @@
 .places #land path.got{fill:var(--flag,var(--accent));stroke:var(--ink)}
 :root[data-theme=dark] .places #land path.got{stroke:color-mix(in srgb,var(--ink) 60%,var(--page))}   /* gray shows between two white flags and around a navy one */
 body:not(.places) #place-flags{display:none}
-#map .mark{pointer-events:none}
-#map .mark circle{fill:var(--sea);stroke:var(--ink);stroke-width:1.2px}
-#map .mark path{fill:var(--sea);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;transform-box:view-box;transform-origin:0 0}
-#map .joined path{fill:var(--ink);stroke:none}
-#map .mark text{font-size:var(--t-tiny);stroke-width:4px}
+:is(#map,.portrait) .mark{pointer-events:none}
+:is(#map,.portrait) .mark circle{fill:var(--sea);stroke:var(--ink);stroke-width:1.2px}
+:is(#map,.portrait) .mark path{fill:var(--sea);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;transform-box:view-box;transform-origin:0 0}
+:is(#map,.portrait) .joined path{fill:var(--ink);stroke:none}
+:is(#map,.portrait) .mark text{font-size:var(--t-tiny);stroke-width:4px}
 /* Things to pick from: the Learn page's list of cards, and the lists here (.names). */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:var(--t-note);padding:var(--p-small);min-height:var(--h-button);text-align:left;background:var(--fill);box-shadow:var(--lift)}

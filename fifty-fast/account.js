@@ -134,7 +134,8 @@ async function sync(leaving) {
 }
 // Without a connection Supabase's library keeps the sign-in when asked to sign out, so it is also taken out of the browser here.
 const signOut = async () => { await db?.auth.signOut({scope: 'local'}).catch(() => {}); email = ''; try { localStorage.removeItem(SESSION); } catch {} };
-const forget = async () => { put('account', null); await signOut(); };
+// A new account made here later starts with its profile off, so nothing of it shows before the player says so.
+const forget = async () => { put('account', null); put('profile', null); await signOut(); };
 const soon = (wait = 1500) => { clearTimeout(timer); timer = setTimeout(sync, wait); };
 // Something here isn't in the account yet. The account can also hold more than this device knows about, which is nothing to save.
 const unsaved = () => { const {base} = active(), here = progress(); return !Progress.same(here, base) && !Progress.same(Progress.merge(base, here, base), base); };
@@ -196,6 +197,7 @@ const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html';
 
 const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('key').after(offer);
 const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
+const mine = press('Your profile', 'bare', () => window.Profile?.mine()); mine.id = 'account-profile'; $('places-note').before(mine);
 const keep = press('Save them to an account', 'bare', () => open('up')); keep.id = 'account-stats'; $('stats-where').after(' ', keep);
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box); const x = START.closer(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
@@ -207,8 +209,8 @@ function draw() {
   const a = get('account'), on = !!a && !a.out, ok = saves();
   // After a round this shows only for the daily game, which is where a streak is at stake.
   offer.hidden = on || !ok || !/^Game /.test($('which').textContent);
-  log.hidden = keep.hidden = on || !ok; START.who(on);
-  $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : ok ? 'Your log is saved on this device only.' : LOST_ON_CLOSE;
+  log.hidden = keep.hidden = on || !ok; mine.hidden = !on; START.who(on);
+  $('places-where').textContent = on ? get('profile')?.open?.[0] ? 'Your log is saved to your account, and other players can see it on your profile.' : 'Your log is saved to your account. Only you can see it.' : ok ? 'Your log is saved on this device only.' : LOST_ON_CLOSE;
   $('stats-where').textContent = note || (on ? how() : a?.out === 'expired' ? 'You were signed out. Sign in again to keep saving your progress. Nothing here is lost.' : ok ? 'Your stats are saved on this device only.' : LOST_ON_CLOSE);
   if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
 }
@@ -224,7 +226,7 @@ function account() {
   const {who} = get('account'), out = press(leaving ? 'Signing out…' : 'Sign out', 'other', async () => { leaving = true; account(); await leave(); leaving = false; box.close(); });
   const saved = make('p', how()), foot = make('div', '', 'foot'); saved.setAttribute('role', 'status'); out.disabled = leaving;
   foot.append(press('Delete account', 'bare', () => open('delete')), privacy());
-  fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, foot);
+  fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, press('Your profile', 'other', () => { box.close(); window.Profile?.mine(); }), out, foot);
 }
 const tell = (title, text) => fill('told', make('h3', title), make('p', text));
 // The box: making an account ('up'), signing in ('in'), or deleting one ('delete').
@@ -285,7 +287,7 @@ function open(kind, address = '') {
     go.disabled = false;
   });
   form.append(...(del ? [] : up ? [email, look, nick] : [email, look]), go);
-  const parts = [title, make('p', del ? 'This erases your account, the progress saved in it and your place on the leaderboard. It can’t be undone. Progress on this device stays.'
+  const parts = [title, make('p', del ? 'This erases your account, the progress saved in it, your profile and your place on the leaderboard. It can’t be undone. Progress on this device stays.'
     : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
     : 'What you’ve done on this device is added to your account.'), form, say];
   if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet. Everyone can see your leaderboard name and daily game points, but not your email.', 'small'));
@@ -295,17 +297,22 @@ function open(kind, address = '') {
   if (!del) (address ? pass : email).focus();
 }
 
-// What the leaderboard (board.js) needs. Reading it takes no account, so Supabase's library loads only for players who have one.
+// What anyone can read, with or without an account. Supabase's library loads only for players who have one.
+async function publicly(what, asked) {
+  if (active()) { await connect(); return ask(db.rpc(what, asked)); }
+  const r = await fetch(`${config.url}/rest/v1/rpc/${what}`, {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify(asked)});
+  if (!r.ok) throw new Error(`The ${what} answered ${r.status}`);
+  return r.json();
+}
+// What the leaderboard (board.js) and profiles (profile.js) need.
 window.KnowMy50Account = {
   who: () => active()?.uid || '', signUp: () => open('up'), signIn: () => open('in'), rename, sync, soon,
   async report(tag, seen) { await connect(); return ask(db.rpc('report_name', {tag, seen})); },   // 'ok', 'changed', 'limit' or 'invalid'
   behind: () => !!active()?.late,   // a finished daily game isn't in the account yet
-  async board(day, skip) {
-    if (active()) { await connect(); return ask(db.rpc('leaderboard', {day, skip})); }
-    const r = await fetch(config.url + '/rest/v1/rpc/leaderboard', {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify({day, skip})});
-    if (!r.ok) throw new Error('The leaderboard answered ' + r.status);
-    return r.json();
-  }
+  // Saves now. True once everything on this device is in the account.
+  async save() { await sync(); return !!active() && !state && !unsaved(); },
+  board: (day, skip) => publicly('leaderboard', {day, skip}),
+  profile: who => publicly('profile', {who})
 };
 
 // The button at the top of the start page.

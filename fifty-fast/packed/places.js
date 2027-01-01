@@ -54,8 +54,8 @@ document.dispatchEvent(new Event('places-changed'));
 const on = list => Object.keys(list).filter(id => list[id][0]);
 const stateOf = city => city.slice(-2), nameOf = city => city.slice(0, -4);
 const byName = (a, b) => a.localeCompare(b);
-function been() {
-const log = read(), cities = on(log.cities), airports = on(log.airports), parks = on(log.parks);
+function been(log = read()) {
+const cities = on(log.cities), airports = on(log.airports), parks = on(log.parks);
 return {cities, airports, parks, states: new Set([...on(log.states), ...cities.map(stateOf), ...parks.map(parkIn)].filter(g.name))};
 }
 const parkIn = id => { const s = PARK.get(id)?.sts; return s?.length === 1 ? s[0] : null; };
@@ -151,10 +151,11 @@ const shapeOf = id => document.querySelector(`#land [data-st="${id}"]`);
 const FROM_LEFT = ['TX', 'NV', 'MN', 'FL', 'GA'];
 const MAINLAND = {AK: {part: [.37, .1, .42, .5], color: '#0f1f4c'}};
 const flags = {};
-const flagOf = id => flags[id] ||= new Promise(done => {
+const flagOf = (id, shape = shapeOf(id)) => flags[id] ||= new Promise(done => {
 const img = new Image();
 img.onload = () => {
-const all = shapeOf(id).getBBox(), {part, color} = MAINLAND[id] || {}, b = part ? {x: all.x + all.width * part[0], y: all.y + all.height * part[1], width: all.width * part[2], height: all.height * part[3]} : all;
+const all = shape.getBBox(); if (!all.width) return img.onerror();
+const {part, color} = MAINLAND[id] || {}, b = part ? {x: all.x + all.width * part[0], y: all.y + all.height * part[1], width: all.width * part[2], height: all.height * part[3]} : all;
 const scale = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight) * 1.02;
 const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
 done({img, color, box: all, x: b.x - (w - b.width) * (FROM_LEFT.includes(id) ? 0 : .5), y: b.y - (h - b.height) / 2, w, h});
@@ -162,20 +163,21 @@ done({img, color, box: all, x: b.x - (w - b.width) * (FROM_LEFT.includes(id) ? 0
 img.onerror = () => { delete flags[id]; done(null); };
 img.src = g.flagUrl(id);
 });
+function cloth({img, color, box, x, y, w, h}, shape, cut) {
+return `<clipPath id="${cut}"><path d="${shape.getAttribute('d')}"/></clipPath><g clip-path="url(#${cut})">${color ? `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="${color}"/>` : ''}<image href="${img.src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>`;
+}
 async function fly(id) {
 const shape = shapeOf(id); if (shape.style.getPropertyValue('--flag')) return;
 shape.style.setProperty('--flag', 'var(--knob)');
 const f = await flagOf(id); if (!f) return shape.style.removeProperty('--flag');
-const {x, y, width, height} = f.box;
 if (!$('place-flags')) $('land').insertAdjacentHTML('beforebegin', '<g id="place-flags"></g>');
-$('place-flags').insertAdjacentHTML('beforeend', `<g id="flag-${id}"><clipPath id="cut-${id}"><path d="${shape.getAttribute('d')}"/></clipPath><g clip-path="url(#cut-${id})">${f.color ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${f.color}"/>` : ''}<image href="${f.img.src}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" preserveAspectRatio="none"/></g></g>`);
+$('place-flags').insertAdjacentHTML('beforeend', `<g id="flag-${id}">${cloth(f, shape, 'cut-' + id)}</g>`);
 shape.style.setProperty('--flag', 'transparent');
 $('flag-' + id).toggleAttribute('hidden', !shape.classList.contains('got'));
 }
-function marks({cities, airports, parks} = been()) {
-if (!document.body.classList.contains('places')) return;
-const {box, u} = g.view(), NS = 'http://www.w3.org/2000/svg', w = box[2] / u, h = box[3] / u;
-const svg = (tag, at, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
+const NS = 'http://www.w3.org/2000/svg', svg = (tag, at, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
+function symbols({cities, airports, parks}, {box, u}, into) {
+const w = box[2] / u, h = box[3] / u;
 const known = (list, from) => list.map(id => from.get(id)).filter(p => p?.at).map(p => ({p, x: (p.at[0] - box[0]) / u, y: (p.at[1] - box[1]) / u})).filter(m => m.x > -9 && m.x < w + 9 && m.y > -9 && m.y < h + 9);
 const dots = known(cities, CITY).sort((a, b) => a.p.rank - b.p.rank), planes = [];
 const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
@@ -187,7 +189,12 @@ const drawn = [...dots.map(m => { const e = mark(m, 'city'); svg('circle', {r: 3
 const e = mark(m, m.joined ? 'flight joined' : 'flight'); if (m.joined) svg('circle', {r: 8.5}, e);
 svg('path', {d: PLANE, transform: `scale(${m.joined ? .4 : .44}) translate(-16 -16)`}, e); return {m, e, r: 9};
 }), ...trees.map(m => { const e = mark(m, 'park'); svg('path', {d: TREE, transform: 'scale(.4) translate(-16 -16)'}, e); return {m, e, r: 8}; })];
-$('fx').replaceChildren(all);
+into.replaceChildren(all);
+return {drawn, w, h};
+}
+function marks(now = been()) {
+if (!document.body.classList.contains('places')) return;
+const {box} = g.view(), {drawn, w, h} = symbols(now, g.view(), $('fx'));
 if (box[2] > g.view().whole * .55) return;
 const taken = [[w - 46, h - 90, w, h], ...drawn.map(({m, r}) => [m.x - r, m.y - r, m.x + r, m.y + r])];
 for (const {m, e} of drawn) {
@@ -323,5 +330,26 @@ open(id);
 });
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (document.body.classList.contains('places')) draw(); } });
 }
-return {init, draw, marks: () => marks(), PLANE, TREE};
+/* ---------- for profiles (profile.js) ---------- */
+function cityNamed(text) {
+const was = [tab, st]; tab = 'cities'; st = null;
+try { const sure = search(text); return [...sure, ...guesses(text, sure.length ? sure : null)].map(c => c.id); } finally { [tab, st] = was; }
+}
+function portrait(log) {
+const one = list => Object.fromEntries((list || []).map(id => [id, [1, 0]])), all = been({states: one(log.states), cities: one((log.cities || []).filter(id => CITY.has(id))), airports: one((log.airports || []).filter(id => AIRPORT.has(id))), parks: one((log.parks || []).filter(id => PARK.has(id)))});
+const map = document.createElementNS(NS, 'svg'), box = [-61, 11, 1021, 598], size = {states: [...all.states].filter(id => id !== 'DC').length, cities: all.cities.length, airports: all.airports.length, parks: all.parks.length};
+map.setAttribute('viewBox', box.join(' ')); map.setAttribute('class', 'portrait'); map.setAttribute('role', 'img'); map.setAttribute('aria-label', `Map with ${size.states} of 50 states filled in`);
+const flown = svg('g', {}, map), land = svg('g', {class: 'land'}, map), over = svg('g', {}, map);
+for (const s of [...STATES].sort((a, b) => all.states.has(a.id) - all.states.has(b.id))) svg('path', {d: s.d, class: all.states.has(s.id) ? 'got' : ''}, land).dataset.st = s.id;
+const live = () => {
+const fit = () => { const u = box[2] / (map.clientWidth || 1); map.style.setProperty('--u', u); symbols(all, {box, u}, over); };
+new ResizeObserver(fit).observe(map); fit();
+for (const shape of land.querySelectorAll('.got')) flagOf(shape.dataset.st, shape).then(f => {
+if (f) { flown.insertAdjacentHTML('beforeend', cloth(f, shape, 'seen-' + shape.dataset.st)); shape.classList.add('flown'); } else shape.classList.add('plain');
+});
+};
+return {map, size, live};
+}
+const own = () => { const {cities, airports, parks, states} = been(); return {states: [...states], cities, airports, parks}; };
+return {init, draw, marks: () => marks(), PLANE, TREE, ready: () => fetchPlaces().then(() => CITIES.length > 0), cityNamed, knows: id => CITY.has(id), portrait, own};
 })();

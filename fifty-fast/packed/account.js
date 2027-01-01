@@ -102,7 +102,7 @@ if (e instanceof Gone) { state = ''; await forget(); note = 'That account was de
 draw();
 }
 const signOut = async () => { await db?.auth.signOut({scope: 'local'}).catch(() => {}); email = ''; try { localStorage.removeItem(SESSION); } catch {} };
-const forget = async () => { put('account', null); await signOut(); };
+const forget = async () => { put('account', null); put('profile', null); await signOut(); };
 const soon = (wait = 1500) => { clearTimeout(timer); timer = setTimeout(sync, wait); };
 const unsaved = () => { const {base} = active(), here = progress(); return !Progress.same(here, base) && !Progress.same(Progress.merge(base, here, base), base); };
 const stale = () => !(Date.now() - active().at < STALE);
@@ -154,6 +154,7 @@ const press = (text, cls, f) => { const b = make('button', text, cls); b.type = 
 const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html'; a.target = '_blank'; return a; };
 const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('key').after(offer);
 const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
+const mine = press('Your profile', 'bare', () => window.Profile?.mine()); mine.id = 'account-profile'; $('places-note').before(mine);
 const keep = press('Save them to an account', 'bare', () => open('up')); keep.id = 'account-stats'; $('stats-where').after(' ', keep);
 const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box); const x = START.closer(box);
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
@@ -162,8 +163,8 @@ const LOST_ON_CLOSE = 'This browser isn’t saving anything, because its storage
 function draw() {
 const a = get('account'), on = !!a && !a.out, ok = saves();
 offer.hidden = on || !ok || !/^Game /.test($('which').textContent);
-log.hidden = keep.hidden = on || !ok; START.who(on);
-$('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : ok ? 'Your log is saved on this device only.' : LOST_ON_CLOSE;
+log.hidden = keep.hidden = on || !ok; mine.hidden = !on; START.who(on);
+$('places-where').textContent = on ? get('profile')?.open?.[0] ? 'Your log is saved to your account, and other players can see it on your profile.' : 'Your log is saved to your account. Only you can see it.' : ok ? 'Your log is saved on this device only.' : LOST_ON_CLOSE;
 $('stats-where').textContent = note || (on ? how() : a?.out === 'expired' ? 'You were signed out. Sign in again to keep saving your progress. Nothing here is lost.' : ok ? 'Your stats are saved on this device only.' : LOST_ON_CLOSE);
 if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
 }
@@ -178,7 +179,7 @@ function account() {
 const {who} = get('account'), out = press(leaving ? 'Signing out…' : 'Sign out', 'other', async () => { leaving = true; account(); await leave(); leaving = false; box.close(); });
 const saved = make('p', how()), foot = make('div', '', 'foot'); saved.setAttribute('role', 'status'); out.disabled = leaving;
 foot.append(press('Delete account', 'bare', () => open('delete')), privacy());
-fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, foot);
+fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, press('Your profile', 'other', () => { box.close(); window.Profile?.mine(); }), out, foot);
 }
 const tell = (title, text) => fill('told', make('h3', title), make('p', text));
 const PROBLEMS = {
@@ -235,7 +236,7 @@ return wrong ? tell('Your account is ready', `${wrong} You can choose a name on 
 go.disabled = false;
 });
 form.append(...(del ? [] : up ? [email, look, nick] : [email, look]), go);
-const parts = [title, make('p', del ? 'This erases your account, the progress saved in it and your place on the leaderboard. It can’t be undone. Progress on this device stays.'
+const parts = [title, make('p', del ? 'This erases your account, the progress saved in it, your profile and your place on the leaderboard. It can’t be undone. Progress on this device stays.'
 : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
 : 'What you’ve done on this device is added to your account.'), form, say];
 if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet. Everyone can see your leaderboard name and daily game points, but not your email.', 'small'));
@@ -244,16 +245,19 @@ if (up) parts.push(privacy());
 fill(kind, ...parts);
 if (!del) (address ? pass : email).focus();
 }
+async function publicly(what, asked) {
+if (active()) { await connect(); return ask(db.rpc(what, asked)); }
+const r = await fetch(`${config.url}/rest/v1/rpc/${what}`, {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify(asked)});
+if (!r.ok) throw new Error(`The ${what} answered ${r.status}`);
+return r.json();
+}
 window.KnowMy50Account = {
 who: () => active()?.uid || '', signUp: () => open('up'), signIn: () => open('in'), rename, sync, soon,
 async report(tag, seen) { await connect(); return ask(db.rpc('report_name', {tag, seen})); },
 behind: () => !!active()?.late,
-async board(day, skip) {
-if (active()) { await connect(); return ask(db.rpc('leaderboard', {day, skip})); }
-const r = await fetch(config.url + '/rest/v1/rpc/leaderboard', {method: 'POST', headers: {apikey: config.key, 'content-type': 'application/json'}, body: JSON.stringify({day, skip})});
-if (!r.ok) throw new Error('The leaderboard answered ' + r.status);
-return r.json();
-}
+async save() { await sync(); return !!active() && !state && !unsaved(); },
+board: (day, skip) => publicly('leaderboard', {day, skip}),
+profile: who => publicly('profile', {who})
 };
 START.login(() => {
 if (!active()) return open('in');
