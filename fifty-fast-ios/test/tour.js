@@ -31,8 +31,8 @@ window.fetch = (u, o) => /supabase\.co\/auth/.test(u?.url || u) ? Promise.resolv
 
 await until(() => document.readyState === 'complete'); await wait(3000);
 const only = window.TOUR_MODES;   // set when this run is for some modes only, because a slow simulator can't get through everything at once
-if (!only) {
 await look('first');
+if (!only) {
 await turn('landscape'); await look('first-side'); await turn('portrait');
 
 // the daily game, answered with real taps on the choices
