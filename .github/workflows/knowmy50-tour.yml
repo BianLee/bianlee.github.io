@@ -8,6 +8,9 @@ on:
       devices:
         description: which simulators, as a list; the first whose name starts so
         default: '["iPad Pro 13", "iPad mini"]'
+      parts:
+        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour)
+        default: '[""]'
 permissions:
   contents: read
 jobs:
@@ -19,6 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         device: ${{ fromJSON(inputs.devices) }}
+        part: ${{ fromJSON(inputs.parts) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,9 +36,11 @@ jobs:
           node-version: 24
       - name: Build it with the tour inside
         working-directory: app/fifty-fast-ios
+        env:
+          PART: ${{ matrix.part }}
         run: |
           npm ci && npm run sync
-          cp ../../now/fifty-fast-ios/test/tour.js ios/App/App/public/tour.js
+          (echo "window.TOUR_MODES = '$PART';"; cat ../../now/fifty-fast-ios/test/tour.js) > ios/App/App/public/tour.js
           sed -i '' 's#</body>#<script src="tour.js"></script></body>#' ios/App/App/public/index.html
           grep -c tour.js ios/App/App/public/index.html
           # The page can turn the device and reach the helper. iPads only turn on request when an app asks for the whole screen, so only this copy does.

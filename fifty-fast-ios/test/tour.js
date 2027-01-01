@@ -30,6 +30,8 @@ const real = window.fetch;   // sign-in never reaches the server
 window.fetch = (u, o) => /supabase\.co\/auth/.test(u?.url || u) ? Promise.resolve(new Response('{"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}', {status: 400, headers: {'content-type': 'application/json'}})) : real(u, o);
 
 await until(() => document.readyState === 'complete'); await wait(3000);
+const only = window.TOUR_MODES;   // set when this run is for some modes only, because a slow simulator can't get through everything at once
+if (!only) {
 await look('first');
 await turn('landscape'); await look('first-side'); await turn('portrait');
 
@@ -74,8 +76,10 @@ $$('dialog[open] .x')?.click(); await wait(500);
 
 await tab('learn'); await look('learn');
 await tab('home'); scrollTo(0, 1e5); await look('home-end'); scrollTo(0, 0);
+}
 // one question of every mode, and its answer
-for (const id of [...document.querySelectorAll('[id^=mode-]')].filter(b => !b.disabled).map(b => b.id)) {
+for (const id of [...document.querySelectorAll('[id^=mode-]')].map(b => b.id).filter(id => !only || new RegExp(`^mode-(${only})$`).test(id))) {
+  if ($$('#' + id).disabled) { await log('not open: ' + id); continue; }
   $$('#' + id).click(); await wait(500);
   if (/-(all|cities)$/.test(id)) await look(id + '-choose');   // no line around a choice nobody made
   for (let k = 0; k < 3 && $$('dialog[open]'); k++) { [...$$('dialog[open]').querySelectorAll('button')].find(b => !/close/.test(b.id) && b.textContent.trim()).click(); await wait(500); }
