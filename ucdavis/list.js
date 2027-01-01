@@ -46,5 +46,5 @@ $('any').onclick = () => { const r = rows.filter(r => !r.li.hidden), pick = (r.l
 
 for (const [k, x] of new URLSearchParams(location.search)) if (k in on) on[k] = x;
 for (const k of ['field', 'year', 'sort']) if (![...$(k).options].some(o => o.value === on[k])) on[k] = '';
-$('tools').hidden = false;
+$('tools').hidden = $('sort').hidden = false;
 show(false);

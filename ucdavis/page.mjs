@@ -76,9 +76,8 @@ ${choice('status', 'Student or alumni', [['', 'Everyone'], ['Student', 'Students
 ${choice('level', 'Degree at UC Davis', [['', 'Any degree'], ['Undergraduate', 'Undergraduate'], ['Graduate', 'Graduate']])}
 <select id="field" aria-label="Major or field"><option value="">All majors</option>${fields.map(([f, n]) => `<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('')}</select>
 <select id="year" aria-label="Class year"><option value="">All class years</option>${years.map(([y, n]) => `<option value="${y}">Class of ${y} (${n})</option>`).join('')}</select>
-<select id="sort" aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select>
 </form>
-<p id="state"><span id="count" role="status">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button></p>
+<p id="state"><span id="count" role="status">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" hidden aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
 <ul id="list">
 ${sites.map(card).join('\n')}
 </ul>

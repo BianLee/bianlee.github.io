@@ -32,7 +32,7 @@ export const FIELDS = [
   ['Neuroscience', /\bneuroscience\b|\bneurobiology\b/i],
   ['Communication', /\bcommunications?\b(?! (?:skills|systems|engineer))/i],
   ['Linguistics', /\blinguistics\b/i],
-  ['Philosophy', /\bphilosophy\b/i],
+  ['Philosophy', /(?<!\bdoctor(?:ate)? (?:of|in) )\bphilosophy\b/i],
   ['History', /\bhistory\b/i],
   ['English', /\b(?:major(?:ing|ed)? in|degree in|BA in|BA,?|PhD in) english\b|\benglish (?:major|literature)\b/i],
   ['Design', /\b(?:interactive |graphic |visual |industrial )?design (?:major|student|undergrad|program)|\b(?:major(?:ing|ed)?|degree|BA|minor|studying|MFA)(?: in|,| of)? (?:interactive |graphic |visual communication |industrial )?design\b/i],
@@ -111,7 +111,7 @@ function mention(before, after) {
     else if (pair) r.year = 2000 + +pair.m[1];
     else if (short) r.year = 2000 + +short.m[1];
     else if (span && span.d < 110 && clean(span)) { if (/\d/.test(span.m[1])) r.year = +span.m[1]; else r.now = true; }
-    else if (plain && plain.d < 45 && clean(plain.back ? {...plain, m: {index: plain.m.index + Math.max(0, before.length - 70), 0: plain.m[0]}} : plain)) r.year = +plain.m[1];
+    else if (plain && plain.d < 45 && clean(plain.back ? {...plain, m: {index: plain.m.index + Math.max(0, before.length - 70), 0: plain.m[0]}} : plain)) { r.year = +plain.m[1]; r.weak = true; }
     if (r.year && (r.year < 1965 || r.year > YEAR + 7)) delete r.year;
     /* Fields: the nearest one, and a second that is named right beside it. */
     const hits = [];
@@ -153,6 +153,9 @@ export function tags(texts) {
   const best = found.filter(r => !top || r.level === top).sort((a, b) => b.score - a.score || a.n - b.n)[0];
   const out = {level: best.level, status: best.status, year: best.year, fields: best.fields, say: best.say};
   for (const r of found) if (!r.level || r.level === out.level) { if (!out.fields.length) out.fields = r.fields; if (!out.year && r.year) { out.year = r.year; out.status = r.status; } out.status ||= r.status; }
+  /* "I'm a PhD student at UC Davis" beats a lone past year somewhere else on the site. */
+  const dated = found.find(r => r.year === out.year);
+  if (out.year && out.year < YEAR && dated.weak && found.some(r => !r.year && r.status === 'Student' && r.level === out.level && /\b(?:student|candidate)\b/i.test(r.say))) { delete out.year; out.status = 'Student'; }
   if (out.year) out.status = out.year >= YEAR ? 'Student' : 'Alumni';
   /* Someone who says they finished isn't a student, whatever an older line says. */
   else if (out.status === 'Student' && found.some(r => r.status === 'Alumni' && r.level === out.level && r.year)) out.status = 'Alumni';
