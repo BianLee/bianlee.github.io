@@ -1,7 +1,7 @@
 /* Makes index.html, the directory people see, from sites.json and the pictures in shots/. Run: node ucdavis/page.mjs
    The look is in style.css and the filters are in list.js. */
 import {createHash} from 'node:crypto';
-import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {shotOf} from './shots.mjs';
 
 const here = new URL('./', import.meta.url), read = f => readFileSync(new URL(f, here), 'utf8');
@@ -25,6 +25,8 @@ const hue = s => parseInt(createHash('sha1').update(s).digest('hex').slice(0, 4)
 const initials = n => n.split(/\s+/).filter(Boolean).map(w => [...w][0]).slice(0, 2).join('').toUpperCase();
 const count = f => { const n = new Map(); for (const s of sites) for (const x of [f(s)].flat()) if (x) n.set(x, (n.get(x) || 0) + 1); return n; };
 const fields = [...count(s => s.fields)].sort((a, b) => a[0].localeCompare(b[0])), years = [...count(s => s.year)].sort((a, b) => b[0] - a[0]);
+/* The style goes in the page itself, so a phone doesn't wait for one more file. */
+const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n+/g, '').trim();
 const num = n => n.toLocaleString('en'), COUNT = num(sites.length);
 const ABOUT = `${COUNT} personal websites by UC Davis students and alumni. Search them, or filter by major, class year, and student or alumni.`;
 
@@ -33,14 +35,15 @@ const card = (s, i) => {
   const pic = picture(s), tags = [s.status && tag('status', s.status, s.status), s.level && tag('level', s.level, s.level), ...(s.fields || []).map(f => tag('field', f, f)), s.year && tag('year', s.year, 'Class of ' + s.year)].filter(Boolean);
   const data = [['status', s.status], ['level', s.level], ['field', (s.fields || []).join('|')], ['year', s.year]].filter(x => x[1]).map(([k, x]) => ` data-${k}="${esc(x)}"`).join('');
   return `<li${i ? '' : ' class="maker"'}${data}>
-<div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i < 4 ? '' : ' loading="lazy"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}${i ? '' : '<span class="made">Made this list</span>'}</div>
+<div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}${i ? '' : '<span class="made">Made this list</span>'}</div>
 <h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>
 <p class="at">${esc(shown(s.url))}</p>${s.about ? `
 <p class="say" dir="auto">${esc(s.about)}</p>` : ''}${tags.length ? `
 <div class="tags">${tags.join('')}</div>` : ''}
 </li>`;
 };
-const wall = sites.filter(s => picture(s) && s.about && s.status).filter((s, i, a) => i % Math.max(1, Math.floor(a.length / 12)) === 0).slice(0, 12);
+/* A small file is an almost empty picture, which says little in the moving wall. */
+const wall = sites.filter(s => picture(s) && s.about && s.status && statSync(new URL('shots/' + shotOf(s.url), here)).size > 14e3).filter((s, i, a) => i % Math.max(1, Math.floor(a.length / 12)) === 0).slice(0, 12);
 const choice = (k, label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([x, t]) => `<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${!x}">${t}</button>`).join('')}</div>`;
 
 writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
@@ -58,23 +61,25 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${v('style.css')}">
-<script>try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}</script>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<style>${css}</style>
+<script src="${v('list.js')}" defer></script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}</script>
 </head>
 <body>
 <header>
-<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="fold" aria-expanded="true" aria-controls="top" hidden><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="fold" aria-expanded="true" aria-controls="top"><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="top">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
 <p>${COUNT} sites made by students and alumni, and a program looks for more every week.</p>
 <div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}" target="_blank" rel="noopener">Add yours</a></div>
 </div>
-${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => { const col = wall.filter((_, i) => i % 3 === c).map(s => `<img src="${picture(s)}" alt="" width="560" height="350" decoding="async">`).join(''); return `<div>${col}${col}</div>`; }).join('')}</div>` : ''}
+${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => { const col = wall.filter((_, i) => i % 3 === c).map(s => `<img src="${picture(s)}" alt="" width="560" height="350" loading="lazy" decoding="async">`).join(''); return `<div>${col}${col}</div>`; }).join('')}</div>` : ''}
 </div>
 </header>
 <main>
-<form id="tools" role="search" hidden>
+<form id="tools" role="search">
 <input id="find" type="search" placeholder="Search a name, site or topic" aria-label="Search" autocomplete="off">
 <button type="button" id="filters" aria-expanded="false" aria-controls="more">Filters</button>
 <div id="more">
@@ -84,7 +89,7 @@ ${choice('level', 'Degree at UC Davis', [['', 'Any degree'], ['Undergraduate', '
 <select id="year" aria-label="Class year"><option value="">All class years</option>${years.map(([y, n]) => `<option value="${y}">Class of ${y} (${n})</option>`).join('')}</select>
 </div>
 </form>
-<p id="state"><span id="count" role="status">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" hidden aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
+<p id="state"><span id="count" role="status">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
 <ul id="list">
 ${sites.map(card).join('\n')}
 </ul>
@@ -97,7 +102,6 @@ ${sites.map(card).join('\n')}
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../">More from Bian</a></p>
 </div>
 </footer>
-<script src="${v('list.js')}"></script>
 </body>
 </html>
 `);
