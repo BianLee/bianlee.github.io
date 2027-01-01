@@ -432,7 +432,7 @@ const duel = DUELS.of.get(c.q);
 if (duel) { $('source').className = 'seen'; $('picks').classList.add('seen'); r.note = `${duel.ask} ${duel.two.map(two => two.join(': ')).join('. ')}`; }
 const mix = mixOf(c); if (mix?.tell && !c.photo) r.note = `${Stats.words(c)} ${mix.tell}`;
 if (mix?.tell && c.shape && !right) $('say').textContent += `. This is ${mix.tell}`;
-if (c.mix === 'halls' && !right) $('say').textContent += `. ${mix.tell}`;
+if (mix?.after && !right) $('say').textContent += `. ${mix.tell}`;
 if (mix?.where && !right) $('say').textContent += `. This is in ${mix.where}`;
 rounds.done(c, r, right);
 Stats.record(c, r);

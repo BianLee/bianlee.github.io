@@ -496,7 +496,7 @@ const NOT_ON = '15 Los Angeles, CA; 55 New Orleans, LA; 80 Newark, NJ; 80 Clevel
 const SECOND_CODES = `718 New York; 917 New York; 323 Los Angeles; 773 Chicago; 281 Houston; 832 Houston; 786 Miami; 267 Philadelphia; 469 Dallas; 972 Dallas; 720 Denver; 678 Atlanta; 725 Las Vegas;
 857 Boston; 858 San Diego; 443 Baltimore; 971 Portland; 984 Raleigh; 737 Austin; 980 Charlotte; 628 San Francisco; 669 San Jose; 385 Salt Lake City; 682 Fort Worth; 629 Nashville; 771 Washington`;
 
-function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, ALIKE, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}) {
+function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, ALIKE, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike, PEOPLE, between, EASY_SCHOOLS}) {
   const key = c => `${c.q}|${c.a}|${c.photo || ''}`, about = new Map(), lists = {}, named = id => S[id].n, cap = t => t[0].toUpperCase() + t.slice(1), bare = t => cap(t.replace(/^the /, ''));
   const gives = (text, id) => text.includes(named(id).slice(0, 7)), three = list => list.slice(0, 3), pickOf = (list, name, n = 1) => shuffle(list, seeded(name, 1)).slice(0, n);
   const far = (a, b) => Math.hypot(S[a].c[0] - S[b].c[0], S[a].c[1] - S[b].c[1]);
@@ -508,7 +508,7 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   };
   // list(name, make) sets up one list. make gets add(question, answer, state, {wrong, spot, tell, from, by, photo, shape}):
   //   wrong(rand) gives three wrong answers, or is left out where any nearby state will do (not: states that would be right too).
-  //   spot: [city, state] for the dot. tell: what the result adds. where: the state to name after a miss, where a photo's question didn't ask for it. from: the question whose Learn card fits. by: what it is about, so that a round has one of each.
+  //   spot: [city, state] for the dot. tell: what the result adds, and with after: 1 the message after a miss too. where: the state to name after a miss, where a photo's question didn't ask for it. from: the question whose Learn card fits. by: what it is about, so that a round has one of each.
   const list = (name, make) => { lists[name] = once(() => {
     const out = [];
     make((q, a, st, {photo, shape, ...more} = {}) => {
@@ -635,7 +635,7 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   list('halls', add => {
     const rows = FIFTY.map(s => ({id: s.id, tall: +CAPITOLS[s.id][0], year: +CAPITOLS[s.id][1]}));
     const ask = (q, of, by, tell) => { for (const x of rows.filter(of)) { const less = rows.filter(o => of(o) && by(x, o) > 0).sort((a, b) => by(x, a) - by(x, b)).slice(0, 8).map(o => named(o.id));
-      if (less.length > 2) add(q, named(x.id), x.id, {by: x.id, tell: tell(x), from: `Which state’s capitol is this?|${named(x.id)}`, wrong: rand => three(shuffle(less, rand))}); } };
+      if (less.length > 2) add(q, named(x.id), x.id, {by: x.id, tell: tell(x), after: 1, from: `Which state’s capitol is this?|${named(x.id)}`, wrong: rand => three(shuffle(less, rand))}); } };
     ask('Which of these states has the tallest capitol?', x => x.tall, (x, o) => x.tall - o.tall * 1.25, x => `It is ${x.tall} feet tall`);
     ask('Which of these states has the oldest capitol?', x => x.year, (x, o) => o.year - x.year - 24, x => `It was finished in ${x.year}`);
     ask('Which of these states has the newest capitol?', x => x.year, (x, o) => x.year - o.year - 24, x => `It was finished in ${x.year}`);
@@ -660,6 +660,26 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
     for (const c of cardQs('parks')) if (/^(What|Which( president has a)? national park)/.test(c.q) && PARKS.some(p => p.name === c.a)) {
       const p = PARKS.find(p => p.name === c.a), beside = /largest .* in /.test(c.q) ? PARKS.filter(o => o !== p && o.st.includes(c.st[0])) : [];   // the largest in Utah: the others are Utah's too
       add(c.q, c.a, c.st, {by: c.a, wrong: beside.length > 2 ? rand => three(shuffle(beside, rand)).map(o => o.name) : three_(p)});
+    }
+    // Two parks and their state: each park with the next one in the same state.
+    for (const [st, all] of Object.entries(count)) {
+      const mine = shuffle(all.filter(p => p.st.length === 1 && !gives(p.name, st)), seeded(st, 4));
+      if (mine.length > 1) mine.forEach((p, i) => { const q = mine[(i + 1) % mine.length]; if (i || mine.length > 2 || q !== mine[0]) add(`Which state are ${p.name} and ${q.name} national parks in?`, named(st), st, {by: p.name, from: card(p)}); });
+    }
+    // Parks and the well-known cities near them, in straight lines. The wrong ones are at least half as far again, and a hundred miles more.
+    const towns = PEOPLE.well.filter(c => !['AK', 'HI'].includes(c.st) && PEOPLE.well.every(o => o === c || o.city !== c.city)), lot = PARKS.filter(p => p.st.length && !['AK', 'HI'].includes(p.st[0]) && SPOTS[p.pin]);
+    // Without populations.txt there are no cities to ask about.
+    if (!towns.length) return;
+    const called = c => c.city === 'Washington' ? 'Washington, D.C.' : /^(Cambridge|Columbia|Columbus|Kansas City|Lexington|Manchester|Salem)$/.test(c.city) ? `${c.city}, ${c.st}` : c.city;
+    const near = (from, list, miles, show) => { const [first, ...rest] = list.map(x => ({x, d: miles(from, x)})).sort((a, b) => a.d - b.d); return {first, wrong: rest.filter(o => o.d > first.d * 1.5 && o.d > first.d + 100).slice(0, 10).map(o => show(o.x))}; };
+    const toCity = (p, c) => between(SPOTS[p.pin], c), about = d => `about ${Math.round(d / 10) * 10 || 10} miles`, asked = {};
+    for (const p of lot) {
+      const {first: {x: c, d}, wrong} = near(p, towns, toCity, called);
+      if (d > 20 && wrong.length > 2) add(`Which of these cities is closest to ${p.name} National Park?`, called(c), c.st, {by: p.name, from: card(p), spot: [c.city, c.st], tell: `It is ${about(d)} away`, after: 1, wrong: rand => three(shuffle(wrong, rand))});
+    }
+    for (const c of towns) {
+      const {first: {x: p, d}, wrong} = near(c, lot, (c, p) => toCity(p, c), o => o.name);
+      if (d > 20 && d < 300 && wrong.length > 2 && c.city !== 'Indianapolis' && (asked[p.name] = (asked[p.name] || 0) + 1) < 5) add(`Which of these national parks is closest to ${called(c)}?`, p.name, p.st, {by: p.name, from: card(p), tell: `It is ${about(d)} away`, after: 1, wrong: rand => three(shuffle(wrong, rand))});
     }
   });
 
@@ -806,6 +826,23 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       add(`Which of these schools’ teams are the ${name}?`, school(c.q), me.st, {by: c.q, wrong: rand => around(me.st, others(), o => o.st[0], rand, 14).slice(0, 3).map(o => school(o.q))});
       if (easy && !FIFTY.some(s => c.q.includes(s.n)) && !/UCLA|Miami/.test(c.q)) add(`Which state is ${c.q.slice(22, -1)} in?`, named(me.st), me.st, {by: c.q});
     }
+    if (level === 'schools') return;
+    // The well-known schools by state, by a team name that no one else has, and by one that several share.
+    const school = c => c.q.slice(22, -1), all = EASY_SCHOOLS, at = c => SQUADS().get(c.q).st, name = c => SQUADS().get(c.q).names[0].replace(/^The /, '');
+    const quiet = c => !FIFTY.some(s => school(c).includes(s.n)) && !/UCLA|Miami/.test(school(c)), pro = Object.values(TEAMS).flat().flatMap(r => r[2].split('/')), by = {};
+    for (const c of all) if (SQUADS().get(c.q).names.length === 1) (by[name(c)] ??= []).push(c);
+    for (const c of all) {
+      const st = at(c); if (st === 'DC') continue;
+      if (quiet(c)) add(`Which of these schools is in ${named(st)}?`, bare(school(c)), st, {by: c.q, from: `${c.q}|${c.a}`, wrong: rand => around(st, all.filter(o => at(o) !== st && quiet(o)), at, rand, 14).slice(0, 3).map(o => bare(school(o)))});
+      if (!FIFTY.some(s => name(c).includes(s.n)) && !pro.some(n => alike(n, name(c))) && !COLLEGES.some(o => o !== c && SQUADS().get(o.q).names.some(n => alike(n, name(c))))) add(`Which state do the ${name(c)} (college) play in?`, named(st), st, {by: c.q, from: `${c.q}|${c.a}`, tell: `They are from ${school(c)}`});
+    }
+    for (const [team, group] of Object.entries(by)) if (group.length > 1) {
+      const mine = shuffle(group, seeded(team, 1)), others = Object.keys(by).filter(n => by[n].length > 1 && !alike(n, team));
+      mine.forEach((c, i) => { const o = mine[(i + 1) % mine.length]; if (i && mine.length === 2) return;
+        add(`Which team name do ${school(c)} and ${school(o)} share?`, team, [at(c), at(o)], {by: c.q, from: `${c.q}|${c.a}`, wrong: rand => three(shuffle(others, rand))}); });
+      if (mine.length > 2) for (const o of around(at(mine[0]), all.filter(o => !SQUADS().get(o.q).names.some(n => alike(n, team))), at, seeded(team, 2), 16).slice(0, 5)) add(`Three of these schools’ teams are the ${team}. Which one isn’t?`, bare(school(o)), at(o),
+        {by: o.q, from: `${o.q}|${o.a}`, tell: `Its teams are the ${name(o)}`, wrong: rand => three(shuffle(mine, rand)).map(c => bare(school(c)))});
+    }
   });
   list('team', add => {
     const all = LEAGUES.flatMap(l => TEAMS[l].map(squad).flatMap(t => t.names.map(name => ({...t, l, name})))), everywhere = Object.values(TEAMS).flat().flatMap(r => r[2].split('/'));
@@ -818,6 +855,26 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       if (one) add(`Which of these teams is from ${t.place}?`, t.name, t.st, {...more, wrong: rand => three(shuffle(single.filter(o => o.st !== t.st && !/area|former/.test(o.place)), rand)).map(o => o.name)});
       add(`Where are ${who} from?`, t.place, t.st, {...more, wrong: rand => three(shuffle(all.filter(o => o.l === t.l && o.place !== t.place && o.st !== t.st && !/area|former/.test(o.place)), rand).filter((o, i, a) => a.findIndex(x => x.place === o.place) === i)).map(o => o.place)});
       if (t.st !== 'DC' && !(t.l === 'NFL' && t.place === 'New York') && !gives(t.place, t.st)) add(`Which state do ${who} play in?`, named(t.st), t.st, {...more});
+    }
+    // Teams that share a city.
+    const single = all.filter(t => everywhere.filter(n => n === t.name).length === 1 && !/area|former/.test(t.place) && !t.name.includes(t.place)), home = {}, from = t => { const c = BANK.team.find(c => c.q.includes(`${t.place} ${t.l} team`)); return c && `${c.q}|${c.a}`; };
+    for (const t of single) (home[t.place] ??= []).push(t);
+    for (const [place, mine] of Object.entries(home)) {
+      const list = shuffle(mine, seeded(place, 1)), n = Math.min(3, list.length), others = Object.keys(home).filter(o => home[o].length > 1 && home[o][0].st !== mine[0].st);
+      if (n > 1) for (let i = 0; i < (list.length > 3 ? list.length : 1); i++) { const some = Array.from({length: n}, (_, j) => list[(i + j) % list.length]), names = some.map(t => t.name);
+        add(`Where are the ${names.slice(0, -1).join(', ')} and ${names.at(-1)} from?`, place, mine[0].st, {by: names[0], from: from(some[0]), wrong: rand => three(shuffle(others, rand))}); }
+      if (list.length > 2) for (const o of around(mine[0].st, single.filter(o => o.st !== mine[0].st), o => o.st, seeded(place, 2), 12).slice(0, 4)) add(`Three of these teams are from ${place}. Which one isn’t?`, o.name, o.st,
+        {by: o.name, from: from(o), tell: `The ${o.name} are from ${o.place}`, wrong: rand => three(shuffle(list, rand)).map(t => t.name)});
+    }
+  });
+  // Women's basketball and soccer. The Red Bulls are New York's but play in New Jersey.
+  list('club', add => {
+    const everywhere = Object.values(TEAMS).flat().flatMap(r => r[2].split('/')), all = ['WNBA', 'MLS'].flatMap(l => TEAMS[l].map(squad).flatMap(t => t.names.map(name => ({...t, l, name})))).filter(t => t.name !== 'Red Bulls' && !/LAFC|United|City|Inter|Salt Lake/.test(t.name));
+    for (const t of all) {
+      const base = BANK.team.find(c => c.q.includes(`${t.place} ${t.l} team`)), more = {by: t.name, from: base && `${base.q}|${base.a}`}, who = `the ${t.name} (${t.l})`;
+      add(`Where are ${who} from?`, t.place, t.st, {...more, wrong: rand => three(shuffle(all.filter(o => o.l === t.l && o.st !== t.st), rand).filter((o, i, a) => a.findIndex(x => x.place === o.place) === i)).map(o => o.place)});
+      if (t.st !== 'DC' && !gives(t.place, t.st)) add(`Which state do ${who} play in?`, named(t.st), t.st, more);
+      if (everywhere.filter(n => n === t.name).length === 1) add(`Which of these ${t.l} teams is from ${t.place}?`, t.name, t.st, {...more, wrong: rand => three(shuffle(all.filter(o => o.l === t.l && o.st !== t.st), rand)).map(o => o.name)});
     }
   });
 
