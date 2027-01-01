@@ -6,8 +6,8 @@
 // localStorage, to tell who comes back.
 (() => {
 const KEY = 'phc_n3jmogsRXbNHRmpvZiLy2SJk3zpzqKkwYYrs6waGwPVG', HOST = 'https://us.i.posthog.com', VERSION = '1.469.0';   // the key is meant to be public. Without one nothing is sent
-// The same places as in count.js: only the website, and not for tests, the iPhone app or browsers that ask not to be tracked.
-if (!KEY || window.FiftyFastApp || location.hostname !== 'bianlee.github.io' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+// The same places as in count.js: only the website, and not for tests, Claude's own browser, the iPhone app or browsers that ask not to be tracked.
+if (!KEY || window.FiftyFastApp || location.hostname !== 'bianlee.github.io' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || /\bClaude\//.test(navigator.userAgent)) return;
 
 const early = []; let send = (...event) => early.push(event);   // what happens before the library is here waits for it
 document.addEventListener('counted', ({detail: name}) => {

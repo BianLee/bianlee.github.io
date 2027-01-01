@@ -14,7 +14,7 @@
 // The iPhone app sends nothing: its App Store privacy answers would have to say so first.
 (() => {
 const config = window.KnowMy50Cloud, KEY = 'fifty-fast-counted';
-if (!config || window.FiftyFastApp || location.hostname !== 'bianlee.github.io' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+if (!config || window.FiftyFastApp || location.hostname !== 'bianlee.github.io' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || /\bClaude\//.test(navigator.userAgent)) return;   // the last is Claude's own browser, testing the game
 
 // {first: the day of the first visit, last: of the latest, seen: what was counted once today, daily: [game, question], wait: {day: {name: number}}}
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {wait: {}}; } catch { return {wait: {}}; } };
@@ -39,7 +39,7 @@ function here() {
 const count = job => { try { const c = here(); job(c); write(c); } catch {} };
 
 // game.js calls this with the round at each question, and once more when it is over.
-let round = null, at = 0, over = false;
+let round = null, at = 0, over = false, asked = window.ASKED;   // asked: the round that began before this file was here, as one's own address can open
 window.COUNT = (G, end) => count(c => {
   const daily = G.mode === 'daily';
   if (round !== G) {
@@ -54,20 +54,25 @@ window.COUNT = (G, end) => count(c => {
   if (daily) c.daily = [G.day, at];
 });
 
-function send() {
+let sent = 0;
+function send(leaving) {
   const c = read(), from = days(today()) - 7;
-  for (const day in c.wait) if (days(day) < from) delete c.wait[day];
+  for (const day of Object.keys(c.wait).sort()) if (days(day) < from || JSON.stringify(c.wait).length > 4000) delete c.wait[day];   // the server takes no more
   const wait = c.wait, body = JSON.stringify(wait);
   if (body === '{}' || navigator.onLine === false) return;
-  c.wait = {}; if (!write(c) || body.length > 4000) return;
+  // Someone who only looks at another tab is likely to be back, so within ten minutes what is new waits, except for the daily game.
+  if (!leaving && Date.now() - sent < 6e5 && !body.includes('"daily/')) return;
+  c.wait = {}; if (!write(c)) return;
+  sent = Date.now();
   // Plain text and the key in the address: then the browser needn't ask the server first, which it can't while the page closes.
   fetch(`${config.url}/rest/v1/rpc/tally?apikey=${config.key}`, {method: 'POST', body, keepalive: true, credentials: 'omit'}).catch(() => {
-    const c = read(); for (const day in wait) for (const k in wait[day]) { const d = c.wait[day] ??= {}; d[k] = (d[k] || 0) + wait[day][k]; } write(c);
+    sent = 0; const c = read(); for (const day in wait) for (const k in wait[day]) { const d = c.wait[day] ??= {}; d[k] = (d[k] || 0) + wait[day][k]; } write(c);
   });
 }
 
 const visit = () => { if (!document.hidden) count(() => {}); };
-visit(); document.addEventListener('visibilitychange', () => document.hidden ? send() : visit()); addEventListener('pagehide', send);
-new MutationObserver(() => { const page = ['learn', 'places', 'stats'].find(p => document.body.classList.contains(p)); if (page) count(c => once(c, 'open/' + page)); }).observe(document.body, {attributeFilter: ['class']});
+visit(); document.addEventListener('visibilitychange', () => document.hidden ? send() : visit()); addEventListener('pagehide', () => send(true));
+const opened = () => { const page = ['learn', 'places', 'stats'].find(p => document.body.classList.contains(p)); if (page) count(c => once(c, 'open/' + page)); };
+opened(); if (asked) COUNT(asked); new MutationObserver(opened).observe(document.body, {attributeFilter: ['class']});
 document.getElementById('app-store')?.addEventListener('click', () => count(c => add(c, 'app-store')));
 })();

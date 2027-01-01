@@ -1,6 +1,6 @@
 (() => {
 const KEY = 'phc_n3jmogsRXbNHRmpvZiLy2SJk3zpzqKkwYYrs6waGwPVG', HOST = 'https://us.i.posthog.com', VERSION = '1.469.0';
-if (!KEY || window.FiftyFastApp || location.hostname !== 'bianlee.github.io' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+if (!KEY || window.FiftyFastApp || location.hostname !== 'bianlee.github.io' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || /\bClaude\//.test(navigator.userAgent)) return;
 const early = []; let send = (...event) => early.push(event);
 document.addEventListener('counted', ({detail: name}) => {
 const [what, which] = name.split('/');

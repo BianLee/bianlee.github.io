@@ -322,7 +322,7 @@ function run() {
 function next() {
   clearTimeout(wait); wait = 0;
   if (G.i >= G.set.length) return finish();
-  window.COUNT?.(G);   // see count.js
+  window.ASKED = G; window.COUNT?.(G);   // see count.js, which may come later than the first question
   const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
   if (!c.tap || c.pin) unzoom();
   $('map').setAttribute('preserveAspectRatio', `xMidYM${c.tap ? 'in' : 'id'} meet`);   // in the middle of its panel, which is as tall as the question leaves room for

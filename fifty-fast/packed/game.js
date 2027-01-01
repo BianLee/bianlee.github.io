@@ -267,7 +267,7 @@ show('ask'); next();
 function next() {
 clearTimeout(wait); wait = 0;
 if (G.i >= G.set.length) return finish();
-window.COUNT?.(G);
+window.ASKED = G; window.COUNT?.(G);
 const c = cur(); backLink(!!RUNS[G.mode] && G.done.length > 0);
 if (!c.tap || c.pin) unzoom();
 $('map').setAttribute('preserveAspectRatio', `xMidYM${c.tap ? 'in' : 'id'} meet`);
