@@ -6,9 +6,12 @@ on:
       do:
         description: show changes nothing
         type: choice
-        options: [show, fill, submit, release]
+        options: [show, fill, update, submit, release]
       build:
-        description: the build, for fill, submit and release
+        description: the build, for fill, update, submit and release
+        default: ''
+      version:
+        description: the new version, for update, such as 1.1
         default: ''
 permissions:
   contents: read
@@ -23,14 +26,15 @@ jobs:
         with:
           node-version: 24
       - uses: actions/checkout@v4
-        if: inputs.do == 'fill'
+        if: inputs.do == 'fill' || inputs.do == 'update'
         with:
           ref: store-pictures
           path: pictures
-      - run: node fifty-fast-ios/store.mjs "$DO" "$BUILD" pictures
+      - run: node fifty-fast-ios/store.mjs "$DO" "$BUILD" pictures "$VERSION"
         env:
           DO: ${{ inputs.do }}
           BUILD: ${{ inputs.build }}
+          VERSION: ${{ inputs.version }}
           KEY: ${{ secrets.APPLE_API_KEY }}
           KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}

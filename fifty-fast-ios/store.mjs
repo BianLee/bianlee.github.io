@@ -1,4 +1,4 @@
-// Shows or fills in KnowMy50's App Store page. node store.mjs show, or fill <build> <folder of pictures>, or submit <build>. Needs KEY, KEY_ID and ISSUER, as send.sh does.
+// Shows or fills in KnowMy50's App Store page. node store.mjs show, or fill <build> <folder of pictures>, or update <build> <folder> <version>, or submit <build>, or release <build>. Needs KEY, KEY_ID and ISSUER, as send.sh does.
 // Only submit sends anything to review. The log is public, so contact details and the reviewer's test account are only ever "set" or "empty".
 import {createHash, createPrivateKey, sign} from 'node:crypto';
 import {readdirSync, readFileSync} from 'node:fs';
@@ -30,7 +30,7 @@ async function look() {
   for (const n of names) show('name', n.attributes);
   const age = (await maybe('age', `/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
   show('age', age?.attributes ?? null);
-  const versions = (await api(`/v1/apps/${app.id}/appStoreVersions`)).data, version = versions[0];
+  const versions = (await api(`/v1/apps/${app.id}/appStoreVersions`)).data, version = versions.find(v => !/^(READY_FOR_DISTRIBUTION|REPLACED_WITH_NEW_VERSION|REMOVED_FROM_SALE)$/.test(v.attributes.appVersionState)) ?? versions[0];   // the one being prepared, if there is one
   show('versions', versions.map(v => v.attributes));
   if (!version) return {app, info, names, age};
   const texts = (await api(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data, pictures = {};
@@ -97,20 +97,50 @@ const all = (await api('/v1/territories?limit=200')).data.map(t => t.id);   // A
     const had = at.pictures[kind]; if (had?.shots.length) return 'already there';
     const set = had?.set ?? (await api('/v1/appScreenshotSets', 'POST', {type: 'appScreenshotSets', attributes: {screenshotDisplayType: kind}, relationships: {appStoreVersionLocalization: one('appStoreVersionLocalizations', text.id)}})).data;
     const files = readdirSync(folder).filter(f => f.startsWith(start)).sort();
-    for (const f of files) {
-      const bytes = readFileSync(folder + '/' + f), shot = (await api('/v1/appScreenshots', 'POST', {type: 'appScreenshots', attributes: {fileName: f, fileSize: bytes.length}, relationships: {appScreenshotSet: one('appScreenshotSets', set.id)}})).data;
-      for (const o of shot.attributes.uploadOperations) {
-        const r = await fetch(o.url, {method: o.method, headers: Object.fromEntries(o.requestHeaders.map(h => [h.name, h.value])), body: bytes.subarray(o.offset, o.offset + o.length)});
-        const more = Object.values(said.errors?.[0]?.meta?.associatedErrors ?? {}).flat().map(e => e.detail);
-  if (more.length) console.log('Apple is missing:\n- ' + [...new Set(more)].join('\n- '));
-  if (!r.ok) throw new Error(`${f} was not uploaded: ${r.status}`);
-      }
-      await patch(shot, {uploaded: true, sourceFileChecksum: createHash('md5').update(bytes).digest('hex')});
-    }
+    for (const f of files) await upload(set, folder, f);
     return files.length + ' sent';
   });
   console.log('\n--- what Apple has now ---'); await look();
   if (wrong) process.exit(1);
+}
+// Prepares an update: a new version with what's new, this build, the review notes and the pictures in store-text.mjs and the folder. Apple copies the rest from the version before.
+async function update(number, folder, name) {
+  let at = await look();
+  const can = v => v?.attributes.versionString === name && ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'].includes(v.attributes.appVersionState);
+  if (!can(at.version)) {
+    if (at.version.attributes.appVersionState !== 'READY_FOR_DISTRIBUTION') throw new Error('another version is open: ' + at.version.attributes.versionString + ' ' + at.version.attributes.appVersionState);
+    await api('/v1/appStoreVersions', 'POST', {type: 'appStoreVersions', attributes: {platform: 'IOS', versionString: name, ...want.version}, relationships: {app: one('apps', at.app.id)}});
+    await new Promise(d => setTimeout(d, 8000)); at = await look(); if (!can(at.version)) throw new Error('the new version is not there');
+  }
+  console.log('\n--- preparing ' + name + ' ---');
+  const text = at.texts.find(t => t.attributes.locale === 'en-US');
+  await step('text', () => patch(text, {...want.text, whatsNew: want.news}).then(() => 'done'));
+  await step('version', () => patch(at.version, want.version).then(() => want.version.releaseType));
+  await step('build', async () => {
+    const b = at.builds.find(b => b.attributes.version === number); if (!b) throw new Error('no build ' + number);
+    await api(`/v1/appStoreVersions/${at.version.id}/relationships/build`, 'PATCH', {type: 'builds', id: b.id}); return number;
+  });
+  await step('reviewer notes', () => { if (!at.review) throw new Error('the contact and test account were not copied'); return patch(at.review, {notes: want.notes}).then(() => 'done'); });
+  for (const [kind, start] of [['APP_IPHONE_67', 'iphone-'], ['APP_IPAD_PRO_3GEN_129', 'ipad-']]) await step('pictures ' + kind, async () => {
+    const files = readdirSync(folder).filter(f => f.startsWith(start)).sort(), md5 = f => createHash('md5').update(readFileSync(folder + '/' + f)).digest('hex'), had = at.pictures[kind];
+    if (!files.length) throw new Error('no pictures in the folder');
+    if (had?.shots.map(s => s.attributes.sourceFileChecksum).join() === files.map(md5).join()) return 'already these';
+    const set = had?.set ?? (await api('/v1/appScreenshotSets', 'POST', {type: 'appScreenshotSets', attributes: {screenshotDisplayType: kind}, relationships: {appStoreVersionLocalization: one('appStoreVersionLocalizations', text.id)}})).data;
+    for (const s of had?.shots ?? []) await api('/v1/appScreenshots/' + s.id, 'DELETE');   // this version's copies only; Apple takes ten at most
+    for (const f of files) await upload(set, folder, f);
+    return files.length + ' sent';
+  });
+  await new Promise(d => setTimeout(d, 20000));
+  console.log('\n--- what Apple has now ---'); await look();
+  if (wrong) process.exit(1);
+}
+async function upload(set, folder, f) {
+  const bytes = readFileSync(folder + '/' + f), shot = (await api('/v1/appScreenshots', 'POST', {type: 'appScreenshots', attributes: {fileName: f, fileSize: bytes.length}, relationships: {appScreenshotSet: one('appScreenshotSets', set.id)}})).data;
+  for (const o of shot.attributes.uploadOperations) {
+    const r = await fetch(o.url, {method: o.method, headers: Object.fromEntries(o.requestHeaders.map(h => [h.name, h.value])), body: bytes.subarray(o.offset, o.offset + o.length)});
+    if (!r.ok) throw new Error(`${f} was not uploaded: ${r.status}`);
+  }
+  await patch(shot, {uploaded: true, sourceFileChecksum: createHash('md5').update(bytes).digest('hex')});
 }
 // Sends the version to Apple's review, but only with the build that was named and nothing left empty. Only after Bian's clear yes.
 async function submit(number) {
@@ -137,5 +167,5 @@ async function release(number) {
   await api('/v1/appStoreVersionReleaseRequests', 'POST', {type: 'appStoreVersionReleaseRequests', relationships: {appStoreVersion: one('appStoreVersions', version.id)}});
   console.log('RELEASED'); await look();
 }
-const [mode, number, folder] = process.argv.slice(2);
-if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'submit') await submit(number); else if (mode === 'release') await release(number);
+const [mode, number, folder, name] = process.argv.slice(2);
+if (mode === 'show') await look(); else if (mode === 'fill') await fillIn(number, folder); else if (mode === 'update') await update(number, folder, name); else if (mode === 'submit') await submit(number); else if (mode === 'release') await release(number);
