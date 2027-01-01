@@ -5,7 +5,7 @@ on:
     - cron: '17 11 * * 1'
   workflow_dispatch:
   push:
-    paths: [ucdavis/find.mjs, ucdavis/campus.mjs, ucdavis/own.json]
+    paths: [ucdavis/find.mjs, ucdavis/own.json]
 permissions:
   contents: write
   pages: write
