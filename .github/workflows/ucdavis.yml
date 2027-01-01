@@ -1,0 +1,45 @@
+name: UC Davis personal sites
+on:
+  # Looks for new sites every Monday, and when the finder or the list kept by hand changes.
+  schedule:
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+  push:
+    paths: [ucdavis/find.mjs, ucdavis/own.json]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: ucdavis-${{ github.ref }}
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Find the sites
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node ucdavis/find.mjs
+      - name: Make the page
+        run: if [ -f ucdavis/page.mjs ]; then node ucdavis/page.mjs; fi
+      - name: Save
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git add ucdavis
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the UC Davis personal sites"
+          git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
+          # a push made here doesn't always publish the website by itself
+          if [ "$BRANCH" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Could not ask for a new build of the website"; fi
