@@ -258,7 +258,7 @@ const sightQ = (s, photo) => ({q: 'Which state is this in?', a: s.n, st: [s.id],
 const SIGHTS = [...FIFTY.map(s => sightQ(s, 'state-' + s.id)), ...FIFTY.map(s => sightQ(s, SECOND[s.id] || 'also-' + s.id)), ...Object.entries(MORE_SIGHTS).flatMap(([id, keys]) => keys.split(' ').map(k => sightQ(S[id], k)))].filter(c => PHOTOS[c.photo]);
 const EASY_SIGHTS = once(() => SIGHTS.filter(c => !DULL_SIGHTS.includes(c.photo)));
 const PARK = 'Which national park is this?', SHORT = {'Great Smoky Mtns': 'Great Smoky Mountains', 'Black Canyon': 'Black Canyon of the Gunnison'};
-const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
+const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic', 'park2-wind-cave', 'park2-lake-clark', 'park2-gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
 ['Wrangell-St. Elias', 'Kenai Fjords', 'Glacier Bay', 'Glacier', 'North Cascades', 'Mount Rainier', 'Denali']];
 const PARKS = DECKS.parks.cards.map(c => {
 const name = SHORT[c.pins?.[0][1]] || c.pins?.[0][1] || c.ask[1], st = c.part?.split(' ') || [], one = st.length === 1 && !name.includes(S[st[0]].n);

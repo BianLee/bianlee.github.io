@@ -638,6 +638,51 @@ const PHOTOS = {
   'elephant-rocks': ['Elephant Rocks, Missouri', 'State parks department', 'Public domain', 'Elelphant rocks-2.jpg'],
   'buffalo-river': ['The Buffalo National River, Arkansas', 'Justin Meissen', 'CC BY-SA 2.0', 'Buffalo River Bluffs.jpg'],
   'eureka-springs': ['Eureka Springs, Arkansas', 'Photolitherland', 'CC BY-SA 3.0', 'Eurekaandsuch 291.jpg'],
+  'park2-smokies': ['Ridges of the Great Smoky Mountains', 'APK', 'CC BY 4.0', 'View from the Kuwohi (also known as Clingmans Dome) trail - 2.jpg'],
+  'park2-everglades': ['The Anhinga Trail in Everglades National Park', 'National Park Service', 'Public domain', 'Anhinga Trail (49831320948).jpg'],
+  'park2-redwood': ['Looking up at coast redwoods', 'Pedro Szekely', 'CC BY-SA 2.0', 'Redwood National Park (52294705793).jpg'],
+  'park2-cuyahoga': ['Blue Hen Falls, Cuyahoga Valley National Park', 'Erik Drost', 'CC BY 2.0', 'Blue Hen Falls (14968767073).jpg'],
+  'park2-shenandoah': ['The top of Old Rag, Shenandoah National Park', 'April Pink', 'CC BY-SA 2.0', 'Old Rag April Summit (50756783696).jpg'],
+  'park2-canyonlands': ['Canyonlands National Park in the morning', 'snowpeak', 'CC BY 2.0', 'Canyonlands by snowpeak (1).jpg'],
+  'park2-kings-canyon': ['A giant sequoia in Kings Canyon National Park', 'Pavel Špindler', 'CC BY 3.0', 'Kings Canyon - Sequoia - panoramio (1).jpg'],
+  'park2-voyageurs': ['A houseboat in Voyageurs National Park', 'Chris Light', 'CC BY-SA 4.0', 'House boat P7160667 Rainy Lake.jpg'],
+  'park2-biscayne': ['Stiltsville in Biscayne National Park', 'Pallowick', 'CC BY-SA 4.0', 'Stiltsville 2 Miami.jpg'],
+  'park2-katmai': ['The Valley of Ten Thousand Smokes in Katmai National Park', 'National Park Service', 'Public domain', 'Hiker and the VTTS above the East Mageik Lake (edited) (13543039224).jpg'],
+  'park2-state-ND': ['Theodore Roosevelt National Park', 'Acroterion', 'CC BY-SA 4.0', 'Oxbow overlook Theodore Roosevelt NP north unit ND1.jpg'],
+  'park2-gates-arctic': ['A lake in the Aquarius Valley, Gates of the Arctic National Park', 'National Park Service', 'CC BY 2.0', 'A Lake in Aquarius Valley (2) (50325210027).jpg'],
+  'park2-lake-clark': ['Twin Lakes in Lake Clark National Park', 'National Park Service', 'Public domain', 'LACL Twin Lake (35572184062).jpg'],
+  'park2-kobuk': ['Dunes in Kobuk Valley National Park', 'National Park Service', 'Public domain', 'The Great Kobuk Sand Dunes (8029764176).jpg'],
+  'milwaukee-art': ['The Milwaukee Art Museum', 'Nicholas Hartmann', 'CC BY-SA 4.0', '2012 Milwaukee Art Museum brise soleil open.jpg'],
+  'devils-lake-wi': ['Devil’s Lake, Wisconsin', 'Corey Coyle', 'CC BY 3.0', 'Devil\'s Lake - panoramio (2).jpg'],
+  'big-manitou': ['Big Manitou Falls, Wisconsin', 'Dougtone', 'CC BY-SA 2.0', 'Big Manitou Falls - Wisconsin - 15173788143.jpg'],
+  'ha-ha-tonka': ['Ruins of the castle at Ha Ha Tonka, Missouri', 'State parks department', 'Public domain', 'HaHaTonka-2.jpg'],
+  'kc-union-station': ['Union Station in Kansas City, Missouri', 'Ron Reiring', 'CC BY 2.0', 'Kansas City, MO Union Station (3557621442).jpg'],
+  'buckingham': ['Buckingham Fountain in Chicago', 'Ken Lund', 'CC BY-SA 2.0', 'Buckingham Fountain, Grant Park, Chicago, Illinois (9181738934).jpg'],
+  'chase-courthouse': ['The Chase County courthouse, Kansas', 'RuralResurrection', 'CC BY 4.0', 'Chase County Courthouse in Cottonwood Falls, Kansas.jpg'],
+  'elvis-birthplace': ['Elvis Presley’s birthplace in Tupelo, Mississippi', 'Markuskun', 'Public domain', 'Elvis\' birthplace Tupelo, MS 2007.jpg'],
+  'sandhills': ['A road in the Nebraska Sandhills', 'Z3lvs', 'CC0', 'Alkaline Lakes Area, Nebraska Sandhills 20.jpg'],
+  'fort-union': ['Fort Union Trading Post, North Dakota', 'Xerxes2004', 'CC BY-SA 3.0', 'Fort Union Trading Post NHS.JPG'],
+  'lake-willoughby': ['Lake Willoughby, Vermont', 'King of Hearts', 'CC BY-SA 4.0', 'Lake Willoughby October 2021 002.jpg'],
+  'camels-hump': ['Camel’s Hump, Vermont', 'Niranjan Arminius', 'CC BY-SA 4.0', 'CamelsHumpMT WesternFace 20220924.jpg'],
+  'sloss': ['Sloss Furnaces in Birmingham, Alabama', 'Bjoertvedt', 'CC BY-SA 4.0', 'Birmingham AL IMG 2581 Sloss Furnaces National Historic Landmark.jpg'],
+  'portage-glacier': ['Portage Glacier, Alaska', 'Enrico Blasutto', 'CC BY-SA 4.0', 'Portage Glacier ENBLA05.jpg'],
+  'garden-of-gods': ['Garden of the Gods, Colorado', 'Mark Byzewski', 'CC BY 2.0', '2024-10-08 Garden of the Gods Sunrise - 034.jpg'],
+  'providence-canyon': ['Providence Canyon, Georgia', 'David Dugan', 'CC BY-SA 3.0', '15-15-167, canyon - panoramio.jpg'],
+  'perrine-bridge': ['The Perrine Bridge in Twin Falls, Idaho', 'Alaskan Dude', 'CC BY 2.0', 'Perrine Bridge spanning the Snake River at Twin Falls, Idaho.jpg'],
+  'grotto-redemption': ['The Grotto of the Redemption in West Bend, Iowa', 'Alejandro Pulido', 'CC BY-SA 4.0', 'The Grotto of the Redemption Pic5.jpg'],
+  'causeway': ['The Lake Pontchartrain Causeway, Louisiana', 'Glenn', 'CC BY 2.0', 'Lake Pontchartrain Causeway.jpg'],
+  'gay-head': ['The Gay Head Cliffs on Martha’s Vineyard, Massachusetts', 'Brenda Emily', 'CC BY-SA 4.0', 'Gay Head Light.jpg'],
+  'tahquamenon': ['Tahquamenon Falls, Michigan', 'Wfgc', 'Public domain', 'Tahquamenon Falls - Autumn.JPG'],
+  'lift-bridge': ['The Aerial Lift Bridge in Duluth, Minnesota', 'McGhiever', 'CC BY-SA 4.0', 'Aerial Lift Bridge centered.jpg'],
+  'paterson-falls': ['The Great Falls in Paterson, New Jersey', 'FirozAnsari', 'CC BY-SA 4.0', 'Great Falls of Paterson 2016.jpg'],
+  'cathedral-gorge': ['Cathedral Gorge, Nevada', 'Famartin', 'CC BY-SA 4.0', '2015-01-15 11 42 01 Eroded bluffs in Cathedral Gorge State Park, Nevada.JPG'],
+  'cape-henlopen': ['Cape Henlopen, Delaware', 'Art Anderson', 'CC BY-SA 3.0', 'Cape Henlopen State Park, Lewes, Delaware - panoramio.jpg'],
+  'park2-dry-tortugas': ['Fort Jefferson from the air, Dry Tortugas National Park', 'Pilotlight11', 'CC BY-SA 4.0', 'Fort Jefferson National Monument 2019.jpg'],
+  'park2-denali': ['Denali above a lake', 'Karel Stipek', 'CC BY-SA 4.0', '220729 F 1114.CR3.jpg'],
+  'park2-carlsbad': ['Inside Carlsbad Caverns', 'John Manard', 'CC BY-SA 2.0', 'Carlsbad Caverns - 53069890412.jpg'],
+  'park2-isle-royale': ['Rock Harbor Lighthouse, Isle Royale National Park', 'Ray Dumas', 'CC BY-SA 2.0', 'Rock Harbor Lighthouse at Isle Royale National park.jpg'],
+  'park2-ocmulgee': ['The Earth Lodge at Ocmulgee Mounds', 'Skhamse1', 'CC BY-SA 4.0', 'America\'s Oldest Ceremonial Lodge.jpg'],
+  'park2-wind-cave': ['Bison in Wind Cave National Park', 'DimiTalen', 'CC0', 'Bison in yellow sweetclover, Wind Cave National Park, 2009.jpg']
 };
 // The skylines most people have seen, which easy mode and quick questions ask. The rest are for hard mode.
 const FAMOUS = 'new-york los-angeles chicago houston philadelphia phoenix san-antonio san-diego dallas austin san-francisco seattle denver boston nashville detroit portland las-vegas baltimore atlanta miami minneapolis new-orleans cleveland cincinnati pittsburgh st-louis orlando honolulu salt-lake-city kansas-city charlotte indianapolis memphis tampa milwaukee sacramento anchorage oklahoma-city charleston-sc'
@@ -736,13 +781,13 @@ const SECOND = {AK: 'denali', AZ: 'horseshoe-bend', AR: 'hot-springs', CA: 'paci
   PA: 'independence-hall', RI: 'newport', SD: 'badlands', TX: 'alamo', UT: 'bryce', VT: 'new-england', WV: 'harpers-ferry', WY: 'teton'};
 
 // More places for State photos, most of them with a photo on a Learn card too, and the photos it no longer shows because nobody could place them.
-const MORE_SIGHTS = {AK: 'alaska-big wrangell kenai-fjords', AL: 'space-rocket alabama-capitol little-river-falls', AR: 'central-high arkansas-capitol buffalo-river eureka-springs park2-hot-springs', AZ: 'grand-canyon sedona monument-valley petrified-forest antelope',
-  CA: 'hollywood yosemite redwood joshua-tree sequoia zabriskie painted-ladies', CO: 'red-rocks pikes-peak sand-dunes', FL: 'everglades apollo daytona biscayne dry-tortugas', GA: 'okefenokee ocmulgee tallulah-gorge',
-  HI: 'mauna-loa haleakala waimea-canyon park2-mauna-loa', ID: 'craters idaho-capitol redfish-lake', IN: 'indiana-dunes notre-dame indy-circle', KS: 'dodge-city kansas-capitol mushroom-rock', KY: 'fort-knox bourbon cumberland-falls', LA: 'food-tabasco superdome jackson-square', MA: 'plymouth massachusetts-capitol seven-gables', MD: 'fort-mchenry thomas-point burnside-bridge',
-  ME: 'll-bean katahdin acadia bar-harbor', MI: 'isle-royale michigan-capitol sleeping-bear', MN: 'mall-of-america voyageurs stone-arch', MT: 'glacier bighorn park2-glacier', NC: 'wright bodie-light chimney-rock', NH: 'bretton-woods dartmouth hampton-beach portsmouth chocorua', NJ: 'cape-may barnegat princeton', NM: 'santa-fe chile carlsbad shiprock',
-  NV: 'sky-las-vegas sky2-las-vegas great-basin valley-of-fire fly-geyser', NY: 'times-square cooperstown letchworth', OH: 'cuyahoga ohio-capitol hocking-hills', OK: 'blue-whale round-barn bricktown turner-falls mount-scott', OR: 'mount-hood multnomah haystack-rock', PA: 'cheesesteak pittsburgh food-hershey gettysburg',
+const MORE_SIGHTS = {AK: 'alaska-big wrangell kenai-fjords portage-glacier park2-denali', AL: 'space-rocket alabama-capitol little-river-falls sloss', AR: 'central-high arkansas-capitol buffalo-river eureka-springs park2-hot-springs', AZ: 'grand-canyon sedona monument-valley petrified-forest antelope',
+  CA: 'hollywood yosemite redwood joshua-tree sequoia zabriskie painted-ladies', CO: 'red-rocks pikes-peak sand-dunes garden-of-gods', FL: 'everglades apollo daytona biscayne dry-tortugas', GA: 'okefenokee ocmulgee tallulah-gorge providence-canyon park2-ocmulgee',
+  HI: 'mauna-loa haleakala waimea-canyon park2-mauna-loa', ID: 'craters idaho-capitol redfish-lake perrine-bridge', IN: 'indiana-dunes notre-dame indy-circle', KS: 'dodge-city kansas-capitol mushroom-rock chase-courthouse', KY: 'fort-knox bourbon cumberland-falls', LA: 'food-tabasco superdome jackson-square causeway', MA: 'plymouth massachusetts-capitol seven-gables gay-head', MD: 'fort-mchenry thomas-point burnside-bridge',
+  ME: 'll-bean katahdin acadia bar-harbor', MI: 'isle-royale michigan-capitol sleeping-bear tahquamenon park2-isle-royale', MN: 'mall-of-america voyageurs stone-arch lift-bridge', MT: 'glacier bighorn park2-glacier', NC: 'wright bodie-light chimney-rock', NH: 'bretton-woods dartmouth hampton-beach portsmouth chocorua', NJ: 'cape-may barnegat princeton paterson-falls', NM: 'santa-fe chile carlsbad shiprock',
+  NV: 'sky-las-vegas sky2-las-vegas great-basin valley-of-fire fly-geyser cathedral-gorge', NY: 'times-square cooperstown letchworth', OH: 'cuyahoga ohio-capitol hocking-hills', OK: 'blue-whale round-barn bricktown turner-falls mount-scott', OR: 'mount-hood multnomah haystack-rock', PA: 'cheesesteak pittsburgh food-hershey gettysburg',
   SC: 'hilton-head congaree fort-sumter-now', SD: 'corn-palace needles-tunnel crazy-horse', TN: 'lorraine ryman sunsphere', TX: 'rio-grande guadalupe cadillac-ranch palo-duro', UT: 'zion bonneville spike great-salt-lake arches canyonlands',
-  VA: 'pentagon williamsburg jamestown shenandoah mount-vernon', WA: 'st-helens sky-seattle olympic i-90 snoqualmie', WI: 'lambeau door-county', WY: 'yellowstone jackson-hole independence-rock park2-yellowstone park2-teton', RI: 'breakers ri-capitol block-island castle-hill', MO: 'missouri-capitol elephant-rocks', NE: 'nebraska-capitol toadstool', DE: 'nemours dover fort-delaware indian-river-bridge', ND: 'peace-garden salem-sue', WV: 'seneca-rocks blackwater-falls park2-state-WV', CT: 'twain-house gillette-castle ledge-light yale-bowl', VT: 'vermont-capitol burlington-harbor', IL: 'illinois-capitol navy-pier', MS: 'vicksburg windsor-ruins', IA: 'iowa-capitol iowa-old-capitol effigy-mounds'};
+  VA: 'pentagon williamsburg jamestown shenandoah mount-vernon', WA: 'st-helens sky-seattle olympic i-90 snoqualmie', WI: 'lambeau door-county milwaukee-art devils-lake-wi big-manitou', WY: 'yellowstone jackson-hole independence-rock park2-yellowstone park2-teton', RI: 'breakers ri-capitol block-island castle-hill', MO: 'missouri-capitol elephant-rocks ha-ha-tonka kc-union-station', NE: 'nebraska-capitol toadstool sandhills', DE: 'nemours dover fort-delaware indian-river-bridge cape-henlopen', ND: 'peace-garden salem-sue fort-union park2-state-ND', WV: 'seneca-rocks blackwater-falls park2-state-WV', CT: 'twain-house gillette-castle ledge-light yale-bowl', VT: 'vermont-capitol burlington-harbor lake-willoughby camels-hump', IL: 'illinois-capitol navy-pier buckingham', MS: 'vicksburg windsor-ruins elvis-birthplace', IA: 'iowa-capitol iowa-old-capitol effigy-mounds grotto-redemption'};
 const DULL_SIGHTS = 'state-AR state-NV state-OK also-DE also-KS also-NH also-NV also-OK'.split(' ');
 // Photos of something in a national park that the game had already, by the photo on the park's Learn card. National parks asks those too.
 const PARK_ALSO = {zabriskie: 'badwater', glacier: 'state-MT', acadia: 'state-ME', arches: 'state-UT', 'big-bend': 'rio-grande'};

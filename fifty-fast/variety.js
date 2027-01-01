@@ -346,7 +346,8 @@ WV: Which state’s capitol faces the Kanawha River?
 WI: Which state’s capitol has a statue on top with a badger on her helmet?
 WY: Which state’s capitol hosted the meetings that wrote votes for women into its constitution?`;
 // What the photos in State photos show, for "What is this?". Those with no name most people would know are left out.
-const SIGHT_NAMES = {'gillette-castle': 'Gillette Castle', 'windsor-ruins': 'Windsor Ruins', 'mushroom-rock': 'Mushroom Rock', 'elephant-rocks': 'Elephant Rocks', 'salem-sue': 'Salem Sue', 'blackwater-falls': 'Blackwater Falls', 'independence-rock': 'Independence Rock', 'tallulah-gorge': 'Tallulah Gorge', 'navy-pier': 'Navy Pier', 'crazy-horse': 'Crazy Horse Memorial', sunsphere: 'Sunsphere', 'cadillac-ranch': 'Cadillac Ranch', 'stone-arch': 'Stone Arch Bridge', 'redfish-lake': 'Redfish Lake',
+const SIGHT_NAMES = {'milwaukee-art': 'Milwaukee Art Museum', 'big-manitou': 'Big Manitou Falls', 'ha-ha-tonka': 'Ha Ha Tonka Castle', 'elvis-birthplace': 'Elvis Presley’s birthplace', 'fort-union': 'Fort Union Trading Post', 'lake-willoughby': 'Lake Willoughby', 'camels-hump': 'Camel’s Hump', 'garden-of-gods': 'Garden of the Gods', 'providence-canyon': 'Providence Canyon', 'perrine-bridge': 'Perrine Bridge', causeway: 'Lake Pontchartrain Causeway', 'gay-head': 'Gay Head Cliffs', tahquamenon: 'Tahquamenon Falls', 'lift-bridge': 'Aerial Lift Bridge', 'paterson-falls': 'Paterson Great Falls', 'cathedral-gorge': 'Cathedral Gorge',
+  'gillette-castle': 'Gillette Castle', 'windsor-ruins': 'Windsor Ruins', 'mushroom-rock': 'Mushroom Rock', 'elephant-rocks': 'Elephant Rocks', 'salem-sue': 'Salem Sue', 'blackwater-falls': 'Blackwater Falls', 'independence-rock': 'Independence Rock', 'tallulah-gorge': 'Tallulah Gorge', 'navy-pier': 'Navy Pier', 'crazy-horse': 'Crazy Horse Memorial', sunsphere: 'Sunsphere', 'cadillac-ranch': 'Cadillac Ranch', 'stone-arch': 'Stone Arch Bridge', 'redfish-lake': 'Redfish Lake',
   'fly-geyser': 'Fly Geyser', 'notre-dame': 'University of Notre Dame', dartmouth: 'Dartmouth College', princeton: 'Princeton University',
   'burnside-bridge': 'Burnside’s Bridge', 'turner-falls': 'Turner Falls', 'hampton-beach': 'Hampton Beach', 'mount-scott': 'Mount Scott', chocorua: 'Mount Chocorua', antelope: 'Antelope Canyon', breakers: 'The Breakers', 'fort-sumter-now': 'Fort Sumter', 'painted-ladies': 'Painted Ladies', shiprock: 'Shiprock', snoqualmie: 'Snoqualmie Falls', 'twain-house': 'Mark Twain’s home', 'mount-vernon': 'George Washington’s home',
   'cumberland-falls': 'Cumberland Falls', 'seneca-rocks': 'Seneca Rocks', 'valley-of-fire': 'Valley of Fire', ryman: 'Ryman Auditorium', gettysburg: 'Gettysburg battlefield', 'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama', 'state-AK': 'Mendenhall Glacier', denali: 'Denali', 'horseshoe-bend': 'Horseshoe Bend', 'grand-canyon': 'Grand Canyon', 'monument-valley': 'Monument Valley',
@@ -368,8 +369,8 @@ const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette'
 // Sights that share their name with towns in many states, so they are never offered as a wrong answer to "Which of these is in ...?"
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
 // Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
-const SIGHT_KINDS = [/Bridge$/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Gorge$|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
-  /[Hh]ouse$|home$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral|Castle$|Ruins$/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon/, /University|College|High$/,
+const SIGHT_KINDS = [/Bridge$|Causeway$/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Devils|Camel/, /Falls$/, /^Lake |Canyon|Gorge$|Gods$|Cliffs$|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
+  /[Hh]ouse$|home$|birthplace$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral|Castle$|Ruins$/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon|Museum$/, /University|College|High$/,
   /^Fort |battlefield|Alamo|Settlement|monument$|Mounds|USS|Motel/, /./];
 
 // Wrong answers in practice for trivia that would otherwise offer something nobody would pick, such as Tennessee for the longest coast. As in LURES, which the daily game keeps.
@@ -498,7 +499,19 @@ park2-lassen: Mount Rainier, Yellowstone, Grand Teton, Rocky Mountain, Crater La
 park2-pinnacles: Zion, Chiricahua, Big Bend, Arches
 park2-sequoia: Rocky Mountain, Zion, North Cascades, Acadia
 park2-zion: Grand Canyon, Black Canyon of the Gunnison, Big Bend, Yosemite
-park2-hot-springs: Gateway Arch, Cuyahoga Valley, Mammoth Cave, Indiana Dunes`.split('\n').map(l => l.split(': ')).map(([photo, names]) => [photo, names.split(', ')]));
+park2-hot-springs: Gateway Arch, Cuyahoga Valley, Mammoth Cave, Indiana Dunes
+park2-smokies: Rocky Mountain, Olympic, Acadia, Cuyahoga Valley
+park2-everglades: Congaree, Cuyahoga Valley, Voyageurs, Indiana Dunes
+park2-redwood: Great Smoky Mountains, Congaree, Acadia, Shenandoah
+park2-cuyahoga: Hot Springs, Mammoth Cave, Congaree, Indiana Dunes
+park2-shenandoah: Joshua Tree, Yosemite, Rocky Mountain, Olympic
+park2-kings-canyon: Olympic, Great Smoky Mountains, Glacier, Rocky Mountain
+park2-voyageurs: Cuyahoga Valley, Congaree, Mammoth Cave, Acadia
+park2-biscayne: Virgin Islands, American Samoa, Channel Islands, Kenai Fjords
+park2-katmai: Yellowstone, Death Valley, Big Bend, Great Basin
+park2-dry-tortugas: Virgin Islands, American Samoa, Channel Islands, Isle Royale
+park2-isle-royale: Olympic, Cuyahoga Valley, Channel Islands, Everglades
+park2-ocmulgee: Mesa Verde, Mammoth Cave, Hot Springs, Cuyahoga Valley`.split('\n').map(l => l.split(': ')).map(([photo, names]) => [photo, names.split(', ')]));
 // The states each interstate crosses. The first row is the ones most people know, which are all the easy round asks about.
 const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 20 TX LA MS AL GA SC; 25 NM CO WY; 35 TX OK KS MO IA MN; 40 CA AZ NM TX OK AR TN NC; 55 LA MS TN AR MO IL; 65 AL TN KY IN;
 70 UT CO KS MO IL IN OH WV PA MD; 75 FL GA TN KY OH MI; 80 CA NV UT WY NE IA IL IN OH PA NJ; 90 WA ID MT WY SD MN WI IL IN OH PA NY MA; 95 FL GA SC NC VA DC MD DE PA NJ NY CT RI MA NH ME`,

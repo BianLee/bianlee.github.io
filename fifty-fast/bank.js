@@ -315,7 +315,7 @@ const EASY_SIGHTS = once(() => SIGHTS.filter(c => !DULL_SIGHTS.includes(c.photo)
 // National parks, from the Learn cards: which park a photo shows, or which state a park is in. The first is left out where the photo
 // could be anywhere (bears, bison, a ranger), the second where the park is in several states or none, or says its state's name.
 const PARK = 'Which national park is this?', SHORT = {'Great Smoky Mtns': 'Great Smoky Mountains', 'Black Canyon': 'Black Canyon of the Gunnison'};
-const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
+const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic', 'park2-wind-cave', 'park2-lake-clark', 'park2-gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
   ['Wrangell-St. Elias', 'Kenai Fjords', 'Glacier Bay', 'Glacier', 'North Cascades', 'Mount Rainier', 'Denali']];   // these can look the same, so they are never offered together
 // Most parks have a second photo, park2-<photo>, and for some an older photo fits too, see PARK_ALSO.
 const PARKS = DECKS.parks.cards.map(c => {
