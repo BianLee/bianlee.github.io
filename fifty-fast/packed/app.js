@@ -85,20 +85,24 @@ new MutationObserver(colour).observe(root, {attributeFilter: ['data-theme']}); c
 /* ---------- home screen ---------- */
 const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const android = /Android/.test(navigator.userAgent), INSTALLED = 'fifty-fast-installed';
 let ask = null;
 const button = document.createElement('button');
 button.id = 'install'; button.className = 'bare'; button.textContent = matchMedia('(pointer: coarse)').matches ? 'Add to home screen' : 'Install as an app'; button.hidden = installed || !apple;
 $('modes').append(button);
 const help = document.createElement('dialog');
 help.id = 'install-help'; help.setAttribute('aria-labelledby', 'install-name');
-help.innerHTML = '<div><h3 id="install-name">Add to home screen</h3><ol><li>Tap your browser’s Share button.</li><li>Choose “Add to Home Screen”.</li></ol><p>It opens like an app and works offline. Your streak and best scores start fresh there.</p></div>';
+help.innerHTML = '<div><h3 id="install-name">Add to home screen</h3>' + (android
+? '<ol><li>Open your browser’s menu, often three dots.</li><li>Choose “Install app” or “Add to home screen”.</li></ol><p>It opens like an app and works offline. Your streak and best scores stay with you.</p></div>'
+: '<ol><li>Tap your browser’s Share button.</li><li>Choose “Add to Home Screen”.</li></ol><p>It opens like an app and works offline. Your streak and best scores start fresh there.</p></div>');
 document.body.append(help); START.closer(help);
 help.addEventListener('click', e => { if (e.target === help) help.close(); });
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; button.hidden = false; });
-addEventListener('appinstalled', () => { button.hidden = true; });
-button.addEventListener('click', async () => {
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (android) localStorage.removeItem(INSTALLED); else button.hidden = false; });
+addEventListener('appinstalled', () => { button.hidden = $('get').hidden = true; if (android) localStorage.setItem(INSTALLED, '1'); });
+const install = async () => {
 if (!ask) return help.showModal();
 const prompt = ask; ask = null; button.hidden = true;
 await prompt.prompt();
-});
+};
+button.onclick = $('get').onclick = install;
 }

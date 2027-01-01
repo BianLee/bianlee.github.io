@@ -17,7 +17,7 @@
 #try-q{font-size:var(--t-head)}
 .new #home::before{--shade:linear-gradient(90deg,rgb(6 22 56/.95) 45%,transparent 47%)}   /* no stars behind the words */
 }
-@media(min-width:601px) and (max-width:899px){.new #home .row{gap:12px;padding-block:12px}#try-q{font-size:var(--t-title);margin:4px 0 8px}.new:has(#app-store:not([hidden])) #home::before{background-size:auto,145% auto}}@media(min-width:601px) and (max-width:719px){.new #home .row #app-store{display:none}}   /* no taller than the flag's blue corner */
+@media(min-width:601px) and (max-width:899px){.new #home .row{gap:12px;padding-block:12px}#try-q{font-size:var(--t-title);margin:4px 0 8px}.new:has(:is(#app-store,#get):not([hidden])) #home::before{background-size:auto,145% auto}}@media(min-width:601px) and (max-width:719px){.new #home .row :is(#app-store,#get:not([hidden])){display:none}}   /* no taller than the flag's blue corner */
 @media(max-width:600px){.new #home::before{--shade:linear-gradient(transparent 32%,rgb(6 22 56/.94) 50%);background-size:auto,148% auto;background-repeat:no-repeat}}   /* the flag stays the size it is without the questions */
 
 /* In a game. .on: the state answered last carries on as the next question shows. .cheer: the states you got, once a game is over. */

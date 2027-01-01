@@ -112,7 +112,7 @@ for (const k in CARDS) { const e = $('mode-' + k)?.querySelector('.top'); if (e)
 }
 const TICK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.9 10.2 11 4.4"/></svg>';
 let pressed = '', wanted = false, account = null;
-const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back') pressed = b.id; };
+const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back' && !(b.id === 'get' && b.onclick)) pressed = b.id; };
 const login = f => { account = f; if (wanted) f(); };
 function open(g) {
 for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
@@ -156,7 +156,8 @@ view('home');
 function draw() {
 $('map').insertAdjacentHTML('afterbegin', PATTERNS);
 $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}" data-st="${s.id}"/>`).join('');
-const badge = $('app-store'); if (badge) badge.hidden = /Android/.test(navigator.userAgent);
+const android = /Android/.test(navigator.userAgent), badge = $('app-store'); if (badge) badge.hidden = android;
+$('get').hidden = !android || /; wv\)/.test(navigator.userAgent) || !!load('installed', 0) || matchMedia('(display-mode: standalone)').matches;
 drawGroups(); player(load('missed-left', 0));
 if (location.hash.startsWith('#vs=')) {
 document.body.className = 'dare'; $('home').hidden = $('modes').hidden = $('lobby').hidden = true;

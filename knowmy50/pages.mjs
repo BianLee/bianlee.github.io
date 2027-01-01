@@ -248,6 +248,6 @@ ${credit(g.photo)}<p id="foot"><a href="../">KnowMy50</a> is free, with no ads, 
 `);
 }
 for (const {slug} of HAND) { const f = new URL(slug + '/index.html', here), t = readFileSync(f, 'utf8'); writeFileSync(f, t.replace(/<(p|nav) id="more"[\s\S]*?<\/\1>(?=\n(?:<p id|<\/main>))/, () => games(slug))); }
-const sitemap = new URL('../sitemap.xml', here), others = ['', 'poker-trainer/', 'ucdavis/', 'fifty-fast/help.html', 'fifty-fast/privacy.html'].map(x => new URL('../' + x, SITE).href);
+const sitemap = new URL('../sitemap.xml', here), others = ['knowmy50/press/', '', 'poker-trainer/', 'ucdavis/', 'fifty-fast/help.html', 'fifty-fast/privacy.html'].map(x => new URL('../' + x, SITE).href);
 writeFileSync(sitemap, `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Made by knowmy50/pages.mjs -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[SITE, ...ALL.map(x => SITE + x.slug + '/'), ...others].map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`${PAGES.length} pages made, ${ALL.length} in the list`);

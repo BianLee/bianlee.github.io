@@ -128,7 +128,7 @@ const START = (() => {
   const TICK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.9 10.2 11 4.4"/></svg>';
 
   let pressed = '', wanted = false, account = null;
-  const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back') pressed = b.id; };
+  const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back' && !(b.id === 'get' && b.onclick)) pressed = b.id; };
   // account.js loads last and says here what the Sign in button does. A press before that is kept for it.
   const login = f => { account = f; if (wanted) f(); };
 
@@ -180,7 +180,9 @@ const START = (() => {
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}" data-st="${s.id}"/>`).join('');
-    const badge = $('app-store'); if (badge) badge.hidden = /Android/.test(navigator.userAgent);   // build-www.mjs takes it out of the app
+    const android = /Android/.test(navigator.userAgent), badge = $('app-store'); if (badge) badge.hidden = android;   // build-www.mjs takes it out of the app
+    // Android has no store app: there the website is installed, which app.js does. A page inside another app ("wv") can't be.
+    $('get').hidden = !android || /; wv\)/.test(navigator.userAgent) || !!load('installed', 0) || matchMedia('(display-mode: standalone)').matches;
     drawGroups(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then
       document.body.className = 'dare'; $('home').hidden = $('modes').hidden = $('lobby').hidden = true;
