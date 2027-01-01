@@ -168,6 +168,7 @@ const EVERY_LIST = [...LISTS.map(l => [...l, 1]), ...MORE.flatMap(b => (b.lists 
 const listQ = ([p, st]) => { const ids = st.split(' '); return {list: 1, q: `Name the ${ids.length} ${p}`, st: ids, secs: LIST_SECS}; };
 // What Missed questions asks about a state that was left out of a list: "Which is one of the 8 states that border Missouri?". Where the
 // name itself would tell, as in the states that start with M, or where the list is all 50, the state is highlighted on the map instead.
+const drawnFinds = () => variety ? variety.fair() : [];
 const LEFT_OUT = once(() => EVERY_LIST.filter(([p]) => !/(start|end) with|\bnames?$/.test(p)).map(listQ).flatMap(l => l.st.map(id => ({q: `Which is one of the ${l.q.slice(9)}?`, a: S[id].n, st: [id], pick: 1}))));
 const leftOut = (list, id) => LEFT_OUT().find(c => c.st[0] === id && c.q === `Which is one of the ${list.q.slice(9)}?`) || BANK.map.find(c => c.st[0] === id);
 const ACROSS_WATER = {IL: 'MI', NY: 'RI'};   // these share a border in a lake or the sea, which the lists leave out, so neither is a wrong answer
@@ -271,7 +272,7 @@ function quickSet() {
   const bank = {...LIVELY(), ...photos, pin: rounds.modes.pins?.[2]() || [], find: FIND, shape: SHAPES, city: BANK.city, air: BANK.air, team: BIG_TEAMS(), flag: picked(BANK.flag),
     ...Object.fromEntries(['map', 'nick', 'cap', 'big', 'edge'].map(k => [k, picked(BANK[k])]))};
   photos.sky = bank.sky = [...bank.sky, ...mixed('sky').filter(c => FAMED_SKIES.some(x => x.photo === c.photo))]; photos.sight = bank.sight = [...bank.sight, ...mixed('sight').filter(c => !DULL_SIGHTS.includes(c.photo))];
-  if (variety) { bank.find = [...FIND, ...variety.finds()]; for (const [k, list] of Object.entries({shape: 'shape', city: 'cities', air: 'air', team: 'team', nick: 'nick', edge: 'border', clue: 'clue', card: 'card', turned: 'turned', figure: 'figure'})) bank[k] = [...bank[k] || [], ...mixed(list)]; }
+  if (variety) { bank.find = [...FIND, ...drawnFinds()]; for (const [k, list] of Object.entries({shape: 'shape', city: 'cities', air: 'air', team: 'team', nick: 'nick', edge: 'border', clue: 'clue', card: 'card', turned: 'turned', figure: 'figure'})) bank[k] = [...bank[k] || [], ...mixed(list)]; }
   const kinds = [shuffle(Object.keys(photos), Math.random)[0], 'pin', ...shuffle(Object.keys(bank).filter(k => k !== 'pin' && !photos[k]), Math.random)];
   for (const k of kinds) {
     if (out.length === 10) break;
@@ -456,7 +457,7 @@ const MODES = {
   airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
   area: ['Area codes, easy', '20 from big cities', () => areaRound(AREA.well)],
   areas: ['Area codes, hard', '20 from smaller cities', () => areaRound(AREA.harder)],
-  find: [...CARDS.find, () => byTurns(FIND, 7, variety ? variety.finds() : [], 25, c => c.st[0])],
+  find: [...CARDS.find, () => byTurns(FIND, 7, drawnFinds(), 25, c => c.st[0])],
   mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
   shapes: [...CARDS.shapes, () => byTurns(SHAPES, 8, mixed('shape'), 25, c => c.st[0])],
   ...rounds.modes,

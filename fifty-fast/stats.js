@@ -42,7 +42,7 @@ const REWORDED = {
   'Which state is home to Chimney Rock?': 'Which state is Chimney Rock, the landmark on the Oregon Trail, in?',
   'Which state is home to Roswell?': 'Which state is Roswell, the town known for UFOs, in?'
 };
-const words = c => REWORDED[c.q] || c.q.replace(/^Name an (?=.+ team$)/, 'Name a ');   // kept as 'an New York NHL team'
+const words = c => REWORDED[c.q] || c.q.replace(/^Name an (?=.+ team$)/, 'Name a ').replace(/ team plays in this city\?$/, ' team is from this city?');   // kept as 'an New York NHL team'; the 49ers and a few more play out of town
 const now = () => Math.round(Date.now() / 1000);
 // A long history is slow to read, so it is read again only when what is saved has changed, by another tab or by signing in.
 let log = null, saved = null;
@@ -174,11 +174,11 @@ function open() {
   $('stats-tap').textContent = empty ? 'The states fill in as you get them right. Tap one to see its card.' : 'Tap a state for your record there.';
   document.dispatchEvent(new Event('stats-open'));
 }
-// A bar for each of the last 14 daily games. Pointing at a bar, or tapping it, says its day and score.
+// A bar for each of the last 14 daily games, or fewer while there haven't been that many. Pointing at a bar, or tapping it, says its day and score.
 function week(days) {
-  const end = START.today(), from = end - SPAN + 1, list = Array.from({length: SPAN}, (_, i) => from + i), played = list.filter(d => d in days);
+  const end = START.today(), from = Math.max(1, end - SPAN + 1), list = Array.from({length: end - from + 1}, (_, i) => from + i), played = list.filter(d => d in days);
   const date = d => { const t = new Date(); t.setDate(t.getDate() - end + d); return t.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
-  const say = `${played.length} played in ${SPAN} days, ${plain(Math.round(played.reduce((n, d) => n + days[d], 0) / played.length))} points on average`;
+  const say = `${played.length} played in ${list.length} days, ${plain(Math.round(played.reduce((n, d) => n + days[d], 0) / played.length))} points on average`;
   $('stats-days').hidden = played.length < 2; if (played.length < 2) return;
   $('stats-day').textContent = say; $('stats-ends').firstChild.textContent = date(from);
   $('stats-bars').setAttribute('aria-label', `${say}. ${played.map(d => `${date(d)}: ${plain(days[d])}`).join(', ')}`);

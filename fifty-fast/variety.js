@@ -213,7 +213,7 @@ Notre Dame’s teams: Boilermakers, Hoosiers, Wolverines
 state park in Arkansas: Rubies, Emeralds, Sapphires
 longest oval: Daytona, Bristol, Darlington
 Stone Mountain near: Denver, Charlotte, Nashville
-Whose bus: Martin Luther King Jr.’s, Greyhound’s, Willie Nelson’s
+Whose bus: Martin Luther King Jr., Willie Nelson, Elvis Presley
 named Camp David: Franklin Roosevelt, Richard Nixon, Ronald Reagan
 Independence, Missouri: Abraham Lincoln, Dwight Eisenhower, Andrew Jackson
 real name of the Bean: Silver Drop, The Mirror, Sky Pebble
@@ -307,6 +307,11 @@ const SIGHT_NAMES = {'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama
   alamo: 'The Alamo', 'state-UT': 'Delicate Arch', bryce: 'Bryce Canyon', zion: 'Zion Canyon', bonneville: 'Bonneville Salt Flats', 'state-VA': 'Monticello', 'also-VA': 'Natural Bridge', pentagon: 'The Pentagon', 'state-WA': 'Mount Rainier',
   'st-helens': 'Mount St. Helens', 'sky-seattle': 'Space Needle', 'state-WV': 'New River Gorge Bridge', lambeau: 'Lambeau Field', 'state-WY': 'Devils Tower', teton: 'Grand Teton', yellowstone: 'Grand Prismatic Spring'};
 // Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
+// Well-known cities with a namesake that is well known too, so nobody is asked to find the state of one on the whole map.
+// Friend links made while they still were keep working.
+const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette', 'Roswell', 'Bowling Green', 'Burlington'];
+// Sights that share their name with towns in many states, so they are never offered as a wrong answer to "Which of these is in ...?"
+const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
 const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Glacier|Coast|Swamp|Everglades/, /./];
 
 // What sets a park apart, from its Learn card: "park: what it does; another". Asked as "Which national park ...?", so nothing here may name it or fit another.
@@ -478,17 +483,17 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
       const nick = NICKS.find(n => n[1].startsWith(city) && n[2] === st);
       if (nick) add('What is this city’s nickname?', bare(nick[0]), st, {...more, wrong: rand => three(shuffle(NICKS.filter(n => n[1] !== nick[1]), rand)).map(n => bare(n[0]))});
       for (const l of LEAGUES) for (const t of TEAMS[l].map(squad)) if (t.place === city && t.st === st)
-        add(`Which ${l} team plays in this city?`, t.names[0], st, {...more, wrong: rand => three(shuffle(TEAMS[l].map(squad).filter(o => o.place !== city), rand)).map(o => o.names[0]), tell: city});
+        add(`Which ${l} team plays in this city?`, t.names[0], st, {...more, wrong: rand => three(shuffle(TEAMS[l].map(squad).filter(o => o.place !== city && !(city === 'New York' && o.place === 'Brooklyn')), rand)).map(o => o.names[0]), tell: city});
       const port = AIRPORT.well.find(p => p.city === city && p.home === st);
       if (port && AIRPORT.well.filter(p => p.city === city).length === 1) add('What is this city’s airport code?', port.code, st, {...more, tell: city, wrong: rand => three(shuffle(AIRPORT.well.filter(p => p.city !== city && !port.near.includes(p.city)), rand)).map(p => p.code)});
     }
   });
-  const kindOf = name => SIGHT_KINDS.findIndex(k => k.test(name)), sights = Object.entries(SIGHT_NAMES);
+  const kindOf = name => SIGHT_KINDS.findIndex(k => k.test(name)), wild = name => [1, 2, 3].includes(kindOf(name)), sights = Object.entries(SIGHT_NAMES);
   list('sight', add => {
     for (const c of SIGHTS) {
       const name = SIGHT_NAMES[c.photo]; if (!name) continue;
       const others = sights.filter(([, n]) => n !== name), like = others.filter(([, n]) => kindOf(n) === kindOf(name));
-      add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([...shuffle(like, rand), ...shuffle(others, rand)].map(x => x[1]))});
+      add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))});
     }
   });
   list('park', add => {
@@ -536,8 +541,8 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   const sightsIn = once(() => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => Object.entries(b)).flatMap(([id, names]) => names.map(x => [id, x])).filter(([id, x]) => !gives(x, id) && !NOT_ONE.test(x) && !DULL.test(x)));
   // The same fact from the other end: the state is given and the thing is asked.
   list('turned', add => {
-    const all = sightsIn();
-    for (const [id, x] of all) add(`Which of these is in ${named(id)}?`, cap(x), id, {from: `Which state is home to ${x}?|${named(id)}`, by: x, wrong: rand => three(shuffle(all.filter(([o, y]) => o !== id && !y.includes(named(id))), rand)).map(o => cap(o[1]))});
+    const all = sightsIn(), apt = all.filter(([, x]) => !TOWNS_TOO.test(x));
+    for (const [id, x] of all) add(`Which of these is in ${named(id)}?`, cap(x), id, {from: `Which state is home to ${x}?|${named(id)}`, by: x, wrong: rand => three(shuffle(apt.filter(([o, y]) => o !== id && !y.includes(named(id))), rand)).map(o => cap(o[1]))});
     const HOW = {start: 'started', based: 'is based', invented: 'was invented'}, makers = MORE.flatMap(b => b.makers || []).filter(([x]) => !DULL.test(x));
     for (const [x, how, , st] of makers) add(`Which of these ${HOW[how]} in ${named(st)}?`, cap(x), st, {by: x, from: makerQ(x), wrong: rand => three(shuffle(makers.filter(o => o[1] === how && o[3] !== st), rand)).map(o => cap(o[0]))});
     const most = MORE.flatMap(b => b.most || []).filter(([, x]) => !DULL.test(x + '?'));
@@ -623,5 +628,7 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
     ...LEAGUES.flatMap(l => TEAMS[l].map(squad).filter(t => t.st === st && t.place === city && !(l === 'NFL' && city === 'San Francisco')).flatMap(t => t.names.filter(x => x !== 'Angels').map(x => `Where do the ${x} (${l}) play?`))),
     ...ports.filter(p => p.city === city && p.home === st && p.st === st).map(p => `Where do you land at ${p.code}?`)
   ];
-  return {of, finds, pinWays, get: name => lists[name]?.() || [], all: () => Object.keys(lists).flatMap(name => lists[name]()), names: Object.keys(lists), parts: [...Object.values(lists), finds]};   // parts: to make them one at a time
+  // All of them, for friend links, or only those a new game may ask.
+  const fair = once(() => finds().filter(c => !TWICE.some(city => c.q === `Find the state that ${city} is in`)));
+  return {of, finds, fair, pinWays, get: name => lists[name]?.() || [], all: () => Object.keys(lists).flatMap(name => lists[name]()), names: Object.keys(lists), parts: [...Object.values(lists), finds]};   // parts: to make them one at a time
 }
