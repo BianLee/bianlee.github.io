@@ -240,6 +240,7 @@ ${[g.body()].flat().join('\n')}
 <p class="again"><a class="go" href="../${to}">${g.go}</a></p>
 ${games(g.slug)}
 ${credit(g.photo)}<p id="foot"><a href="../">KnowMy50</a> is free, with no ads, and works on phones and computers. <a href="../../fifty-fast/help.html">Help</a> <a href="../../fifty-fast/privacy.html">Privacy</a></p>
+<script async src="../../fifty-fast/visits.js?v=${v('visits.js')}"></script>
 </main></body></html>
 `);
 }

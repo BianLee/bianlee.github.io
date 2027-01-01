@@ -2,10 +2,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild sdk.js --bundle --minify --format=esm --target=safari16 --legal-comments=none --alias:@supabase/realtime-js=./unused.js --alias:@supabase/storage-js=./unused.js --outfile=../fifty-fast/cloud.js"
+    "build": "npm run build:cloud && npm run build:posthog",
+    "build:cloud": "esbuild sdk.js --bundle --minify --format=esm --target=safari16 --legal-comments=none --alias:@supabase/realtime-js=./unused.js --alias:@supabase/storage-js=./unused.js --outfile=../fifty-fast/cloud.js",
+    "build:posthog": "esbuild posthog.js --bundle --minify --format=esm --target=safari16 --legal-comments=none --outfile=../fifty-fast/posthog.js"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.121.0",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "posthog-js": "1.469.0"
   }
 }

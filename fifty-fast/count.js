@@ -21,7 +21,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {wait
 const write = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); return true; } catch { return false; } };   // where nothing can be saved, nothing is counted
 const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format();   // 2027-01-01
 const days = day => Date.parse(day) / 864e5, week = day => Math.floor((days(day) + 3) / 7);   // January 1, 1970 was a Thursday
-const add = (c, name) => { const d = c.wait[today()] ??= {}; d[name] = (d[name] || 0) + 1; };
+const add = (c, name) => { const d = c.wait[today()] ??= {}; d[name] = (d[name] || 0) + 1; document.dispatchEvent(new CustomEvent('counted', {detail: name})); };   // visits.js hears it
 const once = (c, name) => { if (!c.seen.includes(name)) { c.seen.push(name); add(c, name); } };
 
 // Counts this device, once a day.
