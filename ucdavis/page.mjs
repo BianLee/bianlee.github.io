@@ -63,7 +63,7 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 </head>
 <body>
 <header>
-<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="filters" aria-expanded="false" aria-controls="tools" hidden>Filters</button><button type="button" id="fold" aria-expanded="true" aria-controls="top" hidden><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="fold" aria-expanded="true" aria-controls="top" hidden><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="top">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
@@ -76,10 +76,13 @@ ${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => {
 <main>
 <form id="tools" role="search" hidden>
 <input id="find" type="search" placeholder="Search a name, site or topic" aria-label="Search" autocomplete="off">
+<button type="button" id="filters" aria-expanded="false" aria-controls="more">Filters</button>
+<div id="more">
 ${choice('status', 'Student or alumni', [['', 'Everyone'], ['Student', 'Students'], ['Alumni', 'Alumni']])}
 ${choice('level', 'Degree at UC Davis', [['', 'Any degree'], ['Undergraduate', 'Undergraduate'], ['Graduate', 'Graduate']])}
 <select id="field" aria-label="Major or field"><option value="">All majors</option>${fields.map(([f, n]) => `<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('')}</select>
 <select id="year" aria-label="Class year"><option value="">All class years</option>${years.map(([y, n]) => `<option value="${y}">Class of ${y} (${n})</option>`).join('')}</select>
+</div>
 </form>
 <p id="state"><span id="count" role="status">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" hidden aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
 <ul id="list">

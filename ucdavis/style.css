@@ -16,16 +16,13 @@ h1,h2{font-family:Bricolage,Figtree,sans-serif}
 header{position:relative;z-index:3;background:var(--navy);color:#fff}
 #top{position:relative;overflow:hidden}
 .bar{position:absolute;z-index:2;top:14px;right:var(--side);display:flex;align-items:center;gap:8px}
-.bar strong,#filters{display:none}
+.bar strong{display:none}
 .bar button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(2,40,81,.82);color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
 .bar button:hover{background:#0d3f74}
-.slim header{position:sticky;top:0}
 .slim #top{display:none}
 .slim .bar{position:static;min-height:56px;padding-inline:var(--side)}
 .slim .bar strong{display:block;flex:1;font:600 18px/1.15 Bricolage,Figtree,sans-serif}
 .slim .bar button{background:#14406f}
-.slim #filters{display:inline-flex}
-.slim .bar #filters.on,.slim .bar #filters[aria-expanded=true]{background:var(--gold);color:var(--navy)}
 .slim #fold svg{transform:rotate(180deg)}
 header .in{position:relative;z-index:1;padding-block:clamp(36px,4.6vw,68px) clamp(64px,6.4vw,92px)}
 h1{margin:0;max-width:11em;font-size:clamp(40px,5.4vw,76px);line-height:.98;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
@@ -46,9 +43,12 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(17px,1.5vw,20px);color:#
 @media (prefers-reduced-motion:reduce){.wall div{animation:none}html{scroll-behavior:auto}}
 
 main{padding:1px var(--side) 64px;background:radial-gradient(circle,#c6d4e4 1.2px,transparent 1.6px) 0 0/26px 26px}
-#tools{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:10px;margin-top:-36px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);scroll-margin-top:12px}
-.slim #tools{display:none}
-.slim #tools.open{position:fixed;display:flex;top:64px;left:var(--side);right:var(--side);margin:0;box-shadow:0 16px 50px rgba(2,40,81,.3)}
+/* It stays in view while the cards scroll under it. */
+#tools{position:sticky;top:10px;z-index:4;display:flex;gap:10px;margin-top:-36px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
+.slim #tools{margin-top:16px}
+#more{display:contents}
+.pick{flex:none}
+#filters{display:none}
 #find{flex:1 1 180px}
 #find,select,.pick{min-height:46px;border:0;border-radius:12px;background:var(--sky)}
 #find{padding:0 16px}
@@ -59,8 +59,9 @@ select.on{background-color:var(--gold)}
 .pick button{padding:0 12px;border:0;border-radius:9px;background:none;color:var(--soft);font-weight:500;white-space:nowrap}
 .pick button:hover{color:var(--navy)}
 .pick button[aria-pressed=true]{background:var(--navy);color:#fff}
-#state{display:flex;align-items:center;gap:14px;min-height:32px;margin:22px 0 14px;scroll-margin-top:64px}
+#state{display:flex;align-items:center;gap:14px;min-height:32px;margin:22px 0 14px}
 #count{font:600 20px/1.2 Bricolage,Figtree,sans-serif}
+#count,#clear{white-space:nowrap}
 #clear{padding:4px 12px;border:1px solid #a9c1da;border-radius:999px;background:none;font-weight:500;font-size:14px}
 #clear:hover{background:#fff}
 #state #sort{min-height:38px;margin-left:auto;background-color:#fff;font-size:15px}
@@ -99,4 +100,14 @@ footer{background:var(--navy);color:#cbd9ea}
 footer .in{padding-block:40px 56px}
 footer p{max-width:44em;margin:0 0 12px}
 footer a{color:#fff}
-@media (max-width:600px){#tools{margin-top:-32px}.bar{top:10px}h1{margin-top:32px}.slim .bar{gap:6px}.slim .bar strong{font-size:16px}.slim .bar button{padding:0 12px;font-size:14px}.pick,#tools select{flex:1 1 100%;max-width:none}#find{flex-basis:100%}.pick button{flex:1;padding:0 6px}#tools #field,#tools #year{flex:1 1 40%}#tools{gap:8px;padding:10px}}
+/* On a phone or tablet the bar is one line, and the rest opens under it. */
+@media (max-width:1180px){
+#tools{gap:8px;margin-top:-32px;padding:8px;border-radius:16px;flex-wrap:nowrap}
+#filters{display:block;padding:0 16px;border:0;border-radius:12px;background:var(--sky);font-weight:500}
+#filters.on{background:var(--gold)}
+#more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:#fff;box-shadow:0 16px 40px rgba(2,40,81,.28)}
+.open #more{display:flex}
+.pick{flex:1 1 100%}.pick button{flex:1;padding:0 6px}#more select{flex:1 1 40%;max-width:none}
+}
+@media (max-width:760px){.bar{top:10px}h1{margin-top:32px}.slim .bar strong{font-size:16px}.slim .bar button{padding:0 12px;font-size:14px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
+@media (max-width:360px){h1{font-size:34px}#find,#filters{padding-inline:12px}#more .pick button{font-size:14px}}

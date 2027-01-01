@@ -54,27 +54,32 @@ function show(save = true) {
   if (save) { const p = new URLSearchParams(Object.entries(on).filter(x => x[1])); history.replaceState(null, '', p.size ? '?' + p : location.pathname); }
 }
 
+/* After a change made further down, the list starts again right under the filter bar. */
+function toStart() {
+  const y = $('state').getBoundingClientRect().top - $('tools').offsetHeight - 30;
+  if (y < 0) scrollTo({top: scrollY + y, behavior: 'instant'});
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-k]');
   if (!b) return;
   const {k, v} = b.dataset, tag = b.classList.contains('tag');
   on[k] = tag && on[k] === v ? '' : v;
   show();
-  if (tag) (root.classList.contains('slim') ? $('state') : $('tools')).scrollIntoView({block: 'start'});
+  toStart();
 });
-for (const k of ['field', 'year', 'sort']) $(k).onchange = e => { on[k] = e.target.value; show(); };
-$('find').oninput = e => { on.q = e.target.value; const s = on.sort; if (s === 'mix') { on.sort = order = 'keep'; show(); on.sort = order = s; } else show(); };
+for (const k of ['field', 'year', 'sort']) $(k).onchange = e => { on[k] = e.target.value; show(); toStart(); };
+$('find').oninput = e => { on.q = e.target.value; const s = on.sort; if (s === 'mix') { on.sort = order = 'keep'; show(); on.sort = order = s; } else show(); toStart(); };
 $('tools').onsubmit = e => { e.preventDefault(); $('find').blur(); };
-$('clear').onclick = () => { Object.assign(on, {status: '', level: '', field: '', year: '', q: ''}); show(); };
+$('clear').onclick = () => { Object.assign(on, {status: '', level: '', field: '', year: '', q: ''}); show(); toStart(); };
 $('any').onclick = () => { const r = rows.filter(r => !r.li.hidden), pick = (r.length ? r : rows)[Math.floor(Math.random() * (r.length || rows.length))]; window.open(pick.li.querySelector('a').href, '_blank', 'noopener'); };
 
-/* The top folds into a thin bar that stays in view, with the filters behind a button. The device remembers it. */
+/* The top folds into a thin bar. The device remembers it. */
 const root = document.documentElement;
 const panel = open => { $('tools').classList.toggle('open', open); $('filters').setAttribute('aria-expanded', open); };
 const fold = slim => { root.classList.toggle('slim', slim); $('fold').setAttribute('aria-expanded', !slim); $('fold').firstChild.textContent = slim ? 'Show top' : 'Hide top'; panel(false); };
 $('fold').onclick = () => { const slim = !root.classList.contains('slim'); fold(slim); scrollTo({top: 0, behavior: 'instant'}); try { localStorage.ucdTop = slim ? 'hidden' : ''; } catch {} };
 $('filters').onclick = () => { const open = !$('tools').classList.contains('open'); panel(open); };
-document.addEventListener('pointerdown', e => { if (!e.target.closest('#tools, #filters')) panel(false); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#tools')) panel(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tools').classList.contains('open')) { panel(false); $('filters').focus(); } });
 
 for (const [k, x] of new URLSearchParams(location.search)) if (k in on) on[k] = x;

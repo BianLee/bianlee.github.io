@@ -13,12 +13,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5ebea6a5">
+<link rel="stylesheet" href="style.css?v=30bf4e54">
 <script>try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}</script>
 </head>
 <body>
 <header>
-<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="filters" aria-expanded="false" aria-controls="tools" hidden>Filters</button><button type="button" id="fold" aria-expanded="true" aria-controls="top" hidden><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="fold" aria-expanded="true" aria-controls="top" hidden><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="top">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
@@ -31,10 +31,13 @@
 <main>
 <form id="tools" role="search" hidden>
 <input id="find" type="search" placeholder="Search a name, site or topic" aria-label="Search" autocomplete="off">
+<button type="button" id="filters" aria-expanded="false" aria-controls="more">Filters</button>
+<div id="more">
 <div class="pick" role="group" aria-label="Student or alumni"><button type="button" data-k="status" data-v="" aria-pressed="true">Everyone</button><button type="button" data-k="status" data-v="Student" aria-pressed="false">Students</button><button type="button" data-k="status" data-v="Alumni" aria-pressed="false">Alumni</button></div>
 <div class="pick" role="group" aria-label="Degree at UC Davis"><button type="button" data-k="level" data-v="" aria-pressed="true">Any degree</button><button type="button" data-k="level" data-v="Undergraduate" aria-pressed="false">Undergraduate</button><button type="button" data-k="level" data-v="Graduate" aria-pressed="false">Graduate</button></div>
 <select id="field" aria-label="Major or field"><option value="">All majors</option><option value="Aerospace Engineering">Aerospace Engineering (4)</option><option value="Agricultural Economics">Agricultural Economics (13)</option><option value="Animal Science">Animal Science (5)</option><option value="Atmospheric Science">Atmospheric Science (2)</option><option value="Bioinformatics">Bioinformatics (3)</option><option value="Biological Systems Engineering">Biological Systems Engineering (5)</option><option value="Biology">Biology (10)</option><option value="Biomedical Engineering">Biomedical Engineering (7)</option><option value="Biostatistics">Biostatistics (1)</option><option value="Business">Business (3)</option><option value="Business Analytics">Business Analytics (31)</option><option value="Chemical Engineering">Chemical Engineering (6)</option><option value="Chemistry">Chemistry (5)</option><option value="Civil &#38; Environmental Engineering">Civil &#38; Environmental Engineering (4)</option><option value="Cognitive Science">Cognitive Science (5)</option><option value="Communication">Communication (3)</option><option value="Computer Engineering">Computer Engineering (29)</option><option value="Computer Science">Computer Science (289)</option><option value="Computer Science &#38; Engineering">Computer Science &#38; Engineering (35)</option><option value="Data Science">Data Science (20)</option><option value="Design">Design (10)</option><option value="Ecology">Ecology (17)</option><option value="Economics">Economics (46)</option><option value="Electrical Engineering">Electrical Engineering (29)</option><option value="Entomology">Entomology (1)</option><option value="Environmental Science">Environmental Science (1)</option><option value="Evolution &#38; Population Biology">Evolution &#38; Population Biology (4)</option><option value="Genetics &#38; Genomics">Genetics &#38; Genomics (5)</option><option value="Geography">Geography (4)</option><option value="Geology">Geology (1)</option><option value="Hydrology">Hydrology (2)</option><option value="Linguistics">Linguistics (3)</option><option value="Managerial Economics">Managerial Economics (2)</option><option value="Mathematics">Mathematics (37)</option><option value="Mechanical Engineering">Mechanical Engineering (14)</option><option value="Medicine">Medicine (2)</option><option value="Microbiology">Microbiology (1)</option><option value="Neuroscience">Neuroscience (5)</option><option value="Nutrition &#38; Food Science">Nutrition &#38; Food Science (4)</option><option value="Philosophy">Philosophy (1)</option><option value="Physics">Physics (12)</option><option value="Plant Science">Plant Science (3)</option><option value="Political Science">Political Science (14)</option><option value="Psychology">Psychology (9)</option><option value="Public Health">Public Health (1)</option><option value="Sociology">Sociology (3)</option><option value="Statistics">Statistics (51)</option><option value="Veterinary Medicine">Veterinary Medicine (1)</option></select>
 <select id="year" aria-label="Class year"><option value="">All class years</option><option value="2031">Class of 2031 (1)</option><option value="2030">Class of 2030 (1)</option><option value="2029">Class of 2029 (6)</option><option value="2028">Class of 2028 (15)</option><option value="2027">Class of 2027 (34)</option><option value="2026">Class of 2026 (43)</option><option value="2025">Class of 2025 (20)</option><option value="2024">Class of 2024 (19)</option><option value="2023">Class of 2023 (16)</option><option value="2022">Class of 2022 (12)</option><option value="2021">Class of 2021 (6)</option><option value="2020">Class of 2020 (10)</option><option value="2019">Class of 2019 (10)</option><option value="2018">Class of 2018 (10)</option><option value="2017">Class of 2017 (4)</option><option value="2016">Class of 2016 (9)</option><option value="2015">Class of 2015 (4)</option><option value="2014">Class of 2014 (1)</option><option value="2006">Class of 2006 (1)</option><option value="2000">Class of 2000 (1)</option></select>
+</div>
 </form>
 <p id="state"><span id="count" role="status">834 sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" hidden aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
 <ul id="list">
@@ -5720,6 +5723,6 @@
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../">More from Bian</a></p>
 </div>
 </footer>
-<script src="list.js?v=e71f505d"></script>
+<script src="list.js?v=3378126d"></script>
 </body>
 </html>
