@@ -43,7 +43,7 @@
 #flags:not(.one,[hidden])+#fact{flex:none;padding-top:12px;background:none}
 #flags.n1{--across:1}#flags.n2{--across:2}#flags.n4{--across:4}
 @media(max-width:899px){#flags.n5{--across:5}#flags.n6{--across:6}#flags:is(.n4,.n5,.n6){gap:8px}}   /* two rows would be too small to see */
-#facts{order:3;flex:1;padding:14px 0 6px}
+#facts{order:3;flex:1;padding:12px 0 4px}
 #why{max-width:60ch;text-wrap:pretty}
 #rows h3{margin:0 0 8px}#rows section+section{margin-top:24px}#rows .starred::after{content:' ★'}
 #rows button{position:relative;min-height:0;padding:0;background:none;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:4px}#rows button::after{content:'';position:absolute;inset:-12px -8px}   /* more room for a finger */
@@ -105,8 +105,8 @@
 #hero{grid-area:2/1;align-self:start}
 .learn #map{grid-area:2/2;align-self:start;margin:0;aspect-ratio:1021/598}
 #fact{padding:72px 20px 14px}
-#facts{grid-area:3/1;padding-top:18px}
-#turn{grid-area:3/2;align-self:start;position:static;margin:0;padding:18px 0 0;align-items:center}
+#facts{grid-area:3/1;padding-top:16px}
+#turn{grid-area:3/2;align-self:start;position:static;margin:0;padding:16px 0 0;align-items:center}
 #turn button.go{flex:none}
 /* A state's facts run across the whole page, under the photo and the map, one group beside the other. */
 .states #facts:has(section){display:contents}.states #credit{grid-area:3/1;margin-top:16px}.states #rows{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px;padding-top:24px}
@@ -114,4 +114,4 @@
 #tap{display:block;flex-basis:100%}
 }
 /* Tablets: the same groups in two columns, each kept whole. */
-@media(min-width:560px) and (max-width:1099px){.states #facts:has(section) #rows{display:block;columns:2;column-gap:32px}.states #rows section{break-inside:avoid;padding-bottom:24px}}
+@media(min-width:560px) and (max-width:1099px){.states #facts:has(section) #rows{display:block;columns:2;column-gap:24px;margin-bottom:-24px}.states #rows section{break-inside:avoid;padding-bottom:24px}}

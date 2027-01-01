@@ -12,16 +12,16 @@ section{margin-top:12px;padding:16px;border-radius:var(--r-box);background:var(-
 h1{font:600 var(--t-head)/var(--l-head) Overpass,sans-serif;letter-spacing:-.015em;position:absolute;z-index:1;inset:auto 16px 16px;margin:0;color:#fff;text-wrap:balance}
 h2{font-weight:600;font-size:var(--t-title);margin:0 0 8px}h3{font-weight:500;font-size:var(--t-body);margin:16px 0 4px}
 p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
-ul,ol{margin:0 0 12px;padding-left:24px}li+li{margin-top:4px}
+ul,ol{margin:0 0 12px;padding-left:24px;text-wrap:pretty}li+li{margin-top:4px}
 a.go{display:inline-block;margin:4px 0 8px;padding:var(--p-main);border-radius:var(--r-button);background:var(--ink);color:var(--sea);font-weight:500;font-size:var(--t-title);line-height:var(--l-button);text-decoration:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 table{width:100%;border-collapse:collapse}
-th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{font-weight:600}td{border-top:1px solid var(--rule)}
+th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{font-weight:400;font-size:var(--t-note);vertical-align:bottom;color:color-mix(in srgb,var(--ink) 68%,var(--sea))}small{font-size:var(--t-note)}td{border-top:1px solid var(--rule)}
 #more{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 24px}
 /* The pages that pages.mjs makes: long tables scroll inside their card, pictures sit in a grid, and sample questions open with a tap. */
 .wide{overflow-x:auto}.wide td,.wide th{font-variant-numeric:tabular-nums}.wide td:last-child{padding-right:0}
 /* Phones: smaller text, so most tables fit. The names stay in view while the big table of distances scrolls. */
-@media (max-width:480px){.wide th,.wide td{padding-right:6px;font-size:var(--t-note)}.wide th:last-child{padding-right:0}}
+@media (max-width:480px){.wide th,.wide td{padding-right:4px;font-size:var(--t-note)}.wide th:last-child{padding-right:0}}
 .wide table:has(th:first-child:empty) :is(th,td):first-child{position:sticky;left:0;background:var(--fill)}
 .flags,.shapes,.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px;margin-bottom:16px}.photos{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 figure{margin:0}figcaption{margin-top:4px;font-size:var(--t-note)}.flags img{display:block;height:60px;width:auto;max-width:100%;object-fit:contain;object-position:left;filter:drop-shadow(0 0 1px rgb(0 0 0/.4))}
