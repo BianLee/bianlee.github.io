@@ -79,6 +79,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # the newest version, in case the page changed while the sites were being read
+          ref: ${{ github.ref_name }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
