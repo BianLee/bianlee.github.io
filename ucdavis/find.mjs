@@ -20,7 +20,8 @@ const SELFSTAFF = /\b(?:i am|i['’]?m|is|as) (?:currently )?(?:an?|the)?\s*(?:[
 /* An online course from UC Davis, such as the SQL one on Coursera, doesn't make a student. */
 const COURSE = /certificat|certified|coursera|speciali[sz]ation|credential|\bedx\b|\bmooc\b/i;
 /* Labs, clubs and shops. */
-const GROUP = /\blab(?:oratory)?\s*$|lab\b(?=\s*(?:at|within|is|investigates|explores|uncovers|[|–—-]))|\bgroup at\b|\bwe are (?:a|an|the|in)\b|\bour (?:team|lab|group|research)\b|\b(?:student-run|shuttle|library|club)\b/i;
+const GROUP = /\blab(?:oratory)?\s*$|lab\b(?=\s*(?:at|within|is|investigates|explores|uncovers|[|–—-]))|\bgroup at\b|\bwe are (?:a|an|the|in)\b|\bour (?:team|lab|group|research)\b|\b(?:student-run|shuttle)\b/i;
+const GROUPNAME = /\b(?:library|club|association|organization|society|department|institute)\b/i;
 /* Not personal sites: profiles, link pages, shops and files. */
 const ELSEWHERE = /(^|\.)(linkedin\.com|lnkd\.in|github\.com|gist\.github\.com|twitter\.com|x\.com|instagram\.com|facebook\.com|fb\.com|youtube\.com|youtu\.be|t\.me|discord\.(gg|com)|medium\.com|linktr\.ee|beacons\.ai|devpost\.com|leetcode\.com|kaggle\.com|scholar\.google\.com|google\.com|goo\.gl|bit\.ly|tinyurl\.com|orcid\.org|researchgate\.net|stackoverflow\.com|soundcloud\.com|spotify\.com|tiktok\.com|twitch\.tv|steamcommunity\.com|dropbox\.com|notion\.so|figma\.com|behance\.net|huggingface\.co|npmjs\.com|dev\.to|codepen\.io|gitlab\.com|wikipedia\.org|apple\.com|amazon\.com|bsky\.app|threads\.net|redhat\.com|tableau\.com|itch\.io|app\.notion\.com|handshake\.com|joinhandshake\.com|example\.com)$/i;
 const PARKED = /domain (?:name )?(?:is |may be )?for sale|buy this domain|domain has expired|parked (?:free|domain)|account suspended|there isn['’]t a github pages site here|deployment_not_found|site not found/i;
@@ -102,8 +103,10 @@ async function look({name, login, url, bio, sure}) {
     /* A page deep inside someone else's website is a profile, and the university's own pages are the departments'. */
     if (!inHost && (/^\/[^/]+\/[^/]/.test(pathname) || /\/(?:author|person|people|profile|staff)\//i.test(pathname))) return {why: 'not clearly theirs'};
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && !inHost && !pathname.startsWith('/~')) return {why: 'lab, club or business'};
-    if (GROUP.test(name || '') || GROUP.test(title) || GROUP.test(about) || /(?:^|[.-])(?:\w*lab)(?:\.(?:org|com|net)|-|\.github\.io)/i.test(hostname)) return {why: 'lab, club or business'};
-    if (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500))) return {why: 'staff or faculty'};
+    if (GROUPNAME.test(`${name} ${title}`) || GROUP.test(name || '') || GROUP.test(title) || GROUP.test(about) || /(?:^|[.-])(?:\w*lab)(?:\.(?:org|com|net)|-|\.github\.io)/i.test(hostname)) return {why: 'lab, club or business'};
+    if (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500)) || /\bprofessor\b/i.test(words.slice(0, 160))) return {why: 'staff or faculty'};
+    /* Professors have pages on the university's own computers too, and often only say "Professor" under their name. */
+    if (/(^|\.)ucdavis\.edu$/i.test(hostname) && staff(words.slice(0, 2500)) && !/\b(?:student|candidate)\b/i.test(words.slice(0, 400))) return {why: 'staff or faculty'};
     if (!studies(bio)) {
       let ok = studies(meta(html, 'description') + ' . ' + words);
       if (!ok) {
@@ -117,7 +120,7 @@ async function look({name, login, url, bio, sure}) {
   const real = name && /\S\s+\S/.test(name.trim()) ? name : '';
   const fromTitle = title.split(/\s+[|–—•·:-]\s+|\s*[|•·]\s*|['’]s\s/)[0].replace(/^(?:hi,? |hello,? )?(?:i['’]?m |home$|welcome.*)/i, '').trim();
   const shown = real || (/^\p{Lu}[\p{L}.'’-]+(?: \p{Lu}[\p{L}.'’-]*){1,3}$/u.test(fromTitle) ? fromTitle : name || '');
-  if (!shown || /\d|\b(?:analyst|engineer|developer|designer|portfolio)\b/i.test(shown)) return {why: 'no name'};
+  if (!shown || /\d|\b(?:analyst|engineer|developer|designer|portfolio|website)\b/i.test(shown)) return {why: 'no name'};
   const clean = plain(plain(shown).replace(/\s*[([].*$/, '').replace(/[^\p{L}\p{N}.'’ -]/gu, '')) || plain(shown);
   const neat = clean === clean.toLowerCase() || (clean === clean.toUpperCase() && clean.length > 4) ? clean.toLowerCase().replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase()) : clean;
   let about = meta(html, 'description') || meta(html, 'og:description');
