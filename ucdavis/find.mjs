@@ -14,6 +14,7 @@
    own.json is the list kept by hand: "add" is always listed, "look" are addresses to check like any other
    ("listed" means that a department's student list names the person), and "hide" (an address such as example.com) never is. */
 import {readFileSync, writeFileSync} from 'node:fs';
+import {tags} from './tags.mjs';
 
 const here = new URL('./', import.meta.url), read = f => JSON.parse(readFileSync(new URL(f, here), 'utf8'));
 const own = read('own.json');
@@ -105,6 +106,8 @@ const BARE = /^[\W_]*(?:uc ?davis|ucdavis)[\W_]*$/i;
 /* Links to other people's sites. */
 const around = (html, base) => [...html.matchAll(/<a\b[^>]*?href\s*=\s*["'](https?:\/\/[^"']+)["']/gi)].map(m => address(m[1].replace(/&amp;/g, '&'))).filter(u => u && host(u) !== host(base) && !/\.(?:edu|gov|org)$/i.test(new URL(u).hostname) && new URL(u).pathname.split('/').filter(Boolean).length < 2);
 
+const label = ({level, status, year, fields = []}) => ({...(status && {status}), ...(level && {level}), ...(fields.length && {fields}), ...(year && {year})});
+
 /* What the directory shows for one site, or why it isn't listed. */
 async function look({name, login, url, bio, sure, loose}) {
   const may = sure || await welcome(url);
@@ -115,6 +118,21 @@ async function look({name, login, url, bio, sure, loose}) {
   const final = address(page.url);
   if (!final) return {why: 'leads elsewhere'};
   if (/noindex/i.test(meta(html, 'robots'))) return {why: 'asks not to be indexed'};
+  /* The pages about the person, and the script of a site that is empty until its script writes the page. */
+  let found = null;
+  const deeper = async () => {
+    if (found) return found;
+    found = [];
+    const {hostname, pathname} = new URL(final);
+    const same = (html.match(/href\s*=\s*["'][^"'#]*(?:about|education|resume|bio|experience|cv)[^"'#]*["']/gi) || []).map(x => { try { return new URL(x.replace(/^[^"']*["']|["']$/g, ''), final); } catch { return null; } })
+      .filter(x => x && x.hostname === hostname && !/\.\w{2,4}$/.test(x.pathname.replace(/\.html?$/, '')) && x.pathname !== pathname);
+    for (const href of [...new Set(same.map(x => x.origin + x.pathname))].slice(0, 2)) { const more = await load(href, 1), t = more && text(more.html); if (t && !SELFSTAFF.test(t.slice(0, 1500))) found.push(t); }
+    if (words.length < 1500) {
+      const own = (html.match(/<script\b[^>]*\bsrc\s*=\s*["'][^"']+["']/gi) || []).map(x => { try { return new URL(x.replace(/^[\s\S]*\bsrc\s*=\s*["']|["']$/gi, ''), final); } catch { return null; } }).filter(x => x && x.hostname === hostname);
+      for (const src of own.slice(-4)) { const js = await script(src.href); if (js && !SELFSTAFF.test(js.slice(0, 200))) found.push(js); }
+    }
+    return found;
+  };
   if (!sure) {
     if (PARKED.test(title + ' ' + meta(html, 'description') + ' ' + words.slice(0, 3000))) return {why: 'parked'};
     const {hostname, pathname} = new URL(final), about = meta(html, 'description'), lead = `${title} . ${about}`;
@@ -132,24 +150,14 @@ async function look({name, login, url, bio, sure, loose}) {
     if (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500)) || /\bprofessor\b/i.test(words.slice(0, 160))) return {why: 'staff or faculty'};
     /* Professors have pages on the university's own computers too, and often only say "Professor" under their name. */
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && staff(words.slice(0, 2500)) && !/\b(?:student|candidate)\b/i.test(words.slice(0, 400))) return {why: 'staff or faculty'};
-    if (!studies(bio)) {
-      let ok = studies(about + ' . ' + words) || (BARE.test(bio) && STUDENT.test(words));
-      if (!ok) {
-        const same = (html.match(/href\s*=\s*["'][^"'#]*(?:about|education|resume|bio|experience|cv)[^"'#]*["']/gi) || []).map(x => { try { return new URL(x.replace(/^[^"']*["']|["']$/g, ''), final); } catch { return null; } })
-          .filter(x => x && x.hostname === hostname && !/\.\w{2,4}$/.test(x.pathname.replace(/\.html?$/, '')) && x.pathname !== pathname);
-        for (const href of [...new Set(same.map(x => x.origin + x.pathname))].slice(0, 2)) {
-          const more = await load(href, 1), t = more && text(more.html);
-          if (t && studies(t) && !SELFSTAFF.test(t.slice(0, 1500))) { ok = true; break; }
-        }
-      }
-      /* Some sites are empty until their own script writes the page, so the words are in the script. */
-      if (!ok && words.length < 1500) {
-        const own = (html.match(/<script\b[^>]*\bsrc\s*=\s*["'][^"']+["']/gi) || []).map(x => { try { return new URL(x.replace(/^[\s\S]*\bsrc\s*=\s*["']|["']$/gi, ''), final); } catch { return null; } }).filter(x => x && x.hostname === hostname);
-        for (const src of own.slice(-4)) { const js = await script(src.href); if (js && studies(js) && !SELFSTAFF.test(js.slice(0, 200))) { ok = true; break; } }
-      }
-      if (!ok) return {why: 'does not say UC Davis'};
+    if (!studies(bio) && !studies(about + ' . ' + words) && !(BARE.test(bio) && STUDENT.test(words))) {
+      const more = await deeper();
+      if (!more.some(t => studies(t))) return {why: 'does not say UC Davis'};
     }
   }
+  /* The tags: first from the site's first page and the bio, then from its other pages when something is missing. */
+  let said = tags([meta(html, 'description'), words, bio]);
+  if (!said.level || !said.fields.length || !said.year) { const more = await deeper(); if (more.length) said = tags([meta(html, 'description'), words, ...more, bio]); }
   const real = name && /\S\s+\S/.test(name.trim()) ? name : '';
   /* A title such as "Museum Exhibit" looks like a name too, so it has to share something with what is known. */
   const titled = owner(title), known = `${name || ''} ${login || ''} ${host(final)}`.toLowerCase();
@@ -159,7 +167,9 @@ async function look({name, login, url, bio, sure, loose}) {
   const neat = clean === clean.toLowerCase() || (clean === clean.toUpperCase() && clean.length > 4) ? clean.toLowerCase().replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase()) : clean;
   let about = meta(html, 'description') || meta(html, 'og:description');
   if (DULL.test(about) || empty(about, neat)) about = '';
-  return {site: {name: short(neat, 48), url: final, about: short(about, 130)}, links: around(html, final)};
+  /* Without a description on the site, the one on the owner's GitHub profile. */
+  if (!about) { about = plain((bio || '').replace(/ \. [^.]*$/, '')); if (login === '' || about.length < 12 || DULL.test(about) || /^graduate student at UC Davis$/.test(about) || empty(about, neat)) about = ''; }
+  return {site: {name: short(neat, 48), url: final, about: short(about, 130), ...label(said), ...(login ? {login} : {})}, say: said.say, links: around(html, final)};
 }
 
 const TOKEN = process.env.GITHUB_TOKEN;
@@ -185,6 +195,7 @@ async function* every(query, q) {
 }
 
 /* The classes and events whose names only UC Davis uses. */
+const QUICK = process.argv.includes('quick');
 const CLASSES = ['ecs32', 'ecs36', 'ecs50', 'ecs120', 'ecs122', 'ecs140', 'ecs150', 'ecs152', 'ecs154', 'ecs160', 'ecs162', 'ecs165', 'ecs170', 'ecs171', 'ecs174', 'ecs188', 'ecs189', 'ecs193', 'ecs235', 'eec172', 'eec180', 'hackdavis', 'aggieworks'];
 
 async function main() {
@@ -226,7 +237,16 @@ async function main() {
     /* No website on the profile, but they say they are students: many still have login.github.io. */
     for (const p of people.values()) if (!p.site && studies(p.bio)) put(p.login, p.name, `https://${p.login}.github.io`, p.bio, 'guess');
   };
-  await github();
+  /* "quick" only looks again at the sites already listed, which takes a minute. */
+  if (QUICK) {
+    const of = s => s.login || (/^([\w-]+)\.github\.io$/.exec(host(s.url)) || [])[1] || '', logins = [...new Set(old.map(of).filter(Boolean))], bios = new Map();
+    for (let i = 0; i < logins.length; i += 80) {
+      const q = '{' + logins.slice(i, i + 80).map((l, n) => `u${n}:user(login:${JSON.stringify(l)}){login name bio company}`).join(' ') + '}';
+      const r = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})});
+      for (const u of Object.values((await r.json()).data || {})) if (u) bios.set(u.login.toLowerCase(), u);
+    }
+    for (const s of old) { const u = bios.get(of(s).toLowerCase()); found.set(key(s.url), {login: u?.login || '', name: s.name, url: s.url, bio: u ? say(u) : '', from: 'listed'}); }
+  } else await github();
   if (missed > 20) throw new Error('GitHub did not answer ' + missed + ' searches. Nothing was changed.');
   for (const {name, url, listed: student} of own.look || []) { const k = key(url); if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, from: 'by hand'}); }
   console.log(`${people.size} GitHub profiles read, ${found.size} websites to open`);
@@ -251,7 +271,7 @@ async function main() {
   const tried = new Set(jobs.map(j => key(j.url))), linked = new Map();
   for (const r of results) for (const u of r.site ? new Set(r.links) : []) if (!tried.has(key(u)) && !hidden(u)) linked.set(key(u), u);
   console.log(`${linked.size} more sites linked from those`);
-  for (const u of linked.values()) jobs.push({login: '', name: '', url: u, bio: '', loose: true, from: 'link'});
+  if (!QUICK) for (const u of linked.values()) jobs.push({login: '', name: '', url: u, bio: '', loose: true, from: 'link'});
   await open();
   const names = new Set();
   results.forEach((r, i) => {
@@ -267,6 +287,13 @@ async function main() {
   const all = [...list.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   console.log(`${all.length} listed:`, by, 'Left out:', why);
   if (all.length < old.length / 2) throw new Error(`Only ${all.length} sites, there were ${old.length}. Nothing was changed.`);
+  /* Tags that are given by hand win: in "add" and "look", or under "tags" by address. */
+  const hand = new Map([...own.add, ...own.look || []].map(x => [key(x.url), label(x)]));
+  for (const [u, t] of Object.entries(own.tags || {})) hand.set(key(address(u)), t);
+  for (const s of all) Object.assign(s, hand.get(key(s.url)) || {});
+  const count = k => all.filter(s => s[k]).length;
+  console.log(`Tags: status ${count('status')}, level ${count('level')}, field ${count('fields')}, year ${count('year')}`);
+  if (process.env.SHOW_TAGS) results.forEach(r => { if (r.site) console.log('TAG ' + JSON.stringify([r.site.name, r.site.status || '', r.site.level || '', (r.site.fields || []).join('+'), r.site.year || '', r.say || ''])); });
   writeFileSync(new URL('sites.json', here), '[\n' + all.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { await main(); process.exit(0); }

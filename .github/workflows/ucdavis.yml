@@ -4,12 +4,17 @@ on:
   schedule:
     - cron: '17 11 * * 1'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: full looks everywhere, quick only looks again at the sites already listed
+        type: choice
+        options: [full, quick]
+        default: full
   push:
     branches: [main]
     paths: [ucdavis/find.mjs, ucdavis/own.json]
 permissions:
-  contents: write
-  pages: write
+  contents: read
 concurrency:
   group: ucdavis-${{ github.ref }}
 jobs:
@@ -26,21 +31,80 @@ jobs:
       - name: Find the sites
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SHOW_TAGS: ${{ inputs.mode == 'quick' && '1' || '' }}
           # many addresses are looked up at the same time
           UV_THREADPOOL_SIZE: 64
-        run: node ucdavis/find.mjs
-      - name: Make the page
-        run: if [ -f ucdavis/page.mjs ]; then node ucdavis/page.mjs; fi
+        run: node ucdavis/find.mjs ${{ inputs.mode == 'quick' && 'quick' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites
+          path: ucdavis/sites.json
+          retention-days: 3
+  # Opens strangers' pages in a browser, so this part may not change anything in the repository.
+  pictures:
+    needs: find
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: ucdavis
+      - name: Take the pictures
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts=false playwright-core@1 sharp@0.34
+          node ucdavis/shots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: |
+            ucdavis/shots
+            ucdavis/shots.json
+          retention-days: 3
+  save:
+    needs: [find, pictures]
+    # The list is saved even when the pictures fail.
+    if: ${{ !cancelled() && needs.find.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: ucdavis
+      - if: needs.pictures.result == 'success'
+        run: rm -rf ucdavis/shots
+      - if: needs.pictures.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: pictures
+          path: ucdavis
       - name: Save
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
+          node ucdavis/page.mjs
           git add ucdavis
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update the UC Davis personal sites"
+          git commit -qm "Update the UC Davis personal sites"
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:$BRANCH"
