@@ -4,7 +4,8 @@ const root = document.documentElement, $ = id => document.getElementById(id);
 
 /* ---------- offline ---------- */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));
+  // One looks after /knowmy50/, where people play, and one after /fifty-fast/, the older address. Both keep the same saved files.
+  addEventListener('load', () => { for (const at of ['/knowmy50/', '/fifty-fast/']) navigator.serviceWorker.register(at + 'sw.js', {updateViaCache: 'none'}).catch(() => {}); });
 }
 
 // A home screen app can stay open for days. Coming back to its first screen after a while, or on a new day, loads the latest version.
@@ -21,6 +22,28 @@ const opened = START.today();
 let touched = 0; for (const e of ['pointerdown', 'keydown', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, {capture: true, passive: true});
 setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload(); }, 6e4);
 
+/* ---------- addresses ---------- */
+// Every mode and page has its own address under /knowmy50/, and there is a real page at each, made by ../knowmy50/pages.mjs, so a link to it or
+// a search result works. The game itself stays one page: only what the address bar says changes. A new mode needs a line here and a page there.
+const ADDRESS = {
+  daily: 'daily-us-geography-game', find: 'us-states-map-quiz', all: 'name-all-50-states', caps: 'state-capitals-quiz', mystery: 'guess-the-state', list: 'us-states-lists-quiz',
+  flags: 'state-flags-quiz', shapes: 'state-shapes-quiz', skylines: 'city-skylines-quiz', sights: 'state-photos-quiz', parks: 'national-parks-quiz',
+  cities: 'us-cities-quiz', pins: 'us-cities-map-quiz', near: 'closest-city-quiz', ranks: 'biggest-cities-quiz', airports: 'airport-codes-quiz', area: 'area-codes-quiz',
+  drives: 'driving-distance-game', roads: 'interstate-quiz', vs: 'this-or-that-states', schools: 'college-mascot-game', teams: 'pro-sports-teams-quiz',
+  quick: 'us-geography-quiz', trivia: 'us-trivia', learn: 'learn', places: 'states-visited-map', stats: 'stats'
+};
+const homeTitle = document.title, TITLES = {daily: 'Today’s game', learn: 'Learn', places: 'Places you’ve been', stats: 'Stats'};
+// Only on the website, and not in a copy on the home screen, which has no address bar and would show one.
+const SITE = !window.FiftyFastApp && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /^\/(fifty-fast|knowmy50)\/(index\.html)?$/.test(location.pathname) && '/knowmy50/';
+if (SITE) history.replaceState(history.state, '', SITE + location.search + location.hash);
+function address() {
+  if (!SITE) return;
+  const name = START.card || ['learn', 'places', 'stats'].find(k => document.body.classList.contains(k)), slug = ADDRESS[name?.startsWith('vs-') ? 'vs' : name];
+  const to = location.hash.startsWith('#vs=') ? location.href : SITE + (slug ? slug + '/' : '');   // a friend's link stays as it is while it is played
+  document.title = slug ? `${TITLES[name] || CARDS[name][0]} | KnowMy50` : homeTitle;
+  if (new URL(to, location).href !== location.href) history.replaceState(history.state, '', to);
+}
+
 /* ---------- the browser's own way back ---------- */
 // The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. While the player is past the
 // start page, or has a pop-up open on it, there is one extra step in the browser's history. Going back uses it up, and then does what the Back on screen does.
@@ -30,8 +53,8 @@ let quiet = false;   // the game itself is taking the extra step away
 function steps() {
   if (quiet) return;
   if (!history.state) history.replaceState({deep: false}, '');
-  if (atStart() === !history.state.deep) return;
-  if (atStart()) { quiet = true; history.back(); } else history.pushState({deep: true}, '');
+  if (atStart() === !history.state.deep) { if (history.state.deep) address(); else document.title = homeTitle; return; }
+  if (atStart()) { document.title = homeTitle; quiet = true; history.back(); } else { history.pushState({deep: true}, ''); address(); }
 }
 const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
 addEventListener('popstate', () => {

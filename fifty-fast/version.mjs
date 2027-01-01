@@ -3,12 +3,12 @@
    It also makes spots.txt, trips.txt, cards.js and cards-more.js out of other files, so never edit those four.
    With --check it changes nothing, lists what is out of date, and exits with 1 if there is any. */
 import {createHash} from 'node:crypto';
-import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
 
 const PAGES = ['index.html', 'privacy.html', 'help.html', 'numbers.html', '../index.html',
-  ...['daily-us-geography-game', 'us-states-game-for-adults', 'college-mascot-game'].map(p => `../knowmy50/${p}/index.html`)], check = process.argv.includes('--check'), old = new Set();
+  ...readdirSync(new URL('../knowmy50/', import.meta.url), {withFileTypes: true}).filter(d => d.isDirectory()).map(d => `../knowmy50/${d.name}/index.html`)], check = process.argv.includes('--check'), old = new Set();
 const stamp = url => createHash('sha256').update(readFileSync(url)).digest('hex').slice(0, 8);
 const text = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const make = (file, made) => { const at = new URL(file, import.meta.url); if (!existsSync(at) || text(file) !== made) check ? old.add(file) : writeFileSync(at, made); };
@@ -52,6 +52,7 @@ for (const page of PAGES) {
   });
   if (next !== text && !check) writeFileSync(fileURLToPath(at), next);
 }
+make('../knowmy50/index.html', text('index.html'));   // the address people play at. Edit the one here
 const list = [...old].join(', ');
 console.log(!old.size ? 'Versions are up to date' : check ? `Out of date: ${list}. Run node fifty-fast/version.mjs` : `New versions: ${list}`);
 process.exitCode = check && old.size ? 1 : 0;

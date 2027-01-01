@@ -23,6 +23,7 @@ cpSync(here('src/native.css'), here('www/native.css'));
 // native.js goes before the game's own scripts, because the game looks for FiftyFastApp as it runs.
 let html = readFileSync(here('www/index.html'), 'utf8');
 const swap = (from, to) => { if (!html.includes(from)) throw new Error('index.html no longer has ' + from); html = html.replace(from, () => to); };
+swap('<base href="/fifty-fast/">', '');   // in the app the game is at the top
 swap('<link rel="manifest" href="manifest.webmanifest">', '');
 swap('</head>', '<link rel="stylesheet" href="native.css"></head>');
 swap('<script fetchpriority="low" src="data.js', '<script src="native.js"></script><script fetchpriority="low" src="data.js');   // map.js and start.js are in the head, before there is a page for native.js to use

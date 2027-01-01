@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<!-- Players see this page at /knowmy50/, which version.mjs copies from here. Its files are all in /fifty-fast/, whatever the address says (see ADDRESS in app.js). -->
+<base href="/fifty-fast/">
 <title>KnowMy50: free daily US states and geography game</title>
 <meta name="description" content="A free daily US geography game. Name states, capitals, cities, flags, national parks and sports teams before the clock runs out. No ads, and no account needed.">
-<link rel="canonical" href="https://bianlee.github.io/fifty-fast/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"KnowMy50","alternateName":"Fifty Fast","url":"https://bianlee.github.io/fifty-fast/","description":"A free daily US geography game. Name states, capitals, cities, flags, national parks and sports teams before the clock runs out. No ads, and no account needed.","image":"https://bianlee.github.io/knowmy50/share.jpg","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","genre":["Geography","Trivia","Educational"],"inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Bian Lee","url":"https://bianlee.github.io/"}}</script>
+<link rel="canonical" href="https://bianlee.github.io/knowmy50/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"KnowMy50","alternateName":"Fifty Fast","url":"https://bianlee.github.io/knowmy50/","description":"A free daily US geography game. Name states, capitals, cities, flags, national parks and sports teams before the clock runs out. No ads, and no account needed.","image":"https://bianlee.github.io/knowmy50/share.jpg","applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","genre":["Geography","Trivia","Educational"],"inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Bian Lee","url":"https://bianlee.github.io/"}}</script>
 <meta property="og:title" content="KnowMy50">
 <meta property="og:description" content="Type the answer before the clock runs out. A new US geography and sports speed game every day.">
 <meta property="og:url" content="https://bianlee.github.io/knowmy50/">
@@ -170,7 +172,7 @@ header{grid-column:1/-1}
 @media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<link rel="stylesheet" href="home.css?v=af41048d">
+<link rel="stylesheet" href="home.css?v=c1276173">
 <link rel="stylesheet" href="stats.css?v=c2aca2d7">
 <link rel="stylesheet" href="board.css?v=4066a6c4">
 <link rel="stylesheet" href="phone.css?v=98454f32">
@@ -210,7 +212,7 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="symbols.js?v=dc1586c4"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=3024f875"></script>
+<script src="start.js?v=f61e4548"></script>
 <link rel="expect" href="#level" blocking="render"></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
@@ -254,15 +256,15 @@ header{grid-column:1/-1}
 <div><h3>A new game every day</h3>
 <p>Everyone gets the same questions each day, and faster answers earn more points. You can keep a streak, and join the leaderboard if you make an account.</p></div>
 <div><h3>What you can practice</h3>
-<ul><li>All 50 states: find them on the map, type every one, name them by outline or flag, and learn the capitals</li>
-<li>Cities, skylines, airports, area codes, interstates and driving distances</li>
-<li>National parks and photos from each state</li>
-<li>College mascots and pro sports teams</li>
-<li>This or that: which state is bigger, or which city gets more snow</li>
-<li>Trivia about US places, food, TV and history</li></ul></div>
+<ul><li>States: <a href="../knowmy50/name-all-50-states/">name all 50</a>, <a href="../knowmy50/us-states-map-quiz/">find them on the map</a>, <a href="../knowmy50/state-capitals-quiz/">capitals</a>, <a href="../knowmy50/guess-the-state/">guess one from clues</a>, <a href="../knowmy50/us-states-lists-quiz/">lists</a></li>
+<li>From a picture: <a href="../knowmy50/state-flags-quiz/">flags</a>, <a href="../knowmy50/state-shapes-quiz/">shapes</a>, <a href="../knowmy50/city-skylines-quiz/">skylines</a>, <a href="../knowmy50/state-photos-quiz/">photos from each state</a>, <a href="../knowmy50/national-parks-quiz/">national parks</a></li>
+<li>Cities and roads: <a href="../knowmy50/us-cities-quiz/">which state is it in</a>, <a href="../knowmy50/us-cities-map-quiz/">pin it on the map</a>, <a href="../knowmy50/closest-city-quiz/">which is closest</a>, <a href="../knowmy50/biggest-cities-quiz/">biggest to smallest</a>, <a href="../knowmy50/airport-codes-quiz/">airport codes</a>, <a href="../knowmy50/area-codes-quiz/">area codes</a>, <a href="../knowmy50/driving-distance-game/">driving distances</a>, <a href="../knowmy50/interstate-quiz/">interstates</a></li>
+<li>Sports: <a href="../knowmy50/college-mascot-game/">college mascots</a>, <a href="../knowmy50/pro-sports-teams-quiz/">pro teams</a></li>
+<li>This or that: <a href="../knowmy50/this-or-that-states/">which state is bigger, or which city gets more snow</a></li>
+<li><a href="../knowmy50/us-trivia/">Trivia</a> about US places, food, TV and history, or <a href="../knowmy50/us-geography-quiz/">ten quick questions</a> on anything</li></ul></div>
 <div><h3>Learn, or challenge a friend</h3>
-<p>Learn shows one fact at a time on the map, with no clock. You can also send a friend a challenge link, with the same questions and your score to beat.</p></div>
-<p id="about-links"><a href="../knowmy50/daily-us-geography-game/">A free daily US geography game</a> <a href="../knowmy50/us-states-game-for-adults/">A US states game for adults</a> <a href="../knowmy50/college-mascot-game/">A college mascot game, with the states</a> <a href="help.html">Help</a> <a href="privacy.html">Privacy</a></p></section>
+<p><a href="../knowmy50/learn/">Learn</a> shows one fact at a time on the map, with no clock. <a href="../knowmy50/states-visited-map/">Places you’ve been</a> is a map of the states you have visited. You can also send a friend a challenge link, with the same questions and your score to beat.</p></div>
+<p id="about-links"><a href="../knowmy50/daily-us-geography-game/">A free daily US geography game</a> <a href="../knowmy50/us-states-game-for-adults/">A US states game for adults</a> <a href="help.html">Help</a> <a href="privacy.html">Privacy</a></p></section>
 </main>
 <script>START.draw()</script>
 <dialog id="level" aria-labelledby="level-name"><div><h3 id="level-name">College mascots</h3><div id="levels"></div></div></dialog>
@@ -284,6 +286,6 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="places.js?v=a7bd095d"></script>
 <script fetchpriority="low" src="learn-page.js?v=c9ace98f"></script>
 <script fetchpriority="low" src="bank.js?v=9c68cac1"></script>
-<script fetchpriority="low" src="game.js?v=65cf12dd"></script>
-<script fetchpriority="low" src="app.js?v=9cf3fbd8"></script>
+<script fetchpriority="low" src="game.js?v=d0d1bd3c"></script>
+<script fetchpriority="low" src="app.js?v=53bbb15e"></script>
 </body></html>

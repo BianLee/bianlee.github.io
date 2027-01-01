@@ -266,7 +266,7 @@ const keep = () => { if (G?.mode === 'daily' && !further()) save('daily', G); };
 function backLink(ends = false) { $('back').textContent = ends ? 'End round' : 'Back'; $('back').classList.toggle('arrow', !ends); }
 function show(view) {
   backLink(); unzoom(); closeUp(null);
-  document.body.className = view === 'ask' ? 'play' : view; START.view(view);
+  document.body.className = view === 'ask' ? 'play' : view; START.view(view, G && !G.vs && ['ask', 'end'].includes(view) ? G.mode === 'daily' ? 'daily' : cardFor(G.mode) : '');
   $('home').hidden = $('modes').hidden = $('lobby').hidden = view !== 'home';
   $('ask').hidden = view !== 'ask'; $('back').hidden = !['ask', 'end', 'learn', 'stats', 'places'].includes(view);
   $('top').hidden = $('end').hidden = view !== 'end';
@@ -297,13 +297,14 @@ function front() {
   save('front', {days, reading: k && [k, DECKS[k].name, at[k] + 1, DECKS[k].cards.length], recent: load('recent', []), tops});
 }
 
+const cardFor = mode => Object.keys(CARDS).find(c => c !== 'missed' && (LEVELS[c] || [c]).includes(mode));   // the card a mode is played from
 function start(mode, timer = false) {
   const old = mode === 'daily' && load('daily', null);
   const same = old && old.day === today(); let set;
   if (!same) try { set = mode === 'daily' ? !short && dailySet(today()) : apart(MODES[mode][2]()); } catch (e) { if (!short) throw e; }
   if (short && !same && !set?.length) return LOST();
   G = same ? old : {mode, day: today(), set, i: 0, el: 0, got: [], done: []};
-  const card = Object.keys(CARDS).find(c => c !== 'missed' && (LEVELS[c] || [c]).includes(mode)); if (card) save('recent', [card, ...load('recent', []).filter(c => c !== card)].slice(0, 3));
+  const card = cardFor(mode); if (card) save('recent', [card, ...load('recent', []).filter(c => c !== card)].slice(0, 3));
   if (timer) Object.assign(G, {timer: true, spent: 0, back: [], of: G.set.length});   // spent: seconds on the questions so far; back: those skipped
   run();
 }

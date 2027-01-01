@@ -24,7 +24,7 @@ window.FiftyFastApp = {site: SITE, accounts: true, share: text => quiet(Share.sh
 
 // A page of the app itself can't open in Safari, so the help and privacy pages open from the website.
 document.addEventListener('click', e => {
-  const a = e.target.closest?.('a[href="help.html"], a[href="privacy.html"]'); if (a) a.href = 'https://bianlee.github.io/fifty-fast/' + a.getAttribute('href');
+  const a = e.target.closest?.('a[href="help.html"], a[href="privacy.html"], a[href^="../knowmy50/"]'); if (a) a.href = new URL(a.getAttribute('href'), 'https://bianlee.github.io/fifty-fast/').href;
 }, true);
 
 /* ---------- keyboard ---------- */

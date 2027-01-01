@@ -143,7 +143,9 @@ const START = (() => {
   // The tabs press buttons that are always hidden, so a press before game.js is ready is kept in the same way.
   const TABS = {home: ['Play', 'quick', 'menu'], learn: ['Learn', 'learn', 'learn'], places: ['Places', 'places', 'places-open'], stats: ['Stats', 'stats', 'stats-open']};
   // game.js says which screen is up.
-  function view(name) {
+  let card = '';   // what is being played, as named in CARDS, or daily. app.js makes the address of it
+  function view(name, playing = '') {
+    card = playing;
     // An answer's Learn card, opened from a result, leads back to that result, so the group is remembered meanwhile.
     const same = ['ask', 'end'].includes(last) && ['ask', 'end', 'learn'].includes(name) || last === 'learn' && ['learn', 'end'].includes(name);
     if (name !== 'home') { welcome.left(); if (!same) from = root.dataset.group || ''; close(); }
@@ -188,12 +190,14 @@ const START = (() => {
     // A link such as #play=schools, from the pages in ../knowmy50/, opens that mode, or #play=daily today's game. game.js's home() takes it out of the address.
     const asked = location.hash.match(/^#play=([\w-]+)$/)?.[1];
     if (asked === 'daily' || CARDS[asked]) pressed = asked === 'daily' ? asked : 'mode-' + asked;
+    const tab = location.hash.match(/^#open=(learn|places|stats)$/)?.[1]; if (tab) pressed = TABS[tab][2];   // from the same pages
+    if (pressed) root.dataset.going = '';   // the start page would show only for a moment
     addEventListener('click', press);
     $('go-on').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $(b.dataset.for).click(); });
     $('login').addEventListener('click', () => account ? account() : wanted = true);
   }
   function ready() {
-    photos();
+    photos(); delete root.dataset.going;
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
@@ -208,5 +212,5 @@ const START = (() => {
     box.showModal = () => { HTMLDialogElement.prototype.showModal.call(box); if (!document.activeElement.matches('input')) box.focus(); };
     return x;
   }
-  return {today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
+  return {get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
 })();

@@ -5,9 +5,10 @@ The site at https://bianlee.github.io/
 - `index.html` is the homepage, a grid of small cards. To add a page, copy one `<li>` and give it a square icon.
 - `fifty-fast/` is KnowMy50, a US geography and sports speed game: https://bianlee.github.io/knowmy50/
   - The game was first called Fifty Fast. The folder, the `fifty-fast-` names in browser storage and `FiftyFastApp` keep the old name, because renaming them would lose players' progress and break installed copies.
-  - `../knowmy50/` only forwards to this folder, with any challenge in the link. So `fifty-fast/` is the address search engines are told to use (`canonical`).
+  - Players see it at `/knowmy50/`. `../knowmy50/index.html` is a copy of `index.html` that `version.mjs` makes, so never edit it there. The files stay in this folder, which the `<base>` tag says. `/fifty-fast/` still opens the game, and then shows the new address.
+  - Every mode and tab has its own address, such as `/knowmy50/state-capitals-quiz/`. `ADDRESS` in `app.js` changes the address bar during play, and a real page with Play, the rules and the answers is at each, for search engines and links.
   - The About section in `index.html` describes the game for new players, search engines and AI assistants. Keep it true when modes change.
-  - `../knowmy50/` also has a page for each of three questions people ask, such as a daily US geography game, all styled by `page.css`. Their Play buttons use `#play=` and a mode's name from `start.js`. A new page goes in `version.mjs` and `sitemap.xml`.
+  - Those pages are made from the game's data: after changing the data or their words, run `node knowmy50/pages.mjs` and then `version.mjs`. It also makes `sitemap.xml`. A new mode needs a line in `ADDRESS` and an entry in `PAGES` there. Three are written by hand: the daily, college mascot and "for adults" pages. `#play=` and a mode's name opens the game at that mode, and `#open=learn` a tab.
   - `data.js` holds the questions, lists, schools and teams.
   - `colleges.js` holds the other NCAA schools.
   - `game.js` holds the rules, scoring and screens.
@@ -26,7 +27,7 @@ The site at https://bianlee.github.io/
   - `sw.js` saves the game for offline play. It reads the files to save from the `<script>` and `<link>` tags in `index.html`, so there is no list to update.
   - `app.js` and `phone.css` handle the home screen, the phone keyboard and small screens. `manifest.webmanifest` and `icons/` describe the installed app.
   - `fonts/` holds Overpass, under the SIL Open Font License.
-- `robots.txt` and `sitemap.xml` tell search engines which pages there are. Add a new page to `sitemap.xml`.
+- `robots.txt` and `sitemap.xml` tell search engines which pages there are. `knowmy50/pages.mjs` makes `sitemap.xml`.
 - `fifty-fast-ios/` wraps the same game as an iPhone app. Its own README says how to build it.
 - `poker-trainer/` teaches Texas Hold'em: https://bianlee.github.io/poker-trainer/
   - `index.html` is the page.

@@ -1,11 +1,12 @@
-// Keeps KnowMy50 playable with no connection. It only looks after /fifty-fast/, not the rest of the site.
+// Keeps KnowMy50 playable with no connection. It only looks after /fifty-fast/, where its files are, and /knowmy50/, where people play
+// (../knowmy50/sw.js loads this file), not the rest of the site. The page is the same at both, and so is what is saved.
 //
 // The page itself comes from the network first, so players get each new version the next time they open the game. When the network
 // fails or takes longer than WAIT_PAGE, the saved copy opens at once, and the new one is saved for the next time. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
 // Each ?v= there is made from what is in the file (version.mjs), so save() downloads only what changed.
 const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 600, WAIT = 3000, WAIT_PAGE = 600;
-const HOME = self.registration.scope;
+const SCOPE = self.registration.scope, HOME = new URL('/fifty-fast/', SCOPE).href;
 const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
 
 const fresh = url => fetch(url, {cache: 'no-cache'});   // skips the ten minutes that GitHub Pages lets browsers reuse a file
@@ -29,6 +30,13 @@ self.addEventListener('fetch', e => {
   if (request.method !== 'GET') return;
   if (PICTURE_HOSTS.includes(url.hostname)) {
     if (request.destination === 'image') e.respondWith(picture(e));
+    return;
+  }
+  if (request.mode === 'navigate' && SCOPE !== HOME) {
+    const at = url.origin + url.pathname;
+    if ([SCOPE, SCOPE + 'index.html'].includes(at)) e.respondWith(page(e));
+    // The page of one mode isn't saved. Without a connection the game opens instead, at the same part where it can.
+    else if (at.startsWith(SCOPE)) { const tab = {learn: 'learn', 'states-visited-map': 'places', stats: 'stats'}[at.slice(SCOPE.length).split('/')[0]]; e.respondWith(fetch(request).catch(() => Response.redirect(SCOPE + (tab ? '#open=' + tab : '')))); }
     return;
   }
   if (!url.href.startsWith(HOME)) return;

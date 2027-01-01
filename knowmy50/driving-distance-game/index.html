@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- Made by ../pages.mjs. Edit that, then run it. -->
+<title>Driving Distance Game: Guess the Miles | KnowMy50</title>
+<meta name="description" content="How far is it from New York to Chicago by car? Guess the miles between US cities in this free game, and see the route on the map.">
+<link rel="canonical" href="https://bianlee.github.io/knowmy50/driving-distance-game/">
+<meta property="og:title" content="Driving Distance Game: Guess the Miles">
+<meta property="og:description" content="How far is it from New York to Chicago by car? Guess the miles between US cities in this free game, and see the route on the map.">
+<meta property="og:url" content="https://bianlee.github.io/knowmy50/driving-distance-game/">
+<meta property="og:image" content="https://bianlee.github.io/knowmy50/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../fifty-fast/icons/icon-192.png">
+<script>try { const t = JSON.parse(localStorage.getItem("fifty-fast-theme")); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="../../fifty-fast/sizes.css?v=87b66b5f">
+<link rel="stylesheet" href="../page.css?v=1a1a7c0b">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":["WebApplication","Game"],"name":"Driving distance game","url":"https://bianlee.github.io/knowmy50/driving-distance-game/","description":"How far is it from New York to Chicago by car? Guess the miles between US cities in this free game, and see the route on the map.","applicationCategory":"GameApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"KnowMy50","url":"https://bianlee.github.io/knowmy50/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"KnowMy50","item":"https://bianlee.github.io/knowmy50/"},{"@type":"ListItem","position":2,"name":"Driving distance game","item":"https://bianlee.github.io/knowmy50/driving-distance-game/"}]}]</script>
+</head><body><main>
+<header><a href="../">KnowMy50</a></header>
+<div id="hero"><picture><source srcset="../../fifty-fast/photos/wyoming-road.avif" type="image/avif"><img src="../../fifty-fast/photos/wyoming-road.webp" alt=""></picture><h1>Driving distance game</h1></div>
+<p>You get two US cities and type how many miles it is to drive between them. Within 20% counts as right, and within 5% earns everything. The route is drawn on the map.</p>
+<p><a class="go" href="../#play=drives">Start guessing miles</a></p>
+<section><h2>Driving distances between US cities</h2>
+<p>By the usual fastest route, downtown to downtown, rounded to the nearest 10 miles (5 for short drives).</p>
+<div class="wide"><table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Miles</th><th scope="col">Mostly on</th></tr></thead><tbody>
+<tr><td>Hartford, CT</td><td>New Haven, CT</td><td>40</td><td>I-91</td></tr>
+<tr><td>Denver, CO</td><td>Colorado Springs, CO</td><td>70</td><td>I-25</td></tr>
+<tr><td>Orlando, FL</td><td>Tampa, FL</td><td>85</td><td>I-4</td></tr>
+<tr><td>Charlotte, NC</td><td>Greensboro, NC</td><td>90</td><td>I-85</td></tr>
+<tr><td>Cincinnati, OH</td><td>Louisville, KY</td><td>100</td><td>I-71</td></tr>
+<tr><td>Harrisburg, PA</td><td>Philadelphia, PA</td><td>105</td><td>I-76</td></tr>
+<tr><td>Green Bay, WI</td><td>Milwaukee, WI</td><td>115</td><td>I-43</td></tr>
+<tr><td>Cleveland, OH</td><td>Pittsburgh, PA</td><td>130</td><td></td></tr>
+<tr><td>Little Rock, AR</td><td>Memphis, TN</td><td>135</td><td>I-40</td></tr>
+<tr><td>Mobile, AL</td><td>New Orleans, LA</td><td>145</td><td>I-10</td></tr>
+<tr><td>Duluth, MN</td><td>Minneapolis, MN</td><td>155</td><td>I-35</td></tr>
+<tr><td>Houston, TX</td><td>Austin, TX</td><td>165</td><td></td></tr>
+<tr><td>Mobile, AL</td><td>Montgomery, AL</td><td>170</td><td>I-65</td></tr>
+<tr><td>Knoxville, TN</td><td>Nashville, TN</td><td>180</td><td>I-40</td></tr>
+<tr><td>Buffalo, NY</td><td>Cleveland, OH</td><td>190</td><td>I-90</td></tr>
+<tr><td>Bismarck, ND</td><td>Fargo, ND</td><td>195</td><td>I-94</td></tr>
+<tr><td>Atlanta, GA</td><td>Columbia, SC</td><td>210</td><td>I-20</td></tr>
+<tr><td>San Francisco, CA</td><td>Reno, NV</td><td>220</td><td></td></tr>
+<tr><td>Washington, DC</td><td>Pittsburgh, PA</td><td>240</td><td></td></tr>
+<tr><td>Fargo, ND</td><td>Minneapolis, MN</td><td>240</td><td>I-94</td></tr>
+<tr><td>Charleston, WV</td><td>Cleveland, OH</td><td>250</td><td>I-77</td></tr>
+<tr><td>Providence, RI</td><td>Philadelphia, PA</td><td>270</td><td></td></tr>
+<tr><td>Eugene, OR</td><td>Seattle, WA</td><td>280</td><td>I-5</td></tr>
+<tr><td>Indianapolis, IN</td><td>Cleveland, OH</td><td>320</td><td></td></tr>
+<tr><td>Milwaukee, WI</td><td>Minneapolis, MN</td><td>340</td><td></td></tr>
+<tr><td>St. Louis, MO</td><td>Cincinnati, OH</td><td>350</td><td></td></tr>
+<tr><td>Newark, NJ</td><td>Pittsburgh, PA</td><td>360</td><td></td></tr>
+<tr><td>Los Angeles, CA</td><td>San Francisco, CA</td><td>380</td><td></td></tr>
+<tr><td>Philadelphia, PA</td><td>Portland, ME</td><td>400</td><td></td></tr>
+<tr><td>Kansas City, MO</td><td>Little Rock, AR</td><td>420</td><td></td></tr>
+<tr><td>Kansas City, MO</td><td>Minneapolis, MN</td><td>440</td><td></td></tr>
+<tr><td>Las Vegas, NV</td><td>Reno, NV</td><td>450</td><td></td></tr>
+<tr><td>Oklahoma City, OK</td><td>Memphis, TN</td><td>470</td><td></td></tr>
+<tr><td>Topeka, KS</td><td>Dallas, TX</td><td>500</td><td></td></tr>
+<tr><td>Atlanta, GA</td><td>Little Rock, AR</td><td>520</td><td></td></tr>
+<tr><td>Atlanta, GA</td><td>Richmond, VA</td><td>530</td><td></td></tr>
+<tr><td>Detroit, MI</td><td>St. Louis, MO</td><td>550</td><td></td></tr>
+<tr><td>Milwaukee, WI</td><td>Kansas City, MO</td><td>570</td><td></td></tr>
+<tr><td>Miami, FL</td><td>Charleston, SC</td><td>590</td><td></td></tr>
+<tr><td>Portland, ME</td><td>Richmond, VA</td><td>640</td><td></td></tr>
+<tr><td>Cleveland, OH</td><td>Birmingham, AL</td><td>710</td><td></td></tr>
+<tr><td>Los Angeles, CA</td><td>Albuquerque, NM</td><td>790</td><td></td></tr>
+<tr><td>New York, NY</td><td>Atlanta, GA</td><td>860</td><td></td></tr>
+<tr><td>Nashville, TN</td><td>Miami, FL</td><td>910</td><td></td></tr>
+<tr><td>Los Angeles, CA</td><td>Portland, OR</td><td>960</td><td></td></tr>
+<tr><td>Tampa, FL</td><td>Pittsburgh, PA</td><td>1,030</td><td></td></tr>
+<tr><td>Houston, TX</td><td>Denver, CO</td><td>1,120</td><td></td></tr>
+<tr><td>Tampa, FL</td><td>Buffalo, NY</td><td>1,240</td><td></td></tr>
+<tr><td>Phoenix, AZ</td><td>Portland, OR</td><td>1,330</td><td></td></tr>
+<tr><td>Detroit, MI</td><td>Key West, FL</td><td>1,550</td><td></td></tr>
+<tr><td>El Paso, TX</td><td>Tampa, FL</td><td>1,730</td><td></td></tr>
+<tr><td>Baltimore, MD</td><td>Billings, MT</td><td>1,940</td><td></td></tr>
+<tr><td>Cincinnati, OH</td><td>Reno, NV</td><td>2,170</td><td></td></tr>
+<tr><td>Detroit, MI</td><td>Santa Barbara, CA</td><td>2,370</td><td></td></tr>
+<tr><td>Seattle, WA</td><td>Boston, MA</td><td>3,050</td><td></td></tr></tbody></table></div></section>
+<section><h2>Common questions</h2>
+<h3>How do I get better at it?</h3>
+<p>Learn two or three drives by heart and compare. Los Angeles to San Diego is 120 miles, and Los Angeles to Phoenix is 370.</p></section>
+<p class="again"><a class="go" href="../#play=drives">Start guessing miles</a></p>
+<nav id="more" aria-label="More games"><h2>More from KnowMy50</h2>
+<div><h3>States</h3><ul><li><a href="../name-all-50-states/">Name all 50 states</a></li><li><a href="../us-states-map-quiz/">US states map quiz</a></li><li><a href="../state-capitals-quiz/">State capitals quiz</a></li><li><a href="../guess-the-state/">Guess the state</a></li><li><a href="../us-states-lists-quiz/">Lists of states</a></li><li><a href="../this-or-that-states/">This or that: states and cities</a></li></ul></div>
+<div><h3>Name it from a picture</h3><ul><li><a href="../state-flags-quiz/">State flags quiz</a></li><li><a href="../state-shapes-quiz/">State shapes quiz</a></li><li><a href="../city-skylines-quiz/">City skylines quiz</a></li><li><a href="../state-photos-quiz/">Which state is this photo?</a></li><li><a href="../national-parks-quiz/">National parks quiz</a></li></ul></div>
+<div><h3>Cities and roads</h3><ul><li><a href="../us-cities-quiz/">US cities quiz</a></li><li><a href="../us-cities-map-quiz/">Find the city on the map</a></li><li><a href="../closest-city-quiz/">Which city is closest?</a></li><li><a href="../biggest-cities-quiz/">Biggest US cities quiz</a></li><li><a href="../airport-codes-quiz/">Airport codes quiz</a></li><li><a href="../area-codes-quiz/">Area codes quiz</a></li><li><a href="../interstate-quiz/">Interstate highways quiz</a></li></ul></div>
+<div><h3>Trivia</h3><ul><li><a href="../daily-us-geography-game/">Daily US geography game</a></li><li><a href="../us-states-game-for-adults/">US states game for adults</a></li><li><a href="../us-geography-quiz/">US geography quiz</a></li><li><a href="../us-trivia/">US trivia</a></li></ul></div>
+<div><h3>Sports</h3><ul><li><a href="../college-mascot-game/">College mascot game</a></li><li><a href="../pro-sports-teams-quiz/">Pro sports teams quiz</a></li></ul></div>
+<div><h3>Learn and keep track</h3><ul><li><a href="../learn/">Learn about the 50 states</a></li><li><a href="../states-visited-map/">States you’ve visited map</a></li></ul></div></nav>
+<p id="foot"><a href="../">KnowMy50</a> is free, with no ads, and works on phones and computers. <a href="../../fifty-fast/help.html">Help</a> <a href="../../fifty-fast/privacy.html">Privacy</a></p>
+</main></body></html>
