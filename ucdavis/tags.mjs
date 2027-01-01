@@ -64,7 +64,7 @@ const DAVIS = /\bUC[\s-]?Davis\b|\bucdavis\b(?!\.edu)|\bUniversity of California
 const SCHOOL = /\buniversit(?:y|e|é|at|ies)\b|\bcollege\b(?! of)|\binstitute of\b|\bpolytechnic\b|\bhigh school\b|\bUC (?!Davis)[A-Z]\w+|\b(?:UCLA|UCSD|UCSB|UCSC|UCI|UCB|USC|MIT|CMU|NYU|SJSU|Stanford|Berkeley|Northwestern|Duke|Harvard|Cornell|Columbia|Yale|Princeton|Georgia Tech|Caltech|IIT|NIT|Cal Poly|Purdue|Sac(?:ramento)? State)\b/i;
 const GRAD = /\bPh ?D\b|\bdoctora(?:l|te)\b|\bmaster['’]?s?\b(?! (?:the|of ceremonies))|\bMS\b|\bMSc\b|\bMSCS\b|\bMSBA\b|\bMBA\b|\bMFA\b|\bMEng\b|\bMA\b|\bgrad(?:uate)? (?:student|program|researcher|group|degree)\b|\bDVM\b|\bJD\b|\bschool of medicine\b/i;
 const UNDER = /\bundergrad(?:uate)?\b(?![- ](?:research|student-run|teaching))|\bBSc?\b|\bBSCS\b|\bBA\b|\bBE\b|\bbachelor['’]?s?\b|\bfreshman\b|\bsophomore\b|\b(?:junior|senior)\b(?= (?:at|@|in|year|studying|majoring|cs|computer|undergrad|data|electrical|mechanical|statistics))|\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|final)[- ]year(?! (?:PhD|MS|master|grad|doctoral|law|medical))|\bmajor(?:ing|ed)?\b/i;
-const WORK = /\b(?:assistant|intern|internship|engineer|developer|published|publications?|conference|proceedings|journal|arxiv|hackathon|award|project|projects|ECS ?\d+|copyright|©|lab|postdoc\w*|scientist|experience|researcher)\b/i;
+const WORK = /\b(?:assistant|intern|internship|engineer|developer|published|publications?|conference|proceedings|journal|arxiv|hackathon|award|project|projects|ECS ?\d+|copyright|lab|postdoc\w*|scientist|experience|researcher)\b|©/i;
 const ALUM = /\balum(?:n[iaeu]s?|ni|na|nus)?\b|\bgraduated\b|\b(?:recent |new[- ]?|post)grad(?:uate)?\b|\bgrad(?:uate)?\b(?![- ](?:student|program|research|studies|group|degree|school|course|level|certificate|division|work))|\bformer(?:ly)?\b|\b(?:received|earned|completed|obtained|have|has|hold|holds|finished|did) (?:my|a|an|his|her|their) (?:BS|BA|MS|MA|PhD|bachelor|master|degree|doctorate|MBA|MFA|BSc|MSc)\b|\b(?:BS|BA|MS|PhD|degree)[^.;|]{0,40} from\b|\bstudied\b|\bmajored\b/i;
 const NOW = /\bcurrent(?:ly)?\b|\bpursuing\b|\bstudying\b|\bmajoring\b|\bcandidate\b|\bundergrad(?:uate)? (?:student|at|@|in|studying)|\b(?:freshman|sophomore)\b|\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|sixth|final)[- ]year\b|\bstudent\b(?![- ](?:run|led|org|club|team|government|research|assist|success|center|body))|\b(?:junior|senior) (?:at|@)|\bincoming\b|\bexpected\b/i;
 
@@ -74,8 +74,8 @@ const tidy = s => s.replace(/\bPh\.\s?D\.?/gi, 'PhD').replace(/\b([BM])\.\s?(Sc|
 /* The words on one side of a mention, up to another school or the end of the sentence. */
 function side(s, from, to, back) {
   let t = s.slice(Math.max(0, from), Math.max(0, to));
-  if (back) { let cut = 0; for (const m of t.matchAll(new RegExp(SCHOOL.source + '|;|[.!?]\\s+(?=[A-Z])', 'gi'))) cut = m.index + m[0].length; return t.slice(cut); }
-  const m = t.match(new RegExp(SCHOOL.source, 'i')), e = t.search(/[.!?]\s+(?=[A-Z])/);
+  if (back) { let cut = 0; for (const m of t.matchAll(new RegExp(SCHOOL.source + '|;|\\},\\s*\\{|[.!?]\\s+(?=[A-Z])', 'gi'))) cut = m.index + m[0].length; return t.slice(cut); }
+  const m = t.match(new RegExp(SCHOOL.source, 'i')), e = t.search(/[.!?]\s+(?=[A-Z]|\d{4}\b)|\},\s*\{/);
   let end = m ? m.index : t.length; if (e >= 0) end = Math.min(end, e);
   return t.slice(0, end);
 }
@@ -102,14 +102,20 @@ function mention(before, after) {
   /* "CS @ UC Davis '25" has no such word, only a field right beside the name. */
   const beside = FIELDS.some(([, re]) => { const h = nearest(re, before.slice(-40), after.slice(0, 40)); return h && h.d < 6; }) || /^\s*[,(]?\s*['’‘]\d\d\b/.test(after);
   const school = r.level || beside || NOW.test(all) || ALUM.test(all);
-  const spot = nearest(r.level === 'Graduate' ? GRAD : UNDER, before, after), range = /\b(?:19|20)\d\d\s*(?:-|–|—|to|until|→)\s*(?:[A-Za-z]{3,9}\.?,?\s*)?((?:19|20)\d\d|present|current|now|today|ongoing)\b/i;
-  const clean = x => x && !WORK.test(x.back ? before.slice(x.m.index + x.m[0].length) : after.slice(0, x.m.index));
+  const spot = nearest(r.level === 'Graduate' ? GRAD : UNDER, before, after), range = /\b(?:19|20)\d\d(?:[./]\d\d)?\s*(?:-|–|—|to|until|→)\s*(?:[A-Za-z]{3,9}\.?,?\s*)?((?:19|20)\d\d|present|current|now|today|ongoing)\b/i;
+  /* Dates before the name belong to it only when they are close, and not to the job listed above "Education". */
+  const clean = x => x && !(x.back && (x.d > 60 || /\beducation\b/i.test(before.slice(x.m.index)))) && !WORK.test(x.back ? before.slice(x.m.index + x.m[0].length) : after.slice(0, x.m.index));
   if (school) {
-    const said = nearest(/\b(?:class of|expected(?: graduation)?(?: in| date)?:?|graduat(?:ed|ing|ion)(?: in| date)?:?|anticipated(?: graduation)?:?)\s*(?:in\s+)?(?:[A-Za-z]{3,9}\.?,?\s*)?((?:19|20)\d\d)\b/i, before, after), short = nearest(/(?<=\s|^|\()['’‘](\d\d)\b(?!s)/, before.slice(-30), after.slice(0, 30)), pair = nearest(/['’‘]\d\d\s*[-–—]\s*['’‘]?(\d\d)\b/, before.slice(-40), after.slice(0, 40)), span = degreeIn(all) && nearest(range, before, after);
+    const said = nearest(/\b(?:class of|expected(?: graduation)?(?: in| date)?:?|graduat(?:ed|ing|ion)(?: in| date)?:?|anticipated(?: graduation)?:?)\s*(?:in\s+)?(?:[A-Za-z]{3,9}\.?,?\s*)?((?:19|20)\d\d)\b/i, before, after), short = nearest(/(?<=\s|^|\()['’‘](\d\d)\b(?!s)/, before.slice(-30).replace(/^.*\|/, ''), after.slice(0, 30)), pair = nearest(/['’‘]\d\d\s*[-–—]\s*['’‘]?(\d\d)\b/, before.slice(-40), after.slice(0, 40)), span = degreeIn(all) && nearest(range, before, after);
     const plain = degreeIn(all) && spot && !NEWS.test(all) && nearest(/\b((?:19[6-9]|20[0-4])\d)\b/, before.slice(-70), after.slice(0, 70));
-    if (said && said.d < 110 && clean(said)) r.year = +said.m[1];
+    const due = all.match(/\bexpected to (?:complete|graduate|finish)[^.]{0,80}?\b(20\d\d)\b/i);
+    /* A resume with dates on both sides doesn't tell which belong to this school. */
+    const one = before.slice(-60).match(range), two = after.slice(0, 110).match(range), torn = one && two && one[1] !== two[1] && !/\beducation\b/i.test(before.slice(-60).slice(one.index));
+    if (due) r.year = +due[1];
+    else if (said && said.d < 110 && clean(said)) r.year = +said.m[1];
     else if (pair) r.year = 2000 + +pair.m[1];
     else if (short) r.year = 2000 + +short.m[1];
+    else if (torn) r.torn = true;
     else if (span && span.d < 110 && clean(span)) { if (/\d/.test(span.m[1])) r.year = +span.m[1]; else r.now = true; }
     else if (plain && plain.d < 45 && clean(plain.back ? {...plain, m: {index: plain.m.index + Math.max(0, before.length - 70), 0: plain.m[0]}} : plain)) { r.year = +plain.m[1]; r.weak = true; }
     if (r.year && (r.year < 1965 || r.year > YEAR + 7)) delete r.year;
