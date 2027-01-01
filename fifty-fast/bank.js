@@ -124,7 +124,7 @@ const SQUADS = once(() => {
 // do without them. mixed(name) gives one of its lists.
 let variety = null;
 const mixed = name => variety ? variety.get(name) : [], mixOf = c => variety?.of(c);
-const vary = () => { variety ||= Variety({S, drives: [...DRIVES.well, ...DRIVES.harder], FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}); rounds.vary(variety.pinWays, mixed, c => mixOf(c).by); redone.forEach(f => f()); };
+const vary = () => { variety ||= Variety({S, drives: [...DRIVES.well, ...DRIVES.harder], FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, ALIKE, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}); rounds.vary(variety.pinWays, mixed, c => mixOf(c).by); redone.forEach(f => f()); };
 const isRight = (c, text) => text === c.a || !!SQUADS().get(c.q)?.names.includes(text);
 const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');   // the daily game has no flags, so it never waits on a picture
 
@@ -358,6 +358,7 @@ const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES
 const DUELS = Versus.build({...FIGURES, capitols: FIGURES.states.length ? FIFTY.map(s => ['states', [s.n, ...CAPITOLS[s.id]].join(' | ')]) : []}, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
 // Four answers to pick from, or two in This or That. They stay the same all day, so a friend's link offers them too.
 function choices(c, day, practice) {
+  const better = practice && variety?.closer(c, seeded(c.q + (c.photo || c.a), day)); if (better) return shuffle([c.a, ...better], seeded(c.a + c.q, day));
   const mix = mixOf(c); if (mix) return mix.wrong ? shuffle([c.a, ...mix.wrong(seeded(c.q + c.a, day))], seeded(c.a + c.q, day)) : stateChoices(c, day, practice, mix.not);
   if (SQUADS().has(c.q)) return squadChoices(c, day);
   const roads = rounds.wrong(c);

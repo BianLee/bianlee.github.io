@@ -103,7 +103,7 @@ return all;
 });
 let variety = null;
 const mixed = name => variety ? variety.get(name) : [], mixOf = c => variety?.of(c);
-const vary = () => { variety ||= Variety({S, drives: [...DRIVES.well, ...DRIVES.harder], FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}); rounds.vary(variety.pinWays, mixed, c => mixOf(c).by); redone.forEach(f => f()); };
+const vary = () => { variety ||= Variety({S, drives: [...DRIVES.well, ...DRIVES.harder], FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, ALIKE, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}); rounds.vary(variety.pinWays, mixed, c => mixOf(c).by); redone.forEach(f => f()); };
 const isRight = (c, text) => text === c.a || !!SQUADS().get(c.q)?.names.includes(text);
 const KINDS = Object.keys(BANK), SPORTS = ['school', 'team'], PLACES = KINDS.filter(k => !SPORTS.includes(k) && k !== 'flag');
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -293,6 +293,7 @@ const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES
 landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
 const DUELS = Versus.build({...FIGURES, capitols: FIGURES.states.length ? FIFTY.map(s => ['states', [s.n, ...CAPITOLS[s.id]].join(' | ')]) : []}, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
 function choices(c, day, practice) {
+const better = practice && variety?.closer(c, seeded(c.q + (c.photo || c.a), day)); if (better) return shuffle([c.a, ...better], seeded(c.a + c.q, day));
 const mix = mixOf(c); if (mix) return mix.wrong ? shuffle([c.a, ...mix.wrong(seeded(c.q + c.a, day))], seeded(c.a + c.q, day)) : stateChoices(c, day, practice, mix.not);
 if (SQUADS().has(c.q)) return squadChoices(c, day);
 const roads = rounds.wrong(c);

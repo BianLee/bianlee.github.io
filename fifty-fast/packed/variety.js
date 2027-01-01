@@ -355,6 +355,37 @@ const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Br
 const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
 /[Hh]ouse$|home$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon/, /University|College|High$/,
 /^Fort |battlefield|Alamo|Settlement|monument$|Mounds|USS|Motel/, /./];
+const CLOSER = `lower 48 states has the longest: California, Texas, Louisiana
+state has the longest coastline: California, Florida, Hawaii
+Which state has the most people?: Texas, Florida, New York
+state has the most national parks: Alaska, Utah, Colorado
+What is the largest state: Texas, California, Montana
+second-largest state: California, Montana, New Mexico
+grows the most oranges: Florida, Texas, Arizona
+the Mississippi River start: Wisconsin, North Dakota, Michigan
+made up entirely of islands: Alaska, Florida, Rhode Island
+tea into in 1773: New York City, Philadelphia, Charleston
+Christmas night in 1776: Hudson River, Potomac River, Connecticut River
+west side of Manhattan: East River, Delaware River, Connecticut River
+separates Texas from Mexico: Colorado River, Red River, Pecos River
+make Lake Mead: Rio Grande, Snake River, Columbia River
+both Memphis and Vicksburg: Ohio River, Missouri River, Arkansas River
+past Cincinnati and Louisville: Mississippi River, Tennessee River, Missouri River
+border between Washington and Oregon: Snake River, Willamette River, Yukon River
+between Vermont and New York: Lake George, Lake Placid, Lake Ontario
+Hurricane Katrina flood: Houston, Miami, Mobile
+Titanic sailing to: Boston, Philadelphia, Baltimore
+called New Amsterdam: Boston, Philadelphia, Baltimore
+cheesesteak from: Pittsburgh, Baltimore, New York City
+po’ boy sandwich from: Memphis, Charleston, Houston
+known for hot chicken: Memphis, Atlanta, Louisville
+known for burnt ends: Memphis, Austin, St. Louis
+President Kennedy shot in: Houston, Los Angeles, Atlanta
+Luther King Jr. killed in: Atlanta, Birmingham, Montgomery
+Friends set in: Chicago, Los Angeles, Boston
+Grey’s Anatomy set in: Chicago, San Francisco, Portland
+The Wire set in: Philadelphia, Detroit, St. Louis
+Live Music Capital: Nashville, New Orleans, Memphis`.split('\n').map(l => { const [words, names] = l.split(/: (?=[^:]+$)/); return [words, names.split(', ')]; });
 const PARK_CLUES = `Yellowstone: was the first in the US; is home to Old Faithful; lies in Wyoming, Montana and Idaho
 Great Smoky Mountains: gets the most visitors; lies on the line between Tennessee and North Carolina
 Grand Canyon: was carved 277 miles long by the Colorado River
@@ -440,7 +471,7 @@ const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 
 const NOT_ON = '15 Los Angeles, CA; 55 New Orleans, LA; 80 Newark, NJ; 80 Cleveland, OH; 89 Manchester, NH; 95 Boston, MA; 84 Salt Lake City, UT; 65 Chicago, IL';
 const SECOND_CODES = `718 New York; 917 New York; 323 Los Angeles; 773 Chicago; 281 Houston; 832 Houston; 786 Miami; 267 Philadelphia; 469 Dallas; 972 Dallas; 720 Denver; 678 Atlanta; 725 Las Vegas;
 857 Boston; 858 San Diego; 443 Baltimore; 971 Portland; 984 Raleigh; 737 Austin; 980 Charlotte; 628 San Francisco; 669 San Jose; 385 Salt Lake City; 682 Fort Worth; 629 Nashville; 771 Washington`;
-function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}) {
+function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT, FAMILIAR_AIRPORTS, AREA_ALL, SKIES, skyRow, SIGHTS, PARKS, ALIKE, FIGURES, SQUADS, COLLEGES, FACT_DECKS, cardQs, BANK, alike}) {
 const key = c => `${c.q}|${c.a}|${c.photo || ''}`, about = new Map(), lists = {}, named = id => S[id].n, cap = t => t[0].toUpperCase() + t.slice(1), bare = t => cap(t.replace(/^the /, ''));
 const gives = (text, id) => text.includes(named(id).slice(0, 7)), three = list => list.slice(0, 3), pickOf = (list, name, n = 1) => shuffle(list, seeded(name, 1)).slice(0, n);
 const far = (a, b) => Math.hypot(S[a].c[0] - S[b].c[0], S[a].c[1] - S[b].c[1]);
@@ -569,10 +600,7 @@ for (const row of CAPITOL_CLUES.split('\n')) { const id = row.slice(0, 2); for (
 list('park', add => {
 for (const p of PARKS) for (const st of p.st.slice(0, 1)) if (!p.st.some(x => gives(p.name, x))) add(`Which of these national parks is in ${named(st)}?`, p.name, p.st,
 {by: p.name, from: `Which national park is this?|${p.name}`, wrong: rand => around(st, PARKS.filter(o => o.st.length && !o.st.includes(st) && !gives(o.name, o.st[0])), o => o.st[0], rand, 16).slice(0, 3).map(o => o.name)});
-const card = p => `Which national park is this?|${p.name}`, apart = p => PARKS.filter(o => o !== p && !(o.st.some(x => p.st.includes(x)))), three_ = p => rand => {
-const twins = PARK_TWINS.filter(t => t.includes(p.name)).flat(), all = shuffle(apart(p).filter(o => !twins.includes(o.name)), rand), kin = PARK_KIN.filter(k => k.includes(p.name)).flat();
-return three([...all.filter(o => kin.includes(o.name)), ...all.filter(o => !kin.includes(o.name))]).map(o => o.name);
-};
+const card = p => `Which national park is this?|${p.name}`, three_ = p => rand => parksLike(p, rand);
 for (const row of PARK_CLUES.split('\n')) {
 const p = PARKS.find(p => p.name === row.split(': ')[0]); if (!p) continue;
 for (const clue of row.slice(p.name.length + 2).split('; ')) add(`Which national park ${clue}?`, p.name, p.st, {by: p.name, from: card(p), wrong: three_(p)});
@@ -628,12 +656,36 @@ for (const p of pickOf(AREA_ALL.filter(p => p.st === id), id)) add('Which area c
 if (next) asked.add(next), add('Which of these states borders this one?', named(next), id, {...more, wrong: rand => three(shuffle(apart.filter(x => !TWIN[id] || !S[TWIN[id]].nb.includes(x)).slice(0, 7), rand)).map(named)});
 }
 });
+function parksLike(p, rand, kin = 3, not = []) {
+const twins = PARK_TWINS.filter(t => t.includes(p.name)).flat(), all = shuffle(PARKS.filter(o => o !== p && !o.st.some(x => p.st.includes(x)) && !twins.includes(o.name) && !not.includes(o.name)), rand);
+const names = PARK_KIN.filter(k => k.includes(p.name)).flat(), like = all.filter(o => names.includes(o.name)).slice(0, kin);
+return three([...like, ...all.filter(o => !like.includes(o) && (kin > 2 || !names.includes(o.name))), ...all.filter(o => !like.includes(o))]).map(o => o.name);
+}
+const cities = once(() => {
+const people = new Map(FIGURES.populations.map(([, row]) => { const [place, now] = row.split(' | '); return [place, +now]; }));
+return [...new Map(SKIES.map(c => { const [key, city, st, x, y] = skyRow(c.photo); return [key, {key, name: c.a, city, st, x, y, people: people.get(`${city}, ${st}`) || 6e4}]; })).values()];
+});
+function citiesLike(photo, rand) {
+const me = cities().find(o => o.key === skyRow(photo)[0]), west = ['AK', 'HI', 'CA', 'OR', 'WA'], off = o => ['AK', 'HI'].includes(o.st), known = FAMOUS.includes(me.key);
+const miles = o => !off(o) && !off(me) ? Math.hypot(o.x - me.x, o.y - me.y) : west.includes(o.st) && west.includes(me.st) ? 100 : 600;
+const all = shuffle(cities().filter(o => o.city !== me.city && miles(o) > 20 && (!known || FAMOUS.includes(o.key))), rand), score = new Map(all.map(o => [o, miles(o) / 250 + Math.abs(Math.log(o.people / me.people)) * .7]));
+const like = shuffle([...all].sort((a, b) => score.get(a) - score.get(b)).slice(0, 7), rand).slice(0, 2);
+return [...like, all.find(o => !like.includes(o))].map(o => o.name);
+}
+function closer(c, rand) {
+if (c.photo && c.q === 'Which city is this?') return citiesLike(c.photo, rand);
+if (c.photo && c.q === 'Which national park is this?') return parksLike(PARKS.find(p => p.name === c.a), rand, 2, ALIKE.find(a => a.includes(c.a)));
+return CLOSER.find(([words]) => c.q.includes(words))?.[1].filter(x => x !== c.a);
+}
 /* ---------- trivia ---------- */
 const NOT_ONE = /Okefenokee|Chimney Rock|Roswell/;
 const sightsIn = once(() => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => Object.entries(b)).flatMap(([id, names]) => names.map(x => [id, x])).filter(([id, x]) => !gives(x, id) && !NOT_ONE.test(x) && !DULL.test(x)));
 list('turned', add => {
 const all = sightsIn(), apt = all.filter(([, x]) => !TOWNS_TOO.test(x));
-for (const [id, x] of all) add(`Which of these is in ${named(id)}?`, cap(x), id, {from: `Which state is home to ${x}?|${named(id)}`, by: x, wrong: rand => three(shuffle(apt.filter(([o, y]) => o !== id && !y.includes(named(id))), rand)).map(o => cap(o[1]))});
+for (const [id, x] of all) add(`Which of these is in ${named(id)}?`, cap(x), id, {from: `Which state is home to ${x}?|${named(id)}`, by: x, wrong: rand => {
+const fit = shuffle(apt.filter(([o, y]) => o !== id && !y.includes(named(id))), rand), near = around(id, fit, o => o[0], rand, 16).slice(0, 2);
+return three([...near, ...fit.filter(o => !near.includes(o))]).map(o => cap(o[1]));
+}});
 const HOW = {start: 'started', based: 'is based', invented: 'was invented'}, makers = MORE.flatMap(b => b.makers || []).filter(([x]) => !DULL.test(x));
 for (const [x, how, , st] of makers) add(`Which of these ${HOW[how]} in ${named(st)}?`, cap(x), st, {by: x, from: makerQ(x), wrong: rand => three(shuffle(makers.filter(o => o[1] === how && o[3] !== st), rand)).map(o => cap(o[0]))});
 const most = MORE.flatMap(b => b.most || []).filter(([, x]) => !DULL.test(x + '?'));
@@ -714,5 +766,5 @@ const pinWays = (city, st) => [
 ...ports.filter(p => p.city === city && p.home === st && p.st === st).map(p => `Where do you land at ${p.code}?`)
 ];
 const fair = once(() => finds().filter(c => !TWICE.some(city => c.q === `Find the state that ${city} is in`)));
-return {of, finds, fair, pinWays, get: name => lists[name]?.() || [], all: () => Object.keys(lists).flatMap(name => lists[name]()), names: Object.keys(lists), parts: [...Object.values(lists), finds]};
+return {of, closer, finds, fair, pinWays, get: name => lists[name]?.() || [], all: () => Object.keys(lists).flatMap(name => lists[name]()), names: Object.keys(lists), parts: [...Object.values(lists), finds]};
 }
