@@ -179,7 +179,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="maptap.css?v=f3aed37d">
 <link rel="stylesheet" href="picks.css?v=0cc0c7d0">
 <link rel="stylesheet" href="versus.css?v=6312f9c3">
-<link rel="stylesheet" href="rounds.css?v=187cd720">
+<link rel="stylesheet" href="rounds.css?v=3c4e13b4">
 <link rel="stylesheet" href="pin.css?v=7b93d868">
 <link rel="stylesheet" href="mystery.css?v=470d915c">
 <link rel="stylesheet" href="places.css?v=472d79d3">
@@ -216,7 +216,10 @@ header{grid-column:1/-1}
 <script src="symbols.js?v=f12a2735"></script>
 <script src="welcome.js?v=5c7c3aec"></script>
 <script src="start.js?v=4487f5ab"></script>
-<link rel="expect" href="#level" blocking="render"></head><body class="home">
+<script>
+// Nothing shows until START.draw() below has run, or the page would jump as it fills. The whole address is needed, since <base> would turn #level into another page's.
+{ const e = document.createElement('link'); e.rel = 'expect'; e.blocking = 'render'; e.href = location.href.split('#')[0] + '#level'; document.head.append(e); }
+</script></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
@@ -287,10 +290,10 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="daily.js?v=7f061eeb"></script>
 <script fetchpriority="low" src="versus.js?v=2490e1b7"></script>
 <script fetchpriority="low" src="pin.js?v=ca0f615b"></script>
-<script fetchpriority="low" src="rounds.js?v=2f8b2abe"></script>
+<script fetchpriority="low" src="rounds.js?v=148488f7"></script>
 <script fetchpriority="low" src="mystery.js?v=1d5bfd83"></script>
 <script fetchpriority="low" src="learn-page.js?v=7b556396"></script>
 <script fetchpriority="low" src="bank.js?v=3f8bfbee"></script>
-<script fetchpriority="low" src="game.js?v=5ad2f9f5"></script>
+<script fetchpriority="low" src="game.js?v=9eec7779"></script>
 <script fetchpriority="low" src="app.js?v=6abf66ce"></script>
 </body></html>

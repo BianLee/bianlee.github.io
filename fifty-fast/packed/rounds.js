@@ -209,7 +209,7 @@ let now = null, over = false, order = [], guess = 0, picked = '';
 const draw = () => { if (now) now.near ? drawNear(nearOf(now), over) : now.rank ? drawCities(fourOf(now), over) : drawDrive(DRIVE.get(now.q), over); };
 const mine = c => !!c && (pin.mine(c) || DRIVE.has(c.q) || !!c.rank && !!fourOf(c) || !!nearOf(c));
 function ask(c) {
-pin.ask(c); now = mine(c) && !c.pin ? c : null; over = false; order = []; guess = 0; picked = '';
+$('picks').style.minHeight = ''; pin.ask(c); now = mine(c) && !c.pin ? c : null; over = false; order = []; guess = 0; picked = '';
 document.body.classList.toggle('rank', !!c.rank); document.body.classList.toggle('near', !!now && !!c.near);
 document.body.classList.toggle('drive', !!now && !c.rank && !c.near);
 if (!now) return;
@@ -223,7 +223,7 @@ function cityButtons(c, day, next) {
 const four = fourOf(c);
 return shuffle(four, seeded(c.a, day)).map(city => {
 const b = document.createElement('button'), name = document.createElement('span'), small = document.createElement('small');
-b.type = 'button'; b.city = city; name.textContent = city.city; small.textContent = city.note || state(city.st); name.append(small); b.append(document.createElement('i'), name);
+b.type = 'button'; b.city = city; name.textContent = city.city; small.textContent = city.note || state(city.st); if (city.unit) small.className = 'long'; name.append(small); b.append(document.createElement('i'), name);
 b.addEventListener('click', () => {
 if (waiting()) return next();
 order = order.includes(city) ? order.filter(x => x !== city) : [...order, city];
@@ -257,6 +257,7 @@ return;
 }
 draw();
 if (c.rank) {
+$('picks').style.minHeight = $('picks').offsetHeight + 'px';
 const four = fourOf(c), said = order.length === 4 ? order.map(x => x.city) : null;
 for (const b of [...$('picks').children].sort((a, b) => b.city.now - a.city.now)) {
 const i = four.indexOf(b.city), was = order.indexOf(b.city);

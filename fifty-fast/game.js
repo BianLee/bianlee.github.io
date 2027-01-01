@@ -498,7 +498,11 @@ function settle(right, share = +right) {
   const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0);
   const r = c.list ? settleList(c, t) : settleOne(c, t, right, share);
   reveal(c);
-  if (c.photo) { credit($('maker'), c.photo); r.note = (NAMES_PHOTO.test(c.q) ? '' : Stats.words(c) + ' ') + PHOTOS[c.photo][0]; }   // what it shows, now that it can't give the answer away
+  if (c.photo) {
+    const maker = $('maker'), was = maker.offsetHeight; credit(maker, c.photo);
+    if (window.CARDS_IN && maker.offsetHeight > was) maker.firstChild.textContent = 'Photo: ';   // another line would move the answers, and the message says what it shows
+    r.note = (NAMES_PHOTO.test(c.q) ? '' : Stats.words(c) + ' ') + PHOTOS[c.photo][0];
+  }   // what it shows, now that it can't give the answer away
   if (c.pick) for (const b of $('picks').children) if (isRight(c, b.value)) b.className = 'right';
   const port = AIRPORT_OF.get(c.q);
   if (port?.was) { r.note = `${c.a}. ${port.code} was ${port.was}`; $('say').textContent += `. ${port.code} was ${port.was}`; }
@@ -515,6 +519,11 @@ function settle(right, share = +right) {
   else { G.done.push(r); G.i++; }
   G.el = G.at = 0; G.got = []; G.when = [];
   score(true); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
+  // A long answer would need a third line on a small screen and move the answers. It is marked among them, so the message says less.
+  if (c.pick) {
+    const e = $('say'), text = e.textContent; e.textContent = ''; const room = e.offsetHeight + 1; e.textContent = text;   // empty, it has the height kept for it
+    for (const [from, to] of right ? [[`${c.a} in `, 'Right in ']] : [[`It was ${c.a}. `, ''], ['It was ', '']]) if (e.offsetHeight > room) e.textContent = e.textContent.replace(from, to);
+  }
   // A right answer moves straight on: just long enough to see it change color, or for the last letters of a typed answer to land.
   // A wrong answer or a guessed distance or spot stays long enough to read the right one, and longer where there are several things to read.
   const pause = right && !c.miles && !c.pin ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank || (c.pin || c.near) && !right ? 1800 : 1200;

@@ -161,7 +161,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="packed/maptap.css?v=70e4bb61">
 <link rel="stylesheet" href="packed/picks.css?v=f548c2cb">
 <link rel="stylesheet" href="packed/versus.css?v=c9776c10">
-<link rel="stylesheet" href="packed/rounds.css?v=5d060324">
+<link rel="stylesheet" href="packed/rounds.css?v=7a771939">
 <link rel="stylesheet" href="packed/pin.css?v=b3ef0d84">
 <link rel="stylesheet" href="packed/mystery.css?v=adfef93d">
 <link rel="stylesheet" href="packed/places.css?v=fb1a743d">
@@ -198,7 +198,9 @@ header{grid-column:1/-1}
 <script src="packed/symbols.js?v=127d238b"></script>
 <script src="packed/welcome.js?v=8b9c9a49"></script>
 <script src="packed/start.js?v=97b45beb"></script>
-<link rel="expect" href="#level" blocking="render"></head><body class="home">
+<script>
+{ const e = document.createElement('link'); e.rel = 'expect'; e.blocking = 'render'; e.href = location.href.split('#')[0] + '#level'; document.head.append(e); }
+</script></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
@@ -267,10 +269,10 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="packed/daily.js?v=51a41070"></script>
 <script fetchpriority="low" src="packed/versus.js?v=5bf7b833"></script>
 <script fetchpriority="low" src="packed/pin.js?v=3219c7fb"></script>
-<script fetchpriority="low" src="packed/rounds.js?v=cdc1c8f6"></script>
+<script fetchpriority="low" src="packed/rounds.js?v=800be3e0"></script>
 <script fetchpriority="low" src="packed/mystery.js?v=938ce33a"></script>
 <script fetchpriority="low" src="packed/learn-page.js?v=9342bacd"></script>
 <script fetchpriority="low" src="packed/bank.js?v=4a0e87f5"></script>
-<script fetchpriority="low" src="packed/game.js?v=b01fbf3b"></script>
+<script fetchpriority="low" src="packed/game.js?v=e901902b"></script>
 <script fetchpriority="low" src="packed/app.js?v=b53efcbd"></script>
 </body></html>

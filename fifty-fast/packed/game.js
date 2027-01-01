@@ -424,7 +424,11 @@ cancelAnimationFrame(raf); settled = performance.now();
 const c = cur(), t = Math.min(elapsed(), secs(c)) - (c.clues ? skipped : 0);
 const r = c.list ? settleList(c, t) : settleOne(c, t, right, share);
 reveal(c);
-if (c.photo) { credit($('maker'), c.photo); r.note = (NAMES_PHOTO.test(c.q) ? '' : Stats.words(c) + ' ') + PHOTOS[c.photo][0]; }
+if (c.photo) {
+const maker = $('maker'), was = maker.offsetHeight; credit(maker, c.photo);
+if (window.CARDS_IN && maker.offsetHeight > was) maker.firstChild.textContent = 'Photo: ';
+r.note = (NAMES_PHOTO.test(c.q) ? '' : Stats.words(c) + ' ') + PHOTOS[c.photo][0];
+}
 if (c.pick) for (const b of $('picks').children) if (isRight(c, b.value)) b.className = 'right';
 const port = AIRPORT_OF.get(c.q);
 if (port?.was) { r.note = `${c.a}. ${port.code} was ${port.was}`; $('say').textContent += `. ${port.code} was ${port.was}`; }
@@ -441,6 +445,10 @@ if (G.timer && !c.list && !right) { G.set.push(...G.set.splice(G.i, 1)); if (!G.
 else { G.done.push(r); G.i++; }
 G.el = G.at = 0; G.got = []; G.when = [];
 score(true); $('guess').value = ''; $('guess').placeholder = 'Enter for next'; $('skip').textContent = 'Next';
+if (c.pick) {
+const e = $('say'), text = e.textContent; e.textContent = ''; const room = e.offsetHeight + 1; e.textContent = text;
+for (const [from, to] of right ? [[`${c.a} in `, 'Right in ']] : [[`It was ${c.a}. `, ''], ['It was ', '']]) if (e.offsetHeight > room) e.textContent = e.textContent.replace(from, to);
+}
 const pause = right && !c.miles && !c.pin ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank || (c.pin || c.near) && !right ? 1800 : 1200;
 keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
 }
