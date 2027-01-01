@@ -8,10 +8,10 @@ let order = '', line = rows;
 /* The cards lie a little off from each other, with the same gap everywhere: each column has a width and a start of its own, and
    the next card goes in the shortest one. Only the cards down to a few screens below the window are put on the page; the rest
    follow as the list is scrolled, which keeps the page quick on a phone. */
-const GAP = 16, STEP = [0, 44, 16, 60, 28, 52, 8, 38], AHEAD = 2;
+const GAP = 12, LEAST = 210, STEP = [0, 32, 12, 44, 20, 38, 6, 28], AHEAD = 2;
 let seen = [], next = 0, ends = [], lefts = [], wide = [];
 function lay() {
-  const full = list.clientWidth, cols = Math.max(1, Math.floor((full + GAP) / 306)), room = full - GAP * (cols - 1);
+  const full = list.clientWidth, cols = Math.max(full < 250 ? 1 : 2, Math.floor((full + GAP) / (LEAST + GAP))), room = full - GAP * (cols - 1);
   const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + [.03, -.04, .05, -.03, .02, -.05][c % 6] : 1), sum = size.reduce((a, b) => a + b);
   ends = []; lefts = []; wide = [];
   for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
