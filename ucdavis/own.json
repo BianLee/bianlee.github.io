@@ -207,7 +207,10 @@
   ],
   "tags": {
     "https://anyastewartphd.com/": {"status": "Alumni", "level": "Graduate", "fields": ["Political Science"], "year": 2026},
-    "https://www.codymarkelz.com/": {}
+    "https://www.codymarkelz.com/": {},
+    "https://www.akshitagandra.com/": {"fields": ["Cognitive Science"]},
+    "https://knhnguyen.github.io/": {"fields": ["Computer Science"]},
+    "https://micheleter.github.io/": {"status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science"], "year": 2020}
   },
-  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io", "www.prempsingh.com"]
+  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io", "www.prempsingh.com", "dorrianweber.github.io/Portfolio", "yeasirhugais.com"]
 }

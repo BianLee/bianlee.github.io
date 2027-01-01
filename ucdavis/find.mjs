@@ -46,7 +46,7 @@ const plain = s => s.replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => e[0] === '#' ? S
 const text = html => plain(html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '));
 
 /* Nor does the coding bootcamp that another company runs under the university's name. */
-const CAMP = /^(?:['’]s)?(?:[ :|-]+[\w&-]+){0,5}[ -]+boot ?camp/i;
+const CAMP = /^(?:['’]s?)?(?:[ :|-]+[\w&-]+){0,5}[ -]+(?:boot ?camp|full[ -]stack web development)/i;
 /* True when the words next to "UC Davis" are about being a student there. */
 export function studies(s) {
   for (const m of s.matchAll(DAVIS)) {

@@ -65,7 +65,7 @@ const SCHOOL = /\buniversit(?:y|e|é|at|ies)\b|\bcollege\b(?! of)|\binstitute of
 const GRAD = /\bPh ?D\b|\bdoctora(?:l|te)\b|\bmaster['’]?s?\b(?! (?:the|of ceremonies))|\bMS\b|\bMSc\b|\bMSCS\b|\bMSBA\b|\bMBA\b|\bMFA\b|\bMEng\b|\bMA\b|\bgrad(?:uate)? (?:student|program|researcher|group|degree)\b|\bDVM\b|\bJD\b|\bschool of medicine\b/i;
 const UNDER = /\bundergrad(?:uate)?\b(?![- ](?:research|student-run|teaching))|\bBSc?\b|\bBSCS\b|\bBA\b|\bBE\b|\bbachelor['’]?s?\b|\bfreshman\b|\bsophomore\b|\b(?:junior|senior)\b(?= (?:at|@|in|year|studying|majoring|cs|computer|undergrad|data|electrical|mechanical|statistics))|\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|final)[- ]year(?! (?:PhD|MS|master|grad|doctoral|law|medical))|\bmajor(?:ing|ed)?\b/i;
 const WORK = /\b(?:assistant|intern|internship|engineer|developer|published|publications?|conference|proceedings|journal|arxiv|hackathon|award|project|projects|ECS ?\d+|copyright|lab|postdoc\w*|scientist|experience|researcher)\b|©/i;
-const ALUM = /\balum(?:n[iaeu]s?|ni|na|nus)?\b|\bgraduated\b|\b(?:recent |new[- ]?|post)grad(?:uate)?\b|\bgrad(?:uate)?\b(?![- ](?:student|program|research|studies|group|degree|school|course|level|certificate|division|work))|\bformer(?:ly)?\b|\b(?:received|earned|completed|obtained|have|has|hold|holds|finished|did) (?:my|a|an|his|her|their) (?:BS|BA|MS|MA|PhD|bachelor|master|degree|doctorate|MBA|MFA|BSc|MSc)\b|\b(?:BS|BA|MS|PhD|degree)[^.;|]{0,40} from\b|\bstudied\b|\bmajored\b/i;
+const ALUM = /\balum(?:n[iaeu]s?|ni|na|nus)?\b|\bgraduated\b|\b(?:recent |new[- ]?|post)grad(?:uate)?\b|\bgrad(?:uate)?\b(?![- ](?:student|program|research|studies|group|degree|school|course|level|certificate|division|work))|\bformer(?:ly)?\b|\b(?:received|earned|completed|obtained|have|has|hold|holds|finished|did) (?:my|a|an|his|her|their) (?:BS|BA|MS|MA|PhD|bachelor|master|degree|doctorate|MBA|MFA|BSc|MSc)\b|\b(?:BS|BA|MS|PhD|degree)[^.;|]{0,40} from\b|\bstudied\b|\bmajored\b|\bwas an? (?:[\w-]+ ){0,3}student\b/i;
 const NOW = /\bcurrent(?:ly)?\b|\bpursuing\b|\bstudying\b|\bmajoring\b|\bcandidate\b|\bundergrad(?:uate)? (?:student|at|@|in|studying)|\b(?:freshman|sophomore)\b|\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|sixth|final)[- ]year\b|\bstudent\b(?![- ](?:run|led|org|club|team|government|research|assist|success|center|body))|\b(?:junior|senior) (?:at|@)|\bincoming\b|\bexpected\b/i;
 
 /* "Ph.D." and "B.S." would look like the ends of sentences. */
@@ -100,6 +100,9 @@ function mention(before, after) {
   const g = nearest(GRAD, before, after), u = nearest(UNDER, before, after);
   /* A resume lists the next degree after this one, so the nearest counts, and a little more only when both sit side by side. */
   if (g || u) r.level = g && (!u || g.d <= u.d + 12) ? 'Graduate' : 'Undergraduate';
+  /* "MS, Civil Engineering, UC Davis" says it before the name, and what follows is another school's. */
+  const own = before.match(/\b(MSc?|MA|MEng|MBA|PhD|BSc?|BA)\b(?:,| in| of)? [^.;|·•]{3,50},\s*$/);
+  if (own) r.level = own[1][0] === 'B' ? 'Undergraduate' : 'Graduate';
   /* "CS @ UC Davis '25" has no such word, only a field right beside the name. */
   const beside = FIELDS.some(([, re]) => { const h = nearest(re, before.slice(-40), after.slice(0, 40)); return h && h.d < 6; }) || /^\s*[,(]?\s*['’‘]\d\d\b/.test(after);
   const school = r.level || beside || NOW.test(all) || ALUM.test(all);
