@@ -317,10 +317,12 @@ const EASY_SIGHTS = once(() => SIGHTS.filter(c => !DULL_SIGHTS.includes(c.photo)
 const PARK = 'Which national park is this?', SHORT = {'Great Smoky Mtns': 'Great Smoky Mountains', 'Black Canyon': 'Black Canyon of the Gunnison'};
 const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
   ['Wrangell-St. Elias', 'Kenai Fjords', 'Glacier Bay', 'Glacier', 'North Cascades', 'Mount Rainier', 'Denali']];   // these can look the same, so they are never offered together
+// Most parks have a second photo, park2-<photo>, and for some an older photo fits too, see PARK_ALSO.
 const PARKS = DECKS.parks.cards.map(c => {
   const name = SHORT[c.pins?.[0][1]] || c.pins?.[0][1] || c.ask[1], st = c.part?.split(' ') || [], one = st.length === 1 && !name.includes(S[st[0]].n);
-  return {name, st, pin: c.pins?.[0][0], qs: [...VAGUE.includes(c.photo) ? [] : [{q: PARK, a: name, st, pick: 1, photo: c.photo}],
-    ...one ? [{q: `Which state is ${name} National Park in?`, a: S[st[0]].n, st, pick: 1, photo: c.photo}] : []]};
+  const photos = [c.photo, PARK_ALSO[c.photo], `park2-${c.photo}`].filter((k, i) => !i || PHOTOS[k]);
+  return {name, st, pin: c.pins?.[0][0], qs: [...photos.filter(photo => !VAGUE.includes(photo)).map(photo => ({q: PARK, a: name, st, pick: 1, photo})),
+    ...one ? photos.map(photo => ({q: `Which state is ${name} National Park in?`, a: S[st[0]].n, st, pick: 1, photo})) : []]};
 });
 const PARK_QS = PARKS.flatMap(p => p.qs);
 // The right park and three in other states. The daily game asks this too, in the iPhone app as well, so a park added later is never one of the three.
@@ -328,9 +330,13 @@ function parkChoices(c, day) {
   const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.a)) || [], rand = seeded(c.photo, day);
   return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && p.name !== 'Ocmulgee Mounds' && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
+// Eight parks by photo, and twelve others by something else, a park once in a round. Photos not seen yet come first, and then the ones not seen for long.
 function parkRound() {
-  const extra = mixed('park'), qs = new Map(PARKS.map(p => [p, [...p.qs, ...extra.filter(c => mixOf(c).by === p.name)]]));
-  return some(PARKS, 20, p => qs.get(p)).map(p => fresh(qs.get(p))[0]);
+  const used = new Set(), about = new Map(PARKS.flatMap(p => p.qs.map(c => [c, p.name]))), mine = new Set(PARK_QS.map(c => c.photo));
+  const seen = [...new Set([...Stats.photos(), ...handed].reverse())].filter(k => mine.has(k)), late = new Set(seen.slice(0, mine.size / 2));
+  const due = list => { const unseen = list.filter(c => !seen.includes(c.photo)); return new Set(unseen.map(c => about.get(c))).size < 8 ? list.filter(c => !late.has(c.photo)) : unseen; };
+  const shows = byPhoto(due(PARK_QS.filter(c => c.q === PARK)), 8, c => c.a, used);
+  return shuffle([...shows, ...spread([...due(PARK_QS.filter(c => c.q !== PARK)), ...mixed('park')], 20 - shows.length, c => about.get(c) || mixOf(c).by, used)], Math.random);
 }
 // State capitol buildings, from their Learn cards: whose capitol a photo shows, and the question on each card with four states to pick from.
 const CAPITOL = 'Which state’s capitol is this?', HALLS = DECKS.statehouses.cards.map(c => ({q: CAPITOL, a: S[c.part].n, st: [c.part], pick: 1, photo: c.photo}));
