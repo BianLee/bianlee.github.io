@@ -15,6 +15,7 @@ async function look(name) {
   if (b && b.height && (b.top < 0 || b.bottom > see)) bad.push(`FOCUS HIDDEN ${e.id} ${Math.round(b.top)} to ${Math.round(b.bottom)}`);
   for (const x of ($$('dialog[open]') || document).querySelectorAll('button,input,h1,h2,h3')) { const r = x.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1) && !x.closest('.sr')) bad.push(`OFF THE SIDE ${x.id || x.textContent.slice(0, 20)}`); }
   await log(`${String(++n).padStart(2, 0)} ${name}: ${innerWidth}x${innerHeight} screen ${screen.width}x${screen.height} viewport ${Math.round(visualViewport.height)} app ${app()?.seen} y ${Math.round(scrollY)} focus ${e?.id || e?.tagName} ${b ? Math.round(b.top) + '-' + Math.round(b.bottom) : ''} ${bad.slice(0, 6).join('; ')}`);
+  if (!/PAGE|FOCUS|OFF/.test(bad) && $$('dialog[open]')) await log('  pop-up: in use ' + (e.id || e.tagName) + ', lines ' + [...$$('dialog[open]').querySelectorAll('button')].map(b => getComputedStyle(b).outlineStyle).join(' '));
   await ask('snap/' + String(n).padStart(2, 0) + '-' + name);
 }
 const app = () => window.FiftyFastApp;
@@ -76,6 +77,7 @@ await tab('home'); $$('#remind')?.click(); await wait(500); await look('reminder
 // one question of every mode, and its answer
 for (const id of [...document.querySelectorAll('[id^=mode-]')].filter(b => !b.disabled).map(b => b.id)) {
   $$('#' + id).click(); await wait(500);
+  if (/-(all|cities)$/.test(id)) await look(id + '-choose');   // no line around a choice nobody made
   for (let k = 0; k < 3 && $$('dialog[open]'); k++) { [...$$('dialog[open]').querySelectorAll('button')].find(b => !/close/.test(b.id) && b.textContent.trim()).click(); await wait(500); }
   if (!await until(() => document.body.classList.contains('play'), 5)) continue;
   await look(id); const pick = [...document.querySelectorAll('#picks button:enabled')].find(shown);
