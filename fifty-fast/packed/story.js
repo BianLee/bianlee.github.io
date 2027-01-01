@@ -7,9 +7,9 @@ const SHIELD = 'M512 120C600 190 740 190 830 150C900 270 905 400 885 520C850 720
 const MAP = [-58, 14];
 const DOT = 'M16 4a12 12 0 1 0 .01 0z';
 const PLACES = [
-...Array.from({length: 14}, (_, i) => ({side: 'left', x: 36, y: 870 + i * 27, room: 150})),
-...Array.from({length: 14}, (_, i) => ({side: 'right', x: W - 36, y: 1034 + i * 27, room: i < 2 ? 125 : 168})),
-...[806, 834, 1372, 1400].flatMap((y, row) => Array.from({length: 6}, (_, i) => ({side: y < 1000 ? 'center' : 'below', x: 118 + i * 158 + (row % 2) * 40, y, room: 150})))
+...Array.from({length: 14}, (_, i) => ({side: 'left', x: 36, y: 980 + i * 27, room: 150})),
+...Array.from({length: 14}, (_, i) => ({side: 'right', x: W - 36, y: 1144 + i * 27, room: i < 2 ? 125 : 168})),
+...[916, 944, 1482, 1510].flatMap((y, row) => Array.from({length: 6}, (_, i) => ({side: y < 1200 ? 'center' : 'below', x: 118 + i * 158 + (row % 2) * 40, y, room: 150})))
 ];
 const MOST = 40;
 function arrange(names) {
@@ -62,14 +62,14 @@ c.lineJoin = 'round'; c.textAlign = 'center';
 const sky = c.createLinearGradient(0, 0, 0, H);
 sky.addColorStop(0, '#ffd840'); sky.addColorStop(.5, '#ffb52e'); sky.addColorStop(1, '#ff7d1a');
 c.fillStyle = sky; c.fillRect(0, 0, W, H);
-const rays = c.createRadialGradient(W / 2, 510, 100, W / 2, 510, 1250);
+const rays = c.createRadialGradient(W / 2, 575, 100, W / 2, 575, 1250);
 rays.addColorStop(0, 'rgba(255,255,255,.22)'); rays.addColorStop(1, 'rgba(255,255,255,0)');
 c.fillStyle = rays; c.beginPath();
-for (let i = 0, step = Math.PI / 14; i < 28; i += 2) { c.moveTo(W / 2, 510); c.arc(W / 2, 510, 1500, (i - .5) * step, (i + .5) * step); }
+for (let i = 0, step = Math.PI / 14; i < 28; i += 2) { c.moveTo(W / 2, 575); c.arc(W / 2, 575, 1500, (i - .5) * step, (i + .5) * step); }
 c.fill();
-write('I’ve been to', W / 2, 308, font(600, 60), NAVY);
+write('I’ve been to', W / 2, 326, font(600, 60), NAVY);
 const count = [...states].filter(id => id !== 'DC').length;
-within(W / 2 - 512 * .41, 301, .41, () => {
+within(W / 2 - 512 * .5, 318, .5, () => {
 const d = new Path2D(SHIELD);
 c.lineWidth = 56; c.fillStyle = c.strokeStyle = '#fff';
 c.save(); shadow('rgba(150,60,0,.45)', 50, 24); c.stroke(d); c.restore();
@@ -86,10 +86,10 @@ c.fill();
 }
 write(count, 512, 588, font(800, 400), '#fff');
 });
-write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 758, font(600, 60), NAVY);
+write(`of 50 states${states.has('DC') ? ' + DC' : ''}`, W / 2, 866, font(600, 60), NAVY);
 const also = [[cities, 'city', 'cities', DOT, .8], [airports, 'airport', 'airports', Places.PLANE, 1.35], [parks, 'national park', 'national parks', Places.TREE, 1.3]].filter(([n]) => n)
 .map(([n, one, more, d, size]) => [`${n.toLocaleString('en-US')} ${n === 1 ? one : more}`, d, size]);
-const [x, y] = MAP, scale = .82, left = 110, down = also.length ? 0 : 30, top = 859 + down;
+const [x, y] = MAP, scale = .82, left = 110, down = also.length ? 0 : 30, top = 969 + down;
 within(left, top, scale, () => {
 c.translate(-x, -y);
 const shapes = STATES.map(s => [states.has(s.id), new Path2D(s.d), flags[s.id]]), all = new Path2D();
@@ -125,16 +125,16 @@ c.restore();
 c.font = font(600, 46); c.textAlign = 'left';
 const gap = 52, wide = also.map(([text]) => c.measureText(text).width + 54), line = wide.reduce((a, b) => a + b, 0) + gap * (also.length - 1), fit = Math.min(1, (W - 2 * EDGE) / line);
 let at = 0;
-within((W - line * fit) / 2, 1445, fit, () => also.forEach(([text, d, size], i) => {
+within((W - line * fit) / 2, 1562, fit, () => also.forEach(([text, d, size], i) => {
 within(at + 20, 0, size, () => { c.translate(-16, -16); c.fillStyle = NAVY; c.fill(new Path2D(d)); });
 write(text, at + 54, 16, font(600, 46), NAVY); at += wide[i] + gap;
 }));
-const foot = 1500, tall = 84;
+const tall = 100, foot = H - EDGE - tall;
 if (icon) { c.save(); shadow('rgba(150,60,0,.45)', 18, 6); c.drawImage(icon, EDGE, foot, tall, tall); c.restore(); }
-write('KnowMy50', EDGE + (icon ? tall + 20 : 0), foot + 59, font(800, 46), NAVY);
+write('KnowMy50', EDGE + (icon ? tall + 24 : 0), foot + 70, font(800, 54), NAVY);
 const broad = tall * 119.66407 / 40;
 if (badge) c.drawImage(badge, W - EDGE - broad, foot, broad, tall);
-else { c.textAlign = 'right'; write('On the App Store', W - EDGE, foot + 57, font(600, 38), NAVY); }
+else { c.textAlign = 'right'; write('On the App Store', W - EDGE, foot + 67, font(600, 42), NAVY); }
 return new Promise((done, fail) => canvas.toBlob(b => b ? done(b) : fail(new Error('No picture')), 'image/png'));
 }
 const box = document.createElement('dialog');
