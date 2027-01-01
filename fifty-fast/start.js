@@ -178,6 +178,7 @@ const START = (() => {
   function draw() {
     $('map').insertAdjacentHTML('afterbegin', PATTERNS);
     $('land').innerHTML = STATES.map(s => `<path d="${s.d}" class="k${s.k}" data-st="${s.id}"/>`).join('');
+    const badge = $('app-store'); if (badge) badge.hidden = /Android/.test(navigator.userAgent);   // build-www.mjs takes it out of the app
     drawGroups(); player(load('missed-left', 0));
     if (location.hash.startsWith('#vs=')) {   // a challenge link: its text needs the questions, so only the map shows until then
       document.body.className = 'dare'; $('home').hidden = $('modes').hidden = $('lobby').hidden = true;

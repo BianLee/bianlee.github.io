@@ -26,4 +26,7 @@ const swap = (from, to) => { if (!html.includes(from)) throw new Error('index.ht
 swap('<link rel="manifest" href="manifest.webmanifest">', '');
 swap('</head>', '<link rel="stylesheet" href="native.css"></head>');
 swap('<script fetchpriority="low" src="data.js', '<script src="native.js"></script><script fetchpriority="low" src="data.js');   // map.js and start.js are in the head, before there is a page for native.js to use
+const badge = html.match(/<a id="app-store".*?<\/a>/);   // the website's link to this very app
+if (!badge) throw new Error('index.html no longer has the App Store badge');
+swap(badge[0], ''); rmSync(here('www/app-store.svg'));
 writeFileSync(here('www/index.html'), html);
