@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import WebKit
 
 // The keyboard plugin makes room by shrinking the web view. SwiftUI sets the size of the view it is given again whenever it lays out the screen,
 // which put the web view back under the keyboard. So SwiftUI gets a plain view that always fills the screen, and the web view lives inside it.
@@ -27,9 +28,29 @@ public final class ScreenViewController: UIViewController {
         page = web.webView?.observe(\.underPageBackgroundColor, options: [.new]) { [weak self] web, _ in
             self?.view.backgroundColor = web.underPageBackgroundColor
         }
+        if let webView = web.webView { feelNative(webView) }
+    }
+
+    // Capacitor turns off the spring at the end of a page, which makes scrolling feel stiff, and leaves out the swipe back from the left edge.
+    // Each screen is a step in the page's history (app.js), so the swipe is the same one as in Safari.
+    private func feelNative(_ webView: WKWebView) {
+        webView.scrollView.bounces = true
+        webView.configuration.userContentController.add(SwipeBack(), name: "swipeBack")
     }
 
     public override var childForStatusBarStyle: UIViewController? { web }
     public override var childForStatusBarHidden: UIViewController? { web }
     public override var childForHomeIndicatorAutoHidden: UIViewController? { web }
+}
+
+// native.js says when a swipe may go back: not during a question, where a finger on the map would end the round, and not over a pop-up.
+private final class SwipeBack: NSObject, WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let webView = message.webView, let on = message.body as? Bool else { return }
+        webView.allowsBackForwardNavigationGestures = on
+        // The other edge would go forward, to a screen the player has left.
+        for view in [webView, webView.scrollView] as [UIView] {
+            for case let edge as UIScreenEdgePanGestureRecognizer in view.gestureRecognizers ?? [] where edge.edges == .right { edge.isEnabled = false }
+        }
+    }
 }

@@ -12,7 +12,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:600}
 
 /* A question fills exactly the part of the screen that the keyboard leaves free. */
-.play{overscroll-behavior:none}
+html:has(>.play),.play{overscroll-behavior:none}
 .play #app{height:var(--seen,100%);min-height:0}
 [data-tight] .play #app{padding-bottom:8px}
 [data-under] body:not(.play){height:auto;padding-bottom:var(--under)}
