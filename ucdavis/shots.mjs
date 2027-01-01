@@ -34,6 +34,8 @@ async function main() {
         const r = await page.goto(s.url, {waitUntil: 'load', timeout: 25000}).catch(e => { if (/Timeout/.test(e.message)) return null; throw e; });
         if (r && !r.ok()) throw new Error('status ' + r.status());
         await page.waitForTimeout(3000);
+        /* Some sites send every visitor on to a search engine. That isn't a picture of the site. */
+        const end = new URL(page.url()).hostname; if (/^(www\.)?(google|bing|yahoo|duckduckgo)\.com$/.test(end)) { rmSync(at(f), {force: true}); throw new Error('sent on to ' + end); }
         const png = await page.screenshot({timeout: 15000}), image = sharp(png), {channels} = await image.stats();
         /* One flat color means that the page didn't draw. */
         if (Math.max(...channels.slice(0, 3).map(c => c.stdev)) < 4) throw new Error('blank');

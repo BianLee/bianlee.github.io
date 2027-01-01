@@ -5,25 +5,27 @@ const rows = [...list.children].map((li, i) => ({li, i, text: plain(li.textConte
 const on = {status: '', level: '', field: '', year: '', q: '', sort: ''};
 let order = '';
 
-/* The cards lie loosely, like papers on a table. Each goes in the shortest column, a little narrower than it, and is nudged sideways
-   and down. The nudges come from the card's number, so a card keeps its size and the page looks the same on each visit. */
-const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+/* The cards lie a little off from each other, with the same gap everywhere: each column has a width and a start of its own, and
+   the next card goes in the shortest one. A card's height is measured once for each width it can have. */
+const GAP = 16, STEP = [0, 44, 16, 60, 28, 52, 8, 38];
 function lay() {
-  const full = list.clientWidth, cols = Math.max(1, Math.floor(full / 300)), col = full / cols, ends = [];
-  for (let c = 0; c < cols; c++) ends.push(c ? Math.round(rnd(c, 5) * 16) + (c % 2 ? 34 : 6) : 0);
+  const full = list.clientWidth, cols = Math.max(1, Math.floor((full + GAP) / 306)), room = full - GAP * (cols - 1);
+  const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + [.03, -.04, .05, -.03, .02, -.05][c % 6] : 1), sum = size.reduce((a, b) => a + b), ends = [], lefts = [], wide = [];
+  for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
   const byLi = new Map(rows.map(r => [r.li, r])), seen = [...list.children].filter(li => !li.hidden).map(li => byLi.get(li));
-  const fresh = seen.filter(r => r.col !== col);
-  for (const r of fresh) { r.col = col; r.w = Math.round((col - 8) * (.93 + .06 * rnd(r.i, 1))); r.li.style.width = r.w + 'px'; }
-  for (const r of fresh) r.h = r.li.offsetHeight;
+  for (const w of new Set(wide)) {
+    const fresh = seen.filter(r => !r.h?.[w]);
+    for (const r of fresh) r.li.style.width = w + 'px';
+    for (const r of fresh) (r.h ||= {})[w] = r.li.offsetHeight;
+  }
   seen.forEach((r, n) => {
-    const c = n < cols ? n : ends.indexOf(Math.min(...ends)), spare = col - r.w - 8;
-    const x = r.i || n ? c * col + 4 + spare * rnd(r.i, 2) : 0;
-    r.li.style.left = Math.round(x) + 'px'; r.li.style.top = ends[c] + 'px';
-    ends[c] += r.h + 8 + Math.round(10 * rnd(r.i, 3));
+    const c = n < cols ? n : ends.indexOf(Math.min(...ends)), {style} = r.li;
+    style.width = wide[c] + 'px'; style.left = lefts[c] + 'px'; style.top = ends[c] + 'px';
+    ends[c] += r.h[wide[c]] + GAP;
   });
   list.style.height = Math.max(0, ...ends) + 'px';
 }
-const again = () => { for (const r of rows) r.col = 0; lay(); };
+const again = () => { for (const r of rows) r.h = null; lay(); };
 
 function show(save = true) {
   const words = plain(on.q).split(/\s+/).filter(Boolean);

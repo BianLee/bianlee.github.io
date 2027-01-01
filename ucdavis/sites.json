@@ -132,7 +132,7 @@
 {"name":"Bowen Noack","url":"https://noackbowen.wixsite.com/work","about":"","status":"Alumni","level":"Undergraduate","fields":["Bioinformatics"],"year":2016,"login":"bfnoack"},
 {"name":"Boya Sun","url":"https://boyasun.github.io/","about":"Candidate at UC Davis MS Business Analytics | Data Explorer","status":"Student","level":"Graduate","fields":["Business Analytics"],"login":"boyasun"},
 {"name":"Braeden Davis","url":"https://braedendavis.netlify.app/","about":"","status":"Student","level":"Graduate","fields":["Political Science"]},
-{"name":"Branden Ocon","url":"https://www.brandenocon.com/","about":"M.S. Data Science @ UMich | Economics @ UC Davis","level":"Graduate","fields":["Economics"],"login":"brandenocon"},
+{"name":"Branden Ocon","url":"https://www.brandenocon.com/","about":"M.S. Data Science @ UMich | Economics @ UC Davis","fields":["Economics"],"login":"brandenocon"},
 {"name":"Brandon","url":"https://portfolio-six-khaki-64.vercel.app/","about":"Welcome and please take a look at my projects :)","status":"Alumni","level":"Undergraduate","fields":["Computer Science"],"login":"zbrandon98"},
 {"name":"Brandon K.","url":"https://bknie1.github.io/","about":"Brandon Knieriem, systems architect and principal engineer. Student systems, design systems, and the integrations between them.","status":"Student","login":"bknie1"},
 {"name":"Brandon Kong","url":"https://brandonrkong.weebly.com/","about":"I am currently a PhD student in Dr. Eva Fischer's lab and the Animal Behavior Graduate Group at the University of California…","level":"Graduate","fields":["Animal Science"]},
