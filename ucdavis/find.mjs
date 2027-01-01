@@ -2,18 +2,20 @@
    GitHub runs this every week (.github/workflows/ucdavis.yml). By hand: GITHUB_TOKEN=... node ucdavis/find.mjs
 
    It looks at: people on GitHub who mention UC Davis or live in Davis, people whose projects there mention UC Davis or its
-   classes, the addresses in own.json, and the sites that listed people link to. Most departments' own pages turn programs
+   classes and the teammates on those projects, people whom several listed people follow or are followed by, the address that
+   someone's name would have (anasmith.com), the addresses in own.json, and the sites that listed people link to. Most departments' own pages turn programs
    away, so their student lists aren't read here.
 
    A site is listed when all of this is true:
    - Its owner says in public that they study or studied at UC Davis, in their GitHub bio or
      profile or on the site itself, or their department lists them as a student.
-   - They don't say they are staff or faculty.
+   - They don't say they are staff or faculty, unless the site says that they have a degree from UC Davis.
    - The site opens, carries its owner's name, and doesn't ask search engines to stay away.
 
    own.json is the list kept by hand: "add" is always listed, "look" are addresses to check like any other
    ("listed" means that a department's student list names the person), and "hide" (an address such as example.com) never is. */
 import {readFileSync, writeFileSync} from 'node:fs';
+import {resolve4} from 'node:dns/promises';
 import {tags} from './tags.mjs';
 
 const here = new URL('./', import.meta.url), read = f => JSON.parse(readFileSync(new URL(f, here), 'utf8'));
@@ -24,6 +26,7 @@ const DAVIS = /\bUC[\s-]?Davis\b|\bucdavis\b|\bUniversity of California\s*[,@–
 const STUDENT = /\bstudent|\bundergrad|\bmajor(?:ing|ed)?\b|\bfreshman|\bsophomore|\b(?:junior|senior) (?:at|@|in|year|studying|cs|computer)|\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|final)[- ]year|\bclass of\b|['’‘]\d\d\b|\b[BM]\.?(?:S|A|Sc|Eng)\b\.?|\bbachelor|\bmaster['’]?s\b|\bph\.?\s?d\b|\balum|\bgraduat|\bgrad\b|\bdegree\b|\bstud(?:y|ies|ying|ied)\b|\b(?:cs|cse|computer science|computer engineering|statistics|math(?:ematics)?|economics|data science|cognitive science|electrical engineering)\s*(?:@|at|,|\||-|–|•|·)?\s*(?:the\s+)?(?:UC|University)/i;
 const STAFF = /\bprofessor|\bfaculty\b|\blecturer|\bpost-?doc|\binstructor\b|\blibrarian|\bstaff\b|\bprincipal investigator|\bsysadmin|\bprogrammer at uc|\bemeritus/i;
 const SELFSTAFF = /\b(?:i am|i['’]?m|is|as) (?:currently )?(?:an?|the)?\s*(?:[\w-]+ ){0,3}(?:professor|lecturer|postdoc\w*|post-doc\w*|librarian|instructor|staff)\b|\bresearcher at (?:the )?(?:UC|University of California)/i;
+const HERE = /\b(?:professor|lecturer|faculty|instructor|post-?doc\w*|scientist|staff)\b[^.]{0,90}\b(?:UC[\s-]?Davis|University of California\s*[,@–-]?\s*(?:at\s+)?Davis)\b/i;
 /* An online course from UC Davis, such as the SQL one on Coursera, doesn't make a student. */
 const COURSE = /certificat|certified|coursera|speciali[sz]ation|credential|\bedx\b|\bmooc\b/i;
 /* Labs, clubs and shops. */
@@ -111,7 +114,7 @@ const around = (html, base) => [...html.matchAll(/<a\b[^>]*?href\s*=\s*["'](http
 const label = ({level, status, year, fields = []}) => ({...(status && {status}), ...(level && {level}), ...(fields.length && {fields}), ...(year && {year})});
 
 /* What the directory shows for one site, or why it isn't listed. */
-async function look({name, login, url, bio, sure, loose}) {
+async function look({name, login, url, bio, sure, loose, listed, guess}) {
   const may = sure || await welcome(url);
   if (!may) return {why: may === null ? 'does not open' : 'asks not to be indexed'};
   const page = await load(url);
@@ -149,7 +152,11 @@ async function look({name, login, url, bio, sure, loose}) {
     if (!inHost && hostname !== 'sites.google.com' && (/^\/[^/]+\/[^/]/.test(pathname) || /\/(?:author|person|people|profile|staff)\//i.test(pathname))) return {why: 'not clearly theirs'};
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && !inHost && !pathname.startsWith('/~')) return {why: 'lab, club or business'};
     if (GROUPNAME.test(`${name} ${title}`) || GROUP.test(name || '') || GROUP.test(title) || GROUP.test(about) || /(?:^|[.-])(?:\w*lab)(?:\.(?:org|com|net)|-|\.github\.io)/i.test(hostname)) return {why: 'lab, club or business'};
-    if (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500)) || /\bprofessor\b/i.test(words.slice(0, 160))) return {why: 'staff or faculty'};
+    /* An address made from a name can be another person's with the same name, so the site has to say UC Davis itself or link to the profile. */
+    if (guess && !html.toLowerCase().includes('github.com/' + login.toLowerCase())) bio = '';
+    /* Many alumni teach somewhere now. They count when the site says what they studied at UC Davis and not that they work there. */
+    const was = tags([about, words]), alum = (listed || (was.status === 'Alumni' && was.level)) && !HERE.test(lead + ' . ' + words.slice(0, 1500));
+    if (!alum && (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500)) || /\bprofessor\b/i.test(words.slice(0, 160)))) return {why: 'staff or faculty'};
     /* Professors have pages on the university's own computers too, and often only say "Professor" under their name. */
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && staff(words.slice(0, 2500)) && !/\b(?:student|candidate)\b/i.test(words.slice(0, 400))) return {why: 'staff or faculty'};
     if (!studies(bio) && !studies(about + ' . ' + words) && !(BARE.test(bio) && STUDENT.test(words))) {
@@ -186,6 +193,7 @@ async function ask(query, variables) {
 }
 const PAGES = 'repositories(first:20,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name homepageUrl}}';
 const USERS = `query($q:String!,$after:String){search(type:USER,query:$q,first:50,after:$after){userCount pageInfo{hasNextPage endCursor} nodes{... on User{login name bio company websiteUrl ${PAGES}}}}}`;
+const TEAMS = 'query($q:String!,$after:String){search(type:REPOSITORY,query:$q,first:50,after:$after){repositoryCount pageInfo{hasNextPage endCursor} nodes{... on Repository{name homepageUrl owner{login ... on User{name bio company websiteUrl}} mentionableUsers(first:10){nodes{login name bio company websiteUrl}}}}}}';
 const REPOS = 'query($q:String!,$after:String){search(type:REPOSITORY,query:$q,first:100,after:$after){repositoryCount pageInfo{hasNextPage endCursor} nodes{... on Repository{name homepageUrl description owner{login ... on User{name bio company websiteUrl}}}}}}';
 async function* every(query, q) {
   for (let after = null; ;) {
@@ -198,7 +206,7 @@ async function* every(query, q) {
 
 /* The classes and events whose names only UC Davis uses. */
 const QUICK = process.argv.includes('quick');
-const CLASSES = ['ecs32', 'ecs36', 'ecs50', 'ecs120', 'ecs122', 'ecs140', 'ecs150', 'ecs152', 'ecs154', 'ecs160', 'ecs162', 'ecs165', 'ecs170', 'ecs171', 'ecs174', 'ecs188', 'ecs189', 'ecs193', 'ecs235', 'eec172', 'eec180', 'hackdavis', 'aggieworks'];
+const CLASSES = ['ecs10', 'ecs 36', 'ecs 50', 'ecs 154', 'ecs 162', 'ecs 170', 'ecs 171', 'ecs 189', 'ecs 193', 'eec 172', 'ecs163', 'ecs116', 'ecs111', 'ecs130', 'ecs175', 'ecs178', 'ecs251', 'ecs260', 'ecs289', 'eec170', 'sta141', 'sta 141', 'sta 160', 'sta 137', 'mat 167', 'codelabdavis', 'uc davis', 'ucdavis', 'ecs32', 'ecs36', 'ecs50', 'ecs120', 'ecs122', 'ecs140', 'ecs150', 'ecs152', 'ecs154', 'ecs160', 'ecs162', 'ecs165', 'ecs170', 'ecs171', 'ecs174', 'ecs188', 'ecs189', 'ecs193', 'ecs235', 'eec172', 'eec180', 'hackdavis', 'aggieworks'];
 
 async function main() {
   const found = new Map(), people = new Map();
@@ -222,7 +230,8 @@ async function main() {
   const searches = [];
   for (const q of ['"UC Davis" in:bio', 'ucdavis in:bio', 'davis in:bio', 'location:Davis', 'location:"UC Davis"']) for (const y of years) searches.push([USERS, `${q} type:user created:${y}`]);
   for (const q of ['"UC Davis" in:readme,description', 'ucdavis in:readme,description,name']) for (const y of halves) searches.push([REPOS, `${q} fork:false created:${y}`]);
-  for (const c of CLASSES) searches.push([REPOS, `${c} in:name,description fork:true`]);
+  for (const c of CLASSES) searches.push([TEAMS, `${c} in:name,description fork:true`]);
+  for (const q of ['hackdavis in:readme', '"hack davis" in:readme,description', '"aggieworks" in:readme', '"codelab" davis in:readme', '"UC Davis" class project in:readme', '"UC Davis" "final project" in:readme', '"UC Davis" team in:readme']) searches.push([TEAMS, `${q} fork:false`]);
   let missed = 0;
   const github = async () => {
     await Promise.all([1, 2, 3].map(async () => {
@@ -232,12 +241,41 @@ async function main() {
           for await (const r of every(query, q)) if (query === USERS) person(r, 'profile'); else if (r?.owner) {
             person(r.owner, 'project');
             const p = people.get(r.owner.login); if (p) page(p, r);
+            for (const u of r.mentionableUsers?.nodes || []) if (u.websiteUrl) person(u, 'teammate');
           }
         } catch (e) { missed++; console.log('::warning::' + q + ' ' + e.message.slice(0, 200)); }
       }
     }));
     /* No website on the profile, but they say they are students: many still have login.github.io. */
     for (const p of people.values()) if (!p.site && studies(p.bio)) put(p.login, p.name, `https://${p.login}.github.io`, p.bio, 'guess');
+  };
+  /* Students follow each other. Whoever is linked with at least two listed people gets checked too. */
+  const friends = async () => {
+    const logins = [...new Set(old.map(s => s.login).filter(Boolean))], seen = new Map(), who = '{nodes{login name bio company websiteUrl}}';
+    for (let i = 0; i < logins.length; i += 8) {
+      const q = '{' + logins.slice(i, i + 8).map((l, n) => `u${n}:user(login:${JSON.stringify(l)}){followers(first:100)${who} following(first:100)${who}}`).join(' ') + '}';
+      const d = await fetch('https://api.github.com/graphql', {method: 'POST', signal: AbortSignal.timeout(60000), headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})}).then(r => r.json()).catch(() => null);
+      if (!d?.data) { console.log('::warning::followers ' + JSON.stringify(d?.errors || 'no answer').slice(0, 150)); continue; }
+      for (const u of Object.values(d.data)) for (const login of new Set([...u?.followers.nodes || [], ...u?.following.nodes || []].map(f => f.login))) {
+        const f = [...u.followers.nodes, ...u.following.nodes].find(f => f.login === login), s = seen.get(login) || {f, n: 0}; s.n++; seen.set(login, s);
+      }
+    }
+    let n = 0;
+    for (const {f, n: times} of seen.values()) if (times > 1 && !people.has(f.login)) { n++; person(f, 'friend'); }
+    console.log(`${seen.size} people follow or are followed by listed ones, ${n} new ones by at least two`);
+  };
+  /* anasmith.com for Ana Smith, when there is such an address. */
+  const guesses = async () => {
+    const tries = [];
+    for (const p of people.values()) {
+      const parts = (p.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)/g, '').trim().split(/\s+/);
+      if (p.site || parts.length < 2 || parts.length > 3 || !parts.every(w => /^[a-z'.-]+$/i.test(w)) || parts[0].length < 2 || parts.at(-1).length < 2 || !(studies(p.bio) || /davis/i.test(p.bio))) continue;
+      const n = (parts[0] + parts.at(-1)).replace(/[^a-z]/gi, '').toLowerCase();
+      for (const end of ['com', 'dev', 'me', 'net', 'io']) tries.push([p, `${n}.${end}`]);
+    }
+    let next = 0, n = 0;
+    await Promise.all(Array.from({length: 60}, async () => { while (next < tries.length) { const [p, h] = tries[next++]; if (await Promise.race([resolve4(h).catch(() => null), sleep(5000)]) && !found.has(h)) { found.set(h, {login: p.login, name: p.name, url: 'https://' + h + '/', bio: p.bio, guess: true, from: 'name'}); n++; } } }));
+    console.log(`${tries.length} addresses made from names, ${n} exist`);
   };
   /* "quick" only looks again at the sites already listed, which takes a minute. */
   if (QUICK) {
@@ -248,23 +286,23 @@ async function main() {
       for (const u of Object.values((await r.json()).data || {})) if (u) bios.set(u.login.toLowerCase(), u);
     }
     for (const s of old) { const u = bios.get(of(s).toLowerCase()); found.set(key(s.url), {login: u?.login || '', name: s.name, url: s.url, bio: u ? say(u) : '', from: 'listed'}); }
-  } else await github();
+  } else { await github(); await friends(); await guesses(); }
   if (missed > 20) throw new Error('GitHub did not answer ' + missed + ' searches. Nothing was changed.');
-  for (const {name, url, listed: student} of own.look || []) { const k = key(url); if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, from: 'by hand'}); }
+  for (const {name, url, listed: student} of own.look || []) { const k = key(url); if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, listed: student, from: 'by hand'}); }
   console.log(`${people.size} GitHub profiles read, ${found.size} websites to open`);
 
   const hide = new Set(own.hide.map(h => key(address(h)))), hidden = u => hide.has(key(u)) || hide.has(host(u));
   const jobs = [...own.add.map(x => ({...x, bio: '', sure: true})), ...found.values()].filter(j => !hidden(j.url));
   const list = new Map(), why = {}, by = {}, before = new Map(old.map(s => [key(s.url), s])), down = new Set();
   const results = [], started = Date.now();
-  /* No site may hold things up, and what isn't reached in 15 minutes waits for next week. */
+  /* No site may hold things up, and what isn't reached in 25 minutes waits for next week. */
   const open = async () => {
     let next = results.length;
-    await Promise.all(Array.from({length: 100}, async () => {
+    await Promise.all(Array.from({length: 160}, async () => {
       while (next < jobs.length) {
         const i = next++;
         if (i % 500 === 0) console.log(`${i} of ${jobs.length} after ${Math.round((Date.now() - started) / 1000)} s`);
-        results[i] = Date.now() - started > 9e5 ? {why: 'no time left'} : await Promise.race([look(jobs[i]).catch(() => ({why: 'does not open'})), sleep(45000).then(() => ({why: 'does not open'}))]);
+        results[i] = Date.now() - started > 15e5 ? {why: 'no time left'} : await Promise.race([look(jobs[i]).catch(() => ({why: 'does not open'})), sleep(45000).then(() => ({why: 'does not open'}))]);
       }
     }));
   };
