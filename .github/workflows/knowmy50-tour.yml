@@ -12,7 +12,7 @@ on:
         description: macos-26 is several times faster, but can take ten minutes to start
         default: macos-26-intel
       parts:
-        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "extras", "opening", and "cold" opens the app afresh, twice without internet
+        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "ends", "extras", "opening", and "cold" opens the app afresh, twice without internet
         default: '[""]'
 permissions:
   contents: read
@@ -62,7 +62,7 @@ jobs:
           // A swipe back without a finger, through the app's own begin, move and end. What is on the screen is looked at all the way:
           // blank is how much of it has one color (the emptiest moment), jump how much changes at the end, when the page takes the picture's place.
           final class Finger: NSObject, WKScriptMessageHandler {
-            let swipe: SwipeBack, home: UIView; init(_ s: SwipeBack, _ h: UIView) { swipe = s; home = h }
+            let swipe: SwipeBack!, home: UIView; init(_ s: SwipeBack?, _ h: UIView) { swipe = s; home = h }
             func look() -> [UInt8] {
               let w = 48, h = 96; var px = [UInt8](repeating: 0, count: w * h * 4)
               let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -83,8 +83,20 @@ jobs:
                 for _ in 0..<200 { try? await Task.sleep(nanoseconds: 16_000_000); last = look(); most = max(most, blank(last)); ms = Int(Date().timeIntervalSince(t) * 1000); if home.subviews.count <= before { break }; full = last }
                 try? await Task.sleep(nanoseconds: 400_000_000); let rest = look()
                 say("{pictured:\(pictured),blank:\((max(most, blank(rest)) * 1000).rounded() / 1000),jump:\(((pictured ? far(full ?? last, rest) : 0) * 1000).rounded() / 1000),ms:\(ms),left:\(home.subviews.count - before)}") } } }
+          // Scrolls as a fast finger does, from the top to the end in so many steps, then pulls past the end (or the top) and holds.
+          // Says what color lies in the middle of the gap, and how empty the emptiest moment on the way was. old: with the color Capacitor set.
+          final class Puller: NSObject, WKScriptMessageHandler {
+            func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+              let o = m.body as! [String: Any], web = m.webView!, s = web.scrollView, far = (o["far"] as! NSNumber).doubleValue, steps = (o["steps"] as! NSNumber).intValue, hold = (o["hold"] as! NSNumber).doubleValue
+              let eye = Finger(nil, web), was = s.backgroundColor, end = max(0, s.contentSize.height - s.bounds.height); if o["old"] != nil { s.backgroundColor = UIColor(red: 241/255, green: 241/255, blue: 242/255, alpha: 1) }
+              Task { @MainActor in
+                var most = 0.0; for k in 0..<steps { s.contentOffset.y = end * Double(k + 1) / Double(steps); try? await Task.sleep(nanoseconds: 16_000_000); most = max(most, eye.blank(eye.look())) }
+                s.contentOffset.y = far > 0 ? end + far : far; try? await Task.sleep(nanoseconds: UInt64(hold * 1e6))
+                let p = eye.look(), row = far > 0 ? Int(96 * (1 - ((o["bar"] as! NSNumber).doubleValue + far / 2) / s.bounds.height)) : Int(96 * (s.safeAreaInsets.top - far / 2) / s.bounds.height), i = (row * 48 + 24) * 4
+                web.evaluateJavaScript("PULLED({color:'\(p[i]),\(p[i+1]),\(p[i+2])',emptiest:\(most),tall:\(Int(s.contentSize.height))})")
+                try? await Task.sleep(nanoseconds: 2_500_000_000); s.setContentOffset(CGPoint(x: 0, y: min(max(0, s.contentOffset.y), end)), animated: true); s.backgroundColor = was } } }
           END
-          sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn")/' ios/App/App/CapacitorView.swift
+          sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn"); web.webView?.configuration.userContentController.add(Puller(), name: "pull")/' ios/App/App/CapacitorView.swift
           sed -i '' 's/^        swipe = SwipeBack(webView, in: view)/        swipe = SwipeBack(webView, in: view); webView.configuration.userContentController.add(Finger(swipe!, view), name: "finger")/' ios/App/App/CapacitorView.swift
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15; exit ${PIPESTATUS[0]}
       - name: Take the tour

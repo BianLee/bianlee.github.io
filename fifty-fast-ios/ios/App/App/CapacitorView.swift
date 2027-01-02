@@ -24,9 +24,11 @@ public final class ScreenViewController: UIViewController {
         view.backgroundColor = web.view.backgroundColor
         view.addSubview(web.view)
         web.didMove(toParent: self)
-        // The page's own color shows around the keyboard's round corners too, light or dark.
+        // The page's own color shows around the keyboard's round corners too, light or dark, and past the end of a page that springs.
+        // There Capacitor leaves the light color of its settings, which is a white gap on a dark page.
         page = web.webView?.observe(\.underPageBackgroundColor, options: [.new]) { [weak self] web, _ in
             self?.view.backgroundColor = web.underPageBackgroundColor
+            web.scrollView.backgroundColor = web.underPageBackgroundColor
         }
         if let webView = web.webView { feelNative(webView) }
         showLoading()

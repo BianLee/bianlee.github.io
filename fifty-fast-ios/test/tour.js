@@ -30,6 +30,7 @@ async function turn(way) {
   await until(() => way === 'landscape' ? innerWidth === screen.height || innerWidth > screen.width : innerWidth <= screen.width); await wait(1500);
 }
 const tab = async k => { const t = [...document.querySelectorAll(`[data-tab=${k}]`)].find(shown); (t || $$({learn: '#learn', places: '#places-open', stats: '#stats-open', home: '#menu'}[k])).click(); await wait(500); };
+const press1 = async s => { [...document.querySelectorAll(s)].find(shown)?.click(); await wait(800); };
 const type = (box, text) => { box.focus(); box.value = text; box.dispatchEvent(new InputEvent('input', {bubbles: true})); };
 
 const real = window.fetch;   // sign-in never reaches the server
@@ -73,6 +74,19 @@ if (only === 'slides') {   // every kind of way in and back, by the buttons them
     await wait(1500); await look('after-quick-taps' + side); await tab('learn'); await look('learn-again' + side); await tab('home'); await look('home-again' + side);
   }
   await turn('portrait'); await look('upright');
+}
+if (only === 'ends') {   // pulled past the end and the top of every long page, light and dark: the gap has the page's color, and nothing is empty on the way down
+  const pull = async (name, o = {}) => {
+    const got = new Promise(d => window.PULLED = d), bar = $$('#tabs'), far = o.far || 110; window.webkit.messageHandlers.pull.postMessage({far, steps: 20, hold: 500, bar: shown(bar) && innerWidth <= 600 ? bar.offsetHeight : 0, ...o});
+    const r = await Promise.race([got, sleep(15e3)]); if (!o.quiet) await ask(`snap/${String(++n).padStart(2, 0)}-${name}`);
+    const want = getComputedStyle(document.body).backgroundColor.match(/\d+/g).join(), near = r && want.split(',').every((v, i) => Math.abs(v - r.color.split(',')[i]) < 8);
+    await log(`${near ? 'ok' : o.old ? 'as before' : 'WRONG'} ${name}: page ${want} ${JSON.stringify(r)} bar ${bar && Math.round(bar.getBoundingClientRect().bottom)} of ${innerHeight}`); await sleep(3200); };
+  for (const mode of ['light', 'dark']) {
+    if (document.documentElement.dataset.theme !== mode && !(mode === 'light' && !document.documentElement.dataset.theme)) $$('#theme').click(); await wait(600);
+    await pull(mode + '-home-old', {old: 1});
+    for (const t of ['home', 'learn', 'places', 'stats']) { await tab(t); await wait(700); await pull(`${mode}-${t}-end`); await pull(`${mode}-${t}-top`, {far: -110, steps: 1, quiet: t !== 'home'}); }
+    await tab('learn'); await press1('#decks button'); await pull(mode + '-shelf-end'); await press1('#decks button'); await pull(mode + '-card-end'); await tab('home'); await wait(600);
+  }
 }
 if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order
   const finger = o => window.webkit.messageHandlers.finger.postMessage(o), at = () => `${[...document.body.classList].filter(c => c !== 'new').join('.')}${document.documentElement.dataset.group ? '/' + document.documentElement.dataset.group : ''} ${history.state?.deep || 0} y${Math.round(scrollY)}`;
