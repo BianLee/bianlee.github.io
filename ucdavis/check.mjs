@@ -51,7 +51,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     await page.waitForTimeout(400);
     await look('start');
     say(await count() === sites.length, 'wrong number of sites');
-    say(await page.evaluate(() => document.getElementById('find').offsetWidth) > (w > 620 ? 210 : 180), 'the search field is too narrow');
+    say(await page.evaluate(() => document.getElementById('find').offsetWidth) > (w > 620 ? 210 : w > 340 ? 180 : 145), 'the search field is too narrow');
     /* Far down, the bar stays at the top and there are cards and pictures. */
     for (let i = 0; i < 12; i++) { await page.evaluate(() => scrollBy({top: innerHeight, behavior: 'instant'})); await page.waitForTimeout(80); }
     await page.waitForTimeout(700);
@@ -76,6 +76,11 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     /* With a keyboard: pressing a tag keeps the place. */
     await page.focus('#list .tag'); await page.keyboard.press('Enter');
     say(await page.evaluate(() => document.activeElement.matches('.tag[aria-pressed=true]')), 'the place is lost after pressing a tag with the keyboard');
+    /* Dark mode goes on, stays after a reload, and goes off again. */
+    const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark') && getComputedStyle(document.body).backgroundColor !== 'rgb(233, 240, 248)');
+    await page.click('#theme'); say(await dark(), 'dark mode does not go on');
+    await page.reload({waitUntil: 'load'}); say(await dark(), 'dark mode is forgotten');
+    await page.click('#theme'); say(!await dark(), 'dark mode does not go off');
     /* A shared address with filters. */
     await page.goto(at + '?status=Student', {waitUntil: 'load'}); await page.waitForFunction(() => ready).catch(() => {});
     say(await count() === sites.filter(s => s.status === 'Student').length, 'a shared address with a filter shows the wrong list');

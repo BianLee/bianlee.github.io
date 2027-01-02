@@ -1,6 +1,8 @@
 @font-face{font-family:Bricolage;src:url(fonts/bricolage.woff2) format("woff2");font-weight:600 700;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}
-:root{--navy:#022851;--gold:#ffbf00;--ink:#10233b;--soft:#52647a;--line:#d3dde9;--sky:#e9f0f8;--side:clamp(16px,4vw,48px)}
+:root{--navy:#022851;--gold:#ffbf00;--ink:#10233b;--soft:#52647a;--line:#d3dde9;--sky:#e9f0f8;--card:#fff;--shade:#d2e1f1;--on:#022851;--lit:#1d4a80;--text:#022851;--link:#1f5c99;--dot:#c6d4e4;--side:clamp(16px,4vw,48px)}
+/* Dark mode: the script in the page's head adds the class. */
+.dark{color-scheme:dark;--ink:#e6edf6;--soft:#a3b4c8;--line:#2c3d53;--sky:#0c1520;--card:#17232f;--field:#24344a;--shade:#31455f;--on:#3168a8;--lit:#3a77bd;--text:#fff;--link:#86b8ec;--dot:#1d2b3c}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 /* These do nothing without the script. */
@@ -11,7 +13,7 @@ button,input,select{font:inherit;color:inherit}
 button,select{cursor:pointer}
 :focus-visible{outline:1px solid #5b8fc4;outline-offset:2px}
 /* In the filter bar a darker shade shows where the keyboard is, never a border. */
-#find:focus-visible,select:focus-visible,#filters:focus-visible,#clear:focus-visible,#count:focus-visible,.pick button:focus-visible{outline:0}
+#find:focus-visible,select:focus-visible,#filters:focus-visible,#theme:focus-visible,#clear:focus-visible,#count:focus-visible,.pick button:focus-visible{outline:0}
 header :focus-visible{outline-color:#fff}
 h1,h2{font-family:Bricolage,Figtree,sans-serif}
 .in{padding-inline:var(--side)}
@@ -47,32 +49,38 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(15px,1.35vw,18px);color:
 @media (max-width:900px){.wall,#top:after{display:none}}
 @media (prefers-reduced-motion:reduce){.wall div{animation:none}html{scroll-behavior:auto}}
 
-main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,#c6d4e4 1.2px,transparent 1.6px) 0 0/26px 26px}
+main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.6px) 0 0/26px 26px}
 /* It stays in view while the cards scroll under it. */
-#tools{position:sticky;top:0;z-index:4;display:flex;gap:8px;margin-top:-30px;padding:10px;border-radius:17px;font-size:14px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
+#tools{position:sticky;top:0;z-index:4;display:flex;gap:8px;margin-top:-30px;padding:10px;border-radius:17px;font-size:14px;background:var(--card);box-shadow:0 10px 30px rgba(2,40,81,.14);}
 .slim #tools{margin-top:16px}
 #tools.stuck{padding-inline:0;border-radius:0;box-shadow:none}
-#tools.stuck:before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--side));background:#fff;box-shadow:0 4px 16px rgba(2,40,81,.14)}
+#tools.stuck:before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--side));background:var(--card);box-shadow:0 4px 16px rgba(2,40,81,.14)}
 #more{display:contents}
 .pick{flex:none}
 #filters{display:none}
 #find{flex:1 1 180px}
-#find,select,.pick{min-height:39px;border:0;border-radius:10px;background:var(--sky)}
-#find{padding:0 14px}
+#find,select,.pick,#theme{min-height:39px;border:0;border-radius:10px;background:var(--field,var(--sky))}
+#theme{display:grid;flex:none;place-items:center;width:39px;padding:0}
+#theme svg{display:block}
+.sun,.dark .moon{display:none!important}.dark .sun{display:block!important}
+#find{padding:0 14px;text-overflow:ellipsis}
 #find::placeholder{color:var(--soft);opacity:1}
-select{flex:0 1 auto;max-width:200px;padding:0 30px 0 12px;appearance:none;background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23022851' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/10px;text-overflow:ellipsis}
-select.on{background-color:var(--gold)}
+select{flex:0 1 auto;max-width:200px;padding:0 30px 0 12px;appearance:none;background:var(--field,var(--sky)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23022851' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/10px;text-overflow:ellipsis}
+#state #sort{background-color:var(--card)}
+.dark select:not(.on){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3b4c8' stroke-width='2'/%3E%3C/svg%3E")}
+.dark select option{background:#17232f;color:#e6edf6}
+select.on{background-color:var(--gold);color:var(--navy)}
 .pick{display:flex;padding:3px}
 .pick button{padding:0 11px;border:0;border-radius:8px;background:none;color:var(--soft);font-weight:500;white-space:nowrap}
-.pick button[aria-pressed=true]{background:var(--navy);color:#fff}
+.pick button[aria-pressed=true]{background:var(--on);color:#fff}
 #state{display:flex;align-items:center;gap:14px;min-height:32px;margin:22px 0 14px}
 #count{font:600 18px/1.2 Bricolage,Figtree,sans-serif}
-#count,#clear{white-space:nowrap}
+#count,#clear{flex:none;white-space:nowrap}
 #clear{padding:4px 12px;border:1px solid #a9c1da;border-radius:999px;background:none;font-weight:500;font-size:14px}
-#state #sort{min-height:38px;margin-left:auto;background-color:#fff;font-size:14px}
+#state #sort{min-height:38px;margin-left:auto;font-size:14px}
 
 ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin:0;padding:0;list-style:none}
-li{position:relative;display:flex;flex-direction:column;padding:7px 7px 12px;border-radius:12px;background:#fff;transition:transform .18s,box-shadow .18s;box-shadow:0 2px 10px rgba(2,40,81,.07)}
+li{position:relative;display:flex;flex-direction:column;padding:7px 7px 12px;border-radius:12px;background:var(--card);transition:transform .18s,box-shadow .18s;box-shadow:0 2px 10px rgba(2,40,81,.07)}
 /* list.js lays the cards out loosely. Without it they stay in the plain grid above. */
 .js #list{display:block;position:relative;min-height:100vh}
 .js #list[style]{min-height:0}
@@ -91,7 +99,7 @@ li h2 a{color:inherit;text-decoration:none}
 li h2 a:after{content:"";position:absolute;inset:0;border-radius:12px}
 li h2 a:focus-visible{outline:0}
 li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
-.at{margin:2px 6px 0;font-size:12.5px;color:#1f5c99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at{margin:2px 6px 0;font-size:12.5px;color:var(--link);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .say{margin:6px 6px 0;font-size:13px;line-height:1.4;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:auto 6px 0;padding-top:9px}
 .tag{position:relative;z-index:1;padding:2px 8px;border:0;border-radius:999px;font-size:11px;font-weight:400;line-height:1.45;text-align:left;background:#e4edf7;color:#12406f}
@@ -99,6 +107,14 @@ li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
 .tag[data-v=Alumni]{background:var(--navy);color:#fff}
 .tag.level{background:#d5ece5;color:#0f4a3e}
 .tag.year{background:#f8ddd5;color:#7a2413}
+.dark .tag{background:#22374f;color:#b9d5f3}
+.dark .tag[data-v=Student]{background:#4a3d12;color:#ffe08a}
+.dark .tag[data-v=Alumni]{background:#2f5f99;color:#fff}
+.dark .tag.level{background:#1b4038;color:#a9dccf}
+.dark .tag.year{background:#4b2a24;color:#f5c2b4}
+.dark footer,.dark header{--navy:#051c38}
+.dark :is(.gold,.bar button){--navy:#022851}
+.dark .pic{box-shadow:none}
 .tag:hover{text-decoration:underline;text-underline-offset:3px}
 #none{padding:40px 0;font-size:16px}
 
@@ -110,25 +126,25 @@ header p a,footer a{color:#fff}
 @media (max-width:1380px){#more select{max-width:152px}}
 @media (max-width:1279px){
 #tools{gap:7px;margin-top:-28px;padding:8px;border-radius:15px;flex-wrap:nowrap}
-#filters{display:block;padding:0 14px;border:0;border-radius:10px;background:var(--sky);font-weight:500}
-#filters.on{background:var(--gold)}
-#more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:#fff;box-shadow:0 16px 40px rgba(2,40,81,.28)}
+#filters{display:block;padding:0 14px;border:0;border-radius:10px;background:var(--field,var(--sky));font-weight:500}
+#filters.on{background:var(--gold);color:var(--navy)}
+#more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:var(--card);box-shadow:0 16px 40px rgba(2,40,81,.28)}
 .open #more{display:flex}
 .stuck #more{top:100%;left:calc(-1*var(--side));right:calc(-1*var(--side));padding:0 var(--side) 12px;border-radius:0 0 16px 16px;box-shadow:0 16px 24px rgba(2,40,81,.2)}
 .pick{flex:1 1 100%}.pick button{flex:1;padding:0 6px}#more select{flex:1 1 40%;max-width:none}
 }
-#find:focus,select:focus-visible,#filters:focus-visible,#clear:focus-visible,.pick button:focus-visible{background-color:#d2e1f1;color:var(--navy)}
-#state #sort:focus-visible{background-color:#d2e1f1}
-select.on:focus-visible,#filters.on:focus-visible{background-color:#f0ae00}
-.pick button[aria-pressed=true]:focus-visible{background-color:#1d4a80;color:#fff}
+#find:focus,select:focus-visible,#filters:focus-visible,#theme:focus-visible,#clear:focus-visible,.pick button:focus-visible{background-color:var(--shade);color:var(--text)}
+#state #sort:focus-visible{background-color:var(--shade)}
+select.on:focus-visible,#filters.on:focus-visible{background-color:#f0ae00;color:var(--navy)}
+.pick button[aria-pressed=true]:focus-visible{background-color:var(--lit);color:#fff}
 @media (hover:hover){
-#find:hover,select:hover,#filters:hover,#clear:hover,.pick button:hover{background-color:#d2e1f1;color:var(--navy)}
-#state #sort:hover{background-color:#d2e1f1}
-select.on:hover,#filters.on:hover{background-color:#f0ae00}
-.pick button[aria-pressed=true]:hover{background-color:#1d4a80;color:#fff}
+#find:hover,select:hover,#filters:hover,#theme:hover,#clear:hover,.pick button:hover{background-color:var(--shade);color:var(--text)}
+#state #sort:hover{background-color:var(--shade)}
+select.on:hover,#filters.on:hover{background-color:#f0ae00;color:var(--navy)}
+.pick button[aria-pressed=true]:hover{background-color:var(--lit);color:#fff}
 }
 #tools button,#tools input,select,#clear{transition:background-color .12s}
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters{min-height:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
 @media (max-width:760px){.bar button{width:112px;height:40px;padding:0 15px;font-size:14px}h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}

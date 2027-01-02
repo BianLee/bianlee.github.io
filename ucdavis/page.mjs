@@ -52,6 +52,8 @@ const wall = sites.filter(s => picture(s) && s.about && s.status && statSync(new
 /* One line per site. list.js makes the same cards from it. */
 const names = fields.map(f => f[0]);
 writeFileSync(new URL('cards.json', here), JSON.stringify({fields: names, sites: sites.map(s => [s.name, s.url, decodeURI(new URL(s.url).pathname) === new URL(s.url).pathname && shown(s.url) === shown(s.url).replace(/%/g, '') && shown(s.url) === s.url.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/(index\.html?)?$/, '') ? 0 : shown(s.url), s.about || 0, s.status ? s.status[0] : 0, s.level ? s.level[0] : 0, (s.fields || []).map(f => names.indexOf(f)), s.year || 0, picture(s) ? picture(s).replace('shots/', '').replace('.webp?v=', '.') : hue(s.url)])}).replace(/\],\[(?=")/g, '],\n['));
+/* Dark mode follows the device until someone presses the button; then the device remembers the choice. */
+const DARK = `try{var t=localStorage.ucdTheme}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.classList.add('dark');`;
 const choice = (k, label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([x, t]) => `<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${!x}">${t}</button>`).join('')}</div>`;
 
 writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
@@ -78,7 +80,7 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 ${''/* An iPhone zooms in on a field with small text unless the page names a largest zoom. Zooming with two fingers still works there. */}<style>${css}</style>
 <link rel="preload" href="${v('cards.json')}" as="fetch" type="application/json" fetchpriority="low" crossorigin>
 <script src="${v('list.js')}" defer></script>
-<script>document.documentElement.classList.add('js');try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
+<script>${DARK}document.documentElement.classList.add('js');try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
 </head>
 <body>
 <header>
@@ -103,6 +105,7 @@ ${choice('level', 'Degree at UC Davis', [['', 'Any degree'], ['Undergraduate', '
 <select id="field" aria-label="Major or field"><option value="">All majors</option>${fields.map(([f, n]) => `<option value="${esc(f)}">${esc(f)} (${n})</option>`).join('')}</select>
 <select id="year" aria-label="Class year"><option value="">All class years</option>${years.map(([y, n]) => `<option value="${y}">Class of ${y} (${n})</option>`).join('')}</select>
 </div>
+<button type="button" id="theme" aria-label="Dark mode" aria-pressed="false" title="Dark mode"><svg class="moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </form>
 <p id="state"><span id="count" role="status" tabindex="-1">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
 <ul id="list" data-n="${sites.length}" data-src="${v('cards.json')}">
@@ -134,7 +137,8 @@ writeFileSync(new URL('all.html', here), `<!DOCTYPE html>
 <link rel="canonical" href="https://bianlee.github.io/ucdavis/all.html">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
-<style>@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}body{max-width:46em;margin:0 auto;padding:24px 16px 64px;color:#10233b;font:400 15px/1.5 Figtree,"Segoe UI",sans-serif}h1{font-size:26px;font-weight:500}ol{padding-left:3em}li{margin:0 0 10px}a{color:#1f5c99}small{color:#52647a}</style>
+<style>@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}body{max-width:46em;margin:0 auto;padding:24px 16px 64px;color:#10233b;font:400 15px/1.5 Figtree,"Segoe UI",sans-serif}h1{font-size:26px;font-weight:500}ol{padding-left:3em}li{margin:0 0 10px}a{color:#1f5c99}.dark{color-scheme:dark;background:#0c1520}.dark body{color:#d3deea}.dark a{color:#86b8ec}small{color:#52647a}.dark small{color:#a3b4c8}</style>
+<script>${DARK}</script>
 </head>
 <body>
 <h1>UC Davis personal websites</h1>
@@ -161,6 +165,7 @@ writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../icon.svg">
 <style>${read('engineering.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n+/g, '').trim()}</style>
+<script>${DARK}</script>
 </head>
 <body>
 <article>
