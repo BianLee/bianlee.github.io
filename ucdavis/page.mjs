@@ -73,7 +73,7 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 ${''/* An iPhone zooms in on a field with small text unless the page names a largest zoom. Zooming with two fingers still works there. */}<style>${css}</style>
-<link rel="preload" href="${v('cards.json')}" as="fetch" type="application/json" crossorigin>
+<link rel="preload" href="${v('cards.json')}" as="fetch" type="application/json" fetchpriority="low" crossorigin>
 <script src="${v('list.js')}" defer></script>
 <script>document.documentElement.classList.add('js');try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
 </head>
