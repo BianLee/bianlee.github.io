@@ -49,6 +49,8 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(15px,1.35vw,18px);color:
 @media (max-width:900px){.wall,#top:after{display:none}}
 @media (prefers-reduced-motion:reduce){.wall div{animation:none}html{scroll-behavior:auto}}
 
+/* The cards use the whole width of the screen, with about the same space at the sides as between them. */
+main,.slim header{--side:clamp(10px,1.1vw,16px)}
 main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.6px) 0 0/26px 26px}
 /* It stays in view while the cards scroll under it. */
 #tools{position:sticky;top:0;z-index:4;display:flex;gap:8px;margin-top:-30px;padding:10px;border-radius:17px;font-size:14px;background:var(--card);box-shadow:0 10px 30px rgba(2,40,81,.14);}
