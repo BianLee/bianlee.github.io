@@ -74,6 +74,44 @@ if (only === 'slides') {   // every kind of way in and back, by the buttons them
   }
   await turn('portrait'); await look('upright');
 }
+if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order
+  const finger = o => window.webkit.messageHandlers.finger.postMessage(o), at = () => `${[...document.body.classList].filter(c => c !== 'new').join('.')}${document.documentElement.dataset.group ? '/' + document.documentElement.dataset.group : ''} ${history.state?.deep || 0} y${Math.round(scrollY)}`;
+  let count = 0, wrong = 0; const sums = [];
+  const swipe = async (name, {to = .7, speed = 600, want, shot} = {}) => {   // want: the screen it should lead to
+    const was = at(), got = new Promise(d => window.FINGER = d); finger({to, speed, hold: shot ? 2500 : 0});
+    if (shot) { await sleep(900); await ask(`snap/${String(++n).padStart(2, 0)}-${name}-half`); }
+    const r = await Promise.race([got, sleep(15e3).then(() => null)]); await wait(200);
+    const ok = r && (r.refused || (r.blank < .99 && r.left === 0 && r.jump < .06)) && (!want || (want === 'same' ? at() === was : at().startsWith(want))); count++; if (!ok) wrong++;
+    await log(`${ok ? 'ok' : 'WRONG'} ${name}: ${was} > ${at()} ${r ? JSON.stringify(r) : 'no answer'}`);
+    if (r && !r.refused) sums.push(r); if (shot || !ok) await ask(`snap/${String(++n).padStart(2, 0)}-${name}`);
+  };
+  const press = async (s, ms = 800) => { const e = [...document.querySelectorAll(s)].find(shown); if (!e) return log('ERROR nothing to tap: ' + s); e.click(); await wait(ms); };
+  const phone = innerWidth <= 600;
+  for (const y of [0, 400]) {
+    for (const t of ['learn', 'places', 'stats']) { scrollTo(0, y); await wait(300); await tab(t); await wait(700); await swipe(`${t}-${y}`, {want: 'home 0 y' + y, shot: t === 'places'}); }
+    for (const t of ['learn', 'places', 'stats']) { scrollTo(0, y); await wait(300); await tab(t); await wait(500); scrollTo(0, 300); await wait(300); await swipe(`${t}-${y}-down`, {want: 'home 0 y' + y}); }
+    if (phone) for (const g of document.querySelectorAll('#groups button')) { scrollTo(0, y); await wait(300); const id = g.dataset.open; g.click(); await wait(700); await swipe(`card-${id}-${y}`, {want: 'home 0 y' + y, shot: id === 'states'}); }
+  }
+  scrollTo(0, 0); await wait(300);
+  await tab('places'); await wait(600); await swipe('half', {to: .3, speed: 0, want: 'same', shot: true}); await swipe('half-back', {to: .8, speed: -600, want: 'same'}); await swipe('flick', {to: .12, speed: 1500, want: 'home 0'});
+  await tab('learn'); await wait(500); scrollTo(0, 250); await wait(300); await press('#decks button'); await press('#decks button'); await swipe('card-to-shelf', {want: 'learn', shot: true}); await swipe('shelf-to-learn', {want: 'learn'}); await swipe('learn-to-home', {want: 'home 0'});
+  await tab('learn'); await wait(500); await press('#decks button'); await press('#decks button'); for (let k = 0; k < 3; k++) await swipe('quick-' + k, {to: .5, speed: 1800}); await log('after three quick ones: ' + at());
+  if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
+  await tab('places'); await wait(700); type($$('#places-find'), 'Denv'); await wait(1500); await swipe('search-with-keyboard', {shot: true}); await wait(1000); if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
+  if (phone) await press('[data-open=states]'); await press('#mode-find'); await swipe('in-a-round', {want: 'same'}); await press('#back'); await wait(600); if (phone) await swipe('group-after-round', {want: 'home 0'});
+  await press('#mode-all', 1000); if ($$('dialog[open]')) { await swipe('over-a-pop-up', {want: 'same'}); await press('#levels button', 1500); document.activeElement.blur(); await wait(800); await press('#skip', 1500); await swipe('result', {shot: true}); }
+  if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
+  $$('#theme').click(); await wait(500); await tab('stats'); await wait(600); await swipe('dark', {want: 'home 0', shot: true}); $$('#theme').click(); await wait(500);
+  await tab('stats'); await wait(300); $$('#theme').click(); await wait(600); await swipe('no-picture', {want: 'home 0'}); $$('#theme').click(); await wait(500);
+  let seed = 7; const any = k => (seed = seed * 48271 % 2147483647) % k;
+  for (let k = 0; k < 120; k++) {   // anything a hand might do
+    const open = $$('dialog[open]'), all = [...(open || document).querySelectorAll('button,#tabs b')].filter(e => shown(e) && !e.disabled && !/login|theme|share|get|drop|photo/.test(e.id) && e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0);
+    if (!open && !document.body.classList.contains('play') && history.state?.deep && any(3)) await swipe('any-' + k, {to: .2 + any(7) / 10, speed: any(2) ? 900 : 100});
+    else if (any(5) === 0) scrollTo(0, any(1200)); else all[any(all.length)]?.click();
+    await sleep([60, 250, 700][any(3)]); if (k % 20 === 19) await log(`  any ${k}: ${at()}`);
+  }
+  const most = f => Math.max(...sums.map(f)); await log(`swipes: ${count}, wrong ${wrong}, emptiest ${most(r => r.blank)}, largest jump ${most(r => r.jump)}, longest to settle ${most(r => r.ms)} ms`);
+}
 if (!only || only === 'main') {
 await turn('landscape'); await look('first-side'); await turn('portrait');
 

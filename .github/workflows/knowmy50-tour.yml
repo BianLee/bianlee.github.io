@@ -8,15 +8,18 @@ on:
       devices:
         description: which simulators, as a list; the first whose name starts so
         default: '["iPad Pro 13", "iPad mini"]'
+      mac:
+        description: macos-26 is several times faster, but can take ten minutes to start
+        default: macos-26-intel
       parts:
-        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "extras", "opening", and "cold" opens the app afresh, twice without internet
+        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "extras", "opening", and "cold" opens the app afresh, twice without internet
         default: '[""]'
 permissions:
   contents: read
 jobs:
   tour:
     continue-on-error: true
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -56,8 +59,33 @@ jobs:
               (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.requestGeometryUpdate(.iOS(interfaceOrientations: way)) { e in
                 let t = e.localizedDescription.replacingOccurrences(of: "\"", with: "")
                 DispatchQueue.main.async { m.webView?.evaluateJavaScript("fetch('http://localhost:8199/log',{method:'POST',body:\"turn: \(t)\"})") } } } }
+          // A swipe back without a finger, through the app's own begin, move and end. What is on the screen is looked at all the way:
+          // blank is how much of it has one color (the emptiest moment), jump how much changes at the end, when the page takes the picture's place.
+          final class Finger: NSObject, WKScriptMessageHandler {
+            let swipe: SwipeBack, home: UIView; init(_ s: SwipeBack, _ h: UIView) { swipe = s; home = h }
+            func look() -> [UInt8] {
+              let w = 48, h = 96; var px = [UInt8](repeating: 0, count: w * h * 4)
+              let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+              let f = UIGraphicsImageRendererFormat(); f.scale = 0.5
+              let i = UIGraphicsImageRenderer(bounds: home.bounds, format: f).image { _ in home.drawHierarchy(in: home.bounds, afterScreenUpdates: false) }
+              c.draw(i.cgImage!, in: CGRect(x: 0, y: 0, width: w, height: h)); return px }
+            func blank(_ p: [UInt8]) -> Double { var n: [Int: Int] = [:]; for i in stride(from: 0, to: p.count, by: 4) { n[Int(p[i] >> 3) << 10 | Int(p[i+1] >> 3) << 5 | Int(p[i+2] >> 3), default: 0] += 1 }; return Double(n.values.max() ?? 0) / Double(p.count / 4) }
+            func far(_ a: [UInt8], _ b: [UInt8]) -> Double { var n = 0; for i in stride(from: 0, to: a.count, by: 4) where abs(Int(a[i]) - Int(b[i])) + abs(Int(a[i+1]) - Int(b[i+1])) + abs(Int(a[i+2]) - Int(b[i+2])) > 90 { n += 1 }; return Double(n) / Double(a.count / 4) }
+            func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+              let o = m.body as! [String: Any], to = (o["to"] as! NSNumber).doubleValue, speed = (o["speed"] as! NSNumber).doubleValue, hold = (o["hold"] as! NSNumber).doubleValue, wide = home.bounds.width
+              func say(_ t: String) { m.webView?.evaluateJavaScript("FINGER(\(t))") }
+              guard swipe.ready else { return say("{refused:true}") }
+              Task { @MainActor in
+                let before = home.subviews.count; swipe.begin(); let pictured = home.subviews.count > before; var most = 0.0, last: [UInt8] = []
+                for k in 1...6 { swipe.move(wide * to * Double(k) / 6); try? await Task.sleep(nanoseconds: 16_000_000); most = max(most, blank(look())) }
+                if hold > 0 { try? await Task.sleep(nanoseconds: UInt64(hold * 1e6)) }
+                swipe.end(wide * to, speed: speed); let t = Date(); var ms = 0, full: [UInt8]? = nil
+                for _ in 0..<200 { try? await Task.sleep(nanoseconds: 16_000_000); last = look(); most = max(most, blank(last)); ms = Int(Date().timeIntervalSince(t) * 1000); if home.subviews.count <= before { break }; full = last }
+                try? await Task.sleep(nanoseconds: 400_000_000); let rest = look()
+                say("{pictured:\(pictured),blank:\((max(most, blank(rest)) * 1000).rounded() / 1000),jump:\(((pictured ? far(full ?? last, rest) : 0) * 1000).rounded() / 1000),ms:\(ms),left:\(home.subviews.count - before)}") } } }
           END
           sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn")/' ios/App/App/CapacitorView.swift
+          sed -i '' 's/^        swipe = SwipeBack(webView, in: view)/        swipe = SwipeBack(webView, in: view); webView.configuration.userContentController.add(Finger(swipe!, view), name: "finger")/' ios/App/App/CapacitorView.swift
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15; exit ${PIPESTATUS[0]}
       - name: Take the tour
         working-directory: app/fifty-fast-ios

@@ -66,7 +66,7 @@ if (now) address();
 window.AHEAD = () => { if (!quiet && history.state) history.pushState({deep: (+history.state.deep || 0) + 1}, ''); };
 window.SETTLE = () => steps();
 const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
-const slides = e => e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const slides = e => window.SWIPED ?? e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 addEventListener('popstate', e => {
 if (!history.state) return;
 if (quiet) { quiet = false; noLink(); return steps(); }

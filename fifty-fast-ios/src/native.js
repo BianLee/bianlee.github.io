@@ -96,13 +96,37 @@ const bar = () => {
 new MutationObserver(bar).observe(root, {attributes: true, attributeFilter: ['data-theme']}); bar();
 
 /* ---------- swiping back ---------- */
-// The app's own part (CapacitorView.swift) has the gesture; here it is told when it may be used.
-let may = null;
-const swipe = () => {
-  const on = !document.body.classList.contains('play') && !document.querySelector('dialog[open]');
-  if (on !== may) window.webkit?.messageHandlers?.swipeBack?.postMessage(may = on);
+// The app's own part (SwipeBack in CapacitorView.swift) has the gesture and the pictures of earlier screens. Here it is told which step the page
+// is on (app.js), when a screen is left, and when it may go back: not during a question, where a finger on the map would end the round, and not over a pop-up.
+const tell = what => window.webkit?.messageHandlers?.swipeBack?.postMessage(what), step = () => +history.state?.deep || 0;
+let told = '';
+const where = () => {
+  const now = {step: step(), may: !document.body.classList.contains('play') && !document.querySelector('dialog[open]')}, key = JSON.stringify(now);
+  if (key !== told) { told = key; tell(now); }
 };
-new MutationObserver(swipe).observe(document.body, {attributes: true, attributeFilter: ['class', 'open'], subtree: true}); swipe();
+// The picture shows what is on the screen at that moment. While a screen still slides, or for a second step in the same moment, it would be a wrong one.
+const push = history.pushState, spots = []; let moving = 0, pushed = false, spot = 0;
+addEventListener('scroll', () => { spot = scrollY; }, {passive: true});   // comes a frame later, so a screen that is being left still has its own
+new MutationObserver(() => { if (!root.dataset.move) moving = performance.now(); }).observe(root, {attributes: true, attributeFilter: ['data-move']});
+history.pushState = function (...a) {
+  const still = !root.dataset.move && performance.now() - moving > 50 && !$('app').getAnimations().length;
+  tell({left: step(), whole: still && !pushed}); if (!pushed) spots[step()] = spot; pushed = true; requestAnimationFrame(() => pushed = false);
+  push.apply(this, a); where();
+};
+window.SWIPED = false;   // app.js: has the player seen the way back already?
+window.SWIPE = async seen => {
+  const frame = () => new Promise(requestAnimationFrame);
+  window.SWIPED = seen;
+  const gone = new Promise(go => addEventListener('popstate', go, {once: true})); history.back();
+  await Promise.race([gone, new Promise(go => setTimeout(go, 800))]);
+  window.SWIPED = false; where();
+  if (seen) scrollTo(0, spots[step()] || 0);   // as in the picture that the player saw
+  await frame(); await frame(); tell({drawn: true});
+};
+addEventListener('popstate', () => setTimeout(where));
+new MutationObserver(where).observe(document.body, {attributes: true, attributeFilter: ['class', 'open'], subtree: true});
+new MutationObserver(() => tell({forget: true})).observe(root, {attributes: true, attributeFilter: ['data-theme']});
+tell({forget: true}); where();
 
 /* ---------- the old daily reminder ---------- */
 // Version 1.0 could set one. It is gone since 1.1 (Bian's choice), so reminders still waiting on a phone are taken back.

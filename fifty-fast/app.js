@@ -86,8 +86,8 @@ function steps() {
 window.AHEAD = () => { if (!quiet && history.state) history.pushState({deep: (+history.state.deep || 0) + 1}, ''); };
 window.SETTLE = () => steps();
 const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
-// An iPhone slides the old screen away itself as the player swipes back. Newer versions say so; older ones always do it.
-const slides = e => e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// An iPhone slides the old screen away itself as the player swipes back. Newer versions say so; older ones always do it. The app has its own swipe (native.js) and sets SWIPED.
+const slides = e => window.SWIPED ?? e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 addEventListener('popstate', e => {
   if (!history.state) return;   // a friend's link opened in this tab, which game.js deals with
   if (quiet) { quiet = false; noLink(); return steps(); }
