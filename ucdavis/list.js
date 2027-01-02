@@ -1,21 +1,43 @@
 /* Search, filters, order and the random site. The filters are kept in the page's address, so a filtered list can be shared. */
 const $ = id => document.getElementById(id), list = $('list');
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const rows = [...list.children].map((li, i) => { const {status, level, field = '', year} = li.dataset; return {li, i, status, level, field: field.split('|'), year}; });
+/* The page holds the first cards. The others come in cards.json, and a card is only made when it is about to be seen. */
+let rows = [...list.children].map((li, i) => ({li, i})), ready = false;
+const el = (name, cls, text) => { const e = document.createElement(name); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+function make(r) {
+  const li = el('li'), pic = el('div', 'pic'), h2 = el('h2'), a = el('a', '', r.name);
+  if (typeof r.pic === 'string') { const [f, day] = r.pic.split('.'), img = new Image(560, 350); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = `shots/${f}.webp?v=${day}`; pic.append(img); }
+  else { const none = el('span', 'none c' + r.pic, r.name.split(/\s+/).filter(Boolean).map(w => [...w][0]).slice(0, 2).join('').toUpperCase()); none.ariaHidden = 'true'; pic.append(none); }
+  a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; h2.dir = 'auto'; h2.append(a);
+  li.append(pic, h2, el('p', 'at', r.at));
+  if (r.about) { const say = el('p', 'say', r.about); say.dir = 'auto'; li.append(say); }
+  const tags = [['status', r.status], ['level', r.level], ...r.field.map(f => ['field', f]), ['year', r.year]].filter(x => x[1]);
+  if (tags.length) { const box = el('div', 'tags'); for (const [k, v] of tags) { const b = el('button', 'tag ' + k, k === 'year' ? 'Class of ' + v : v); b.type = 'button'; b.dataset.k = k; b.dataset.v = v; box.append(b); } li.append(box); }
+  return li;
+}
+const STATUS = {S: 'Student', A: 'Alumni'}, LEVEL = {U: 'Undergraduate', G: 'Graduate'};
+async function read(tries = 3) {
+  try {
+    const d = await (await fetch(list.dataset.src)).json(), first = rows;
+    rows = d.sites.map(([name, url, at, about, s, l, f, y, pic], i) => ({...first[i], i, name, url, at: at || url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/(index\.html?)?$/, ''), about, status: STATUS[s] || '', level: LEVEL[l] || '', field: f.map(n => d.fields[n]), year: y ? String(y) : '', pic}));
+    line = seen = rows; ready = true;
+    /* The first cards are already in place, so the others only need to follow. */
+    if (Object.values(on).some(Boolean)) show(); else grow();
+  } catch { if (tries) setTimeout(read, 1500, tries - 1); }
+}
 const on = {status: '', level: '', field: '', year: '', q: '', sort: ''};
-let order = '', line = rows;
+let order = '', line = rows, seen = rows, next = 0, ends = [], lefts = [], wide = [];
 
 /* The cards lie a little off from each other, with the same gap everywhere: each column has a width and a start of its own, and
    the next card goes in the shortest one. Only the cards down to a few screens below the window are put on the page; the rest
    follow as the list is scrolled, which keeps the page quick on a phone. */
 const GAP = 12, STEP = [0, 32, 12, 44, 20, 38, 6, 28], AHEAD = 2;
-let seen = [], next = 0, ends = [], lefts = [], wide = [];
 function lay() {
   const full = list.clientWidth, least = innerWidth > 620 ? 240 : 210, cols = Math.max(full < 250 ? 1 : 2, Math.floor((full + GAP) / (least + GAP))), room = full - GAP * (cols - 1);
   const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + [.03, -.04, .05, -.03, .02, -.05][c % 6] : 1), sum = size.reduce((a, b) => a + b);
   ends = []; lefts = []; wide = [];
   for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
-  for (const r of rows) if (r.put) { r.put = false; r.li.classList.remove('put'); }
+  list.replaceChildren();
   next = 0;
   grow();
 }
@@ -24,7 +46,8 @@ function grow() {
   while (next < seen.length && Math.min(...ends) < until) {
     /* A few at a time: put on the page, measured together, then placed. */
     const some = seen.slice(next, next + 12), widths = [...new Set(wide)];
-    for (const r of some) { r.put = true; r.li.classList.add('put'); for (const b of r.li.querySelectorAll('.tag')) b.setAttribute('aria-pressed', on[b.dataset.k] === b.dataset.v); }
+    for (const r of some) { r.li ||= make(r); r.li.classList.add('put'); for (const b of r.li.querySelectorAll('.tag')) b.setAttribute('aria-pressed', on[b.dataset.k] === b.dataset.v); }
+    list.append(...some.map(r => r.li));
     for (const w of widths) {
       const fresh = some.filter(r => !r.h?.[w]);
       for (const r of fresh) r.li.style.width = w + 'px';
@@ -36,19 +59,21 @@ function grow() {
       ends[c] += r.h[wide[c]] + GAP; next++;
     }
   }
+  const all = ready ? seen.length : +list.dataset.n;
   /* The height that the cards still to come will need, so the scrollbar is about right from the start. */
   const low = seen.length ? Math.max(...ends) : 0, each = next ? ends.reduce((a, b) => a + b) / next : 0;
-  list.style.height = Math.round(next < seen.length ? low + each * (seen.length - next) / ends.length : low) + 'px';
+  list.style.height = Math.round(next < all ? low + each * (all - next) / ends.length : low) + 'px';
 }
 const again = () => { for (const r of rows) r.h = null; lay(); };
 let due = false;
 addEventListener('scroll', () => { if (!due && next < seen.length) { due = true; requestAnimationFrame(() => { due = false; grow(); }); } }, {passive: true});
 
 function show(save = true) {
+  if (!ready) return;
   const words = plain(on.q).split(/\s+/).filter(Boolean);
   let n = 0;
   /* The words of each card are only needed once someone searches. */
-  if (words.length) for (const r of rows) r.text ??= plain(r.li.textContent);
+  if (words.length) for (const r of rows) r.text ??= plain([r.name, r.at, r.about || '', r.status, r.level, ...r.field, r.year && 'class of ' + r.year].join(' '));
   for (const r of rows) {
     const yes = (!on.status || r.status === on.status) && (!on.level || r.level === on.level) && (!on.field || r.field.includes(on.field)) && (!on.year || r.year === on.year) && words.every(w => r.text.includes(w));
     r.yes = yes; n += yes;
@@ -59,10 +84,12 @@ function show(save = true) {
     if (order === 'mix') for (const r of rows) r.r = Math.random();
     /* The maker's card stays first in every order. */
     line = [rows[0], ...rows.slice(1).sort(by)];
-    list.append(...line.map(r => r.li));
   }
   seen = line.filter(r => r.yes);
+  const held = document.activeElement;
   lay();
+  /* Someone on a keyboard keeps their place after pressing a tag. */
+  if (held !== document.activeElement) (held.isConnected ? held : $('count')).focus({preventScroll: true});
   $('count').textContent = n.toLocaleString('en') + (n === 1 ? ' site' : ' sites');
   $('none').hidden = n > 0;
   $('clear').hidden = !(on.status || on.level || on.field || on.year || on.q);
@@ -90,7 +117,7 @@ for (const k of ['field', 'year', 'sort']) $(k).onchange = e => { on[k] = e.targ
 $('find').oninput = e => { on.q = e.target.value; const s = on.sort; if (s === 'mix') { on.sort = order = 'keep'; show(); on.sort = order = s; } else show(); toStart(); };
 $('tools').onsubmit = e => { e.preventDefault(); $('find').blur(); };
 $('clear').onclick = () => { Object.assign(on, {status: '', level: '', field: '', year: '', q: ''}); show(); toStart(); };
-$('any').onclick = () => { const from = seen.length ? seen : rows, pick = from[Math.floor(Math.random() * from.length)]; window.open(pick.li.querySelector('a').href, '_blank', 'noopener'); };
+$('any').onclick = () => { const from = seen.length ? seen : rows, pick = from[Math.floor(Math.random() * from.length)]; window.open(pick.url || pick.li.querySelector('a').href, '_blank', 'noopener'); };
 
 /* The filter bar reaches from edge to edge while it is held at the top of the screen. */
 new IntersectionObserver(([e]) => $('tools').classList.toggle('stuck', e.boundingClientRect.top < 1), {rootMargin: '-1px 0px 0px', threshold: 1}).observe($('tools'));
@@ -107,7 +134,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tools')
 for (const [k, x] of new URLSearchParams(location.search)) if (k in on) on[k] = x;
 for (const k of ['field', 'year', 'sort']) if (![...$(k).options].some(o => o.value === on[k])) on[k] = '';
 fold(root.classList.contains('slim'));
-show(false);
+/* A shared link with filters waits for the full list, so that the wrong cards never flash. */
+if (!Object.values(on).some(Boolean)) lay();
+read();
 /* Text takes another height once the fonts are in, or when the window gets another width. */
 if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(again);
 let screenWide = innerWidth;

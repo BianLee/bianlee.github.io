@@ -1,5 +1,7 @@
 /* Makes index.html, the directory people see, from sites.json and the pictures in shots/. Run: node ucdavis/page.mjs
-   The look is in style.css and the filters are in list.js. */
+   The look is in style.css and the filters are in list.js. The page itself only holds the first cards, so it opens fast. The
+   other cards are in cards.json, which list.js reads right after the start. all.html is a plain list of everyone, for search
+   engines and for people without scripts. */
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {shotOf} from './shots.mjs';
@@ -20,6 +22,7 @@ const v = f => f + '?v=' + createHash('sha1').update(readFileSync(new URL(f, her
 const first = sites.findIndex(s => s.url === 'https://bianlee.me/');
 if (first > 0) sites.unshift(...sites.splice(first, 1));
 
+const FIRST = 24;
 const picture = s => { const f = shotOf(s.url); return existsSync(new URL('shots/' + f, here)) ? `shots/${f}?v=${(taken[f] || '').replace(/-/g, '')}` : ''; };
 const hue = s => parseInt(createHash('sha1').update(s).digest('hex').slice(0, 4), 16) % 5;
 const initials = n => n.split(/\s+/).filter(Boolean).map(w => [...w][0]).slice(0, 2).join('').toUpperCase();
@@ -33,8 +36,7 @@ const ABOUT = `${COUNT} personal websites by UC Davis students and alumni. Searc
 const tag = (k, value, text) => `<button type="button" class="tag ${k}" data-k="${k}" data-v="${esc(value)}">${esc(text)}</button>`;
 const card = (s, i) => {
   const pic = picture(s), tags = [s.status && tag('status', s.status, s.status), s.level && tag('level', s.level, s.level), ...(s.fields || []).map(f => tag('field', f, f)), s.year && tag('year', s.year, 'Class of ' + s.year)].filter(Boolean);
-  const data = [['status', s.status], ['level', s.level], ['field', (s.fields || []).join('|')], ['year', s.year]].filter(x => x[1]).map(([k, x]) => ` data-${k}="${esc(x)}"`).join('');
-  return `<li${data}>
+  return `<li>
 <div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}</div>
 <h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>
 <p class="at">${esc(shown(s.url))}</p>${s.about ? `
@@ -44,6 +46,9 @@ const card = (s, i) => {
 };
 /* A small file is an almost empty picture, which says little in the moving wall. */
 const wall = sites.filter(s => picture(s) && s.about && s.status && statSync(new URL('shots/' + shotOf(s.url), here)).size > 14e3).filter((s, i, a) => i % Math.max(1, Math.floor(a.length / 12)) === 0).slice(0, 12);
+/* One line per site. list.js makes the same cards from it. */
+const names = fields.map(f => f[0]);
+writeFileSync(new URL('cards.json', here), JSON.stringify({fields: names, sites: sites.map(s => [s.name, s.url, decodeURI(new URL(s.url).pathname) === new URL(s.url).pathname && shown(s.url) === shown(s.url).replace(/%/g, '') && shown(s.url) === s.url.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/(index\.html?)?$/, '') ? 0 : shown(s.url), s.about || 0, s.status ? s.status[0] : 0, s.level ? s.level[0] : 0, (s.fields || []).map(f => names.indexOf(f)), s.year || 0, picture(s) ? picture(s).replace('shots/', '').replace('.webp?v=', '.') : hue(s.url)])}).replace(/\],\[(?=")/g, '],\n['));
 const choice = (k, label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([x, t]) => `<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${!x}">${t}</button>`).join('')}</div>`;
 
 writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
@@ -57,12 +62,18 @@ writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
 <meta property="og:title" content="UC Davis personal websites">
 <meta property="og:description" content="${ABOUT}">
 <meta property="og:url" content="https://bianlee.github.io/ucdavis/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bianlee.github.io/ucdavis/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#022851">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 ${''/* An iPhone zooms in on a field with small text unless the page names a largest zoom. Zooming with two fingers still works there. */}<style>${css}</style>
+<link rel="preload" href="${v('cards.json')}" as="fetch" type="application/json" crossorigin>
 <script src="${v('list.js')}" defer></script>
 <script>document.documentElement.classList.add('js');try{if(localStorage.ucdTop==='hidden')document.documentElement.classList.add('slim')}catch(e){}if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
 </head>
@@ -90,10 +101,11 @@ ${choice('level', 'Degree at UC Davis', [['', 'Any degree'], ['Undergraduate', '
 <select id="year" aria-label="Class year"><option value="">All class years</option>${years.map(([y, n]) => `<option value="${y}">Class of ${y} (${n})</option>`).join('')}</select>
 </div>
 </form>
-<p id="state"><span id="count" role="status">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
-<ul id="list">
-${sites.map(card).join('\n')}
+<p id="state"><span id="count" role="status" tabindex="-1">${COUNT} sites</span> <button type="button" id="clear" hidden>Clear filters</button> <select id="sort" aria-label="Order"><option value="">A to Z</option><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="mix">Shuffled</option></select></p>
+<ul id="list" data-n="${sites.length}" data-src="${v('cards.json')}">
+${sites.slice(0, FIRST).map(card).join('\n')}
 </ul>
+<noscript><p><a href="all.html">See everyone as a plain list</a></p></noscript>
 <p id="none" hidden>No site matches all of that. Try taking a filter off.</p>
 </main>
 <footer>
@@ -103,6 +115,29 @@ ${sites.map(card).join('\n')}
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
 </div>
 </footer>
+</body>
+</html>
+`);
+/* Everyone in plain text. */
+const line = s => `<li><a href="${esc(s.url)}">${esc(s.name)}</a> <small>${esc([s.status, s.level, ...(s.fields || []), s.year && 'Class of ' + s.year].filter(Boolean).join(', '))}</small>${s.about ? ` ${esc(s.about)}` : ''}</li>`;
+writeFileSync(new URL('all.html', here), `<!DOCTYPE html>
+<!-- Made by ucdavis/page.mjs. Change that file, not this one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All UC Davis personal websites, as a plain list</title>
+<meta name="description" content="A plain list of ${COUNT} personal websites by UC Davis students and alumni.">
+<link rel="canonical" href="https://bianlee.github.io/ucdavis/all.html">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg">
+<style>@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}body{max-width:46em;margin:0 auto;padding:24px 16px 64px;color:#10233b;font:400 15px/1.5 Figtree,"Segoe UI",sans-serif}h1{font-size:26px;font-weight:500}ol{padding-left:3em}li{margin:0 0 10px}a{color:#1f5c99}small{color:#52647a}</style>
+</head>
+<body>
+<h1>UC Davis personal websites</h1>
+<p>${COUNT} sites by students and alumni. <a href="./">See them with pictures and filters</a>.</p>
+<ol>
+${sites.map(line).join('\n')}
+</ol>
 </body>
 </html>
 `);
