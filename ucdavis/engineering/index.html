@@ -8,51 +8,27 @@
 <link rel="canonical" href="https://bianlee.github.io/ucdavis/engineering/">
 <meta property="og:title" content="How the UC Davis directory was built">
 <meta property="og:image" content="https://bianlee.github.io/ucdavis/share.jpg">
-<meta name="theme-color" content="#022851">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../icon.svg">
-<style>@font-face{font-family:Bricolage;src:url(../fonts/bricolage.woff2) format("woff2");font-weight:600 700;font-display:swap}@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}*{box-sizing:border-box}body{margin:0;background:#e9f0f8;color:#10233b;font:400 15px/1.55 Figtree,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}.in{max-width:760px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}header{background:#022851;color:#cbd9ea}header .in{padding-block:28px 36px}header p{margin:0}header a{color:#fff}h1,h2,h3{font-family:Bricolage,Figtree,sans-serif;line-height:1.15}h1{margin:20px 0 10px;color:#fff;font-size:clamp(30px,6vw,44px);font-weight:700;letter-spacing:-.02em}h2{margin:36px 0 12px;font-size:21px;font-weight:600}h3{margin:0 0 4px;font-size:16px;font-weight:600}a{color:#1f5c99}main{padding-block:0 56px}main p{margin:0 0 12px}ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}ol li{padding:14px 16px;border-radius:12px;background:#fff;counter-increment:n}ol h3:before{content:counter(n) ". ";color:#1f5c99}ol p{margin:0;font-size:14px}table{width:100%;border-collapse:collapse;border-radius:12px;background:#fff;overflow:hidden}th,td{padding:10px 16px;border-top:1px solid #e1e9f2;text-align:left;vertical-align:top}tr:first-child>*{border-top:0}th{width:32%;font-weight:500}pre{margin:0 0 12px;padding:14px 16px;border-radius:12px;background:#022851;color:#dfe9f5;font:400 13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}code{font:inherit}abbr{text-decoration:none}ul{margin:0;padding-left:20px}ul li{margin-bottom:6px}.end{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:32px}</style>
+<style>@font-face{font-family:Bricolage;src:url(../fonts/bricolage.woff2) format("woff2");font-weight:600 700;font-display:swap}@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}body{margin:0;background:#fff;color:#1c2a3a;font:400 16px/1.65 Figtree,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}article{max-width:620px;margin:0 auto;padding:40px 20px 72px}h1,h2{font-family:Bricolage,Figtree,sans-serif;font-weight:600;line-height:1.2;color:#10233b}h1{margin:28px 0 6px;font-size:30px;letter-spacing:-.01em}h2{margin:30px 0 6px;font-size:19px}p{margin:0 0 16px}a{color:#1f5c99}.by{margin:0 0 24px;color:#52647a;font-size:14px}</style>
 </head>
 <body>
-<header><div class="in">
-<p><a href="../">UC Davis personal websites</a></p>
+<article>
+<p class="by"><a href="../">UC Davis personal websites</a></p>
 <h1>How this site was built</h1>
-<p>A static page that updates itself every Monday. It has no server and no database.</p>
-</div></header>
-<main class="in">
-<h2>Every Monday</h2>
-<ol>
-<li><h3>Find</h3><p>A Node script on GitHub Actions collects about 10,000 addresses that could be someone’s website.</p></li>
-<li><h3>Check</h3><p>It opens each one. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out.</p></li>
-<li><h3>Tag</h3><p>Major, degree and class year are read from the site’s own words. If it’s unclear, the tag stays empty.</p></li>
-<li><h3>Photograph</h3><p>Chrome opens each new site and saves a small picture of about 12 KB. There are 2,164 now.</p></li>
-<li><h3>Test</h3><p>The new page is tried in Chrome, Firefox and Safari’s engine. If anything breaks, the old page stays up.</p></li>
-<li><h3>Publish</h3><p>The result is saved to GitHub, and GitHub Pages serves it.</p></li>
-</ol>
-<h2>Where the sites come from</h2>
-<table>
-<tr><th scope="row">GitHub</th><td>Profiles, class projects, teammates, clubs, and website code that mentions UC Davis</td></tr>
-<tr><th scope="row">ORCID and DBLP</th><td>Public researcher profiles that list UC Davis</td></tr>
-<tr><th scope="row">Bluesky</th><td>Public profiles that mention UC Davis</td></tr>
-<tr><th scope="row">Listed sites</th><td>Links from one person’s site to a friend’s</td></tr>
-<tr><th scope="row">Exa</th><td>Web search by meaning, run by an AI agent</td></tr>
-<tr><th scope="row">You</th><td><a href="https://github.com/BianLee/bianlee.github.io/issues/new?title=Add%20my%20site%20to%20the%20UC%20Davis%20list&#38;body=My%20name%3A%0AMy%20website%3A%0AStudent%20or%20alumni%3A%0AUndergraduate%20or%20graduate%3A%0AMajor%20or%20field%3A%0AClass%20of%3A%0A" target="_blank" rel="noopener">Add your site</a></td></tr>
-</table>
-<h2>How Exa fits in</h2>
-<p>Exa is a search engine made for AI. It isn’t part of the Monday script. Claude, the AI agent that helps build this site, calls it through <abbr title="Model Context Protocol">MCP</abbr>, a standard way to give an agent tools.</p>
-<pre><code>1. Claude asks Exa, for example:
-   “category:personal site UC Davis ecology PhD”
-2. Exa returns up to 100 pages and their text
-3. Claude keeps the real students and alumni
-4. The Monday script opens and tags them</code></pre>
-<p>About 60 searches gave 606 new addresses. After the script opened each one, about 500 made the list.</p>
-<h2>Why it loads fast</h2>
-<ul>
-<li>The page holds only the first 24 cards. The rest come in one file of about 111 KB.</li>
-<li>Only the cards near your screen are drawn, and pictures load as you scroll.</li>
-<li>Search and filters run on your device. There is no framework and no tracking.</li>
-</ul>
-<p class="end"><a href="https://github.com/BianLee/bianlee.github.io/tree/main/ucdavis" target="_blank" rel="noopener">Read the code</a> <a href="https://discord.com/invite/hMUU5tzVWH" target="_blank" rel="noopener">Ask on Discord</a> <a href="../">Back to the directory</a></p>
-</main>
+<p class="by">January 2027</p>
+<p>This directory is a static page that updates itself every Monday. There is no server and no database, only a few Node scripts that run on GitHub Actions and a page served by GitHub Pages.</p>
+<h2>Finding the sites</h2>
+<p>Each week a script collects about 10,000 addresses that could be someone’s personal website. Most come from GitHub: profiles, class projects, teammates, clubs, and website code that mentions UC Davis. Others come from public ORCID, DBLP and Bluesky profiles, and from links on sites that are already listed. People can also <a href="https://github.com/BianLee/bianlee.github.io/issues/new?title=Add%20my%20site%20to%20the%20UC%20Davis%20list&#38;body=My%20name%3A%0AMy%20website%3A%0AStudent%20or%20alumni%3A%0AUndergraduate%20or%20graduate%3A%0AMajor%20or%20field%3A%0AClass%20of%3A%0A" target="_blank" rel="noopener">add their own</a>.</p>
+<h2>Checking them</h2>
+<p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear the tag stays empty.</p>
+<h2>Searching with Exa</h2>
+<p>Exa is a search engine made for AI. It isn’t part of the Monday script. Claude, the AI agent that helps build this site, calls it through MCP, a standard way to give an agent tools. Claude sends a search such as “personal site, UC Davis, ecology PhD”, reads the up to 100 results that come back, and keeps the real students and alumni. Those go into a list that the script opens like any other address. About 60 searches gave 606 new addresses, and about 500 of them made the list.</p>
+<h2>Publishing</h2>
+<p>Chrome takes a picture of each new site, about 12 KB each and 2,164 so far. Then the new page is tested in Chrome, Firefox and Safari’s engine. If something breaks, the old page stays up.</p>
+<h2>Keeping it fast</h2>
+<p>The page itself holds only the first 24 cards. The rest come in one file of about 111 KB, only the cards near your screen are drawn, and pictures load as you scroll. Search and filters run on your device. There is no framework and no tracking.</p>
+<p>The code is <a href="https://github.com/BianLee/bianlee.github.io/tree/main/ucdavis" target="_blank" rel="noopener">on GitHub</a>. For questions, <a href="https://discord.com/invite/hMUU5tzVWH" target="_blank" rel="noopener">ask on Discord</a>.</p>
+</article>
 </body>
 </html>

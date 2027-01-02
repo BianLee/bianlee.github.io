@@ -1,30 +1,10 @@
 @font-face{font-family:Bricolage;src:url(../fonts/bricolage.woff2) format("woff2");font-weight:600 700;font-display:swap}
 @font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}
-*{box-sizing:border-box}
-body{margin:0;background:#e9f0f8;color:#10233b;font:400 15px/1.55 Figtree,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
-.in{max-width:760px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
-header{background:#022851;color:#cbd9ea}
-header .in{padding-block:28px 36px}
-header p{margin:0}
-header a{color:#fff}
-h1,h2,h3{font-family:Bricolage,Figtree,sans-serif;line-height:1.15}
-h1{margin:20px 0 10px;color:#fff;font-size:clamp(30px,6vw,44px);font-weight:700;letter-spacing:-.02em}
-h2{margin:36px 0 12px;font-size:21px;font-weight:600}
-h3{margin:0 0 4px;font-size:16px;font-weight:600}
+body{margin:0;background:#fff;color:#1c2a3a;font:400 16px/1.65 Figtree,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+article{max-width:620px;margin:0 auto;padding:40px 20px 72px}
+h1,h2{font-family:Bricolage,Figtree,sans-serif;font-weight:600;line-height:1.2;color:#10233b}
+h1{margin:28px 0 6px;font-size:30px;letter-spacing:-.01em}
+h2{margin:30px 0 6px;font-size:19px}
+p{margin:0 0 16px}
 a{color:#1f5c99}
-main{padding-block:0 56px}
-main p{margin:0 0 12px}
-ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}
-ol li{padding:14px 16px;border-radius:12px;background:#fff;counter-increment:n}
-ol h3:before{content:counter(n) ". ";color:#1f5c99}
-ol p{margin:0;font-size:14px}
-table{width:100%;border-collapse:collapse;border-radius:12px;background:#fff;overflow:hidden}
-th,td{padding:10px 16px;border-top:1px solid #e1e9f2;text-align:left;vertical-align:top}
-tr:first-child>*{border-top:0}
-th{width:32%;font-weight:500}
-pre{margin:0 0 12px;padding:14px 16px;border-radius:12px;background:#022851;color:#dfe9f5;font:400 13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
-code{font:inherit}
-abbr{text-decoration:none}
-ul{margin:0;padding-left:20px}
-ul li{margin-bottom:6px}
-.end{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:32px}
+.by{margin:0 0 24px;color:#52647a;font-size:14px}

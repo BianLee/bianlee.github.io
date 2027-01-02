@@ -147,7 +147,6 @@ ${sites.map(line).join('\n')}
 `);
 /* How it works, in short. The numbers that change are filled in here. */
 const PICTURES = sites.filter(picture).length, CODE = 'https://github.com/BianLee/bianlee.github.io/tree/main/ucdavis';
-const step = ([title, text]) => `<li><h3>${title}</h3><p>${text}</p></li>`, row = ([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
 mkdirSync(new URL('engineering/', here), {recursive: true});
 writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
 <!-- Made by ucdavis/page.mjs. Change that file, not this one. -->
@@ -159,56 +158,28 @@ writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
 <link rel="canonical" href="https://bianlee.github.io/ucdavis/engineering/">
 <meta property="og:title" content="How the UC Davis directory was built">
 <meta property="og:image" content="https://bianlee.github.io/ucdavis/share.jpg">
-<meta name="theme-color" content="#022851">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../icon.svg">
 <style>${read('engineering.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n+/g, '').trim()}</style>
 </head>
 <body>
-<header><div class="in">
-<p><a href="../">UC Davis personal websites</a></p>
+<article>
+<p class="by"><a href="../">UC Davis personal websites</a></p>
 <h1>How this site was built</h1>
-<p>A static page that updates itself every Monday. It has no server and no database.</p>
-</div></header>
-<main class="in">
-<h2>Every Monday</h2>
-<ol>
-${[
-    ['Find', 'A Node script on GitHub Actions collects about 10,000 addresses that could be someone’s website.'],
-    ['Check', 'It opens each one. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out.'],
-    ['Tag', 'Major, degree and class year are read from the site’s own words. If it’s unclear, the tag stays empty.'],
-    ['Photograph', `Chrome opens each new site and saves a small picture of about 12 KB. There are ${num(PICTURES)} now.`],
-    ['Test', 'The new page is tried in Chrome, Firefox and Safari’s engine. If anything breaks, the old page stays up.'],
-    ['Publish', 'The result is saved to GitHub, and GitHub Pages serves it.'],
-  ].map(step).join('\n')}
-</ol>
-<h2>Where the sites come from</h2>
-<table>
-${[
-    ['GitHub', 'Profiles, class projects, teammates, clubs, and website code that mentions UC Davis'],
-    ['ORCID and DBLP', 'Public researcher profiles that list UC Davis'],
-    ['Bluesky', 'Public profiles that mention UC Davis'],
-    ['Listed sites', 'Links from one person’s site to a friend’s'],
-    ['Exa', 'Web search by meaning, run by an AI agent'],
-    ['You', `<a href="${ADD}" target="_blank" rel="noopener">Add your site</a>`],
-  ].map(row).join('\n')}
-</table>
-<h2>How Exa fits in</h2>
-<p>Exa is a search engine made for AI. It isn’t part of the Monday script. Claude, the AI agent that helps build this site, calls it through <abbr title="Model Context Protocol">MCP</abbr>, a standard way to give an agent tools.</p>
-<pre><code>1. Claude asks Exa, for example:
-   “category:personal site UC Davis ecology PhD”
-2. Exa returns up to 100 pages and their text
-3. Claude keeps the real students and alumni
-4. The Monday script opens and tags them</code></pre>
-<p>About 60 searches gave 606 new addresses. After the script opened each one, about 500 made the list.</p>
-<h2>Why it loads fast</h2>
-<ul>
-<li>The page holds only the first ${FIRST} cards. The rest come in one file of about ${Math.round(gzipSync(readFileSync(new URL('cards.json', here))).length / 1024)} KB.</li>
-<li>Only the cards near your screen are drawn, and pictures load as you scroll.</li>
-<li>Search and filters run on your device. There is no framework and no tracking.</li>
-</ul>
-<p class="end"><a href="${CODE}" target="_blank" rel="noopener">Read the code</a> <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a> <a href="../">Back to the directory</a></p>
-</main>
+<p class="by">January 2027</p>
+<p>This directory is a static page that updates itself every Monday. There is no server and no database, only a few Node scripts that run on GitHub Actions and a page served by GitHub Pages.</p>
+<h2>Finding the sites</h2>
+<p>Each week a script collects about 10,000 addresses that could be someone’s personal website. Most come from GitHub: profiles, class projects, teammates, clubs, and website code that mentions UC Davis. Others come from public ORCID, DBLP and Bluesky profiles, and from links on sites that are already listed. People can also <a href="${ADD}" target="_blank" rel="noopener">add their own</a>.</p>
+<h2>Checking them</h2>
+<p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear the tag stays empty.</p>
+<h2>Searching with Exa</h2>
+<p>Exa is a search engine made for AI. It isn’t part of the Monday script. Claude, the AI agent that helps build this site, calls it through MCP, a standard way to give an agent tools. Claude sends a search such as “personal site, UC Davis, ecology PhD”, reads the up to 100 results that come back, and keeps the real students and alumni. Those go into a list that the script opens like any other address. About 60 searches gave 606 new addresses, and about 500 of them made the list.</p>
+<h2>Publishing</h2>
+<p>Chrome takes a picture of each new site, about 12 KB each and ${num(PICTURES)} so far. Then the new page is tested in Chrome, Firefox and Safari’s engine. If something breaks, the old page stays up.</p>
+<h2>Keeping it fast</h2>
+<p>The page itself holds only the first ${FIRST} cards. The rest come in one file of about ${Math.round(gzipSync(readFileSync(new URL('cards.json', here))).length / 1024)} KB, only the cards near your screen are drawn, and pictures load as you scroll. Search and filters run on your device. There is no framework and no tracking.</p>
+<p>The code is <a href="${CODE}" target="_blank" rel="noopener">on GitHub</a>. For questions, <a href="${DISCORD}" target="_blank" rel="noopener">ask on Discord</a>.</p>
+</article>
 </body>
 </html>
 `);
