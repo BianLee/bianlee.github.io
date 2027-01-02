@@ -2,7 +2,7 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}
 :root{--navy:#022851;--gold:#ffbf00;--ink:#10233b;--soft:#52647a;--line:#d3dde9;--sky:#e9f0f8;--card:#fff;--shade:#d2e1f1;--on:#022851;--lit:#1d4a80;--text:#022851;--link:#1f5c99;--dot:#c6d4e4;--side:clamp(16px,4vw,48px)}
 /* Dark mode: the script in the page's head adds the class. */
-.dark{color-scheme:dark;--ink:#e6edf6;--soft:#a3b4c8;--line:#2c3d53;--sky:#0c1520;--card:#17232f;--field:#24344a;--shade:#31455f;--on:#3168a8;--lit:#3a77bd;--text:#fff;--link:#86b8ec;--dot:transparent}
+.dark{color-scheme:dark;--ink:#e6edf6;--soft:#a3b4c8;--line:#2c3d53;--sky:#000;--card:#17232f;--field:#24344a;--shade:#31455f;--on:#3168a8;--lit:#3a77bd;--text:#fff;--link:#86b8ec;--dot:transparent}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 /* These do nothing without the script. */
