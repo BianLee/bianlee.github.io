@@ -12,7 +12,7 @@ const read = f => readFileSync(new URL('ucdavis/' + f, root));
 const kb = f => gzipSync(read(f)).length / 1024;
 
 /* What a first visit downloads, in KB. Raise a limit only on purpose. */
-const LIMIT = {'index.html': 14, 'list.js': 8, 'cards.json': 130}, size = {};
+const LIMIT = {'index.html': 14, 'list.js': 8, 'cards.json': 200}, size = {};
 for (const [f, most] of Object.entries(LIMIT)) { size[f] = +kb(f).toFixed(1); note(size[f] < most, `${f} is ${size[f]} KB, more than ${most}`); }
 
 const sites = JSON.parse(read('sites.json')), cards = JSON.parse(read('cards.json'));

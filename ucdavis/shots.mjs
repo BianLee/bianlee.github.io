@@ -33,7 +33,7 @@ async function main() {
       const end = new URL(page.url()).hostname; if (/^(www\.)?(google|bing|yahoo|duckduckgo)\.com$/.test(end)) { rmSync(at(f), {force: true}); throw new Error('sent on to ' + end); }
       const words = await Promise.race([page.evaluate(() => document.title + ' ' + (document.body?.innerText || '').slice(0, 1500)).catch(() => ''), sleep(8000).then(() => '')]);
       if (/domain (?:name |registration )?(?:is |has |may be )?(?:for sale|expired)|buy this domain|related searches|parked free/i.test(words)) { rmSync(at(f), {force: true}); throw new Error('parked'); }
-      if (/^\s*(?:just a moment|attention required|access denied|403 forbidden|404|page not found|site not found)|verify(?:ing)? (?:that )?you are (?:a )?human|checking your browser/i.test(words)) throw new Error('an error or a check for robots: ' + words.slice(0, 40).replace(/\s+/g, ' '));
+      if (/^\s*(?:just a moment|attention required|access denied|403 forbidden|404|page not found|site not found)|verify(?:ing)? (?:that )?you are (?:a )?human|checking your browser|request is being verified/i.test(words)) throw new Error('an error or a check for robots: ' + words.slice(0, 40).replace(/\s+/g, ' '));
       const take = async () => { const png = await page.screenshot({timeout: patient ? 60000 : 15000}), {channels} = await sharp(png).stats(); return {flat: Math.max(...channels.slice(0, 3).map(c => c.stdev)) < 4, image: await small(png)}; };
       let pic = await take();
       /* An almost empty picture can be a page that is still opening. */
