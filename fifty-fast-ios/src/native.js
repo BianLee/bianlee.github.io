@@ -44,14 +44,17 @@ addEventListener('resize', () => { if (app.seen && innerWidth !== wide) seen(0);
 /* ---------- progress ---------- */
 // iPhones may clear a web view's storage when space runs low, so progress is also kept in the app's own settings.
 const mine = () => Object.keys(localStorage).filter(k => k.startsWith(PRE));
+// The page saves these by itself as it opens. Alone they mean the storage was cleared, or the player is new.
+const OWN = ['photo-type', 'trial', 'front'], played = () => mine().some(k => !OWN.includes(k.slice(PRE.length)));
 let kept = '';
 async function backUp() {
+  if (!played()) return;   // never put an empty copy over a good one
   const all = JSON.stringify(Object.fromEntries(mine().map(k => [k, localStorage.getItem(k)])));
-  if (all === kept || all === '{}') return;
+  if (all === kept) return;
   kept = all; await quiet(Preferences.set({key: 'progress', value: all}));
 }
 async function restore() {
-  if (mine().length) return;
+  if (played()) return;
   const {value} = await Preferences.get({key: 'progress'});
   if (!value) return;
   for (const [k, v] of Object.entries(JSON.parse(value))) localStorage.setItem(k, v);
