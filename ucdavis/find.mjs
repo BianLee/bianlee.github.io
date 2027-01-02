@@ -427,7 +427,8 @@ async function main() {
   results.forEach((r, i) => {
     const j = jobs[i];
     let s = r.site;
-    if (!s) { why[r.why] = (why[r.why] || 0) + 1; if (r.why === 'does not open' || r.why === 'no time left') down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
+    if (!s) { why[r.why] = (why[r.why] || 0) + 1; /* One unclear reading of a site that is already listed isn't enough to take it off. */
+      if (/^(?:does not open|no time left|does not say UC Davis|not clearly theirs|no name)$/.test(r.why)) down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
     if (!s && QUICK) s = before.get(key(j.url));
     /* The whole name, where a site only gives a part of it. */
     if (s && whole.has(key(s.url))) s.name = whole.get(key(s.url));
