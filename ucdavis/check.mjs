@@ -78,6 +78,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     say(await page.evaluate(() => document.activeElement.matches('.tag[aria-pressed=true]')), 'the place is lost after pressing a tag with the keyboard');
     /* Dark mode goes on, stays after a reload, and goes off again. */
     const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark') && getComputedStyle(document.body).backgroundColor !== 'rgb(233, 240, 248)');
+    say(!await dark(), 'dark mode is on from the start');
     await page.click('#theme'); say(await dark(), 'dark mode does not go on');
     await page.reload({waitUntil: 'load'}); say(await dark(), 'dark mode is forgotten');
     await page.click('#theme'); say(!await dark(), 'dark mode does not go off');

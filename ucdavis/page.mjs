@@ -52,8 +52,8 @@ const wall = sites.filter(s => picture(s) && s.about && s.status && statSync(new
 /* One line per site. list.js makes the same cards from it. */
 const names = fields.map(f => f[0]);
 writeFileSync(new URL('cards.json', here), JSON.stringify({fields: names, sites: sites.map(s => [s.name, s.url, decodeURI(new URL(s.url).pathname) === new URL(s.url).pathname && shown(s.url) === shown(s.url).replace(/%/g, '') && shown(s.url) === s.url.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/(index\.html?)?$/, '') ? 0 : shown(s.url), s.about || 0, s.status ? s.status[0] : 0, s.level ? s.level[0] : 0, (s.fields || []).map(f => names.indexOf(f)), s.year || 0, picture(s) ? picture(s).replace('shots/', '').replace('.webp?v=', '.') : hue(s.url)])}).replace(/\],\[(?=")/g, '],\n['));
-/* Dark mode follows the device until someone presses the button; then the device remembers the choice. */
-const DARK = `try{var t=localStorage.ucdTheme}catch(e){}if(t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.classList.add('dark');`;
+/* Dark mode is off until someone presses the button; then the device remembers the choice. */
+const DARK = `try{if(localStorage.ucdTheme==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
 const choice = (k, label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([x, t]) => `<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${!x}">${t}</button>`).join('')}</div>`;
 
 writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
