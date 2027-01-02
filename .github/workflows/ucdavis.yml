@@ -34,7 +34,7 @@ jobs:
           SHOW_TAGS: ${{ github.ref_name != 'main' && '1' || '' }}
           # many addresses are looked up at the same time
           UV_THREADPOOL_SIZE: 64
-        run: node ucdavis/find.mjs ${{ inputs.mode == 'pictures' && 'quick' || inputs.mode == 'full' && ' ' || inputs.mode == 'clubs' && 'clubs github' || inputs.mode }}
+        run: node ucdavis/find.mjs ${{ inputs.mode == 'pictures' && 'quick' || inputs.mode == 'full' && ' ' || inputs.mode == 'clubs' && 'clubs' || inputs.mode }}
       - uses: actions/upload-artifact@v4
         with:
           name: sites

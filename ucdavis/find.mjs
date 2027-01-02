@@ -358,8 +358,10 @@ async function main() {
   if (process.env.SHOW_TAGS) results.forEach(r => { if (r.site) console.log('TAG ' + JSON.stringify([r.site.name, r.site.status || '', r.site.level || '', (r.site.fields || []).join('+'), r.site.year || '', r.say || ''])); });
   writeFileSync(new URL('sites.json', here), '[\n' + all.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
 }
-/* Looks for the members of student clubs in clubs.json, by their names on GitHub and by the addresses their names would have.
-   It only prints what it finds, and the right ones go in own.json by hand: node ucdavis/find.mjs clubs */
+/* Looks for the members of student clubs, teams and labs in clubs.json, by their names on GitHub and by the addresses their names
+   would have. It only prints what it finds ("CLUB" lines in the log), and the right ones go in "look" in own.json by hand, with
+   "club". clubs.json is a list such as [{"name": "Ana Smith", "club": "AggieWorks", "handle": "anasmith22"}]. It is made for one
+   search on a branch and never goes to main. Run it from the workflow with the mode "clubs". */
 async function clubs() {
   const all = read('clubs.json'), jobs = new Map(), flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
   const put = (c, site, more = {}) => { const url = site && address(site); if (url && !jobs.has(key(url))) jobs.set(key(url), {name: c.name, login: '', url, bio: '', club: c.club, ...more}); };
@@ -377,7 +379,7 @@ async function clubs() {
   }
   console.log(`${jobs.size} websites on the GitHub profiles of people with those names`);
   const tries = [];
-  if (!process.argv.includes('github')) for (const c of all) {
+  for (const c of all) {
     const w = c.name.normalize('NFD').replace(/[\u0300-\u036f']/g, '').toLowerCase().split(/[^a-z]+/), names = new Set([w[0] + w.at(-1), w.join('')]);
     if (c.handle) names.add(c.handle.replace(/-/g, ''));
     for (const n of names) for (const end of ['com', 'dev', 'me', 'net', 'io', 'design', 'xyz', 'tech', 'co', 'vercel.app', 'netlify.app', 'github.io', 'framer.website', 'framer.ai', 'webflow.io', 'myportfolio.com', 'wixsite.com']) tries.push([c, `${n}.${end}`]);

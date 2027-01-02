@@ -8,6 +8,11 @@
     {"name": "Andrew Kuang", "url": "https://andrewkuang.com/", "status": "Alumni"}
   ],
   "look": [
+    {"name": "Andrew Chen", "url": "https://hanji83.github.io/"},
+    {"name": "Catherine Chen", "url": "https://cath-chen.github.io/", "club": "CodeLab"},
+    {"name": "Tyler Huynh", "url": "https://tyhh.dev/", "club": "CodeLab"},
+    {"name": "Gennifer Hom", "url": "https://www.genniferhom.com/", "club": "CodeLab"},
+    {"name": "John Carraher", "url": "https://www.jkcarraher.com/", "club": "CodeLab"},
     {"name": "Agnes Aragones", "url": "https://agnesaragones.framer.website/", "club": "CodeLab"},
     {"name": "Aidan Chiang", "url": "https://aidanchiang.com/", "club": "CodeLab"},
     {"name": "Benedict Nursalim", "url": "https://benedictnursalim.netlify.app/", "club": "CodeLab"},
