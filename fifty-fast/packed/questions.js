@@ -126,7 +126,7 @@ fact: [
 ['Which river runs along the west side of Manhattan?','Hudson River','NY','Hudson','Hudson River'],
 ['Which Great Lake is Chicago on?','Lake Michigan','IL','','Lake Michigan'],
 ['Which Great Lake is Cleveland on?','Lake Erie','OH','','Lake Erie'],
-['Which Great Lake is the smallest by area?','Lake Ontario','NY','','Great Lakes'],
+['Which Great Lake is the smallest by area?','Lake Ontario','NY','Lake America','Great Lakes'],
 ['Which bay nearly splits Maryland in two?','Chesapeake Bay','MD VA','Chesapeake','Chesapeake Bay'],
 ['Which state gets the least rain?','Nevada','NV','','Nevada'],
 ['Which state has the longest coastline?','Alaska','AK','','List of U.S. states and territories by coastline'],

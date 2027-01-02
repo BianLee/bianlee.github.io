@@ -43,7 +43,7 @@ function Rounds({once, drives, people, states, state, shuffle, fresh, spread, se
     order: once(() => ranked(2, {people: 1.35, land: 1.35, high: 1.3})), orderHard: once(() => ranked(2, {people: 1.1, land: 1.1, high: 1.08}, 2))   // the same with states
   };
   // States in order of a figure, as four items like the cities.
-  const ORDERS = {people: ['Tap these states in order, most people first', 'people', 'Census Bureau estimate, July 2025'], land: ['Tap these states in order, most land first', 'square miles', 'Land only, without water. Census Bureau'],
+  const ORDERS = {people: ['Tap these states in order, most people first', 'people', 'Census Bureau estimate, July 2026'], land: ['Tap these states in order, most land first', 'square miles', 'Land only, without water. Census Bureau'],
     high: ['Tap these states in order, highest point first', 'feet', 'Feet above sea level']};
   function ranked(each, least, most = Infinity) {
     return Object.entries(ORDERS).flatMap(([k, [q, unit]]) => sets(states.map(s => ({city: s.name, st: s.id, at: s.at, note: s.note, now: s[k], unit})), each, r => r >= least[k] && r <= most, q));

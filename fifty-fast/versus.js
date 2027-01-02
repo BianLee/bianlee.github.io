@@ -30,7 +30,7 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
   // apart two places must be to count as easy or hard. `gap` measures that, as a plain difference unless told otherwise.
   function topics({populations, states, counties, weather, capitols}) {
     const known = populations.filter(p => p.well), ratio = (a, b) => a / b;
-    const census = 'Census Bureau estimate, July 2025', noaa = 'NOAA averages, 1991 to 2020';
+    const census = 'Census Bureau estimate, July 2025', census26 = 'Census Bureau estimate, July 2026', noaa = 'NOAA averages, 1991 to 2020';
     // The same places and gaps are asked about in both directions, so neither party is the answer more often.
     const vote = (what, places, source, digits) => {
       const show = p => `Harris ${p.v[0].toFixed(digits)}%, Trump ${p.v[1].toFixed(digits)}%`;
@@ -63,12 +63,12 @@ San Jose, CA; Myrtle Beach, SC; Savannah, GA; Orange, CA; Birmingham, AL`.split(
       land: {name: 'State size and age', run: 'question', asks: [
         {q: 'Which state is bigger', source: 'Census Bureau, counting water', by: p => p.v[4], show: p => `${n(p.v[4])} square miles`, gap: ratio, easy: [states, 1.8, 8], hard: [states, 1.06, 1.4],
           not: (a, b) => a.v[5] < b.v[5]},   // bigger only because of its water, like Michigan
-        {q: 'Which state has more people per square mile', source: 'People per square mile of land, July 2025', by: crowd, show: p => `${crowd(p) < 10 ? one(crowd(p)) : n(Math.round(crowd(p)))} people per square mile`, gap: ratio, easy: [states, 2.5, 20], hard: [states, 1.15, 1.7]},
+        {q: 'Which state has more people per square mile', source: 'People per square mile of land, July 2026', by: crowd, show: p => `${crowd(p) < 10 ? one(crowd(p)) : n(Math.round(crowd(p)))} people per square mile`, gap: ratio, easy: [states, 2.5, 20], hard: [states, 1.15, 1.7]},
         {q: 'Which state’s highest point is higher', source: 'Feet above sea level', by: p => p.v[7], show: p => `${n(p.v[7])} feet`, gap: ratio, easy: [states, 2.5], hard: [states, 1.1, 1.8]},
         {q: 'Which state joined the US first', source: 'The year it became a state', by: p => -p.v[8], show: p => `Joined in ${p.v[8]}`, easy: [states, 50], hard: [states, 5, 25]},
         {q: 'Which state has more national parks', source: 'National Park Service, 2026', by: p => p.name === 'Georgia' ? 0 : p.v[9], show: p => p.v[9] === 1 ? '1 national park' : `${p.v[9] || 'No'} national parks`, easy: [states, 2], hard: [states, 1, 1],
           off: (a, b) => a.v[9] === b.v[9]},   // Georgia got its first park at the end of 2026. Pairs are still made as before, so that the daily games stay the same, and those it now ties in are left out
-        {q: 'Which state has more people', source: census, by: p => p.v[6], show: p => `${n(p.v[6])} people`, gap: ratio, easy: [states, 1.6, 12], hard: [states, 1.05, 1.35]}]},
+        {q: 'Which state has more people', source: census26, by: p => p.v[6], show: p => `${n(p.v[6])} people`, gap: ratio, easy: [states, 1.6, 12], hard: [states, 1.05, 1.35]}]},
       weather: {name: 'Snow, heat and rain', run: 'question', asks: [
         wet('Which city gets more snow in a typical year', 0, x => `${inches(x)}${x ? ' of snow' : ''}`, 25, [6, 20]),
         wet('Which city has hotter summer days', 1, x => `${Math.round(x)}°F average summer high`, 10, [2.5, 7]),
