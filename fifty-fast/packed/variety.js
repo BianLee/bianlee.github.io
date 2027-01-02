@@ -357,7 +357,7 @@ const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette'
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
 const SIGHT_KINDS = [/Bridge$|Causeway$/, /^Lake | Lake$/, /Falls$/, /Sands$|Dunes$|Flats$|Craters|Petrified|Joshua/, /Everglades|Swamp|Congaree|Glacier|Geyser$|Spring$/, /Coast$|Cliffs$|Pictured|Haystack/,
 /Canyon|Gorge$|Bend$|Badlands|Cave$|Mesa/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Camel|Mountain$/, /Rocks?$|Red Rocks|Delicate|Landscape|Valley|Gods$|Devils|Shiprock/,
-/Lighthouse|Gateway|Needle|Sunsphere|Statue|Chrysler/, /Castle$|Ruins$|Biltmore/, /\b[Hh]ouse$|home$|birthplace$|Monticello|Graceland|Breakers|Ladies/, /Field$|Park$|Speedway|Downs$/, /Cathedral|Pueblo|Hall$|Pentagon|Hall of Fame|Parthenon|Auditorium|Museum$/,
+/Lighthouse$|Head Light$/, /Gateway|Needle|Sunsphere|Statue|Chrysler/, /Castle$|Ruins$|Biltmore/, /\b[Hh]ouse$|home$|birthplace$|Monticello|Graceland|Breakers|Ladies/, /Field$|Park$|Speedway|Downs$/, /Cathedral|Pueblo|Hall$|Pentagon|Hall of Fame|Parthenon|Auditorium|Museum$/,
 /University|College|High$/, /^Fort |Alamo/, /battlefield|Settlement|monument$|Mounds|USS|Motel/, /Sue$|Elephant|Whale|Cadillac|Palace/, /Beach$|Pier$|Walk$|Strip$|Square$/, /./], WILD = 9;
 const CLOSER = `lower 48 states has the longest: California, Texas, Louisiana
 state has the longest coastline: California, Florida, Hawaii
@@ -608,15 +608,14 @@ const port = AIRPORT.well.find(p => p.city === city && p.home === st);
 if (port && AIRPORT.well.filter(p => p.city === city).length === 1) add('What is this city’s airport code?', port.code, st, {...more, tell: city, wrong: rand => three(shuffle(AIRPORT.well.filter(p => p.city !== city && !port.near.includes(p.city)), rand)).map(p => p.code)});
 }
 });
-const kindOf = name => SIGHT_KINDS.findIndex(k => k.test(name)), wild = name => kindOf(name) < WILD && kindOf(name) > 0, sights = Object.entries(SIGHT_NAMES);
+const kinds = {}, kindOf = name => kinds[name] ??= SIGHT_KINDS.findIndex(k => k.test(name)), wild = name => kindOf(name) < WILD && kindOf(name) > 0, sights = [...Object.entries(SIGHT_NAMES), ...['Barnegat Lighthouse', 'Portland Head Light', 'Bodie Island Lighthouse'].map(n => ['', n])];
 list('sight', add => {
 for (const c of SIGHTS) {
 const id = c.st[0], more = {photo: c.photo, from: `${c.q}|${c.a}`, by: id, where: named(id)}, towns = townsOf(id), other = mate(id, '', c.photo);
 if (towns.length > 2) add('What is the capital of the state this is in?', CAPITALS[id], id, {...more, spot: [CAPITALS[id], id], wrong: () => three(towns)});
 if (other) add('Which of these cities is in the same state as this?', other[0], id, {...more, spot: [other[0], id], wrong: elsewhere(id, '')});
 const name = SIGHT_NAMES[c.photo]; if (!name) continue;
-const others = sights.filter(([, n]) => n !== name), like = others.filter(([, n]) => kindOf(n) === kindOf(name));
-add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => three([...new Set([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))])});
+add('What is this?', name, c.st[0], {photo: c.photo, from: `${c.q}|${c.a}`, by: c.st[0], wrong: rand => { const others = sights.filter(([, n]) => n.split('’')[0] !== name.split('’')[0]), like = others.filter(([, n]) => kindOf(n) === kindOf(name)); return three([...new Set([like, others.filter(([, n]) => wild(n) === wild(name)), others].flatMap(list => shuffle(list, rand)).map(x => x[1]))]); }});
 }
 });
 list('hall', add => {
@@ -821,18 +820,19 @@ if (mine.length > 2) for (const o of around(at(mine[0]), all.filter(o => !SQUADS
 }
 });
 list('team', add => {
-const all = LEAGUES.flatMap(l => TEAMS[l].map(squad).flatMap(t => t.names.map(name => ({...t, l, name})))), everywhere = Object.values(TEAMS).flat().flatMap(r => r[2].split('/'));
+const all = LEAGUES.flatMap(l => TEAMS[l].map(squad).flatMap(t => t.names.map(name => ({...t, l, name})))), everywhere = Object.values(TEAMS).flat().flatMap(r => r[2].split('/')),
+alone = new Set(everywhere.filter((n, i) => everywhere.indexOf(n) === i && everywhere.lastIndexOf(n) === i)), lone = all.filter(o => alone.has(o.name));
 for (const t of all) {
 const who = `the ${t.name} (${t.l})`, by = t.name, from = BANK.team.find(c => c.q.includes(`${t.place} ${t.l} team`)), more = {by, from: from && `${from.q}|${from.a}`};
-if (everywhere.filter(n => n === t.name).length === 1) add(`Which league do the ${t.name} play in?`, t.l, t.st, {...more, wrong: () => LEAGUES.filter(l => l !== t.l)});
-const one = everywhere.filter(n => n === t.name).length === 1, single = all.filter(o => everywhere.filter(n => n === o.name).length === 1);
-if (one) add(`Which of these is an ${t.l} team?`.replace('an MLB', 'a Major League Baseball'), t.name, t.st, {...more, wrong: rand => three(shuffle(single.filter(o => o.l !== t.l), rand)).map(o => o.name)});
+if (alone.has(t.name)) add(`Which league do the ${t.name} play in?`, t.l, t.st, {...more, wrong: () => LEAGUES.filter(l => l !== t.l)});
+const one = alone.has(t.name);
+if (one) add(`Which of these is an ${t.l} team?`.replace('an MLB', 'a Major League Baseball'), t.name, t.st, {...more, wrong: rand => three(shuffle(lone.filter(o => o.l !== t.l), rand)).map(o => o.name)});
 if (/area|former/.test(t.place) || t.name.includes(t.place)) continue;
-if (one) add(`Which of these teams is from ${t.place}?`, t.name, t.st, {...more, wrong: rand => three(shuffle(single.filter(o => away(o, t) && !/area|former/.test(o.place)), rand)).map(o => o.name)});
+if (one) add(`Which of these teams is from ${t.place}?`, t.name, t.st, {...more, wrong: rand => three(shuffle(lone.filter(o => away(o, t) && !/area|former/.test(o.place)), rand)).map(o => o.name)});
 add(`Where are ${who} from?`, t.place, t.st, {...more, wrong: rand => three(shuffle(all.filter(o => o.l === t.l && o.place !== t.place && away(o, t) && !/area|former/.test(o.place)), rand).filter((o, i, a) => a.findIndex(x => x.place === o.place) === i)).map(o => o.place)});
 if (t.st !== 'DC' && !(t.l === 'NFL' && t.place === 'New York') && !gives(t.place, t.st)) add(`Which state do ${who} play in?`, named(t.st), t.st, {...more});
 }
-const single = all.filter(t => everywhere.filter(n => n === t.name).length === 1 && !/area|former/.test(t.place) && !t.name.includes(t.place)), home = {}, from = t => { const c = BANK.team.find(c => c.q.includes(`${t.place} ${t.l} team`)); return c && `${c.q}|${c.a}`; };
+const single = all.filter(t => alone.has(t.name) && !/area|former/.test(t.place) && !t.name.includes(t.place)), home = {}, from = t => { const c = BANK.team.find(c => c.q.includes(`${t.place} ${t.l} team`)); return c && `${c.q}|${c.a}`; };
 for (const t of single) (home[t.place] ??= []).push(t);
 for (const [place, mine] of Object.entries(home)) {
 const list = shuffle(mine, seeded(place, 1)), n = Math.min(3, list.length), others = Object.keys(home).filter(o => home[o].length > 1 && away(home[o][0], mine[0]));

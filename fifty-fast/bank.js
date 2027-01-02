@@ -396,8 +396,9 @@ function areaChoices(c, rand) {
 }
 // The right team name and three from the nearest teams of the same league or level.
 // None may pass for the right one: a school with the same name, or one like it such as Eagles and Golden Eagles, is left out.
-const plain = name => name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/ies$/, 'y').replace(/s$/, '');
-const alike = (a, b) => { const last = x => plain(x.split(' ').at(-1)), [p, q] = [plain(a), plain(b)]; return p.includes(q) || q.includes(p) || last(a) === last(b); };
+const kept = f => { const all = new Map(); return x => { let y = all.get(x); if (y === undefined) all.set(x, y = f(x)); return y; }; };   // works each thing out only once
+const plain = kept(name => name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/ies$/, 'y').replace(/s$/, '')), ending = kept(name => plain(name.split(' ').at(-1)));
+const alike = (a, b) => { const p = plain(a), q = plain(b); return p.includes(q) || q.includes(p) || ending(a) === ending(b); };
 function squadChoices(c, day) {
   const me = SQUADS().get(c.q), rand = seeded(c.q, day), at = id => S[id].c, far = o => Math.hypot(at(o.st)[0] - at(me.st)[0], at(o.st)[1] - at(me.st)[1]);
   const others = me.pool.map(o => SQUADS().get(o.q)).filter(o => o !== me && !(me.place && o.place === me.place) && !o.names.some(n => me.right.some(a => alike(n, a))));
