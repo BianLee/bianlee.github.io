@@ -53,6 +53,7 @@ const text = html => plain(html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<
 
 /* Nor does the coding bootcamp that another company runs under the university's name. */
 const CAMP = /^(?:['’]s?)?(?:[ :|-]+[\w&-]+){0,5}[ -]+(?:boot ?camp|full[ -]stack web development)/i;
+const CLUB = /\bUC[\s-]?Davis\b|\bucdavis\b|\bUniversity of California\s*[,@–-]?\s*(?:at\s+)?Davis\b|\bAggie ?Works\b|\bCode ?Lab\b|\bHack ?Davis\b|\bCattlelog\b/i;
 /* True when the words next to "UC Davis" are about being a student there. */
 export function studies(s) {
   for (const m of s.matchAll(DAVIS)) {
@@ -119,7 +120,7 @@ const label = ({level, status, year, fields = []}) => ({...(status && {status}),
 /* An old address that a betting site or shop has taken over. */
 const TAKEN = /\bonline casinos?\b|\bcasino (?:experience|games|bonus)\b|\bpokies\b|\bslot (?:gacor|online)\b|\bsitus (?:judi|slot)\b|\bsports?book\b|\bbetting (?:site|odds)\b|\btogel\b/i;
 /* What the directory shows for one site, or why it isn't listed. */
-async function look({name, login, url, bio, sure, loose, listed, guess, register}) {
+async function look({name, login, url, bio, sure, loose, listed, guess, register, club}) {
   const may = sure || await welcome(url);
   if (!may) return {why: may === null ? 'does not open' : 'asks not to be indexed'};
   const page = await load(url);
@@ -158,15 +159,18 @@ async function look({name, login, url, bio, sure, loose, listed, guess, register
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && !inHost && !pathname.startsWith('/~')) return {why: 'lab, club or business'};
     if (GROUPNAME.test(`${name} ${title}`) || GROUP.test(name || '') || GROUP.test(title) || GROUP.test(about) || /(?:^|[.-])(?:\w*lab)(?:\.(?:org|com|net)|-|\.github\.io)/i.test(hostname)) return {why: 'lab, club or business'};
     /* An address made from a name can be another person's with the same name, so the site has to say UC Davis itself or link to the profile. */
-    if (guess && !html.toLowerCase().includes('github.com/' + login.toLowerCase())) bio = '';
+    if (guess && !login) bio = '';
+    else if (guess && !html.toLowerCase().includes('github.com/' + login.toLowerCase())) bio = '';
     /* Many alumni teach somewhere now. They count when the site says what they studied at UC Davis and not that they work there. */
     const was = tags([about, words]), alum = (listed || (was.status === 'Alumni' && was.level)) && !HERE.test(lead + ' . ' + words.slice(0, 1500));
     if (!alum && (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500)) || /\bprofessor\b/i.test(words.slice(0, 160)))) return {why: 'staff or faculty'};
     /* Professors have pages on the university's own computers too, and often only say "Professor" under their name. */
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && staff(words.slice(0, 2500)) && !/\b(?:student|candidate)\b/i.test(words.slice(0, 400))) return {why: 'staff or faculty'};
-    if (!studies(bio) && !studies(about + ' . ' + words) && !(BARE.test(bio) && STUDENT.test(words))) {
+    /* A member of a student club is a student, so their site only has to show that it is about that person and not a namesake. */
+    const ok = t => studies(t) || (club && CLUB.test(t));
+    if (!ok(bio) && !ok(about + ' . ' + words) && !(BARE.test(bio) && STUDENT.test(words))) {
       const more = await deeper();
-      if (!more.some(t => studies(t))) return {why: 'does not say UC Davis'};
+      if (!more.some(ok)) return {why: 'does not say UC Davis'};
     }
   }
   /* The tags: first from the site's first page and the bio, then from its other pages when something is missing. */
@@ -354,4 +358,39 @@ async function main() {
   if (process.env.SHOW_TAGS) results.forEach(r => { if (r.site) console.log('TAG ' + JSON.stringify([r.site.name, r.site.status || '', r.site.level || '', (r.site.fields || []).join('+'), r.site.year || '', r.say || ''])); });
   writeFileSync(new URL('sites.json', here), '[\n' + all.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
 }
+/* Looks for the members of student clubs in clubs.json, by their names on GitHub and by the addresses their names would have.
+   It only prints what it finds, and the right ones go in own.json by hand: node ucdavis/find.mjs clubs */
+async function clubs() {
+  const all = read('clubs.json'), jobs = new Map(), flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const put = (c, site, more = {}) => { const url = site && address(site); if (url && !jobs.has(key(url))) jobs.set(key(url), {name: c.name, login: '', url, bio: '', club: c.club, ...more}); };
+  for (let i = 0; i < all.length; i += 10) {
+    const part = all.slice(i, i + 10), q = '{' + part.map((c, n) => `s${n}:search(type:USER,first:60,query:${JSON.stringify(`"${c.name}" in:name`)}){nodes{... on User{login name bio company location websiteUrl ${PAGES}}}}`).join(' ') + '}';
+    const d = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})}).then(r => r.json()).catch(() => null);
+    if (!d?.data) { console.log('::warning::' + JSON.stringify(d?.errors || 'no answer').slice(0, 200)); continue; }
+    part.forEach((c, n) => { for (const u of d.data['s' + n]?.nodes || []) {
+      if (!u.login || flat(u.name || '') !== flat(c.name)) continue;
+      const more = {login: u.login, bio: `${u.bio || ''} . ${u.company || ''} . ${/davis/i.test(u.location || '') ? 'UC Davis' : ''}`};
+      put(c, u.websiteUrl, more);
+      for (const r of u.repositories.nodes) if (r.name.toLowerCase() === u.login.toLowerCase() + '.github.io') put(c, r.homepageUrl || 'https://' + r.name, more); else if (r.homepageUrl && /portfolio|personal|website|resume|homepage/i.test(r.name)) put(c, r.homepageUrl, more);
+    } });
+  }
+  console.log(`${jobs.size} websites on the GitHub profiles of people with those names`);
+  const tries = [];
+  for (const c of all) {
+    const w = c.name.normalize('NFD').replace(/[\u0300-\u036f']/g, '').toLowerCase().split(/[^a-z]+/), names = new Set([w[0] + w.at(-1), w.join('')]);
+    if (c.handle) names.add(c.handle.replace(/-/g, ''));
+    for (const n of names) for (const end of ['com', 'dev', 'me', 'net', 'io', 'design', 'xyz', 'tech', 'co', 'vercel.app', 'netlify.app', 'github.io', 'framer.website', 'framer.ai', 'webflow.io', 'myportfolio.com', 'wixsite.com']) tries.push([c, `${n}.${end}`]);
+    for (const end of ['vercel.app', 'netlify.app', 'webflow.io']) tries.push([c, `${w[0]}-${w.at(-1)}.${end}`]);
+  }
+  let next = 0;
+  await Promise.all(Array.from({length: 60}, async () => { while (next < tries.length) { const [c, h] = tries[next++]; if (/app$|github\.io$|myportfolio/.test(h) || await Promise.race([resolve4(h).catch(() => null), sleep(5000)])) put(c, 'https://' + h + '/', {guess: true}); } }));
+  const todo = [...jobs.values()], have = new Set(old.map(s => key(s.url))), why = {}; let i = 0;
+  console.log(`${todo.length} websites to open`);
+  await Promise.all(Array.from({length: 160}, async () => { while (i < todo.length) {
+    const j = todo[i++], r = await Promise.race([look(j).catch(() => ({why: 'does not open'})), sleep(45000).then(() => ({why: 'does not open'}))]);
+    if (r.site) console.log('CLUB ' + JSON.stringify([have.has(key(r.site.url)) ? 'listed' : 'new', j.club, j.name, r.site.url, r.site, j.guess ? 'guess' : j.bio])); else { why[r.why] = (why[r.why] || 0) + 1; if (!j.guess && r.why !== 'does not open') console.log('NOT ' + JSON.stringify([j.name, j.url, j.bio, r.why])); }
+  } }));
+  console.log('Left out:', why);
+}
+if (process.argv.includes('clubs')) { await clubs(); process.exit(0); }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { await main(); process.exit(0); }

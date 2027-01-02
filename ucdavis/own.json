@@ -1,5 +1,7 @@
 {
   "add": [
+    {"name": "Kent Williams", "url": "https://kent.land/"},
+    {"name": "Hanson Nguyen", "url": "https://hansonn.com/", "status": "Alumni", "level": "Undergraduate", "fields": ["Computer Engineering"]},
     {"name": "Bian Lee", "url": "https://bianlee.me/", "status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science", "Economics"], "year": 2025},
     {"name": "Shrey Gupta", "url": "https://shreygups.com/"},
     {"name": "Vijit Dua", "url": "https://vijitdua.com/"},
