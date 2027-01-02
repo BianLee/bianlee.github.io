@@ -36,12 +36,12 @@ if (new URL(to, location).href !== location.href) history.replaceState(history.s
 /* ---------- the browser's own way back ---------- */
 const TAB_OF = {topics: 1, places: 1, stats: 1};
 let trail = ['home'];
-function screen() {
+const shownNow = () => {
 const is = c => document.body.classList.contains(c);
 return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
-}
+};
 function follow() {
-const now = screen(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);
+const now = shownNow(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);
 if (now === was) return '';
 const beside = now === 'inside' || was === 'inside' || ['topics', 'shelf', 'places', 'stats', 'dare'].includes(was);
 if (now === 'home' || now === 'dare') { trail = [now]; return beside ? 'fade' : 'pop'; }

@@ -53,13 +53,13 @@ function address() {
 // a phone's back swipe shows the right screen underneath.
 const TAB_OF = {topics: 1, places: 1, stats: 1};
 let trail = ['home'];   // the screens that lead to the one that is up, which is the last
-function screen() {
+const shownNow = () => {   // not a function called screen: that would replace the browser's own
   const is = c => document.body.classList.contains(c);
   return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
-}
+};
 // Brings the trail up to date and says how the screen changed, for motion.js: push (further in), pop (back), rise (the result) or fade (beside it).
 function follow() {
-  const now = screen(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);   // a card opened from an answer is always a step further
+  const now = shownNow(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);   // a card opened from an answer is always a step further
   if (now === was) return '';
   const beside = now === 'inside' || was === 'inside' || ['topics', 'shelf', 'places', 'stats', 'dare'].includes(was);
   if (now === 'home' || now === 'dare') { trail = [now]; return beside ? 'fade' : 'pop'; }
