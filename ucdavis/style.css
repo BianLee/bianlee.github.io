@@ -68,8 +68,9 @@ main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circl
 select{flex:0 1 auto;max-width:200px;padding:0 30px 0 12px;appearance:none;background:var(--field,var(--sky)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23022851' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/10px;text-overflow:ellipsis}
 #state #sort{background-color:var(--card)}
 .dark select:not(.on){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3b4c8' stroke-width='2'/%3E%3C/svg%3E")}
-.dark select option{background:#17232f;color:#e6edf6}
-select.on{background-color:var(--gold);color:var(--navy)}
+.dark select option,.dark select.on option{background:#17232f;color:#e6edf6}
+select.on{background-color:var(--on);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
+select.on option{background:#fff;color:#10233b}
 .pick{display:flex;padding:3px}
 .pick button{padding:0 11px;border:0;border-radius:8px;background:none;color:var(--soft);font-weight:500;white-space:nowrap}
 .pick button[aria-pressed=true]{background:var(--on);color:#fff}
@@ -127,7 +128,7 @@ header p a,footer a{color:#fff}
 @media (max-width:1279px){
 #tools{gap:7px;margin-top:-28px;padding:8px;border-radius:15px;flex-wrap:nowrap}
 #filters{display:block;padding:0 14px;border:0;border-radius:10px;background:var(--field,var(--sky));font-weight:500}
-#filters.on{background:var(--gold);color:var(--navy)}
+#filters.on{background:var(--on);color:#fff}
 #more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:var(--card);box-shadow:0 16px 40px rgba(2,40,81,.28)}
 .open #more{display:flex}
 .stuck #more{top:100%;left:calc(-1*var(--side));right:calc(-1*var(--side));padding:0 var(--side) 12px;border-radius:0 0 16px 16px;box-shadow:0 16px 24px rgba(2,40,81,.2)}
@@ -135,12 +136,12 @@ header p a,footer a{color:#fff}
 }
 #find:focus,select:focus-visible,#filters:focus-visible,#theme:focus-visible,#clear:focus-visible,.pick button:focus-visible{background-color:var(--shade);color:var(--text)}
 #state #sort:focus-visible{background-color:var(--shade)}
-select.on:focus-visible,#filters.on:focus-visible{background-color:#f0ae00;color:var(--navy)}
+select.on:focus-visible,#filters.on:focus-visible{background-color:var(--lit);color:#fff}
 .pick button[aria-pressed=true]:focus-visible{background-color:var(--lit);color:#fff}
 @media (hover:hover){
 #find:hover,select:hover,#filters:hover,#theme:hover,#clear:hover,.pick button:hover{background-color:var(--shade);color:var(--text)}
 #state #sort:hover{background-color:var(--shade)}
-select.on:hover,#filters.on:hover{background-color:#f0ae00;color:var(--navy)}
+select.on:hover,#filters.on:hover{background-color:var(--lit);color:#fff}
 .pick button[aria-pressed=true]:hover{background-color:var(--lit);color:#fff}
 }
 #tools button,#tools input,select,#clear{transition:background-color .12s}

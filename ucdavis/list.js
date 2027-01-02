@@ -131,11 +131,10 @@ $('filters').onclick = () => { const open = !$('tools').classList.contains('open
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#tools')) panel(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tools').classList.contains('open')) { panel(false); $('filters').focus(); } });
 
-/* Dark mode. Without a choice of their own, people get what their device uses. */
+/* Dark mode is off until someone turns it on. */
 const dark = yes => { root.classList.toggle('dark', yes); $('theme').setAttribute('aria-pressed', yes); };
 $('theme').onclick = () => { const yes = !root.classList.contains('dark'); dark(yes); try { localStorage.ucdTheme = yes ? 'dark' : 'light'; } catch {} };
 dark(root.classList.contains('dark'));
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { let own; try { own = localStorage.ucdTheme; } catch {} if (!own) dark(e.matches); });
 
 for (const [k, x] of new URLSearchParams(location.search)) if (k in on) on[k] = x;
 for (const k of ['field', 'year', 'sort']) if (![...$(k).options].some(o => o.value === on[k])) on[k] = '';

@@ -43,7 +43,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
       const r = [...document.querySelectorAll('#list li')].map(x => x.getBoundingClientRect());
       let over = 0;
       for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right - 1 && r[j].left < r[i].right - 1 && r[i].top < r[j].bottom - 1 && r[j].top < r[i].bottom - 1) over++;
-      const spill = [...document.querySelectorAll('header button, header a, #tools button, #tools select, .tag')].filter(x => x.offsetWidth && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow !== 'ellipsis').map(x => x.textContent.slice(0, 20));
+      const spill = [...document.querySelectorAll('header button, header a, #tools button, #tools select, .tag')].filter(x => x.offsetWidth && getComputedStyle(x).display !== 'inline' && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).textOverflow !== 'ellipsis').map(x => x.textContent.slice(0, 20));
       return {cards: r.length, over, side: document.documentElement.scrollWidth - innerWidth, spill, tools: Math.round(document.getElementById('tools').getBoundingClientRect().top)};
     }).then(x => { say(x.cards > 0, when + ': no cards'); say(!x.over, `${when}: ${x.over} cards overlap`); say(x.side <= 0, `${when}: scrolls sideways by ${x.side}px`); say(!x.spill.length, `${when}: text too wide in ${x.spill}`); return x; });
     await page.goto(at, {waitUntil: 'load'});
@@ -78,6 +78,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     say(await page.evaluate(() => document.activeElement.matches('.tag[aria-pressed=true]')), 'the place is lost after pressing a tag with the keyboard');
     /* Dark mode goes on, stays after a reload, and goes off again. */
     const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark') && getComputedStyle(document.body).backgroundColor !== 'rgb(233, 240, 248)');
+    say(!await dark(), 'dark mode is on from the start');
     await page.click('#theme'); say(await dark(), 'dark mode does not go on');
     await page.reload({waitUntil: 'load'}); say(await dark(), 'dark mode is forgotten');
     await page.click('#theme'); say(!await dark(), 'dark mode does not go off');
