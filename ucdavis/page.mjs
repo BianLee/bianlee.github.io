@@ -72,7 +72,7 @@ ${''/* An iPhone zooms in on a field with small text unless the page names a lar
 <div id="top">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
-<p>${COUNT} sites made by students and alumni, and a program looks for more every week.</p>
+<p>Directory of ${COUNT} sites made by UC Davis students and alumni. Updated every week.</p>
 <div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}" target="_blank" rel="noopener">Add yours</a></div>
 </div>
 ${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => { const col = wall.filter((_, i) => i % 3 === c).map(s => `<img src="${picture(s)}" alt="" width="560" height="350" loading="lazy" decoding="async">`).join(''); return `<div>${col}${col}</div>`; }).join('')}</div>` : ''}
