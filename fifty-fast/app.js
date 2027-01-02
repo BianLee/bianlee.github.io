@@ -37,7 +37,7 @@ const homeTitle = document.title, TITLES = {daily: 'Today’s game', learn: 'Lea
 const SITE = !window.FiftyFastApp && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /^\/(fifty-fast\/|knowmy50\/)(index\.html|(learn|states-visited-map|stats|daily-us-geography-game)\/)?$/.test(location.pathname) && '/knowmy50/';
 const going = () => root.hasAttribute('data-going');   // Learn, for one, is about to open (start.js)
 // Opened at the address of Learn, the address stays as it is. Learn may be open by now or not yet.
-if (SITE && !START.stays) history.replaceState(history.state?.deep ? {deep: false} : history.state, '', SITE + location.search + location.hash);
+if (SITE && !START.stays) history.replaceState(history.state?.deep ? {deep: 0} : history.state, '', SITE + location.search + location.hash);
 function address() {
   if (!SITE) return;
   const name = START.card || ['learn', 'places', 'stats'].find(k => document.body.classList.contains(k)), slug = ADDRESS[name?.startsWith('vs-') ? 'vs' : name];
@@ -47,27 +47,59 @@ function address() {
 }
 
 /* ---------- the browser's own way back ---------- */
-// The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. While the player is past the
-// start page, or has a pop-up open on it, there is one extra step in the browser's history. Going back uses it up, and then does what the Back on screen does.
-// A step is {deep: false} for the page as it was opened, or {deep: true} for the extra one.
-const atStart = () => !document.querySelector('dialog[open]') && (document.body.classList.contains('home') && !root.dataset.group || document.body.classList.contains('dare'));
-let quiet = false;   // the game itself is taking the extra step away
-function steps() {
-  if (quiet || going()) return;
-  if (!history.state) history.replaceState({deep: false}, '', SITE ? SITE + location.search + location.hash : undefined);   // the start page comes before whatever was opened
-  if (atStart() === !history.state.deep) { if (history.state.deep) address(); else document.title = homeTitle; return; }
-  if (atStart()) { document.title = homeTitle; quiet = true; history.back(); } else { history.pushState({deep: true}, ''); address(); }
+// The whole game is one page, so a phone's back swipe or button used to leave the site from any screen. Instead every screen past the start page
+// is a step of its own in the browser's history, and so is an open pop-up. Going back uses a step up and then does what the Back on screen does.
+// A step is {deep: 0} for the page as it was opened, {deep: 1} for the screen after it, and so on. One step for each screen also means that
+// a phone's back swipe shows the right screen underneath.
+const TAB_OF = {topics: 1, places: 1, stats: 1};
+let trail = ['home'];   // the screens that lead to the one that is up, which is the last
+const shownNow = () => {   // not a function called screen: that would replace the browser's own
+  const is = c => document.body.classList.contains(c);
+  return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
+};
+// Brings the trail up to date and says how the screen changed, for motion.js: push (further in), pop (back), rise (the result) or fade (beside it).
+function follow() {
+  const now = shownNow(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);   // a card opened from an answer is always a step further
+  if (now === was) return '';
+  const beside = now === 'inside' || was === 'inside' || ['topics', 'shelf', 'places', 'stats', 'dare'].includes(was);
+  if (now === 'home' || now === 'dare') { trail = [now]; return beside ? 'fade' : 'pop'; }
+  if (now === 'end' && was === 'play' || now === 'play' && was === 'end') { trail[trail.length - 1] = now; return now === 'end' ? 'rise' : 'push'; }
+  if (at >= 0) { trail.length = at + 1; return was === 'inside' ? 'fade' : 'pop'; }
+  if (TAB_OF[now]) { trail = ['home', now]; return 'fade'; }
+  trail.push(now); return now === 'inside' ? 'fade' : 'push';
 }
+const level = () => trail.length - 1 + !!document.querySelector('dialog[open]');
+let quiet = false, swiped = false;   // quiet: the game itself is taking steps away. swiped: the browser has already shown the way back
+function moved() { const how = follow(); if (how) window.MOVED?.(how, swiped); }
+function steps() {
+  if (going()) return;
+  moved(); if (quiet) return;
+  if (!history.state) history.replaceState({deep: 0}, '', SITE ? SITE + location.search + location.hash : undefined);   // the start page comes before whatever was opened
+  const now = level(), deep = +history.state.deep || 0;
+  if (!now) document.title = homeTitle;
+  if (now < deep) { quiet = true; history.go(now - deep); return; }
+  for (let n = deep + 1; n <= now; n++) history.pushState({deep: n}, '');
+  if (now) address();
+}
+// motion.js changes the screen a moment after the tap. The step is made during the tap, or going back in that moment would leave the game.
+// If the screen turns out to lead elsewhere, steps() sets it right.
+window.AHEAD = () => { if (!quiet && history.state) history.pushState({deep: (+history.state.deep || 0) + 1}, ''); };
+window.SETTLE = () => steps();
 const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
-addEventListener('popstate', () => {
+// An iPhone slides the old screen away itself as the player swipes back. Newer versions say so; older ones always do it.
+const slides = e => e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('popstate', e => {
   if (!history.state) return;   // a friend's link opened in this tab, which game.js deals with
   if (quiet) { quiet = false; noLink(); return steps(); }
-  if (!history.state.deep && !atStart()) {
-    noLink();   // or the friend's link that this round came from would open again
+  const deep = +history.state.deep || 0; swiped = slides(e);
+  if (level() > deep) noLink();   // or the friend's link that this round came from would open again
+  for (let was = Infinity; level() > deep && level() < was;) {   // a round with answers goes to its result first, which is no step back
+    was = level();
     const box = document.querySelector('dialog[open]');
     if (box) box.close(); else ([$('group-back'), $('back'), $('places-back')].find(b => b.checkVisibility()) || $('menu')).click();
+    moved();
   }
-  steps();
+  steps(); swiped = false;
 });
 history.scrollRestoration = 'manual';   // game.js puts the start page back where it was
 const screens = new MutationObserver(steps);

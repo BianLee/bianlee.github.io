@@ -25,7 +25,7 @@ quick: 'us-geography-quiz', trivia: 'us-trivia', learn: 'learn', places: 'states
 const homeTitle = document.title, TITLES = {daily: 'Today’s game', learn: 'Learn', places: 'Places you’ve been', stats: 'Stats'};
 const SITE = !window.FiftyFastApp && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && /^\/(fifty-fast\/|knowmy50\/)(index\.html|(learn|states-visited-map|stats|daily-us-geography-game)\/)?$/.test(location.pathname) && '/knowmy50/';
 const going = () => root.hasAttribute('data-going');
-if (SITE && !START.stays) history.replaceState(history.state?.deep ? {deep: false} : history.state, '', SITE + location.search + location.hash);
+if (SITE && !START.stays) history.replaceState(history.state?.deep ? {deep: 0} : history.state, '', SITE + location.search + location.hash);
 function address() {
 if (!SITE) return;
 const name = START.card || ['learn', 'places', 'stats'].find(k => document.body.classList.contains(k)), slug = ADDRESS[name?.startsWith('vs-') ? 'vs' : name];
@@ -34,24 +34,51 @@ document.title = slug ? `${TITLES[name] || CARDS[name][0]} | KnowMy50` : homeTit
 if (new URL(to, location).href !== location.href) history.replaceState(history.state, '', to);
 }
 /* ---------- the browser's own way back ---------- */
-const atStart = () => !document.querySelector('dialog[open]') && (document.body.classList.contains('home') && !root.dataset.group || document.body.classList.contains('dare'));
-let quiet = false;
-function steps() {
-if (quiet || going()) return;
-if (!history.state) history.replaceState({deep: false}, '', SITE ? SITE + location.search + location.hash : undefined);
-if (atStart() === !history.state.deep) { if (history.state.deep) address(); else document.title = homeTitle; return; }
-if (atStart()) { document.title = homeTitle; quiet = true; history.back(); } else { history.pushState({deep: true}, ''); address(); }
+const TAB_OF = {topics: 1, places: 1, stats: 1};
+let trail = ['home'];
+const shownNow = () => {
+const is = c => document.body.classList.contains(c);
+return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
+};
+function follow() {
+const now = shownNow(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);
+if (now === was) return '';
+const beside = now === 'inside' || was === 'inside' || ['topics', 'shelf', 'places', 'stats', 'dare'].includes(was);
+if (now === 'home' || now === 'dare') { trail = [now]; return beside ? 'fade' : 'pop'; }
+if (now === 'end' && was === 'play' || now === 'play' && was === 'end') { trail[trail.length - 1] = now; return now === 'end' ? 'rise' : 'push'; }
+if (at >= 0) { trail.length = at + 1; return was === 'inside' ? 'fade' : 'pop'; }
+if (TAB_OF[now]) { trail = ['home', now]; return 'fade'; }
+trail.push(now); return now === 'inside' ? 'fade' : 'push';
 }
+const level = () => trail.length - 1 + !!document.querySelector('dialog[open]');
+let quiet = false, swiped = false;
+function moved() { const how = follow(); if (how) window.MOVED?.(how, swiped); }
+function steps() {
+if (going()) return;
+moved(); if (quiet) return;
+if (!history.state) history.replaceState({deep: 0}, '', SITE ? SITE + location.search + location.hash : undefined);
+const now = level(), deep = +history.state.deep || 0;
+if (!now) document.title = homeTitle;
+if (now < deep) { quiet = true; history.go(now - deep); return; }
+for (let n = deep + 1; n <= now; n++) history.pushState({deep: n}, '');
+if (now) address();
+}
+window.AHEAD = () => { if (!quiet && history.state) history.pushState({deep: (+history.state.deep || 0) + 1}, ''); };
+window.SETTLE = () => steps();
 const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
-addEventListener('popstate', () => {
+const slides = e => e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('popstate', e => {
 if (!history.state) return;
 if (quiet) { quiet = false; noLink(); return steps(); }
-if (!history.state.deep && !atStart()) {
-noLink();
+const deep = +history.state.deep || 0; swiped = slides(e);
+if (level() > deep) noLink();
+for (let was = Infinity; level() > deep && level() < was;) {
+was = level();
 const box = document.querySelector('dialog[open]');
 if (box) box.close(); else ([$('group-back'), $('back'), $('places-back')].find(b => b.checkVisibility()) || $('menu')).click();
+moved();
 }
-steps();
+steps(); swiped = false;
 });
 history.scrollRestoration = 'manual';
 const screens = new MutationObserver(steps);

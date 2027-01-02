@@ -56,6 +56,7 @@ addEventListener("error", e => { if (e.target.matches?.("script[src],link[rel=st
 :root[data-theme=dark]{color-scheme:dark;--sea:#000;--ink:#fff;--accent:#fff;--red:#ff5c5c;--page:#000;--fill:#242426;--quiet:#39393c;--focus:#39393c;--rule:#434347;--water:#111;--knob:#4b4b4f;--done:#66666c;--most:#98989e;--half:#4c4c51;--lift:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{overflow-x:clip}   /* so that body clips too, and a screen sliding in never makes the page wider */
 body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-body)/var(--l-text) Overpass,"Segoe UI",sans-serif;overflow-x:clip}
 #app{min-height:100%;display:flex;flex-direction:column;max-width:var(--w-page);margin:auto;padding:0 max(16px,3vw) 24px}
 .play #app{height:100%}
@@ -175,7 +176,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="home.css?v=4fb196d3">
 <link rel="stylesheet" href="stats.css?v=c2aca2d7">
 <link rel="stylesheet" href="board.css?v=c5d23b54">
-<link rel="stylesheet" href="phone.css?v=98454f32">
+<link rel="stylesheet" href="phone.css?v=c945d1c4">
 <link rel="stylesheet" href="maptap.css?v=f3aed37d">
 <link rel="stylesheet" href="picks.css?v=0cc0c7d0">
 <link rel="stylesheet" href="versus.css?v=6312f9c3">
@@ -183,7 +184,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="pin.css?v=7b93d868">
 <link rel="stylesheet" href="mystery.css?v=470d915c">
 <link rel="stylesheet" href="places.css?v=9863ea34">
-<link rel="stylesheet" href="photos.css?v=83e47f79">
+<link rel="stylesheet" href="photos.css?v=6baad2e5">
 <link rel="stylesheet" href="play.css?v=de64d74d">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
 <link rel="stylesheet" href="learn.css?v=9020a252">
@@ -191,7 +192,7 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="profile.css?v=5d4c8baa">
 <link rel="stylesheet" href="tabs.css?v=17cb102d">
 <link rel="stylesheet" href="welcome.css?v=7051005c">
-<link rel="stylesheet" href="hover.css?v=cc2b10f0">
+<link rel="stylesheet" href="hover.css?v=ffdba5cb">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=a6baa1e6">
 <link id="mystery" rel="preload" as="fetch" fetchpriority="low" crossorigin href="mystery.txt?v=8efa60a0">
 <link id="airports" rel="preload" as="fetch" fetchpriority="low" crossorigin href="airports.txt?v=38d88b2c">
@@ -200,9 +201,10 @@ header{grid-column:1/-1}
 <link id="counties" rel="preload" as="fetch" fetchpriority="low" crossorigin href="counties.txt?v=f7ce138e">
 <link id="weather" rel="preload" as="fetch" fetchpriority="low" crossorigin href="weather.txt?v=7e2e438b">
 <link id="drives" rel="preload" as="fetch" fetchpriority="low" crossorigin href="trips.txt?v=5f45f430">
+<link rel="soon" href="motion.js?v=5f28ae9e">
 <link rel="soon" href="story.js?v=d6c32d11">
 <link rel="soon" href="places.js?v=9f3174a3">
-<link rel="soon" href="cards-more.js?v=165e47c0">
+<link rel="soon" href="cards-more.js?v=474096ea">
 <link rel="soon" href="progress.js?v=dd4fda73">
 <link rel="soon" href="cloud-config.js?v=e56e9f8e">
 <link rel="soon" href="visits.js?v=8e508890">
@@ -211,7 +213,7 @@ header{grid-column:1/-1}
 <link rel="soon" href="board.js?v=d5429526">
 <link rel="soon" href="profile.js?v=94cd3ee4">
 <link id="spots" rel="idle" href="spots.txt?v=6043c814">
-<link id="variety" rel="idle" href="variety.js?v=e7c81170">
+<link id="variety" rel="idle" href="variety.js?v=a3675df6">
 <link id="outlines" rel="idle" href="outlines.js?v=d9cde1e6">
 <link id="places" rel="later" href="places.txt?v=4524d61d">
 <script src="map.js?v=d4fe2d92"></script>
@@ -284,7 +286,7 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="data.js?v=c4a884c7"></script>
 <script fetchpriority="low" src="questions.js?v=5cd550af"></script>
 <script fetchpriority="low" src="colleges.js?v=52f15623"></script>
-<script fetchpriority="low" src="cards.js?v=365badc3"></script>
+<script fetchpriority="low" src="cards.js?v=6832f997"></script>
 <script fetchpriority="low" src="stats.js?v=ad522533"></script>
 <script fetchpriority="low" src="challenge.js?v=fba09200"></script>
 <script fetchpriority="low" src="maptap.js?v=7c1a3b6b"></script>
@@ -295,7 +297,7 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="rounds.js?v=148488f7"></script>
 <script fetchpriority="low" src="mystery.js?v=1d5bfd83"></script>
 <script fetchpriority="low" src="learn-page.js?v=7b556396"></script>
-<script fetchpriority="low" src="bank.js?v=3f8bfbee"></script>
+<script fetchpriority="low" src="bank.js?v=16ac0ce5"></script>
 <script fetchpriority="low" src="game.js?v=082365c3"></script>
-<script fetchpriority="low" src="app.js?v=6abf66ce"></script>
+<script fetchpriority="low" src="app.js?v=0161f49a"></script>
 </body></html>

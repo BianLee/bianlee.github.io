@@ -79,6 +79,15 @@ const bar = () => {
 };
 new MutationObserver(bar).observe(root, {attributes: true, attributeFilter: ['data-theme']}); bar();
 
+/* ---------- swiping back ---------- */
+// The app's own part (CapacitorView.swift) has the gesture; here it is told when it may be used.
+let may = null;
+const swipe = () => {
+  const on = !document.body.classList.contains('play') && !document.querySelector('dialog[open]');
+  if (on !== may) window.webkit?.messageHandlers?.swipeBack?.postMessage(may = on);
+};
+new MutationObserver(swipe).observe(document.body, {attributes: true, attributeFilter: ['class', 'open'], subtree: true}); swipe();
+
 /* ---------- the old daily reminder ---------- */
 // Version 1.0 could set one. It is gone since 1.1 (Bian's choice), so reminders still waiting on a phone are taken back.
 localStorage.removeItem(PRE + 'reminder');

@@ -4,18 +4,24 @@ on:
   schedule:
     - cron: '17 11 * * 1'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: full looks everywhere, quick only looks again at the sites already listed, pictures is quick and takes every picture again, clubs only prints the members of clubs.json that it finds, check only tests the page in three browsers
+        type: choice
+        options: [full, quick, pictures, clubs, check]
+        default: full
   push:
     branches: [main]
-    paths: [ucdavis/find.mjs, ucdavis/own.json]
+    paths: [ucdavis/find.mjs, ucdavis/own.json, ucdavis/people.json]
 permissions:
-  contents: write
-  pages: write
+  contents: read
 concurrency:
   group: ucdavis-${{ github.ref }}
 jobs:
   find:
+    if: ${{ inputs.mode != 'check' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,21 +32,115 @@ jobs:
       - name: Find the sites
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SHOW_TAGS: ${{ github.ref_name != 'main' && '1' || '' }}
           # many addresses are looked up at the same time
           UV_THREADPOOL_SIZE: 64
-        run: node ucdavis/find.mjs
-      - name: Make the page
-        run: if [ -f ucdavis/page.mjs ]; then node ucdavis/page.mjs; fi
+        run: node ucdavis/find.mjs ${{ inputs.mode == 'pictures' && 'quick' || inputs.mode == 'full' && ' ' || inputs.mode == 'clubs' && 'clubs' || inputs.mode }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites
+          path: ucdavis/sites.json
+          retention-days: 3
+  # Opens strangers' pages in a browser, so this part may not change anything in the repository.
+  pictures:
+    needs: find
+    if: ${{ needs.find.result == 'success' && inputs.mode != 'clubs' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: ucdavis
+      - name: Take the pictures
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts=false playwright-core@1 sharp@0.34
+          node ucdavis/shots.mjs ${{ inputs.mode == 'pictures' && 'all' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: |
+            ucdavis/shots
+            ucdavis/shots.json
+          retention-days: 3
+  # Tries the new page in three browsers. When something is broken, nothing goes live.
+  check:
+    needs: [find, pictures]
+    if: ${{ !cancelled() && (inputs.mode == 'check' || needs.find.result == 'success' && inputs.mode != 'clubs') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: needs.find.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: ucdavis
+      - if: needs.pictures.result == 'success'
+        run: rm -rf ucdavis/shots
+      - if: needs.pictures.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: pictures
+          path: ucdavis
+      - name: Try the page
+        run: |
+          node ucdavis/page.mjs
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium firefox webkit
+          node ucdavis/check.mjs chromium firefox webkit
+  save:
+    needs: [find, pictures, check]
+    # The list is saved even when the pictures fail.
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.check.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the newest version, in case the page changed while the sites were being read
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: ucdavis
+      - if: needs.pictures.result == 'success'
+        run: rm -rf ucdavis/shots
+      - if: needs.pictures.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: pictures
+          path: ucdavis
       - name: Save
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
+          node ucdavis/page.mjs
           git add ucdavis
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update the UC Davis personal sites"
+          git commit -qm "Update the UC Davis personal sites"
           git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:$BRANCH"

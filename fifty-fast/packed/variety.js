@@ -335,7 +335,9 @@ WA: Which state’s capitol looks out at Puget Sound and the Olympic Mountains?
 WV: Which state’s capitol faces the Kanawha River?
 WI: Which state’s capitol has a statue on top with a badger on her helmet?
 WY: Which state’s capitol hosted the meetings that wrote votes for women into its constitution?`;
-const SIGHT_NAMES = {'fly-geyser': 'Fly Geyser', 'notre-dame': 'University of Notre Dame', dartmouth: 'Dartmouth College', princeton: 'Princeton University',
+const SIGHT_NAMES = {'milwaukee-art': 'Milwaukee Art Museum', 'big-manitou': 'Big Manitou Falls', 'ha-ha-tonka': 'Ha Ha Tonka Castle', 'elvis-birthplace': 'Elvis Presley’s birthplace', 'fort-union': 'Fort Union Trading Post', 'lake-willoughby': 'Lake Willoughby', 'camels-hump': 'Camel’s Hump', 'garden-of-gods': 'Garden of the Gods', 'providence-canyon': 'Providence Canyon', 'perrine-bridge': 'Perrine Bridge', causeway: 'Lake Pontchartrain Causeway', 'gay-head': 'Gay Head Cliffs', tahquamenon: 'Tahquamenon Falls', 'lift-bridge': 'Aerial Lift Bridge', 'paterson-falls': 'Paterson Great Falls', 'cathedral-gorge': 'Cathedral Gorge',
+'gillette-castle': 'Gillette Castle', 'windsor-ruins': 'Windsor Ruins', 'mushroom-rock': 'Mushroom Rock', 'elephant-rocks': 'Elephant Rocks', 'salem-sue': 'Salem Sue', 'blackwater-falls': 'Blackwater Falls', 'independence-rock': 'Independence Rock', 'tallulah-gorge': 'Tallulah Gorge', 'navy-pier': 'Navy Pier', 'crazy-horse': 'Crazy Horse Memorial', sunsphere: 'Sunsphere', 'cadillac-ranch': 'Cadillac Ranch', 'stone-arch': 'Stone Arch Bridge', 'redfish-lake': 'Redfish Lake',
+'fly-geyser': 'Fly Geyser', 'notre-dame': 'University of Notre Dame', dartmouth: 'Dartmouth College', princeton: 'Princeton University',
 'burnside-bridge': 'Burnside’s Bridge', 'turner-falls': 'Turner Falls', 'hampton-beach': 'Hampton Beach', 'mount-scott': 'Mount Scott', chocorua: 'Mount Chocorua', antelope: 'Antelope Canyon', breakers: 'The Breakers', 'fort-sumter-now': 'Fort Sumter', 'painted-ladies': 'Painted Ladies', shiprock: 'Shiprock', snoqualmie: 'Snoqualmie Falls', 'twain-house': 'Mark Twain’s home', 'mount-vernon': 'George Washington’s home',
 'cumberland-falls': 'Cumberland Falls', 'seneca-rocks': 'Seneca Rocks', 'valley-of-fire': 'Valley of Fire', ryman: 'Ryman Auditorium', gettysburg: 'Gettysburg battlefield', 'state-AL': 'Edmund Pettus Bridge', 'also-AL': 'USS Alabama', 'state-AK': 'Mendenhall Glacier', denali: 'Denali', 'horseshoe-bend': 'Horseshoe Bend', 'grand-canyon': 'Grand Canyon', 'monument-valley': 'Monument Valley',
 'state-CA': 'Golden Gate Bridge', hollywood: 'Hollywood Sign', 'state-CO': 'Maroon Bells', 'mesa-verde': 'Mesa Verde', 'red-rocks': 'Red Rocks Amphitheatre', 'state-FL': 'Seven Mile Bridge', everglades: 'Everglades', apollo: 'Apollo 11',
@@ -352,8 +354,8 @@ alamo: 'The Alamo', 'state-UT': 'Delicate Arch', bryce: 'Bryce Canyon', zion: 'Z
 'great-salt-lake': 'Great Salt Lake', arches: 'Landscape Arch', jamestown: 'Jamestown Settlement'};
 const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette', 'Roswell', 'Bowling Green', 'Burlington'];
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
-const SIGHT_KINDS = [/Bridge$/, /^Mount|Denali|Mauna|Diamond|Teton|Maroon|Devils/, /Falls$/, /Canyon|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
-/[Hh]ouse$|home$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon/, /University|College|High$/,
+const SIGHT_KINDS = [/Bridge$|Causeway$/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Devils|Camel/, /Falls$/, /^Lake |Canyon|Gorge$|Gods$|Cliffs$|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
+/[Hh]ouse$|home$|birthplace$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral|Castle$|Ruins$/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon|Museum$/, /University|College|High$/,
 /^Fort |battlefield|Alamo|Settlement|monument$|Mounds|USS|Motel/, /./];
 const CLOSER = `lower 48 states has the longest: California, Texas, Louisiana
 state has the longest coastline: California, Florida, Hawaii
@@ -465,6 +467,30 @@ Voyageurs, Isle Royale, Indiana Dunes, Cuyahoga Valley, Acadia, Glacier
 Gateway Arch, Hot Springs, Indiana Dunes, Cuyahoga Valley, Mammoth Cave, Ocmulgee Mounds
 Ocmulgee Mounds, Mesa Verde, Congaree, Hot Springs, Mammoth Cave`.split('\n').map(l => l.split(', '));
 const PARK_TWINS = `Carlsbad Caverns, Guadalupe Mountains; Black Canyon of the Gunnison, Zion; Haleakalā, Acadia; Great Basin, Sequoia; Great Basin, Redwood; Great Basin, Kings Canyon; Great Basin, Bryce Canyon; Great Basin, Death Valley`.split('; ').map(l => l.split(', '));
+const PHOTO_KIN = Object.fromEntries(`park2-haleakala: American Samoa, Congaree, Olympic, Redwood, Great Smoky Mountains
+park2-acadia: Channel Islands, Isle Royale, Olympic, Redwood
+park2-olympic: Acadia, Redwood, Channel Islands, Kenai Fjords
+park2-yellowstone: Yosemite, Zion, Black Canyon of the Gunnison, North Cascades
+park2-wrangell: Mammoth Cave, Cuyahoga Valley, New River Gorge, North Cascades
+park2-guadalupe: Zion, Capitol Reef, Canyonlands, Chiricahua
+park2-great-basin: Rocky Mountain, Grand Teton, Glacier, Yosemite
+park2-lassen: Mount Rainier, Yellowstone, Grand Teton, Rocky Mountain, Crater Lake
+park2-pinnacles: Zion, Chiricahua, Big Bend, Arches
+park2-sequoia: Rocky Mountain, Zion, North Cascades, Acadia
+park2-zion: Grand Canyon, Black Canyon of the Gunnison, Big Bend, Yosemite
+park2-hot-springs: Gateway Arch, Cuyahoga Valley, Mammoth Cave, Indiana Dunes
+park2-smokies: Rocky Mountain, Olympic, Acadia, Cuyahoga Valley
+park2-everglades: Congaree, Cuyahoga Valley, Voyageurs, Indiana Dunes
+park2-redwood: Great Smoky Mountains, Congaree, Acadia, Shenandoah
+park2-cuyahoga: Hot Springs, Mammoth Cave, Congaree, Indiana Dunes
+park2-shenandoah: Joshua Tree, Yosemite, Rocky Mountain, Olympic
+park2-kings-canyon: Olympic, Great Smoky Mountains, Glacier, Rocky Mountain
+park2-voyageurs: Cuyahoga Valley, Congaree, Mammoth Cave, Acadia
+park2-biscayne: Virgin Islands, American Samoa, Channel Islands, Kenai Fjords
+park2-katmai: Yellowstone, Death Valley, Big Bend, Great Basin
+park2-dry-tortugas: Virgin Islands, American Samoa, Channel Islands, Isle Royale
+park2-isle-royale: Olympic, Cuyahoga Valley, Channel Islands, Everglades
+park2-ocmulgee: Mesa Verde, Mammoth Cave, Hot Springs, Cuyahoga Valley`.split('\n').map(l => l.split(': ')).map(([photo, names]) => [photo, names.split(', ')]));
 const CROSSED = [`5 CA OR WA; 10 CA AZ NM TX LA MS AL FL; 15 CA NV AZ UT ID MT; 20 TX LA MS AL GA SC; 25 NM CO WY; 35 TX OK KS MO IA MN; 40 CA AZ NM TX OK AR TN NC; 55 LA MS TN AR MO IL; 65 AL TN KY IN;
 70 UT CO KS MO IL IN OH WV PA MD; 75 FL GA TN KY OH MI; 80 CA NV UT WY NE IA IL IN OH PA NJ; 90 WA ID MT WY SD MN WI IL IN OH PA NY MA; 95 FL GA SC NC VA DC MD DE PA NJ NY CT RI MA NH ME`,
 `24 IL KY TN GA; 26 TN NC SC; 29 MO IA SD ND; 44 TX OK MO; 64 MO IL IN KY WV VA; 71 KY OH; 77 SC NC VA WV OH; 79 WV PA; 81 TN VA WV MD PA NY; 84 OR ID UT PA NY CT MA; 85 AL GA SC NC VA; 89 NH VT; 91 CT MA VT; 93 MA NH VT; 94 MT ND MN WI IL IN MI`];
@@ -685,9 +711,9 @@ for (const p of pickOf(AREA_ALL.filter(p => p.st === id), id)) add('Which area c
 if (next) asked.add(next), add('Which of these states borders this one?', named(next), id, {...more, wrong: rand => three(shuffle(apart.filter(x => !TWIN[id] || !S[TWIN[id]].nb.includes(x)).slice(0, 7), rand)).map(named)});
 }
 });
-function parksLike(p, rand, kin = 3, not = []) {
+function parksLike(p, rand, kin = 3, not = [], names = PARK_KIN.filter(k => k.includes(p.name)).flat()) {
 const twins = PARK_TWINS.filter(t => t.includes(p.name)).flat(), all = shuffle(PARKS.filter(o => o !== p && !o.st.some(x => p.st.includes(x)) && !twins.includes(o.name) && !not.includes(o.name)), rand);
-const names = PARK_KIN.filter(k => k.includes(p.name)).flat(), like = all.filter(o => names.includes(o.name)).slice(0, kin);
+const like = all.filter(o => names.includes(o.name)).slice(0, kin);
 return three([...like, ...all.filter(o => !like.includes(o) && (kin > 2 || !names.includes(o.name))), ...all.filter(o => !like.includes(o))]).map(o => o.name);
 }
 const cities = once(() => {
@@ -703,7 +729,7 @@ return [...like, all.find(o => !like.includes(o))].map(o => o.name);
 }
 function closer(c, rand) {
 if (c.photo && c.q === 'Which city is this?') return citiesLike(c.photo, rand);
-if (c.photo && c.q === 'Which national park is this?') return parksLike(PARKS.find(p => p.name === c.a), rand, 2, ALIKE.find(a => a.includes(c.a)));
+if (c.photo && c.q === 'Which national park is this?') return parksLike(PARKS.find(p => p.name === c.a), rand, 2, ALIKE.find(a => a.includes(c.a)), PHOTO_KIN[c.photo]);
 return CLOSER.find(([words]) => c.q.includes(words))?.[1].filter(x => x !== c.a);
 }
 /* ---------- trivia ---------- */

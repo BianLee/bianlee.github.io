@@ -1,4 +1,4 @@
 /* Photos to name (body class "shown"). The photo takes the place of the map; where it goes is in play.css. */
-#view{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:var(--r-box);background:var(--sea)}
+#view{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;object-position:50% 20%;border-radius:var(--r-box);background:var(--sea)}   /* where the photo is cut, peaks and towers keep their tops */
 #maker{line-height:var(--l-note)}
 .shown.play #map{display:none}

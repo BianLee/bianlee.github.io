@@ -258,12 +258,13 @@ const sightQ = (s, photo) => ({q: 'Which state is this in?', a: s.n, st: [s.id],
 const SIGHTS = [...FIFTY.map(s => sightQ(s, 'state-' + s.id)), ...FIFTY.map(s => sightQ(s, SECOND[s.id] || 'also-' + s.id)), ...Object.entries(MORE_SIGHTS).flatMap(([id, keys]) => keys.split(' ').map(k => sightQ(S[id], k)))].filter(c => PHOTOS[c.photo]);
 const EASY_SIGHTS = once(() => SIGHTS.filter(c => !DULL_SIGHTS.includes(c.photo)));
 const PARK = 'Which national park is this?', SHORT = {'Great Smoky Mtns': 'Great Smoky Mountains', 'Black Canyon': 'Black Canyon of the Gunnison'};
-const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
+const VAGUE = ['wind-cave', 'lake-clark', 'gates-arctic', 'park2-wind-cave', 'park2-lake-clark', 'park2-gates-arctic'], ALIKE = [['Kobuk Valley', 'Great Sand Dunes', 'White Sands', 'Indiana Dunes', 'Death Valley'],
 ['Wrangell-St. Elias', 'Kenai Fjords', 'Glacier Bay', 'Glacier', 'North Cascades', 'Mount Rainier', 'Denali']];
 const PARKS = DECKS.parks.cards.map(c => {
 const name = SHORT[c.pins?.[0][1]] || c.pins?.[0][1] || c.ask[1], st = c.part?.split(' ') || [], one = st.length === 1 && !name.includes(S[st[0]].n);
-return {name, st, pin: c.pins?.[0][0], qs: [...VAGUE.includes(c.photo) ? [] : [{q: PARK, a: name, st, pick: 1, photo: c.photo}],
-...one ? [{q: `Which state is ${name} National Park in?`, a: S[st[0]].n, st, pick: 1, photo: c.photo}] : []]};
+const photos = [c.photo, PARK_ALSO[c.photo], `park2-${c.photo}`].filter((k, i) => !i || PHOTOS[k]);
+return {name, st, pin: c.pins?.[0][0], qs: [...photos.filter(photo => !VAGUE.includes(photo)).map(photo => ({q: PARK, a: name, st, pick: 1, photo})),
+...one ? photos.map(photo => ({q: `Which state is ${name} National Park in?`, a: S[st[0]].n, st, pick: 1, photo})) : []]};
 });
 const PARK_QS = PARKS.flatMap(p => p.qs);
 function parkChoices(c, day) {
@@ -271,8 +272,11 @@ const me = PARKS.find(p => p.name === c.a), like = ALIKE.find(a => a.includes(c.
 return shuffle([c.a, ...shuffle(PARKS.filter(p => p !== me && p.name !== 'Ocmulgee Mounds' && !like.includes(p.name) && !p.st.some(x => me.st.includes(x))), rand).slice(0, 3).map(p => p.name)], rand);
 }
 function parkRound() {
-const extra = mixed('park'), qs = new Map(PARKS.map(p => [p, [...p.qs, ...extra.filter(c => mixOf(c).by === p.name)]]));
-return some(PARKS, 20, p => qs.get(p)).map(p => fresh(qs.get(p))[0]);
+const used = new Set(), about = new Map(PARKS.flatMap(p => p.qs.map(c => [c, p.name]))), mine = new Set(PARK_QS.map(c => c.photo));
+const seen = [...new Set([...Stats.photos(), ...handed].reverse())].filter(k => mine.has(k)), late = new Set(seen.slice(0, mine.size / 2));
+const due = list => { const unseen = list.filter(c => !seen.includes(c.photo)); return new Set(unseen.map(c => about.get(c))).size < 8 ? list.filter(c => !late.has(c.photo)) : unseen; };
+const shows = byPhoto(due(PARK_QS.filter(c => c.q === PARK)), 8, c => c.a, used);
+return shuffle([...shows, ...spread([...due(PARK_QS.filter(c => c.q !== PARK)), ...mixed('park')], 20 - shows.length, c => about.get(c) || mixOf(c).by, used)], Math.random);
 }
 const CAPITOL = 'Which state’s capitol is this?', HALLS = DECKS.statehouses.cards.map(c => ({q: CAPITOL, a: S[c.part].n, st: [c.part], pick: 1, photo: c.photo}));
 const HALL_CLUES = once(() => picked(cardQs('statehouses')));

@@ -31,7 +31,29 @@ window.fetch = (u, o) => /supabase\.co\/auth/.test(u?.url || u) ? Promise.resolv
 
 await until(() => document.readyState === 'complete'); await wait(3000);
 const only = window.TOUR_MODES;   // set when this run is for some modes only, because a slow simulator can't get through everything at once
+if (only === 'opening') {   // the start page, loaded eight times: is it there one second and five seconds later?
+  const k = +(sessionStorage.opened || 0); sessionStorage.opened = k + 1;
+  await log(`opening ${k}: paint ${performance.getEntriesByType('paint').map(e => Math.round(e.startTime)).join(' ') || 'none'}, loaded ${Math.round(performance.timing.loadEventEnd - performance.timing.navigationStart)}`);
+  await ask(`snap/${k}-early`); await wait(5000); await ask(`snap/${k}-late`);
+  if (k < 7) return location.reload(); await log('tour done'); return ask('done');
+}
+const extras = /extras/.test(only);   // also every photo, more photo questions, state cards, and a filled log with its share picture
+if (extras && !localStorage.getItem('fifty-fast-places')) {
+  const t = Math.floor(Date.now() / 1000), all = a => Object.fromEntries(a.map(k => [k, [1, t]]));
+  localStorage.setItem('fifty-fast-places', JSON.stringify({v: 1, states: all(['CA', 'TX', 'WA', 'NY', 'FL', 'CO', 'IL', 'MA', 'HI', 'AK', 'UT', 'GA']), cities: all(['Seattle, WA', 'Chicago, IL', 'Boston, MA']), airports: all(['DEN', 'JFK'])})); localStorage.setItem('fifty-fast-parks', JSON.stringify(all(['Yosemite', 'Zion'])));
+  location.reload(); return;
+}
 await look('first');
+if (extras) {
+  await until(() => window.CARDS_IN); const bad = [], keys = Object.keys(PHOTOS);
+  for (const k of keys) { const i = new Image; i.src = `photos/${k}.avif`; await i.decode().catch(() => bad.push(k)); }
+  await log(`photos: ${keys.length}, not shown: ${bad.join(' ') || 'none'}`);
+  await tab('places'); await wait(800); await look('places-filled'); scrollTo(0, 700); await look('places-filled-down'); scrollTo(0, 0);
+  $$('#places-share').click(); await wait(3000); await look('story'); $$('dialog[open] button[aria-label=Night]')?.click(); await wait(1500); await look('story-night'); $$('#story-close').click(); await wait(500);
+  await tab('learn'); await wait(500); $$('#fifty button').click(); await wait(1500);
+  for (const i of [1, 4, 42]) { $$('#jump').click(); await wait(300); $$(`#jump-box .chip[value="${i}"]`).click(); await wait(2500); await look('state-' + i); scrollTo(0, 1e5); await look('state-' + i + '-down'); scrollTo(0, 0); }
+  await tab('home'); await wait(500); if (!document.body.classList.contains('home')) { $$('#back').click(); await wait(700); } if (!document.body.classList.contains('home')) await tab('home');
+}
 if (!only) {
 await turn('landscape'); await look('first-side'); await turn('portrait');
 
@@ -86,7 +108,9 @@ for (const id of [...document.querySelectorAll('[id^=mode-]')].map(b => b.id).fi
   if (!await until(() => document.body.classList.contains('play'), 5)) continue;
   await look(id); const pick = [...document.querySelectorAll('#picks button:enabled')].find(shown);
   if (pick) pick.click(); else if (shown($$('#skip'))) $$('#skip').click();
-  await look(id + '-answer'); document.activeElement.blur(); $$('#back').click(); await wait(700);
+  await look(id + '-answer');
+  if (extras && /skylines|sights|parks/.test(id)) for (let k = 2; k < 7; k++) { $$('#skip').click(); await wait(400); if (/Next/.test($$('#skip').textContent)) { await look(`${id}-${k}-after`); $$('#skip').click(); } await wait(600); await look(`${id}-${k}`); }
+  document.activeElement.blur(); $$('#back').click(); await wait(700);
   if ($$('dialog[open]')) { await log('pop-up after ' + id + ': ' + $$('dialog[open]').textContent.trim().slice(0, 80)); [...$$('dialog[open]').querySelectorAll('button')].filter(b => b.textContent.trim()).at(-1).click(); await wait(500); }
   if (!document.body.classList.contains('home')) { $$('#back').click(); await wait(700); }
 }
