@@ -443,6 +443,9 @@ async function main() {
       if (j.sure) s = before.get(k) || {name: j.name, url: j.url, about: ''};
     }
     if (!s && QUICK) s = before.get(key(j.url));
+    /* A site that opened at https once keeps that address. */
+    const was = s && before.get(key(s.url));
+    if (was && was.url === s.url.replace(/^http:/, 'https:')) s.url = was.url;
     /* The whole name, where a site only gives a part of it. */
     if (s && whole.has(key(s.url))) s.name = whole.get(key(s.url));
     if (!s || hidden(s.url) || list.has(key(s.url)) || names.has(s.name.toLowerCase())) return;
