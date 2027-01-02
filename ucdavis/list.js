@@ -11,7 +11,7 @@ function make(r) {
   a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; h2.dir = 'auto'; h2.append(a);
   li.append(pic, h2);
   const tags = [['status', r.status], ['level', !r.status && r.level], ...r.field.map(f => ['field', f]), ['year', r.year]].filter(x => x[1]);
-  if (tags.length) { const box = el('div', 'tags'); tags.forEach(([k, v], i) => { const b = el('a', 'tag', k === 'year' ? '’' + v.slice(2) : v); b.href = `?${k}=${encodeURIComponent(v)}`; b.dataset.k = k; b.dataset.v = v; if (k === 'year') b.ariaLabel = 'Class of ' + v; box.append(i ? ', ' : '', b); }); li.append(box); }
+  if (tags.length) { const box = el('div', 'tags'); tags.forEach(([k, v], i) => { const b = el('a', 'tag', k === 'year' ? '’' + v.slice(2) : v); b.href = `?${k}=${encodeURIComponent(v)}`; b.dataset.k = k; b.dataset.v = v; if (k === 'year') b.ariaLabel = 'Class of ' + v; box.append(i ? k === 'year' ? ',\u00a0' : ', ' : '', b); }); li.append(box); }
   li.append(el('p', 'at', r.at));
   if (r.about) { const say = el('p', 'say', r.about); say.dir = 'auto'; li.append(say); }
   return li;
@@ -39,15 +39,17 @@ function lay() {
   const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + (cols === 2 ? [.02, -.02] : [.03, -.04, .05, -.03, .02, -.05])[c % 6] : 1), sum = size.reduce((a, b) => a + b);
   ends = []; lefts = []; wide = [];
   for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
+  /* Two columns have almost the same width, so there the pictures differ a little in height. */
+  list.classList.toggle('two', cols === 2);
   list.replaceChildren();
   next = 0; part = [];
   grow();
 }
 /* The wide side can only change where both columns end at the same height. That is done when they nearly do: the pictures in the
-   shorter column get a little taller, at most 16px each, and the gaps stay the same. */
+   shorter column get a little taller, at most 12px each, and the gaps stay the same. */
 function turn() {
   const d = ends[0] - ends[1], c = d > 0 ? 1 : 0, col = part.filter(x => x.c === c), miss = Math.abs(d);
-  if (part.length < 5 || col.length < 2 || miss > 16 * col.length) return;
+  if (part.length < 5 || col.length < 2 || miss > 12 * col.length) return;
   const shift = i => Math.round(miss * i / col.length);
   col.forEach((x, i) => { x.style.top = x.top + shift(i) + 'px'; x.style.height = x.h + shift(i + 1) - shift(i) + 'px'; });
   ends = [Math.max(...ends), Math.max(...ends)]; wide.reverse(); lefts[1] = wide[0] + GAP; part = [];
@@ -57,7 +59,7 @@ function grow() {
   while (next < seen.length && Math.min(...ends) < until) {
     /* A few at a time: put on the page, measured together, then placed. */
     const some = seen.slice(next, next + 12), widths = [...new Set(wide)];
-    for (const r of some) { r.li ||= make(r); r.li.classList.add('put'); for (const b of r.li.querySelectorAll('.tag')) if (on[b.dataset.k] === b.dataset.v) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+    for (const r of some) { r.li ||= make(r); r.li.classList.add('put', 's' + r.i % 7); for (const b of r.li.querySelectorAll('.tag')) if (on[b.dataset.k] === b.dataset.v) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
     list.append(...some.map(r => r.li));
     for (const w of widths) {
       const fresh = some.filter(r => !r.h?.[w]);

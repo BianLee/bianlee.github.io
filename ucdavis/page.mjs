@@ -43,7 +43,7 @@ const card = (s, i) => {
   return `<li>
 <div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}</div>
 <h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>${tags.length ? `
-<div class="tags">${tags.join(', ')}</div>` : ''}
+<div class="tags">${tags.join(', ').replace(', <a class="tag" href="?year', ',&nbsp;<a class="tag" href="?year')}</div>` : ''}
 <p class="at">${esc(shown(s.url))}</p>${s.about ? `
 <p class="say" dir="auto">${esc(s.about)}</p>` : ''}
 </li>`;
