@@ -575,5 +575,35 @@
     "https://www.brunobeltran.com/": {},
     "https://nredick.github.io/": {}
   },
-  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io", "www.prempsingh.com", "dorrianweber.github.io/Portfolio", "yeasirhugais.com", "www.chhs.ca.gov", "www.artbook.com", "racheldeane.com", "nuttycooking.weebly.com", "consulting.ethanjevans.com", "bknepp.wordpress.com/professional-service", "noyce.calpoly.edu", "www.csc.calpoly.edu/~clupo", "ronniekamai.weebly.com", "corsiaq.com", "corsiairquality.wordpress.com", "bernadett.org", "shapirolaser.com", "cassidyhouchins.com", "annadavidson.art", "www.joyovelarde.com", "www.matthewkennedybooks.com", "ryanmeyerart.com", "www.tylermackey.com"]
+  "names": {
+    "https://angela118.github.io/": "Angela Yoon",
+    "https://austinmaung.github.io/": "Austin Maung",
+    "https://casrodr.github.io/react-portfolio/": "Casimiro Rodriguez",
+    "https://christinasun.net/": "Christina Sun",
+    "https://ethanhustat.github.io/": "Ethan Hu",
+    "https://gabriellehandoyo.netlify.app/": "Gabrielle Handoyo",
+    "https://gracehliu.weebly.com/": "Grace Liu",
+    "https://iasonnguyen.onrender.com/": "Iason Nguyen",
+    "https://hkhoshtarash.github.io/": "Hamidreza Khoshtarash",
+    "https://knhnguyen.github.io/": "Khoa Nguyen",
+    "https://www.kouroshvali.com/": "Kourosh Vali",
+    "https://lmei33.github.io/": "Lan Mei",
+    "https://leifcaratiquit.com/": "Leif Caratiquit",
+    "https://stephclcheung.wordpress.com/about/": "Steph Cheung",
+    "https://sites.google.com/ucdavis.edu/pouneh/home": "Pouneh Nikkhah Bahrami",
+    "https://sairamvinay.github.io/": "Sairamvinay Vijayaraghavan",
+    "https://vsalova.github.io/": "Victoria Salova",
+    "https://vish2285.github.io/cyber_portfolio/": "Vishwas Patel",
+    "https://yuritiutvin.github.io/": "Yuri Tiutvin",
+    "https://charlieyang1557.github.io/aboutme/": "Yutian Yang",
+    "https://yuwenaprilyang.github.io/": "April (Yuwen) Yang",
+    "https://www.ayowalker.com/": "Ayo Walker",
+    "https://drfaustinobernadett.com/about": "Faustino Bernadett",
+    "https://adhiraj-game.vercel.app/": "Adhiraj B.",
+    "https://clairefuresume.weebly.com/": "Claire Fu",
+    "https://www.phylohacks.org/": "Marek Borowiec"
+  },
+  "hide": ["classicofchanges.com", "web.cs.ucdavis.edu/~okreylos", "www.acrosstwoworlds.net", "sites.google.com/a/usfca.edu/wydick", "daniel9a.github.io/Museum_Exhibit", "samdiazmunoz.org", "jassucd.vercel.app", "venrep-survey.webflow.io", "www.prempsingh.com", "dorrianweber.github.io/Portfolio", "yeasirhugais.com", "www.chhs.ca.gov", "www.artbook.com", "racheldeane.com", "nuttycooking.weebly.com", "consulting.ethanjevans.com", "bknepp.wordpress.com/professional-service", "noyce.calpoly.edu", "www.csc.calpoly.edu/~clupo", "ronniekamai.weebly.com", "corsiaq.com", "corsiairquality.wordpress.com", "bernadett.org", "shapirolaser.com", "cassidyhouchins.com", "annadavidson.art", "www.joyovelarde.com", "www.matthewkennedybooks.com", "ryanmeyerart.com", "www.tylermackey.com",
+    "taeyen.github.io", "ankop.github.io", "sirpumpkin301.github.io", "chen2357.github.io", "keita-makino.github.io", "taoenkh.github.io", "ymzhang29.github.io", "jfreese816.github.io", "bakelly18.github.io", "www.brandenocon.com", "whoisjuca-production.up.railway.app"
+  ]
 }

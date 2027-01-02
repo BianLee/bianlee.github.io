@@ -326,12 +326,14 @@ async function main() {
   await open();
   /* Tags that are given by hand win: in "add" and "look", or under "tags" by address. */
   const hand = new Map([...own.add, ...own.look || []].map(x => [key(x.url), label(x)]));
-  const names = new Set();
+  const names = new Set(), whole = new Map(Object.entries(own.names || {}).map(([u, n]) => [key(u), n]));
   results.forEach((r, i) => {
     const j = jobs[i];
     let s = r.site;
     if (!s) { why[r.why] = (why[r.why] || 0) + 1; if (r.why === 'does not open' || r.why === 'no time left') down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
     if (!s && QUICK) s = before.get(key(j.url));
+    /* The whole name, where a site only gives a part of it. */
+    if (s && whole.has(key(s.url))) s.name = whole.get(key(s.url));
     if (!s || hidden(s.url) || list.has(key(s.url)) || names.has(s.name.toLowerCase())) return;
     names.add(s.name.toLowerCase()); list.set(key(s.url), s);
     /* A site may lead on to another address of its own, such as /home.html. */

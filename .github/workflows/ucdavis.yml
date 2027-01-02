@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: full looks everywhere, quick only looks again at the sites already listed, pictures is quick and takes every picture again, clubs only prints the members of clubs.json that it finds
+        description: full looks everywhere, quick only looks again at the sites already listed, pictures is quick and takes every picture again, clubs only prints the members of clubs.json that it finds, check only tests the page in three browsers
         type: choice
-        options: [full, quick, pictures, clubs]
+        options: [full, quick, pictures, clubs, check]
         default: full
   push:
     branches: [main]
@@ -19,6 +19,7 @@ concurrency:
   group: ucdavis-${{ github.ref }}
 jobs:
   find:
+    if: ${{ inputs.mode != 'check' }}
     runs-on: ubuntu-latest
     timeout-minutes: 80
     steps:
@@ -43,7 +44,7 @@ jobs:
   # Opens strangers' pages in a browser, so this part may not change anything in the repository.
   pictures:
     needs: find
-    if: ${{ inputs.mode != 'clubs' }}
+    if: ${{ needs.find.result == 'success' && inputs.mode != 'clubs' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -68,10 +69,42 @@ jobs:
             ucdavis/shots
             ucdavis/shots.json
           retention-days: 3
-  save:
+  # Tries the new page in three browsers. When something is broken, nothing goes live.
+  check:
     needs: [find, pictures]
+    if: ${{ !cancelled() && (inputs.mode == 'check' || needs.find.result == 'success' && inputs.mode != 'clubs') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: needs.find.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: ucdavis
+      - if: needs.pictures.result == 'success'
+        run: rm -rf ucdavis/shots
+      - if: needs.pictures.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: pictures
+          path: ucdavis
+      - name: Try the page
+        run: |
+          node ucdavis/page.mjs
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium firefox webkit
+          node ucdavis/check.mjs chromium firefox webkit
+  save:
+    needs: [find, pictures, check]
     # The list is saved even when the pictures fail.
-    if: ${{ !cancelled() && needs.find.result == 'success' && inputs.mode != 'clubs' }}
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

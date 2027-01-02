@@ -108,7 +108,8 @@ footer .in{padding-block:40px 56px}
 footer p{max-width:44em;margin:0 0 12px}
 footer a{color:#fff}
 /* On a phone or tablet the bar is one line, and the rest opens under it. */
-@media (max-width:1180px){
+@media (max-width:1380px){#more select{max-width:152px}}
+@media (max-width:1279px){
 #tools{gap:8px;margin-top:-32px;padding:8px;border-radius:16px;flex-wrap:nowrap}
 #filters{display:block;padding:0 16px;border:0;border-radius:12px;background:var(--sky);font-weight:500}
 #filters.on{background:var(--gold)}

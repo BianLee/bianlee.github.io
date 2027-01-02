@@ -111,7 +111,7 @@ ${sites.slice(0, FIRST).map(card).join('\n')}
 <footer>
 <div class="in">
 <p>These are UC Davis students and alumni, found from public pages. Tags are added automatically, so some may be missing or wrong.</p>
-<p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>.</p>
+<p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>. <a href="all.html">Everyone as a plain list</a></p>
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
 </div>
 </footer>
