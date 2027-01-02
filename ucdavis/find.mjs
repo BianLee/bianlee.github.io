@@ -207,6 +207,7 @@ async function ask(query, variables) {
 async function graph(query) {
   for (let i = 0; i < 4; i++) {
     const d = await fetch('https://api.github.com/graphql', {method: 'POST', signal: AbortSignal.timeout(60000), headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query})}).then(r => r.json()).catch(() => null);
+    if (d?.errors && !Object.values(d.data || {}).some(Boolean)) console.log('::warning::GitHub: ' + JSON.stringify(d.errors[0]).slice(0, 200));
     if (d?.data) return d.data;
     await sleep(8000 * (i + 1));
   }
@@ -306,8 +307,8 @@ async function main() {
       for await (const o of every('query($q:String!,$after:String){search(type:USER,query:$q,first:50,after:$after){pageInfo{hasNextPage endCursor} nodes{... on Organization{login}}}}', q)) if (o.login) seen.add(o.login);
     const all = [...seen], who = 'nodes{login name bio company websiteUrl}'; let n = 0;
     for (let i = 0; i < all.length; i += 4) {
-      const d = await graph('{' + all.slice(i, i + 4).map((l, k) => `o${k}:organization(login:${JSON.stringify(l)}){membersWithRole(first:100){${who}} repositories(first:20,privacy:PUBLIC,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{mentionableUsers(first:30){${who}}}}}`).join(' ') + '}');
-      for (const o of Object.values(d || {})) for (const u of [...o?.membersWithRole?.nodes || [], ...(o?.repositories?.nodes || []).flatMap(x => x.mentionableUsers?.nodes || [])]) if (u?.websiteUrl && !people.has(u.login)) { n++; person(u, 'club'); }
+      const d = await graph('{' + all.slice(i, i + 4).map((l, k) => `o${k}:organization(login:${JSON.stringify(l)}){repositories(first:20,privacy:PUBLIC,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{mentionableUsers(first:30){${who}}}}}`).join(' ') + '}');
+      for (const o of Object.values(d || {})) for (const u of (o?.repositories?.nodes || []).flatMap(x => x.mentionableUsers?.nodes || [])) if (u?.websiteUrl && !people.has(u.login)) { n++; person(u, 'club'); }
     }
     console.log(`${all.length} clubs, labs and teams, ${n} more people with a website`);
   };
