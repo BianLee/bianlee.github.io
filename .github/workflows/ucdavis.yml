@@ -1,6 +1,6 @@
 name: UC Davis personal sites
 on:
-  # Looks for new sites every Monday, and when the finder or the list kept by hand changes.
+  # Looks for new sites every Monday, and when the list kept by hand changes. After a change to the finder, start it by hand.
   schedule:
     - cron: '17 11 * * 1'
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
         default: full
   push:
     branches: [main]
-    paths: [ucdavis/find.mjs, ucdavis/own.json, ucdavis/people.json]
+    paths: [ucdavis/own.json, ucdavis/people.json]
 permissions:
   contents: read
 concurrency:

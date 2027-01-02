@@ -104,17 +104,11 @@ li h2 a:focus-visible{outline:0}
 li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
 .at{margin:2px 6px 0;font-size:12.5px;color:var(--link);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .say{margin:6px 6px 0;font-size:13px;line-height:1.4;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin:auto 6px 0;padding-top:9px}
-.tag{position:relative;z-index:1;padding:2px 8px;border:0;border-radius:999px;font-size:11px;font-weight:400;line-height:1.45;text-align:left;background:#e4edf7;color:#12406f}
-.tag[data-v=Student]{background:#ffe49a;color:#4b3700}
-.tag[data-v=Alumni]{background:var(--navy);color:#fff}
-.tag.level{background:#d5ece5;color:#0f4a3e}
-.tag.year{background:#f8ddd5;color:#7a2413}
-.dark .tag{background:#22374f;color:#b9d5f3}
-.dark .tag[data-v=Student]{background:#4a3d12;color:#ffe08a}
-.dark .tag[data-v=Alumni]{background:#2f5f99;color:#fff}
-.dark .tag.level{background:#1b4038;color:#a9dccf}
-.dark .tag.year{background:#4b2a24;color:#f5c2b4}
+/* One plain line under the name. Every word in it is a link that filters. */
+.tags{margin:3px 6px 0;color:var(--soft);font-size:13px;line-height:1.4}
+.tag{position:relative;z-index:1;padding:3px 0;color:inherit;text-decoration:none}
+.tag[data-k=status]{color:var(--ink);font-weight:500}
+.tag[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .dark footer,.dark header{--navy:#051c38}
 .dark :is(.gold,.bar button){--navy:#022851}
 .dark .pic{box-shadow:none}
@@ -122,7 +116,7 @@ li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
 .dark li{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35)}
 .dark li:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 30px rgba(0,0,0,.6)}
 .dark #tools{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.4)}.dark #tools.stuck{box-shadow:none}.dark #tools.stuck:before{box-shadow:0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
-.tag:hover{text-decoration:underline;text-underline-offset:3px}
+.tag:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 #none{padding:40px 0;font-size:16px}
 
 footer{background:var(--navy);color:#cbd9ea}
@@ -152,6 +146,6 @@ select.on:hover,#filters.on:hover{background-color:var(--lit);color:#fff}
 }
 #tools button,#tools input,select,#clear{transition:background-color .12s}
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){body{font-size:14px}li{padding:7px 7px 11px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:4px 0;padding-top:7px}.tag{max-width:100%;overflow:hidden;padding:1px 6px;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:620px){body{font-size:14px}li{padding:7px 7px 11px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{margin:2px 5px 0;font-size:11.5px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
 @media (max-width:760px){.bar button{width:112px;height:40px;padding:0 15px;font-size:14px}h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}

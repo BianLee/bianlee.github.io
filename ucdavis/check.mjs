@@ -78,7 +78,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
     /* With a keyboard: pressing a tag keeps the place. */
     await page.focus('#list .tag'); await page.keyboard.press('Enter');
-    say(await page.evaluate(() => document.activeElement.matches('.tag[aria-pressed=true]')), 'the place is lost after pressing a tag with the keyboard');
+    say(await page.evaluate(() => document.activeElement.matches('.tag[aria-current]')), 'the place is lost after pressing a tag with the keyboard');
     /* Dark mode goes on, stays after a reload, and goes off again. */
     const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark') && getComputedStyle(document.body).backgroundColor !== 'rgb(233, 240, 248)');
     say(!await dark(), 'dark mode is on from the start');

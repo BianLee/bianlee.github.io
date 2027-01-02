@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <title>How the UC Davis personal websites directory was built</title>
-<meta name="description" content="How a static page finds, checks and shows 2,186 personal websites by UC Davis students and alumni, and updates itself every week.">
+<meta name="description" content="How a static page finds, checks and shows 2,189 personal websites by UC Davis students and alumni, and updates itself every week.">
 <link rel="canonical" href="https://bianlee.github.io/ucdavis/engineering/">
 <meta property="og:title" content="How the UC Davis directory was built">
 <meta property="og:image" content="https://bianlee.github.io/ucdavis/share.jpg">
@@ -22,11 +22,11 @@
 <h2>Finding the sites</h2>
 <p>Each week a script collects about 10,000 addresses that could be someone’s personal website. Most come from GitHub: profiles, class projects, teammates, clubs, and website code that mentions UC Davis. Others come from public ORCID, DBLP and Bluesky profiles, and from links on sites that are already listed. People can also <a href="https://github.com/BianLee/bianlee.github.io/issues/new?title=Add%20my%20site%20to%20the%20UC%20Davis%20list&#38;body=My%20name%3A%0AMy%20website%3A%0AStudent%20or%20alumni%3A%0AUndergraduate%20or%20graduate%3A%0AMajor%20or%20field%3A%0AClass%20of%3A%0A" target="_blank" rel="noopener">add their own</a>.</p>
 <h2>Checking them</h2>
-<p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear the tag stays empty.</p>
+<p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear they’re left out.</p>
 <h2>Searching with Exa</h2>
 <p>Exa MCP helped find more. Exa is a search engine made for AI, and MCP is the standard way to connect to it. It isn’t part of the Monday script. A search such as “personal site, UC Davis, ecology PhD” returns up to 100 results, and the real students and alumni among them go into a list that the script opens like any other address. About 60 searches gave 606 new addresses, and about 500 of them made the list.</p>
 <h2>Publishing</h2>
-<p>Chrome takes a picture of each new site, about 12 KB each and 2,165 so far. Then the new page is tested in Chrome, Firefox and Safari’s engine. If something breaks, the old page stays up.</p>
+<p>Chrome takes a picture of each new site, about 12 KB each and 2,166 so far. Then the new page is tested in Chrome, Firefox and Safari’s engine. If something breaks, the old page stays up.</p>
 <h2>Keeping it fast</h2>
 <p>The page itself holds only the first 24 cards. The rest come in one file of about 111 KB, only the cards near your screen are drawn, and pictures load as you scroll. Search and filters run on your device. There is no framework. Visits are counted with GoatCounter, without cookies.</p>
 <p>The code is <a href="https://github.com/BianLee/bianlee.github.io/tree/main/ucdavis" target="_blank" rel="noopener">on GitHub</a>. For questions, <a href="https://discord.com/invite/hMUU5tzVWH" target="_blank" rel="noopener">ask on Discord</a>.</p>

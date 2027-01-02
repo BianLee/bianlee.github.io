@@ -9,10 +9,11 @@ function make(r) {
   if (typeof r.pic === 'string') { const [f, day] = r.pic.split('.'), img = new Image(560, 350); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = `shots/${f}.webp?v=${day}`; pic.append(img); }
   else { const none = el('span', 'none c' + r.pic, r.name.split(/\s+/).filter(Boolean).map(w => [...w][0]).slice(0, 2).join('').toUpperCase()); none.ariaHidden = 'true'; pic.append(none); }
   a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; h2.dir = 'auto'; h2.append(a);
-  li.append(pic, h2, el('p', 'at', r.at));
+  li.append(pic, h2);
+  const tags = [['status', r.status], ['level', !r.status && r.level], ...r.field.map(f => ['field', f]), ['year', r.year]].filter(x => x[1]);
+  if (tags.length) { const box = el('div', 'tags'); tags.forEach(([k, v], i) => { const b = el('a', 'tag', k === 'year' ? '’' + v.slice(2) : v); b.href = `?${k}=${encodeURIComponent(v)}`; b.dataset.k = k; b.dataset.v = v; if (k === 'year') b.ariaLabel = 'Class of ' + v; box.append(i ? ', ' : '', b); }); li.append(box); }
+  li.append(el('p', 'at', r.at));
   if (r.about) { const say = el('p', 'say', r.about); say.dir = 'auto'; li.append(say); }
-  const tags = [['status', r.status], ['level', r.level], ...r.field.map(f => ['field', f]), ['year', r.year]].filter(x => x[1]);
-  if (tags.length) { const box = el('div', 'tags'); for (const [k, v] of tags) { const b = el('button', 'tag ' + k, k === 'year' ? 'Class of ' + v : v); b.type = 'button'; b.dataset.k = k; b.dataset.v = v; box.append(b); } li.append(box); }
   return li;
 }
 const STATUS = {S: 'Student', A: 'Alumni'}, LEVEL = {U: 'Undergraduate', G: 'Graduate'};
@@ -56,7 +57,7 @@ function grow() {
   while (next < seen.length && Math.min(...ends) < until) {
     /* A few at a time: put on the page, measured together, then placed. */
     const some = seen.slice(next, next + 12), widths = [...new Set(wide)];
-    for (const r of some) { r.li ||= make(r); r.li.classList.add('put'); for (const b of r.li.querySelectorAll('.tag')) b.setAttribute('aria-pressed', on[b.dataset.k] === b.dataset.v); }
+    for (const r of some) { r.li ||= make(r); r.li.classList.add('put'); for (const b of r.li.querySelectorAll('.tag')) if (on[b.dataset.k] === b.dataset.v) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
     list.append(...some.map(r => r.li));
     for (const w of widths) {
       const fresh = some.filter(r => !r.h?.[w]);
@@ -118,8 +119,9 @@ function toStart() {
   if (y < 0) scrollTo({top: scrollY + y, behavior: 'instant'});
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('button[data-k]');
-  if (!b) return;
+  const b = e.target.closest('[data-k]');
+  if (!b || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
   const {k, v} = b.dataset, tag = b.classList.contains('tag');
   on[k] = tag && on[k] === v ? '' : v;
   show();

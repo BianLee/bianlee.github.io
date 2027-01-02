@@ -403,7 +403,7 @@ async function main() {
 
   const hide = new Set(own.hide.map(h => address(h)).filter(Boolean).map(key)), hidden = u => hide.has(key(u)) || hide.has(host(u));
   const jobs = [...own.add.map(x => ({...x, bio: '', sure: true})), ...found.values()].filter(j => !hidden(j.url));
-  const list = new Map(), why = {}, by = {}, before = new Map(old.map(s => [key(s.url), s])), down = new Set();
+  const list = new Map(), why = {}, by = {}, before = new Map(old.map(s => [key(s.url), s])), down = new Set(), same = new Set();
   const results = [], started = Date.now();
   /* No site may hold things up, and what isn't reached in 25 minutes waits for next week. */
   const open = async () => {
@@ -429,11 +429,17 @@ async function main() {
   results.forEach((r, i) => {
     const j = jobs[i];
     let s = r.site;
-    if (!s) { why[r.why] = (why[r.why] || 0) + 1; /* One unclear reading of a site that is already listed isn't enough to take it off. */
-      if (/^(?:does not open|no time left|does not say UC Davis|not clearly theirs|no name)$/.test(r.why)) down.add(key(j.url));
-      /* Someone checked by hand stays too, unless the site asks not to be listed or was taken over. */
-      else if (before.has(key(j.url))) { console.log(`Listed until now: ${j.url}, ${r.why}`); if (j.listed && !/indexed|parked/.test(r.why)) down.add(key(j.url)); }
-      if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
+    if (!s) {
+      why[r.why] = (why[r.why] || 0) + 1;
+      const k = key(j.url);
+      if (before.has(k)) {
+        /* Someone who is listed only leaves when the site asks for it, was taken over, or stays down for three weeks. Another reading
+           of the same page is no reason; those are printed here for a person to look at. */
+        if (/^(?:does not open|no time left)$/.test(r.why)) down.add(k);
+        else { console.log(`Listed until now: ${j.url}, ${r.why}`); if (!/indexed|parked/.test(r.why)) same.add(k); }
+      }
+      if (j.sure) s = before.get(k) || {name: j.name, url: j.url, about: ''};
+    }
     if (!s && QUICK) s = before.get(key(j.url));
     /* The whole name, where a site only gives a part of it. */
     if (s && whole.has(key(s.url))) s.name = whole.get(key(s.url));
@@ -446,8 +452,8 @@ async function main() {
   /* A site that is down, or that the searches missed this time, stays for three weeks. "down" is the day it was first missed. */
   const today = new Date().toISOString().slice(0, 10), since = d => typeof d === 'string' ? d : today;
   for (const [k, {down: d, ...s}] of before) {
-    if (list.has(k) || hidden(s.url) || names.has(s.name.toLowerCase()) || tried.has(k) && !down.has(k)) continue;
-    if (refused.has(host(s.url))) list.set(k, s);
+    if (list.has(k) || hidden(s.url) || names.has(s.name.toLowerCase()) || tried.has(k) && !down.has(k) && !same.has(k)) continue;
+    if (same.has(k) || refused.has(host(s.url))) list.set(k, s);
     else if (Date.parse(today) - Date.parse(since(d)) < 21 * 864e5) list.set(k, {...s, down: since(d)});
     else console.log(`Gone for three weeks: ${s.url}`);
   }

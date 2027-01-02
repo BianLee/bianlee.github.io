@@ -36,15 +36,16 @@ const css = read('style.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n+/g, '
 const num = n => n.toLocaleString('en'), COUNT = num(sites.length);
 const ABOUT = `${COUNT} personal websites by UC Davis students and alumni. Search them, or filter by major, class year, and student or alumni.`;
 
-const tag = (k, value, text) => `<button type="button" class="tag ${k}" data-k="${k}" data-v="${esc(value)}">${esc(text)}</button>`;
+/* One plain line under the name, such as: Alumni, Computer Science, ’24. Each word filters the list. list.js makes the same. */
+const tag = (k, value, text, label) => `<a class="tag" href="?${k}=${esc(encodeURIComponent(value))}" data-k="${k}" data-v="${esc(value)}"${label ? ` aria-label="${label}"` : ''}>${esc(text)}</a>`;
 const card = (s, i) => {
-  const pic = picture(s), tags = [s.status && tag('status', s.status, s.status), s.level && tag('level', s.level, s.level), ...(s.fields || []).map(f => tag('field', f, f)), s.year && tag('year', s.year, 'Class of ' + s.year)].filter(Boolean);
+  const pic = picture(s), tags = [s.status && tag('status', s.status, s.status), !s.status && s.level && tag('level', s.level, s.level), ...(s.fields || []).map(f => tag('field', f, f)), s.year && tag('year', s.year, '’' + String(s.year).slice(2), 'Class of ' + s.year)].filter(Boolean);
   return `<li>
 <div class="pic">${pic ? `<img src="${pic}" alt="" width="560" height="350"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">` : `<span class="none c${hue(s.url)}" aria-hidden="true">${esc(initials(s.name))}</span>`}</div>
-<h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>
+<h2 dir="auto"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></h2>${tags.length ? `
+<div class="tags">${tags.join(', ')}</div>` : ''}
 <p class="at">${esc(shown(s.url))}</p>${s.about ? `
-<p class="say" dir="auto">${esc(s.about)}</p>` : ''}${tags.length ? `
-<div class="tags">${tags.join('')}</div>` : ''}
+<p class="say" dir="auto">${esc(s.about)}</p>` : ''}
 </li>`;
 };
 /* A small file is an almost empty picture, which says little in the moving wall. */
@@ -118,7 +119,7 @@ ${sites.slice(0, FIRST).map(card).join('\n')}
 </main>
 <footer>
 <div class="in">
-<p>These are UC Davis students and alumni, found from public pages. Tags are added automatically, so some may be missing or wrong.</p>
+<p>These are UC Davis students and alumni, found from public pages. Majors and years are added automatically, so some may be missing or wrong.</p>
 <p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>. <a href="all.html">Everyone as a plain list</a></p>
 <p>Questions or ideas? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>. <a href="engineering/">How this site was built</a></p>
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
@@ -180,7 +181,7 @@ writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
 <h2>Finding the sites</h2>
 <p>Each week a script collects about 10,000 addresses that could be someone’s personal website. Most come from GitHub: profiles, class projects, teammates, clubs, and website code that mentions UC Davis. Others come from public ORCID, DBLP and Bluesky profiles, and from links on sites that are already listed. People can also <a href="${ADD}" target="_blank" rel="noopener">add their own</a>.</p>
 <h2>Checking them</h2>
-<p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear the tag stays empty.</p>
+<p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear they’re left out.</p>
 <h2>Searching with Exa</h2>
 <p>Exa MCP helped find more. Exa is a search engine made for AI, and MCP is the standard way to connect to it. It isn’t part of the Monday script. A search such as “personal site, UC Davis, ecology PhD” returns up to 100 results, and the real students and alumni among them go into a list that the script opens like any other address. About 60 searches gave 606 new addresses, and about 500 of them made the list.</p>
 <h2>Publishing</h2>
