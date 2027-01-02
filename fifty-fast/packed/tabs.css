@@ -50,7 +50,7 @@
 #tabs .sym{display:none}
 .home #app,.stats #app,.places #app,.topics #app{position:relative}
 #stats-top,#places-top,.topics #topics{padding-top:8px}
-.inside #back,.shelf #back{position:absolute;left:max(16px,3vw);top:calc(var(--h-top) - 2px)}
+.inside #back,.shelf #back{position:absolute;left:max(16px,3vw,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + var(--h-top) - 2px)}
 .topics.shelf #topics{padding-top:40px}   
 .home #app{grid-template:auto auto auto auto 1fr/minmax(0,5fr) minmax(0,6fr);column-gap:0;align-content:start}
 .home header{grid-column:1/-1}
