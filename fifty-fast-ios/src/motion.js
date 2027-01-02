@@ -28,7 +28,10 @@ addEventListener('click', e => {
     try { b.click(); await null; } finally { changing = false; }   // app.js notices the change before this goes on
     if (!how) { how = 'none'; window.SETTLE(); mine.skipTransition(); }
   });
-  const over = () => { if (now === mine) { now = null; how = ''; delete root.dataset.move; } };
+  // The browser takes its picture with the next frame, and holds frames back while the keyboard closes. Taps do nothing until then,
+  // so after half a second the screen changes without a slide.
+  const late = setTimeout(() => { if (now === mine && !changing && !how) mine.skipTransition(); }, 500);
+  const over = () => { clearTimeout(late); if (now === mine) { now = null; how = ''; delete root.dataset.move; } };
   mine.ready.catch(() => {}); mine.updateCallbackDone.catch(() => {}); mine.finished.then(over, over);
 }, true);
 
