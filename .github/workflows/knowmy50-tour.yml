@@ -79,10 +79,10 @@ jobs:
                 let before = home.subviews.count; swipe.begin(); let pictured = home.subviews.count > before; var most = 0.0, last: [UInt8] = []
                 for k in 1...6 { swipe.move(wide * to * Double(k) / 6); try? await Task.sleep(nanoseconds: 16_000_000); most = max(most, blank(look())) }
                 if hold > 0 { try? await Task.sleep(nanoseconds: UInt64(hold * 1e6)) }
-                swipe.end(wide * to, speed: speed); let t = Date(); var ms = 0, full: [UInt8]? = nil
-                for _ in 0..<200 { try? await Task.sleep(nanoseconds: 16_000_000); last = look(); most = max(most, blank(last)); ms = Int(Date().timeIntervalSince(t) * 1000); if home.subviews.count <= before { break }; full = last }
+                swipe.end(wide * to, speed: speed); let t = Date(); var ms = 0, full: [UInt8]? = nil, prev = look()
+                for _ in 0..<200 { try? await Task.sleep(nanoseconds: 16_000_000); last = look(); most = max(most, blank(last)); ms = Int(Date().timeIntervalSince(t) * 1000); if home.subviews.count <= before { break }; if far(prev, last) < 0.01 { full = last }; prev = last }   // only while nothing moves
                 try? await Task.sleep(nanoseconds: 400_000_000); let rest = look()
-                say("{pictured:\(pictured),blank:\((max(most, blank(rest)) * 1000).rounded() / 1000),jump:\(((pictured ? far(full ?? last, rest) : 0) * 1000).rounded() / 1000),ms:\(ms),left:\(home.subviews.count - before)}") } } }
+                say("{pictured:\(pictured),blank:\((max(most, blank(rest)) * 1000).rounded() / 1000),jump:\(((pictured ? (full.map { far($0, rest) } ?? 0) : 0) * 1000).rounded() / 1000),ms:\(ms),left:\(home.subviews.count - before)}") } } }
           // Scrolls as a fast finger does, from the top to the end in so many steps, then pulls past the end (or the top) and holds.
           // Says what color lies in the middle of the gap, and how empty the emptiest moment on the way was. old: with the color Capacitor set.
           final class Puller: NSObject, WKScriptMessageHandler {

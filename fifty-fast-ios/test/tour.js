@@ -113,7 +113,8 @@ if (only === 'swipes') {   // the swipe back, by the app's own code but without 
   if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
   await tab('places'); await wait(700); type($$('#places-find'), 'Denv'); await wait(1500); await swipe('search-with-keyboard', {shot: true}); await wait(1000); if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
   if (phone) await press('[data-open=states]'); await press('#mode-find'); await swipe('in-a-round', {want: 'same'}); await press('#back'); await wait(600); if (phone) await swipe('group-after-round', {want: 'home 0'});
-  await press('#mode-all', 1000); if ($$('dialog[open]')) { await swipe('over-a-pop-up', {want: 'same'}); await press('#levels button', 1500); document.activeElement.blur(); await wait(800); await press('#skip', 1500); await swipe('result', {shot: true}); }
+  if (phone) await press('[data-open=states]');
+  await press('#mode-all', 1000); if ($$('dialog[open]')) { await swipe('over-a-pop-up', {want: 'same'}); await press('#levels button', 1500); document.activeElement.blur(); await wait(800); await press('#skip', 1500); await until(() => document.body.classList.contains('end')); await wait(1000); await swipe('result', {shot: true}); }
   if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
   $$('#theme').click(); await wait(500); await tab('stats'); await wait(600); await swipe('dark', {want: 'home 0', shot: true}); $$('#theme').click(); await wait(500);
   await tab('stats'); await wait(300); $$('#theme').click(); await wait(600); await swipe('no-picture', {want: 'home 0'}); $$('#theme').click(); await wait(500);
