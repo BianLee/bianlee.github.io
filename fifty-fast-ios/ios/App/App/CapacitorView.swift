@@ -29,6 +29,26 @@ public final class ScreenViewController: UIViewController {
             self?.view.backgroundColor = web.underPageBackgroundColor
         }
         if let webView = web.webView { feelNative(webView) }
+        showLoading()
+    }
+
+    // The launch screen stays on top until native.js says that the start page is drawn, so nobody sees it half built.
+    // Should that word never come, it leaves after fifteen seconds. An old phone that opens slowly shows this meanwhile, and not an empty page.
+    private var loading: UIView?
+    private func showLoading() {
+        guard let cover = UIStoryboard(name: "LaunchScreen", bundle: nil).instantiateInitialViewController()?.view else { return }
+        cover.frame = view.bounds
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(cover)
+        loading = cover
+        web.webView?.configuration.userContentController.add(Drawn { [weak self] in self?.hideLoading() }, name: "drawn")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.hideLoading() }
+    }
+
+    private func hideLoading() {
+        guard let cover = loading else { return }
+        loading = nil
+        UIView.animate(withDuration: 0.25, animations: { cover.alpha = 0 }, completion: { _ in cover.removeFromSuperview() })
     }
 
     // Capacitor turns off the spring at the end of a page, which makes scrolling feel stiff, and leaves out the swipe back from the left edge.
@@ -53,4 +73,11 @@ private final class SwipeBack: NSObject, WKScriptMessageHandler {
             for case let edge as UIScreenEdgePanGestureRecognizer in view.gestureRecognizers ?? [] where edge.edges == .right { edge.isEnabled = false }
         }
     }
+}
+
+// native.js says once that the start page is drawn.
+private final class Drawn: NSObject, WKScriptMessageHandler {
+    private let then: () -> Void
+    init(_ then: @escaping () -> Void) { self.then = then }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { then() }
 }

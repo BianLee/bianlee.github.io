@@ -41,6 +41,8 @@ const CARDS = {
   missed: ['Missed questions', '']
 };
 // The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a photo, photos/tile-<key>, .avif and .webp.
+// This or that is as wide as two groups on computers, so its photo is a wide one.
+const tile = g => g === 'duels' ? 'tile-pair' : 'tile-' + g;
 // Phones show the photos, with a group's cards one tap away; wider screens show every card under its group's photo. The photos are cut from public domain or CC0 pictures:
 // Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
 // and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
@@ -137,7 +139,7 @@ const START = (() => {
 
   function open(g) {
     for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
-    const img = $('practice').querySelector('.in img'); if (!img.src) img.src = $('groups').querySelector(`[data-open=${g}] img`).src || `photos/tile-${g}.${PHOTO_TYPE}`;
+    const img = $('practice').querySelector('.in img'); if (!img.src) img.src = $('groups').querySelector(`[data-open=${g}] img`).src || `photos/${tile(g)}.${PHOTO_TYPE}`;
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
   let at = 0;   // how far down the start page the open group was
@@ -163,7 +165,7 @@ const START = (() => {
   // the photos on the screen, and after those the ones further down. From the second visit on they are saved (sw.js) and show at once.
   let shown;
   const cards = () => [$('day-fact'), ...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
-  const photo = e => { const img = e.querySelector('img'); img.src = `photos/${e.id ? FACT[1] : 'tile-' + (e.dataset.open || e.dataset.in)}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
+  const photo = e => { const img = e.querySelector('img'); img.src = `photos/${e.id ? FACT[1] : tile(e.dataset.open || e.dataset.in)}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
   const photos = () => { shown = Promise.all(cards().filter(near).map(photo)); shown.then(() => cards().forEach(photo)); };
   function drawGroups() {
     $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');

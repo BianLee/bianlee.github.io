@@ -368,10 +368,12 @@ const SIGHT_NAMES = {'milwaukee-art': 'Milwaukee Art Museum', 'big-manitou': 'Bi
 const TWICE = ['Portland', 'Kansas City', 'Wilmington', 'Rochester', 'Lafayette', 'Roswell', 'Bowling Green', 'Burlington'];
 // Sights that share their name with towns in many states, so they are never offered as a wrong answer to "Which of these is in ...?"
 const TOWNS_TOO = /^(Cooperstown|Gettysburg|Princeton|Harvard|Yale|Monticello|Branson|The Alamo|Mount (Vernon|Washington|Rainier))$/i;
-// Kinds of sight, so that the wrong answers are the same kind of thing as the right one.
-const SIGHT_KINDS = [/Bridge$|Causeway$/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Devils|Camel/, /Falls$/, /^Lake |Canyon|Gorge$|Gods$|Cliffs$|Valley|Badlands|Arch$|Rocks|Rock$|Mesa|Moon|Sands|Flats|Bend|Cave$|Spring$|Lake$|Geyser|Shiprock|Glacier|Coast|Swamp|Everglades|Petrified|Joshua|Dunes|Congaree/,
-  /[Hh]ouse$|home$|birthplace$|Monticello|Graceland|Breakers|Ladies|Independence|Pentagon|Pueblo|Cathedral|Castle$|Ruins$/, /Field$|Park$|Speedway|Downs|Auditorium|Hall of Fame|Parthenon|Museum$/, /University|College|High$/,
-  /^Fort |battlefield|Alamo|Settlement|monument$|Mounds|USS|Motel/, /./];
+// Kinds of sight, so that the wrong answers are the same kind of thing as the right one: lakes stand against lakes. The first match counts.
+// The first WILD kinds are nature, which helps out where a kind has fewer than four.
+const SIGHT_KINDS = [/Bridge$|Causeway$/, /^Lake | Lake$/, /Falls$/, /Sands$|Dunes$|Flats$|Craters|Petrified|Joshua/, /Everglades|Swamp|Congaree|Glacier|Geyser$|Spring$/, /Coast$|Cliffs$|Pictured|Haystack/,
+  /Canyon|Gorge$|Bend$|Badlands|Cave$|Mesa/, /^Mount|Crazy Horse|Denali|Mauna|Diamond|Teton|Maroon|Camel/, /Rocks?$|Red Rocks|Delicate|Landscape|Valley|Gods$|Devils|Shiprock/,
+  /Lighthouse|Gateway|Needle|Sunsphere|Statue/, /Castle$|Ruins$|Biltmore/, /\b[Hh]ouse$|home$|birthplace$|Monticello|Graceland|Breakers|Ladies/, /Field$|Park$|Speedway|Downs$/, /Cathedral|Pueblo|Hall$|Pentagon|Hall of Fame|Parthenon|Auditorium|Museum$/,
+  /University|College|High$/, /^Fort |Alamo/, /battlefield|Settlement|monument$|Mounds|USS|Motel/, /Sue$|Elephant|Whale|Cadillac|Palace/, /Beach$|Pier$|Walk$|Strip$|Square$/, /./], WILD = 9;
 
 // Wrong answers in practice for trivia that would otherwise offer something nobody would pick, such as Tennessee for the longest coast. As in LURES, which the daily game keeps.
 const CLOSER = `lower 48 states has the longest: California, Texas, Louisiana
@@ -636,13 +638,13 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
         add(`Which ${l} team plays in this city?`, t.names[0], st, {...more, wrong: rand => three(shuffle(TEAMS[l].map(squad).filter(o => o.place !== city && !(city === 'New York' && o.place === 'Brooklyn')), rand)).map(o => o.names[0]), tell: city});
       const code = AREA_ALL.find(p => p.city === city && p.st === st), road = pickOf(stops.filter(x => x.at === `${city}, ${st}`), c.photo)[0], other = mate(st, city, c.photo);
       if (code) add('What is this city’s area code?', code.code, st, {...more, tell: city, wrong: rand => around(st, AREA_ALL.filter(o => o.st !== st), o => o.st, rand, 24).slice(0, 3).map(o => o.code)});
-      if (road) add('Which interstate goes to this city?', `I-${road.no}`, st, {...more, tell: city, wrong: rand => three(shuffle(roads.flat().filter(r => !r.st.includes(st)), rand)).map(r => `I-${r.no}`)});
+      if (road) add('Which interstate goes to this city?', `I-${road.no}`, st, {...more, tell: city, wrong: rand => three([...new Set(shuffle(roads.flat().filter(r => r.no !== road.no && !r.st.includes(st)), rand).map(r => `I-${r.no}`))])});
       if (other) add('Which of these is in the same state as this city?', other[0], st, {...more, where: named(st), wrong: elsewhere(st, city)});
       const port = AIRPORT.well.find(p => p.city === city && p.home === st);
       if (port && AIRPORT.well.filter(p => p.city === city).length === 1) add('What is this city’s airport code?', port.code, st, {...more, tell: city, wrong: rand => three(shuffle(AIRPORT.well.filter(p => p.city !== city && !port.near.includes(p.city)), rand)).map(p => p.code)});
     }
   });
-  const kindOf = name => SIGHT_KINDS.findIndex(k => k.test(name)), wild = name => [1, 2, 3].includes(kindOf(name)), sights = Object.entries(SIGHT_NAMES);
+  const kindOf = name => SIGHT_KINDS.findIndex(k => k.test(name)), wild = name => kindOf(name) < WILD && kindOf(name) > 0, sights = Object.entries(SIGHT_NAMES);
   list('sight', add => {
     for (const c of SIGHTS) {
       const id = c.st[0], more = {photo: c.photo, from: `${c.q}|${c.a}`, by: id, where: named(id)}, towns = townsOf(id), other = mate(id, '', c.photo);

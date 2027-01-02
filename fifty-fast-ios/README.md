@@ -4,6 +4,8 @@ The web game in `../fifty-fast`, wrapped as an iPhone app with [Capacitor](https
 
 - `build-www.mjs` copies the game to `www/` and adds the app-only parts.
 - `src/native.js` holds those parts: the share sheet for text and the story picture, accounts, vibration and a second copy of saved progress.
+- `src/motion.js` and `src/native.css` slide the screens and ease the pop-ups. Only the app does that; the website changes screens at once.
+- The loading screen is `LaunchScreen.storyboard`. `CapacitorView.swift` keeps it on top until `native.js` says that the start page is drawn.
 - `ios/` is the Xcode project. The icon is in `ios/App/App/Assets.xcassets`.
 - `test/` opens the app and plays a game on a simulated iPhone. GitHub builds and opens the app when the "KnowMy50 iPhone app" workflow is started by hand, and runs these tests only if "play" is ticked. Read each job's own result, because a failed job does not fail the run.
 

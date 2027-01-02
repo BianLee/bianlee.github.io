@@ -403,6 +403,15 @@ Vermont from New Hampshire|Hells Canyon|Iowa from Nebraska|Amarillo|east of the 
 Bretton Woods|Arbor Day|Ringling|Sand Creek|Brown family|Roger Williams|Freedom Summer|Wilderness Road|Green Mountain Boys|Kent State|Wounded Knee|Antietam|Wild Bill|runza|coffee milk|pepperoni roll|fry sauce|sugar cream|she-crab
 white barbecue|made with mustard|comeback sauce|toasted ravioli|marionberries|hops\\?|catfish|tart cherries|mushrooms|turkeys|most honey|most rice|Eli Lilly|DuPont|Albertsons|JCPenney|Barq|Burton|CVS`.replace(/\n/g, '|'));
 const LURES = `biggest city in the US: Chicago, Houston, Philadelphia
+highest elevation: Denver, Cheyenne, Salt Lake City
+capital has the fewest: Pierre, Augusta, Frankfort
+Hells Canyon: Columbia River, Colorado River, Missouri River
+Vermont from New Hampshire: Hudson River, Merrimack River, Delaware River
+Cowtown: Dallas, Houston, Austin
+City of Oaks: Charlotte, Richmond, Atlanta
+Circle City: Columbus, Cincinnati, St. Louis
+Rubber Capital: Pittsburgh, Detroit, Toledo
+Insurance Capital: Boston, New York City, Des Moines
 farthest north: Olympia, Augusta, Bismarck
 farthest south: Tallahassee, Austin, Baton Rouge
 capital has the most people: Austin, Denver, Boston

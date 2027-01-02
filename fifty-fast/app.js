@@ -57,7 +57,7 @@ const shownNow = () => {   // not a function called screen: that would replace t
   const is = c => document.body.classList.contains(c);
   return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
 };
-// Brings the trail up to date and says how the screen changed, for motion.js: push (further in), pop (back), rise (the result) or fade (beside it).
+// Brings the trail up to date and says how the screen changed, for the iPhone app's motion.js: push (further in), pop (back), rise (the result) or fade (beside it).
 function follow() {
   const now = shownNow(), was = trail.at(-1), at = now === 'card' ? -1 : trail.lastIndexOf(now);   // a card opened from an answer is always a step further
   if (now === was) return '';
@@ -81,7 +81,7 @@ function steps() {
   for (let n = deep + 1; n <= now; n++) history.pushState({deep: n}, '');
   if (now) address();
 }
-// motion.js changes the screen a moment after the tap. The step is made during the tap, or going back in that moment would leave the game.
+// The app's motion.js (../fifty-fast-ios/src) changes the screen a moment after the tap. The step is made during the tap, or going back in that moment would leave the game.
 // If the screen turns out to lead elsewhere, steps() sets it right.
 window.AHEAD = () => { if (!quiet && history.state) history.pushState({deep: (+history.state.deep || 0) + 1}, ''); };
 window.SETTLE = () => steps();
