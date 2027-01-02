@@ -438,6 +438,8 @@ async function main() {
         if (/^(?:does not open|no time left)$/.test(r.why)) down.add(k);
         else { console.log(`Listed until now: ${j.url}, ${r.why}`); if (!/indexed|parked/.test(r.why)) same.add(k); }
       }
+      /* Someone checked by hand who still isn't listed, so that a person can see why. */
+      else if (j.listed && QUICK) console.log(`Not listed: ${j.url}, ${r.why}`);
       if (j.sure) s = before.get(k) || {name: j.name, url: j.url, about: ''};
     }
     if (!s && QUICK) s = before.get(key(j.url));

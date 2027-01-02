@@ -8,6 +8,14 @@
     {"name": "Andrew Kuang", "url": "https://andrewkuang.com/", "status": "Alumni"}
   ],
   "look": [
+    {"name": "Eric Du", "url": "https://ericdoo.com/"},
+    {"name": "Kittu Katakam", "url": "https://www.kittu.ai/"},
+    {"name": "Parssa Alimadad", "url": "https://parssa.ee/"},
+    {"name": "Miles Li", "url": "https://therealmileslee.github.io/"},
+    {"name": "Yilan Wang", "url": "https://www.yilan.studio/"},
+    {"name": "Kevin Chao", "url": "https://kevinchao152.wixsite.com/portfolio"},
+    {"name": "Cathie Lin", "url": "https://cathielin.com/"},
+    {"name": "Ahljenn Mallari", "url": "https://ahljenn.vercel.app/"},
     {"name": "Robert Boyd", "url": "https://www.robboyd.net/", "listed": true, "status": "Alumni", "level": "Graduate", "year": 1975},
     {"name": "Jacob Herbstman", "url": "https://jacobherbstman.github.io/", "club": "GitHub"},
     {"name": "CC Yuan", "url": "https://ericyja.github.io/", "club": "GitHub"},
