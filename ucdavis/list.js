@@ -26,20 +26,30 @@ async function read(tries = 3) {
   } catch { if (tries) setTimeout(read, 1500, tries - 1); }
 }
 const on = {status: '', level: '', field: '', year: '', q: '', sort: ''};
-let order = '', line = rows, seen = rows, next = 0, ends = [], lefts = [], wide = [];
+let order = '', line = rows, seen = rows, next = 0, ends = [], lefts = [], wide = [], part = [];
 
 /* The cards lie a little off from each other, with the same gap everywhere: each column has a width and a start of its own, and
    the next card goes in the shortest one. Only the cards down to a few screens below the window are put on the page; the rest
-   follow as the list is scrolled, which keeps the page quick on a phone. */
+   follow as the list is scrolled, which keeps the page quick on a phone.
+   With two columns, on a phone, the wide side changes every few cards, so that neither side sticks out all the way down. */
 const GAP = 12, STEP = [0, 32, 12, 44, 20, 38, 6, 28], AHEAD = 2;
 function lay() {
   const full = list.clientWidth, least = innerWidth > 620 ? 240 : 210, cols = Math.max(full < 250 ? 1 : 2, Math.floor((full + GAP) / (least + GAP))), room = full - GAP * (cols - 1);
-  const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + [.03, -.04, .05, -.03, .02, -.05][c % 6] : 1), sum = size.reduce((a, b) => a + b);
+  const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + (cols === 2 ? [.08, -.08] : [.03, -.04, .05, -.03, .02, -.05])[c % 6] : 1), sum = size.reduce((a, b) => a + b);
   ends = []; lefts = []; wide = [];
   for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
   list.replaceChildren();
-  next = 0;
+  next = 0; part = [];
   grow();
+}
+/* The wide side can only change where both columns end at the same height. That is done when they nearly do: the pictures in the
+   shorter column get a little taller, at most 16px each, and the gaps stay the same. */
+function turn() {
+  const d = ends[0] - ends[1], c = d > 0 ? 1 : 0, col = part.filter(x => x.c === c), miss = Math.abs(d);
+  if (part.length < 5 || col.length < 2 || miss > 16 * col.length) return;
+  const shift = i => Math.round(miss * i / col.length);
+  col.forEach((x, i) => { x.style.top = x.top + shift(i) + 'px'; x.style.height = x.h + shift(i + 1) - shift(i) + 'px'; });
+  ends = [Math.max(...ends), Math.max(...ends)]; wide.reverse(); lefts[1] = wide[0] + GAP; part = [];
 }
 function grow() {
   const top = list.getBoundingClientRect().top, until = innerHeight * (1 + AHEAD) - top;
@@ -50,12 +60,14 @@ function grow() {
     list.append(...some.map(r => r.li));
     for (const w of widths) {
       const fresh = some.filter(r => !r.h?.[w]);
-      for (const r of fresh) r.li.style.width = w + 'px';
+      for (const r of fresh) { r.li.style.width = w + 'px'; r.li.style.height = ''; }
       for (const r of fresh) (r.h ||= {})[w] = r.li.offsetHeight;
     }
     for (const r of some) {
+      if (wide.length === 2) turn();
       const c = next < ends.length ? next : ends.indexOf(Math.min(...ends)), {style} = r.li;
-      style.width = wide[c] + 'px'; style.left = lefts[c] + 'px'; style.top = ends[c] + 'px';
+      style.width = wide[c] + 'px'; style.left = lefts[c] + 'px'; style.top = ends[c] + 'px'; style.height = '';
+      if (wide.length === 2) part.push({c, style, top: ends[c], h: r.h[wide[c]]});
       ends[c] += r.h[wide[c]] + GAP; next++;
     }
   }
