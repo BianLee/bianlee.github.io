@@ -70,6 +70,7 @@ ${''/* An iPhone zooms in on a field with small text unless the page names a lar
 <header>
 <div class="bar"><strong>UC Davis personal websites</strong><button type="button" id="fold" aria-expanded="true" aria-controls="top"><span>Hide top</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <div id="top">
+<img class="mark" src="seal.webp" alt="" width="480" height="494" decoding="async">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
 <p>Directory of ${COUNT} sites made by UC Davis students and alumni. Updated every week.</p>
