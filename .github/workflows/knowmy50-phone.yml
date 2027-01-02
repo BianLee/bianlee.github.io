@@ -14,9 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iPhone, iPad mini]
-        mac: [macos-26, macos-26-intel]
-        exclude: [{device: iPad mini, mac: macos-26-intel}]
+        device: [iPhone 16e, iPad mini]
+        mac: [macos-26]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

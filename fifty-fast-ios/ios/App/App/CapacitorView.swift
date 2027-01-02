@@ -33,7 +33,7 @@ public final class ScreenViewController: UIViewController {
     }
 
     // The launch screen stays on top until native.js says that the start page is drawn, so nobody sees it half built.
-    // Should that word never come, it leaves after five seconds.
+    // Should that word never come, it leaves after fifteen seconds. An old phone that opens slowly shows this meanwhile, and not an empty page.
     private var loading: UIView?
     private func showLoading() {
         guard let cover = UIStoryboard(name: "LaunchScreen", bundle: nil).instantiateInitialViewController()?.view else { return }
@@ -42,7 +42,7 @@ public final class ScreenViewController: UIViewController {
         view.addSubview(cover)
         loading = cover
         web.webView?.configuration.userContentController.add(Drawn { [weak self] in self?.hideLoading() }, name: "drawn")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.hideLoading() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.hideLoading() }
     }
 
     private func hideLoading() {

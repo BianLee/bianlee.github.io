@@ -67,8 +67,11 @@ const again = restore().catch(() => {});   // true when the page is about to ope
 addEventListener('DOMContentLoaded', async () => {
   if (await again) return;
   const frame = () => new Promise(requestAnimationFrame);
-  while (!START.shown()) await frame();   // the questions are still being read; then it is the promise of the first photos
-  await START.shown(); await document.fonts.ready; await frame(); await frame();
+  const drawn = async () => {
+    while (!START.shown()) await frame();   // the questions are still being read; then it is the promise of the first photos
+    await START.shown(); await document.fonts.ready; await frame(); await frame();
+  };
+  await Promise.race([drawn(), new Promise(go => setTimeout(go, 4000))]).catch(() => {});   // should something be missing, the page is shown as it is
   window.webkit?.messageHandlers?.drawn?.postMessage(true);
 });
 
