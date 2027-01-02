@@ -88,6 +88,7 @@ jobs:
           final class Puller: NSObject, WKScriptMessageHandler {
             func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
               let o = m.body as! [String: Any], web = m.webView!, s = web.scrollView, far = (o["far"] as! NSNumber).doubleValue, steps = (o["steps"] as! NSNumber).intValue, hold = (o["hold"] as! NSNumber).doubleValue
+              func say(_ t: String) { web.evaluateJavaScript(t) }
               let eye = Finger(nil, web), was = s.backgroundColor, end: Double = max(0, Double(s.contentSize.height - s.bounds.height)); if o["old"] != nil { s.backgroundColor = UIColor(red: 241/255, green: 241/255, blue: 242/255, alpha: 1) }
               Task { @MainActor in
                 var most = 0.0; for k in 0..<steps { s.contentOffset.y = end * Double(k + 1) / Double(steps); try? await Task.sleep(nanoseconds: 16_000_000); most = max(most, eye.blank(eye.look())) }
@@ -95,12 +96,12 @@ jobs:
                 let p = eye.look(), tall = Double(s.bounds.height), bar = (o["bar"] as! NSNumber).doubleValue
                 let y: Double = far > 0 ? tall - bar - far / 2 : Double(s.safeAreaInsets.top) - far / 2
                 let i = (Int(96 * y / tall) * 48 + 24) * 4
-                web.evaluateJavaScript("PULLED({color:'\(p[i]),\(p[i+1]),\(p[i+2])',emptiest:\(most),tall:\(Int(s.contentSize.height))})")
+                say("PULLED({color:'\(p[i]),\(p[i+1]),\(p[i+2])',emptiest:\(most),tall:\(Int(s.contentSize.height))})")
                 try? await Task.sleep(nanoseconds: 2_500_000_000); s.setContentOffset(CGPoint(x: 0, y: min(max(0, Double(s.contentOffset.y)), end)), animated: true); s.backgroundColor = was } } }
           END
           sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn"); web.webView?.configuration.userContentController.add(Puller(), name: "pull")/' ios/App/App/CapacitorView.swift
           sed -i '' 's/^        swipe = SwipeBack(webView, in: view)/        swipe = SwipeBack(webView, in: view); webView.configuration.userContentController.add(Finger(swipe!, view), name: "finger")/' ios/App/App/CapacitorView.swift
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; code=$?; grep 'error:' build.log | sort -u; tail -3 build.log; exit $code
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 && code=0 || code=$?; grep 'error:' build.log | sort -u; tail -3 build.log; exit $code
       - name: Take the tour
         working-directory: app/fifty-fast-ios
         env:

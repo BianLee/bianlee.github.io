@@ -109,7 +109,7 @@ const push = history.pushState, spots = []; let moving = 0, pushed = false, spot
 addEventListener('scroll', () => { spot = scrollY; }, {passive: true});   // comes a frame later, so a screen that is being left still has its own
 new MutationObserver(() => { if (!root.dataset.move) moving = performance.now(); }).observe(root, {attributes: true, attributeFilter: ['data-move']});
 history.pushState = function (...a) {
-  const still = !root.dataset.move && performance.now() - moving > 50 && !$('app').getAnimations().length;
+  const still = !root.dataset.move && performance.now() - moving > 50 && !$('app').getAnimations().some(a => a.startTime !== null);   // the one that begins in this very moment doesn't show yet
   tell({left: step(), whole: still && !pushed}); if (!pushed) spots[step()] = spot; pushed = true; requestAnimationFrame(() => pushed = false);
   push.apply(this, a); where();
 };

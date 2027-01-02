@@ -119,7 +119,7 @@ if (only === 'swipes') {   // the swipe back, by the app's own code but without 
   await tab('stats'); await wait(300); $$('#theme').click(); await wait(600); await swipe('no-picture', {want: 'home 0'}); $$('#theme').click(); await wait(500);
   let seed = 7; const any = k => (seed = seed * 48271 % 2147483647) % k;
   for (let k = 0; k < 120; k++) {   // anything a hand might do
-    const open = $$('dialog[open]'), all = [...(open || document).querySelectorAll('button,#tabs b')].filter(e => shown(e) && !e.disabled && !/login|theme|share|get|drop|photo/.test(e.id) && e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0);
+    const open = $$('dialog[open]'), all = [...(open || document).querySelectorAll('button,#tabs b')].filter(e => shown(e) && !e.disabled && !/login|theme|share|get|drop|photo/.test(e.id) && !/share|sign in/i.test(e.textContent) && e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0);
     if (!open && !document.body.classList.contains('play') && history.state?.deep && any(3)) await swipe('any-' + k, {to: .2 + any(7) / 10, speed: any(2) ? 900 : 100});
     else if (any(5) === 0) scrollTo(0, any(1200)); else all[any(all.length)]?.click();
     await sleep([60, 250, 700][any(3)]); if (k % 20 === 19) await log(`  any ${k}: ${at()}`);
