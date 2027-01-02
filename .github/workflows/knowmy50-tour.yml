@@ -9,7 +9,7 @@ on:
         description: which simulators, as a list; the first whose name starts so
         default: '["iPad Pro 13", "iPad mini"]'
       parts:
-        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour)
+        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "extras", "opening", and "cold" opens the app afresh, twice without internet
         default: '[""]'
 permissions:
   contents: read
@@ -41,8 +41,10 @@ jobs:
         run: |
           npm ci && npm run sync
           (echo "window.TOUR_MODES = '$PART';"; cat ../../now/fifty-fast-ios/test/tour.js) > ios/App/App/public/tour.js
-          sed -i '' 's#</body>#<script src="tour.js"></script></body>#' ios/App/App/public/index.html
-          grep -c tour.js ios/App/App/public/index.html
+          [ "$PART" = cold ] || sed -i '' 's#</body>#<script src="tour.js"></script></body>#' ios/App/App/public/index.html
+          # motion.js slides only after a finger's tap; this copy takes the tour's taps too (see TAP in tour.js).
+          [ "$PART" = cold ] || sed -i '' 's/=\([a-z]\)\.isTrusted&&/=(\1.isTrusted||window.TAP)\&\&/' ios/App/App/public/motion.js
+          grep -c 'window.TAP)' ios/App/App/public/motion.js || [ "$PART" = cold ] || [ ! -f ios/App/App/public/motion.js ]
           # The page can turn the device and reach the helper. iPads only turn on request when an app asks for the whole screen, so only this copy does.
           plutil -replace UIRequiresFullScreen -bool YES ios/App/App/Info.plist
           plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/App/App/Info.plist
@@ -59,12 +61,25 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -15; exit ${PIPESTATUS[0]}
       - name: Take the tour
         working-directory: app/fifty-fast-ios
+        env:
+          PART: ${{ matrix.part }}
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("${{ matrix.device }}"))][0].udid')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" | tail -1
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
-          mkdir -p shots; node ../../now/fifty-fast-ios/test/helper.mjs "$id" "$PWD/shots" & helper=$!
+          mkdir -p shots
+          if [ "$PART" = cold ]; then   # opened afresh four times, a picture about every second. The last two times nothing on the internet answers.
+            app=io.github.bianlee.knowmy50
+            for run in 1 2 3 4; do
+              if [ $run = 3 ]; then echo '10.255.255.1 yanibhinmwmelbqjyyit.supabase.co bianlee.github.io' | sudo tee -a /etc/hosts >/dev/null; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder; fi
+              [ $run = 3 ] && xcrun simctl uninstall "$id" $app && xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
+              xcrun simctl launch "$id" $app; t=$(date +%s)
+              for k in $(seq 1 14); do xcrun simctl io "$id" screenshot "shots/$run-$(printf %02d $(($(date +%s)-t)))s-$k.png" 2>/dev/null; sleep 0.7; done
+              xcrun simctl terminate "$id" $app; sleep 2
+            done; exit 0
+          fi
+          node ../../now/fifty-fast-ios/test/helper.mjs "$id" "$PWD/shots" & helper=$!
           xcrun simctl launch "$id" io.github.bianlee.knowmy50
           wait $helper; code=$?
           xcrun simctl io "$id" screenshot shots/99-last.png; exit $code
