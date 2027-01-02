@@ -7,7 +7,7 @@ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #install-help ol{border-radius:0;margin:12px 0;overflow:visible;counter-reset:n;background:none;box-shadow:none}
 #install-help li{display:block;border:0;padding:4px 0 4px 30px;position:relative;counter-increment:n}
 #install-help li::before{content:counter(n) '.';position:absolute;left:0;font-weight:600}
-html:has(>.play),.play{overscroll-behavior:none}
+.play{overscroll-behavior:none}
 .play #app{height:var(--seen,100%);min-height:0}
 [data-tight] .play #app{padding-bottom:8px}
 [data-under] body:not(.play){height:auto;padding-bottom:var(--under)}
