@@ -3,7 +3,8 @@
    other cards are in cards.json, which list.js reads right after the start. all.html is a plain list of everyone, for search
    engines and for people without scripts. */
 import {createHash} from 'node:crypto';
-import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
 import {shotOf} from './shots.mjs';
 
 const here = new URL('./', import.meta.url), read = f => readFileSync(new URL(f, here), 'utf8');
@@ -114,7 +115,7 @@ ${sites.slice(0, FIRST).map(card).join('\n')}
 <div class="in">
 <p>These are UC Davis students and alumni, found from public pages. Tags are added automatically, so some may be missing or wrong.</p>
 <p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>. <a href="all.html">Everyone as a plain list</a></p>
-<p>Questions or ideas? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>.</p>
+<p>Questions or ideas? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>. <a href="engineering/">How this site was built</a></p>
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
 </div>
 </footer>
@@ -141,6 +142,73 @@ writeFileSync(new URL('all.html', here), `<!DOCTYPE html>
 <ol>
 ${sites.map(line).join('\n')}
 </ol>
+</body>
+</html>
+`);
+/* How it works, in short. The numbers that change are filled in here. */
+const PICTURES = sites.filter(picture).length, CODE = 'https://github.com/BianLee/bianlee.github.io/tree/main/ucdavis';
+const step = ([title, text]) => `<li><h3>${title}</h3><p>${text}</p></li>`, row = ([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
+mkdirSync(new URL('engineering/', here), {recursive: true});
+writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
+<!-- Made by ucdavis/page.mjs. Change that file, not this one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the UC Davis personal websites directory was built</title>
+<meta name="description" content="How a static page finds, checks and shows ${COUNT} personal websites by UC Davis students and alumni, and updates itself every week.">
+<link rel="canonical" href="https://bianlee.github.io/ucdavis/engineering/">
+<meta property="og:title" content="How the UC Davis directory was built">
+<meta property="og:image" content="https://bianlee.github.io/ucdavis/share.jpg">
+<meta name="theme-color" content="#022851">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../icon.svg">
+<style>${read('engineering.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n+/g, '').trim()}</style>
+</head>
+<body>
+<header><div class="in">
+<p><a href="../">UC Davis personal websites</a></p>
+<h1>How this site was built</h1>
+<p>A static page that updates itself every Monday. It has no server and no database.</p>
+</div></header>
+<main class="in">
+<h2>Every Monday</h2>
+<ol>
+${[
+    ['Find', 'A Node script on GitHub Actions collects about 10,000 addresses that could be someone’s website.'],
+    ['Check', 'It opens each one. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out.'],
+    ['Tag', 'Major, degree and class year are read from the site’s own words. If it’s unclear, the tag stays empty.'],
+    ['Photograph', `Chrome opens each new site and saves a small picture of about 12 KB. There are ${num(PICTURES)} now.`],
+    ['Test', 'The new page is tried in Chrome, Firefox and Safari’s engine. If anything breaks, the old page stays up.'],
+    ['Publish', 'The result is saved to GitHub, and GitHub Pages serves it.'],
+  ].map(step).join('\n')}
+</ol>
+<h2>Where the sites come from</h2>
+<table>
+${[
+    ['GitHub', 'Profiles, class projects, teammates, clubs, and website code that mentions UC Davis'],
+    ['ORCID and DBLP', 'Public researcher profiles that list UC Davis'],
+    ['Bluesky', 'Public profiles that mention UC Davis'],
+    ['Listed sites', 'Links from one person’s site to a friend’s'],
+    ['Exa', 'Web search by meaning, run by an AI agent'],
+    ['You', `<a href="${ADD}" target="_blank" rel="noopener">Add your site</a>`],
+  ].map(row).join('\n')}
+</table>
+<h2>How Exa fits in</h2>
+<p>Exa is a search engine made for AI. It isn’t part of the Monday script. Claude, the AI agent that helps build this site, calls it through <abbr title="Model Context Protocol">MCP</abbr>, a standard way to give an agent tools.</p>
+<pre><code>1. Claude asks Exa, for example:
+   “category:personal site UC Davis ecology PhD”
+2. Exa returns up to 100 pages and their text
+3. Claude keeps the real students and alumni
+4. The Monday script opens and tags them</code></pre>
+<p>About 60 searches gave 606 new addresses. After the script opened each one, about 500 made the list.</p>
+<h2>Why it loads fast</h2>
+<ul>
+<li>The page holds only the first ${FIRST} cards. The rest come in one file of about ${Math.round(gzipSync(readFileSync(new URL('cards.json', here))).length / 1024)} KB.</li>
+<li>Only the cards near your screen are drawn, and pictures load as you scroll.</li>
+<li>Search and filters run on your device. There is no framework and no tracking.</li>
+</ul>
+<p class="end"><a href="${CODE}" target="_blank" rel="noopener">Read the code</a> <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a> <a href="../">Back to the directory</a></p>
+</main>
 </body>
 </html>
 `);
