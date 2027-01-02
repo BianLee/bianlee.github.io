@@ -38,6 +38,7 @@ quick: ['Quick questions', '10 on anything'],
 trivia: ['Trivia', 'Places, food, TV, history'],
 missed: ['Missed questions', '']
 };
+const tile = g => g === 'duels' ? 'tile-pair' : 'tile-' + g;
 const GROUPS = {
 states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'domes', 'mystery', 'list']],
 photos: ['Identify', 'Flags, skylines, capitols', ['flags', 'shapes', 'skylines', 'sights', 'capitols', 'parks']],
@@ -119,7 +120,7 @@ const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !==
 const login = f => { account = f; if (wanted) f(); };
 function open(g) {
 for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
-const img = $('practice').querySelector('.in img'); if (!img.src) img.src = $('groups').querySelector(`[data-open=${g}] img`).src || `photos/tile-${g}.${PHOTO_TYPE}`;
+const img = $('practice').querySelector('.in img'); if (!img.src) img.src = $('groups').querySelector(`[data-open=${g}] img`).src || `photos/${tile(g)}.${PHOTO_TYPE}`;
 $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
 }
 let at = 0;
@@ -139,7 +140,7 @@ const reopen = () => { if (!phone.matches) scrollTo(0, y); else if (from) open(f
 const cover = ([title, note]) => `<img alt="" decoding="sync"><span>${title}<small>${note}</small></span>`;
 let shown;
 const cards = () => [$('day-fact'), ...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
-const photo = e => { const img = e.querySelector('img'); img.src = `photos/${e.id ? FACT[1] : 'tile-' + (e.dataset.open || e.dataset.in)}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
+const photo = e => { const img = e.querySelector('img'); img.src = `photos/${e.id ? FACT[1] : tile(e.dataset.open || e.dataset.in)}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
 const photos = () => { shown = Promise.all(cards().filter(near).map(photo)); shown.then(() => cards().forEach(photo)); };
 function drawGroups() {
 $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');
