@@ -5,7 +5,7 @@
 // fails or takes longer than WAIT_PAGE, the saved copy opens at once, and the new one is saved for the next time. Files with a ?v= come from the saved copy when it has them.
 // There is no list of files to maintain: the files to save are read from the <script> and <link> tags in index.html.
 // Each ?v= there is made from what is in the file (version.mjs), so save() downloads only what changed.
-const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 600, WAIT = 3000, WAIT_PAGE = 600;
+const APP = 'fifty-fast-app', PICTURES = 'fifty-fast-pictures', MAX_PICTURES = 1000, WAIT = 3000, WAIT_PAGE = 600;
 const SCOPE = self.registration.scope, HOME = new URL('/fifty-fast/', SCOPE).href, PAGE = new URL('/knowmy50/', SCOPE).href;   // what is saved of the page is under HOME
 const PICTURE_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'commons.wikimedia.org'];
 
@@ -106,7 +106,8 @@ async function save(response, first) {
   for (const r of await app.keys()) if (!keep.has(r.url)) await app.delete(r);
 }
 
-// Pictures don't change, so a saved one is used straight away. The oldest go once there are too many.
+// Pictures don't change, so a saved one is used straight away. The oldest go once there are too many. All of the game's own have to fit
+// (about 760 in January 2027), or the flags, which are saved first, would go and be downloaded again and again.
 async function picture(e) {
   const box = await caches.open(PICTURES), saved = await box.match(e.request.url);
   if (saved) return saved;
