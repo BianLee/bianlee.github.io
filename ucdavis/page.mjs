@@ -173,7 +173,7 @@ writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
 <h2>Checking them</h2>
 <p>The script opens every address. A site stays if its owner says they study or studied at UC Davis. Staff pages, labs, companies and sites that ask not to be indexed are left out. Major, degree and class year are read from the site’s own words, and when they’re unclear the tag stays empty.</p>
 <h2>Searching with Exa</h2>
-<p>Exa is a search engine made for AI. It isn’t part of the Monday script. Claude, the AI agent that helps build this site, calls it through MCP, a standard way to give an agent tools. Claude sends a search such as “personal site, UC Davis, ecology PhD”, reads the up to 100 results that come back, and keeps the real students and alumni. Those go into a list that the script opens like any other address. About 60 searches gave 606 new addresses, and about 500 of them made the list.</p>
+<p>Exa MCP helped find more. Exa is a search engine made for AI, and MCP is the standard way to connect to it. It isn’t part of the Monday script. A search such as “personal site, UC Davis, ecology PhD” returns up to 100 results, and the real students and alumni among them go into a list that the script opens like any other address. About 60 searches gave 606 new addresses, and about 500 of them made the list.</p>
 <h2>Publishing</h2>
 <p>Chrome takes a picture of each new site, about 12 KB each and ${num(PICTURES)} so far. Then the new page is tested in Chrome, Firefox and Safari’s engine. If something breaks, the old page stays up.</p>
 <h2>Keeping it fast</h2>
