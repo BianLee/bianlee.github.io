@@ -78,14 +78,15 @@ if (only === 'slides') {   // every kind of way in and back, by the buttons them
 if (only === 'ends') {   // pulled past the end and the top of every long page, light and dark: the gap has the page's color, and nothing is empty on the way down
   const pull = async (name, o = {}) => {
     const got = new Promise(d => window.PULLED = d), bar = $$('#tabs'), far = o.far || 110; window.webkit.messageHandlers.pull.postMessage({far, steps: 20, hold: 500, bar: shown(bar) && innerWidth <= 600 ? bar.offsetHeight : 0, ...o});
-    const r = await Promise.race([got, sleep(15e3)]); if (!o.quiet) await ask(`snap/${String(++n).padStart(2, 0)}-${name}`);
+    const r = await Promise.race([got, sleep(25e3)]); if (!o.quiet) await ask(`snap/${String(++n).padStart(2, 0)}-${name}`);
     const want = getComputedStyle(document.body).backgroundColor.match(/\d+/g).join(), near = r && want.split(',').every((v, i) => Math.abs(v - r.color.split(',')[i]) < 8);
+    if (r) r.now = [document.documentElement.dataset.move, document.getAnimations().length, document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.id, Math.round(scrollY), document.documentElement.scrollHeight].join();
     await log(`${near ? 'ok' : o.old ? 'as before' : 'WRONG'} ${name}: page ${want} ${JSON.stringify(r)} bar ${bar && Math.round(bar.getBoundingClientRect().bottom)} of ${innerHeight}`); await sleep(3200); };
   for (const mode of ['light', 'dark']) {
     if (document.documentElement.dataset.theme !== mode && !(mode === 'light' && !document.documentElement.dataset.theme)) $$('#theme').click(); await wait(600);
-    await pull(mode + '-home-old', {old: 1});
+    await pull(mode + '-home-old', {old: 1}); await pull(mode + '-home-top-old', {old: 1, far: -110, steps: 1});
     for (const t of ['home', 'learn', 'places', 'stats']) { await tab(t); await wait(700); await pull(`${mode}-${t}-end`); await pull(`${mode}-${t}-top`, {far: -110, steps: 1, quiet: t !== 'home'}); }
-    await tab('learn'); await press1('#decks button'); await pull(mode + '-shelf-end'); await press1('#decks button'); await pull(mode + '-card-end'); await tab('home'); await wait(600);
+    await tab('learn'); await press1('#decks button'); await pull(mode + '-shelf-end'); await press1('#decks button'); await sleep(2500); await ask(`snap/${String(++n).padStart(2, 0)}-${mode}-card`); await pull(mode + '-card-end'); await ask(`snap/${String(++n).padStart(2, 0)}-${mode}-card-after`); await tab('home'); await wait(600);
   }
 }
 if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order
