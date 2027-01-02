@@ -52,10 +52,13 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     await look('start');
     say(await count() === sites.length, 'wrong number of sites');
     say(await page.evaluate(() => document.getElementById('find').offsetWidth) > (w > 620 ? 210 : w > 340 ? 180 : 145), 'the search field is too narrow');
+    /* On a phone the wide side changes on the way down, and the gaps stay the same. */
+    const sides = async () => page.evaluate(() => { const r = [...document.querySelectorAll('#list li')].map(x => [x.offsetLeft, x.offsetTop, x.offsetWidth, x.offsetHeight]), L = r.filter(x => !x[0]), R = r.filter(x => x[0]); const gaps = new Set(); for (const c of [L, R]) { c.sort((a, b) => a[1] - b[1]); for (let i = 1; i < c.length; i++) gaps.add(c[i][1] - c[i - 1][1] - c[i - 1][3]); } for (const a of L) for (const b of R) if (a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) gaps.add(b[0] - a[2]); const wide = L.reduce((n, x) => n + (x[2] > list.clientWidth / 2), 0); return {gaps: [...gaps], wide, all: L.length}; });
     /* Far down, the bar stays at the top and there are cards and pictures. */
     for (let i = 0; i < 12; i++) { await page.evaluate(() => scrollBy({top: innerHeight, behavior: 'instant'})); await page.waitForTimeout(80); }
     await page.waitForTimeout(700);
     const far = await look('scrolled');
+    if (w < 621) { const s = await sides(); say(s.gaps.join() === '12', 'gaps between cards: ' + s.gaps); say(s.wide > s.all * .25 && s.wide < s.all * .75, `the left side is wider for ${s.wide} of ${s.all} cards`); }
     say(far.tools === 0, `the filter bar is at ${far.tools}px after scrolling`);
     const broken = await page.evaluate(() => [...document.querySelectorAll('#list img')].filter(i => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !i.naturalWidth; }).map(i => i.src));
     say(!broken.length, 'pictures missing: ' + broken);

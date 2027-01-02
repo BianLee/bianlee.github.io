@@ -88,9 +88,9 @@ li{position:relative;display:flex;flex-direction:column;padding:7px 7px 12px;bor
 .js #list li{position:absolute;left:0;top:0}
 .js #list li:not(.put){display:none}
 /* A phone shows the first card before the script is there. */
-@media (max-width:620px){.js #list:not([style]) li:first-child{display:flex;width:calc(51.5% - 6px)}}
+@media (max-width:620px){.js #list:not([style]) li:first-child{display:flex;width:calc(54% - 6.5px)}}
 li:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(2,40,81,.16)}
-.pic{position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:7px;background:var(--sky);box-shadow:inset 0 0 0 1px var(--line)}
+.pic{position:relative;flex:1 0 auto;aspect-ratio:8/5;overflow:hidden;border-radius:7px;background:var(--sky);box-shadow:inset 0 0 0 1px var(--line)}
 .pic img{display:block;width:100%;height:100%;object-fit:cover}
 .pic:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(2,40,81,.12)}
 .none{display:grid;place-items:center;height:100%;font:700 44px/1 Bricolage,Figtree,sans-serif;letter-spacing:-.04em}
