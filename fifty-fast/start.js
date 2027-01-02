@@ -95,13 +95,8 @@ const START = (() => {
   const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small><i class="top"></i></button>`;
 
   const root = document.documentElement, phone = matchMedia('(max-width:600px)');
-  // The button beside the light and dark switch: "Sign in", or a profile icon once signed in.
-  const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3"/><path d="M6.2 18.7a6.8 6.8 0 0 1 11.6 0"/></svg>';
-  function who(on) {
-    const b = $('login'); if (b.classList.contains('face') === on && b.hasAttribute('aria-label')) return;
-    b.classList.toggle('face', on); b.setAttribute('aria-label', on ? 'Account' : 'Sign in'); b.title = on ? 'Account' : '';
-    if (on) b.innerHTML = FACE; else b.textContent = 'Sign in';
-  }
+  // The profile icon beside the light and dark switch. It looks the same signed in or out (Bian), and says which it is to screen readers and under the mouse.
+  const who = on => { const b = $('login'); b.title = on ? 'Account' : 'Sign in'; b.setAttribute('aria-label', b.title); };
   // Everything on the start page that depends on the player. left: how many missed questions there are to retry.
   function player(left) {
     const d = load('daily', null), s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
@@ -134,7 +129,7 @@ const START = (() => {
 
   let pressed = '', wanted = false, account = null;
   const press = e => { const b = e.target.closest('button'); if (b?.id && b.id !== 'login' && b.id !== 'group-back' && !(b.id === 'get' && b.onclick)) pressed = b.id; };
-  // account.js loads last and says here what the Sign in button does. A press before that is kept for it.
+  // account.js loads last and says here what the profile icon does. A press before that is kept for it.
   const login = f => { account = f; if (wanted) f(); };
 
   function open(g) {

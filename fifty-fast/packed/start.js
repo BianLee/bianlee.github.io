@@ -85,12 +85,7 @@ const load = (k, or) => { try { return JSON.parse(localStorage.getItem('fifty-fa
 const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH + 1; };
 const button = (id, title, note) => `<button id="${id}">${symbol(id.replace('mode-', ''))}${title}<small>${note}</small><i class="top"></i></button>`;
 const root = document.documentElement, phone = matchMedia('(max-width:600px)');
-const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3"/><path d="M6.2 18.7a6.8 6.8 0 0 1 11.6 0"/></svg>';
-function who(on) {
-const b = $('login'); if (b.classList.contains('face') === on && b.hasAttribute('aria-label')) return;
-b.classList.toggle('face', on); b.setAttribute('aria-label', on ? 'Account' : 'Sign in'); b.title = on ? 'Account' : '';
-if (on) b.innerHTML = FACE; else b.textContent = 'Sign in';
-}
+const who = on => { const b = $('login'); b.title = on ? 'Account' : 'Sign in'; b.setAttribute('aria-label', b.title); };
 function player(left) {
 const d = load('daily', null), s = load('streak', {n: 0, last: 0}), live = s.last >= today() - 1 ? s.n : 0;
 const [full, short] = d?.day !== today() ? ['Play today’s game', 'Play'] : d.i >= d.set.length ? ['See today’s result', 'See result'] : ['Finish today’s game', 'Finish'];

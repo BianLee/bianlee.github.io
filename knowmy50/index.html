@@ -169,8 +169,8 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="packed/play.css?v=fdce6853">
 <link rel="stylesheet" href="packed/zoom.css?v=bf26339d">
 <link rel="stylesheet" href="packed/learn.css?v=98880ae4">
-<link rel="stylesheet" href="packed/account.css?v=36736c66">
-<link rel="stylesheet" href="packed/tabs.css?v=e843337b">
+<link rel="stylesheet" href="packed/account.css?v=575ce859">
+<link rel="stylesheet" href="packed/tabs.css?v=1be9b34c">
 <link rel="stylesheet" href="packed/welcome.css?v=c7553ba9">
 <link rel="stylesheet" href="packed/hover.css?v=dac55e4f">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=a6baa1e6">
@@ -197,13 +197,13 @@ header{grid-column:1/-1}
 <script src="map.js?v=d4fe2d92"></script>
 <script src="packed/symbols.js?v=127d238b"></script>
 <script src="packed/welcome.js?v=8b9c9a49"></script>
-<script src="packed/start.js?v=8824bb3d"></script>
+<script src="packed/start.js?v=f9857071"></script>
 <script>
 { const e = document.createElement('link'); e.rel = 'expect'; e.blocking = 'render'; e.href = location.href.split('#')[0] + '#level'; document.head.append(e); }
 </script></head><body class="home">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="app">
-<header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button">Sign in</button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
+<header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button" aria-label="Sign in" title="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3"/><path d="M6.2 18.7a6.8 6.8 0 0 1 11.6 0"/></svg></button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
 <div id="clock"><i></i></div>
 <section id="home"><div><h1>KnowMy50</h1></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><p id="week" role="img" hidden></p><a id="app-store" href="https://apps.apple.com/us/app/knowmy50-us-geography-games/id6853277859"><img src="app-store.svg?v=5218887a" alt="Download on the App Store" width="120" height="40"></a><button id="get" hidden>Install the app</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
 <section id="lobby"><button id="day-fact" type="button"></button><button id="reading" type="button" hidden></button><div id="go-on"></div></section>

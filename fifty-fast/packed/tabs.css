@@ -97,7 +97,7 @@
 .home #app>*,#home>*,#lobby>*{grid-column:1}
 #home>div:first-child{grid-row:2;margin:-48px 0 8px;height:44px;pointer-events:none}
 #home h1{font-size:var(--t-number);line-height:48px;letter-spacing:-.025em}
-.home #login{pointer-events:auto}.home #login:not(.face){padding:var(--p-small)}
+.home #login{pointer-events:auto}
 #home::before{--shade:linear-gradient(transparent calc(100% - var(--foot,184px)),rgb(6 22 56/.94) calc(100% - var(--foot,184px) + 56px));grid-area:3/1/5/2}
 .home #map{grid-row:3;padding:18px 18px 4px 6px}   
 #home .row{grid-row:4;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 14px 14px 16px}
