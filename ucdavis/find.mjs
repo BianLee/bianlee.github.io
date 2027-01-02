@@ -197,9 +197,9 @@ const TOKEN = process.env.GITHUB_TOKEN;
 async function ask(query, variables) {
   for (let i = 0; ; i++) {
     const r = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query, variables})}).catch(e => ({ok: false, status: e.message}));
-    const d = r.ok ? await r.json() : null;
+    const d = r.ok ? await r.json().catch(() => null) : null;
     if (d?.data?.search) return d.data.search;
-    if (i === 4) throw new Error('GitHub search failed: ' + (d ? JSON.stringify(d.errors) : r.status));
+    if (i === 4) throw new Error('GitHub search failed: ' + (d ? JSON.stringify(d.errors) : r.status || 'no answer'));
     await sleep(15000 * (i + 1));
   }
 }
@@ -399,7 +399,7 @@ async function main() {
   for (const {name, url, listed: student, register, club} of own.look || []) { const k = key(url); if (club && found.has(k)) found.get(k).club = club; if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, listed: student, register, club, from: 'by hand'}); }
   console.log(`${people.size} GitHub profiles read, ${found.size} websites to open`);
 
-  const hide = new Set(own.hide.map(h => key(address(h)))), hidden = u => hide.has(key(u)) || hide.has(host(u));
+  const hide = new Set(own.hide.map(h => address(h)).filter(Boolean).map(key)), hidden = u => hide.has(key(u)) || hide.has(host(u));
   const jobs = [...own.add.map(x => ({...x, bio: '', sure: true})), ...found.values()].filter(j => !hidden(j.url));
   const list = new Map(), why = {}, by = {}, before = new Map(old.map(s => [key(s.url), s])), down = new Set();
   const results = [], started = Date.now();
@@ -443,7 +443,7 @@ async function main() {
   const all = [...list.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   console.log(`${all.length} listed:`, by, 'Left out:', why);
   if (all.length < old.length / 2) throw new Error(`Only ${all.length} sites, there were ${old.length}. Nothing was changed.`);
-  for (const [u, t] of Object.entries(own.tags || {})) hand.set(key(address(u)), t);
+  for (const [u, t] of Object.entries(own.tags || {})) hand.set(key(address(u) || u), t);
   for (const s of all) {
     const t = hand.get(key(s.url)); if (!t || !Object.keys(t).length && !(own.tags || {})[s.url]) continue;
     /* A year from the site stays only when it fits the status given by hand. */
