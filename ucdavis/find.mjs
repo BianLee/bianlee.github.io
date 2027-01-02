@@ -93,10 +93,12 @@ async function script(url) {
   } catch { return ''; }
 }
 
+/* Sites that answered but turned the finder away. They are still there, so a listed one stays listed. */
+const refused = new Set();
 async function load(url, tries = 2) {
   for (const u of url.startsWith('http:') ? [url.replace('http:', 'https:'), url] : Array(tries).fill(url)) try {
     const r = await fetch(u, {signal: AbortSignal.timeout(15000), headers: {'user-agent': 'Mozilla/5.0 (compatible; personal-site-finder)', accept: 'text/html'}});
-    if (!r.ok || !/html/i.test(r.headers.get('content-type') || '') || /noindex/i.test(r.headers.get('x-robots-tag') || '')) { await r.body?.cancel(); if (r.ok || (r.status < 500 && url.startsWith('https:'))) return null; continue; }
+    if (!r.ok || !/html/i.test(r.headers.get('content-type') || '') || /noindex/i.test(r.headers.get('x-robots-tag') || '')) { await r.body?.cancel(); if ([401, 403, 429].includes(r.status)) refused.add(host(u)); if (r.ok || (r.status < 500 && url.startsWith('https:'))) return null; continue; }
     const parts = []; let size = 0;
     for await (const c of r.body) { parts.push(c); if ((size += c.length) > 1.5e6) break; }
     return {url: r.url, html: Buffer.concat(parts).toString('utf8')};
@@ -428,7 +430,10 @@ async function main() {
     const j = jobs[i];
     let s = r.site;
     if (!s) { why[r.why] = (why[r.why] || 0) + 1; /* One unclear reading of a site that is already listed isn't enough to take it off. */
-      if (/^(?:does not open|no time left|does not say UC Davis|not clearly theirs|no name)$/.test(r.why)) down.add(key(j.url)); if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
+      if (/^(?:does not open|no time left|does not say UC Davis|not clearly theirs|no name)$/.test(r.why)) down.add(key(j.url));
+      /* Someone checked by hand stays too, unless the site asks not to be listed or was taken over. */
+      else if (before.has(key(j.url))) { console.log(`Listed until now: ${j.url}, ${r.why}`); if (j.listed && !/indexed|parked/.test(r.why)) down.add(key(j.url)); }
+      if (j.sure) s = before.get(key(j.url)) || {name: j.name, url: j.url, about: ''}; }
     if (!s && QUICK) s = before.get(key(j.url));
     /* The whole name, where a site only gives a part of it. */
     if (s && whole.has(key(s.url))) s.name = whole.get(key(s.url));
@@ -438,8 +443,14 @@ async function main() {
     if (hand.has(key(j.url)) && !hand.has(key(s.url))) hand.set(key(s.url), hand.get(key(j.url)));
     by[j.from || 'by hand'] = (by[j.from || 'by hand'] || 0) + 1;
   });
-  /* A site that is down, or that the searches missed this time, stays for three weeks. */
-  for (const [k, s] of before) if (!list.has(k) && (down.has(k) || !tried.has(k)) && !hidden(s.url) && !names.has(s.name.toLowerCase()) && (s.down || 0) < 3) list.set(k, {...s, down: (s.down || 0) + 1});
+  /* A site that is down, or that the searches missed this time, stays for three weeks. "down" is the day it was first missed. */
+  const today = new Date().toISOString().slice(0, 10), since = d => typeof d === 'string' ? d : today;
+  for (const [k, {down: d, ...s}] of before) {
+    if (list.has(k) || hidden(s.url) || names.has(s.name.toLowerCase()) || tried.has(k) && !down.has(k)) continue;
+    if (refused.has(host(s.url))) list.set(k, s);
+    else if (Date.parse(today) - Date.parse(since(d)) < 21 * 864e5) list.set(k, {...s, down: since(d)});
+    else console.log(`Gone for three weeks: ${s.url}`);
+  }
 
   const all = [...list.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   console.log(`${all.length} listed:`, by, 'Left out:', why);

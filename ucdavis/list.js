@@ -117,7 +117,11 @@ for (const k of ['field', 'year', 'sort']) $(k).onchange = e => { on[k] = e.targ
 $('find').oninput = e => { on.q = e.target.value; const s = on.sort; if (s === 'mix') { on.sort = order = 'keep'; show(); on.sort = order = s; } else show(); toStart(); };
 $('tools').onsubmit = e => { e.preventDefault(); $('find').blur(); };
 $('clear').onclick = () => { Object.assign(on, {status: '', level: '', field: '', year: '', q: ''}); show(); toStart(); };
-$('any').onclick = () => { const from = seen.length ? seen : rows, pick = from[Math.floor(Math.random() * from.length)]; window.open(pick.url || pick.li.querySelector('a').href, '_blank', 'noopener'); };
+$('any').onclick = () => { const from = seen.length ? seen : rows, pick = from[Math.floor(Math.random() * from.length)]; const url = pick.url || pick.li.querySelector('a').href; window.open(url, '_blank', 'noopener'); tally(url, pick.name || pick.li.querySelector('a').textContent); };
+
+/* Counts which sites are opened, and the Discord and "Add yours" links. Nothing happens when the counter is blocked. */
+const tally = (url, name) => { const discord = /discord/.test(url), add = /github\.com\/BianLee\//.test(url); window.goatcounter?.count?.({event: true, path: discord ? 'discord' : add ? 'add-or-fix' : 'open ' + url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), title: discord ? 'Discord link' : add ? 'Add yours, correct or take off' : name}); };
+for (const type of ['click', 'auxclick']) document.addEventListener(type, e => { const a = e.target.closest?.('a[target=_blank]'); if (a && e.button < 2) tally(a.href, a.textContent); });
 
 /* The filter bar reaches from edge to edge while it is held at the top of the screen. */
 new IntersectionObserver(([e]) => $('tools').classList.toggle('stuck', e.boundingClientRect.top < 1), {rootMargin: '-1px 0px 0px', threshold: 1}).observe($('tools'));

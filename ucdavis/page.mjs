@@ -54,6 +54,8 @@ const names = fields.map(f => f[0]);
 writeFileSync(new URL('cards.json', here), JSON.stringify({fields: names, sites: sites.map(s => [s.name, s.url, decodeURI(new URL(s.url).pathname) === new URL(s.url).pathname && shown(s.url) === shown(s.url).replace(/%/g, '') && shown(s.url) === s.url.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/(index\.html?)?$/, '') ? 0 : shown(s.url), s.about || 0, s.status ? s.status[0] : 0, s.level ? s.level[0] : 0, (s.fields || []).map(f => names.indexOf(f)), s.year || 0, picture(s) ? picture(s).replace('shots/', '').replace('.webp?v=', '.') : hue(s.url)])}).replace(/\],\[(?=")/g, '],\n['));
 /* Dark mode is off until someone presses the button; then the device remembers the choice. */
 const DARK = `try{if(localStorage.ucdTheme==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
+/* Counts visits at bianlee.goatcounter.com, without cookies. count.js is GoatCounter's own script. */
+const COUNTER = '<script data-goatcounter="https://bianlee.goatcounter.com/count" async src="/count.js"></script>';
 const choice = (k, label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([x, t]) => `<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${!x}">${t}</button>`).join('')}</div>`;
 
 writeFileSync(new URL('index.html', here), `<!DOCTYPE html>
@@ -122,6 +124,7 @@ ${sites.slice(0, FIRST).map(card).join('\n')}
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
 </div>
 </footer>
+${COUNTER}
 </body>
 </html>
 `);
@@ -137,7 +140,7 @@ writeFileSync(new URL('all.html', here), `<!DOCTYPE html>
 <link rel="canonical" href="https://bianlee.github.io/ucdavis/all.html">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg">
-<style>@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}body{max-width:46em;margin:0 auto;padding:24px 16px 64px;color:#10233b;font:400 15px/1.5 Figtree,"Segoe UI",sans-serif}h1{font-size:26px;font-weight:500}ol{padding-left:3em}li{margin:0 0 10px}a{color:#1f5c99}.dark{color-scheme:dark;background:#0c1520}.dark body{color:#d3deea}.dark a{color:#86b8ec}small{color:#52647a}.dark small{color:#a3b4c8}</style>
+<style>@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}body{max-width:46em;margin:0 auto;padding:24px 16px 64px;color:#10233b;font:400 15px/1.5 Figtree,"Segoe UI",sans-serif}h1{font-size:26px;font-weight:500}ol{padding-left:3em}li{margin:0 0 10px}a{color:#1f5c99}.dark{color-scheme:dark;background:#0d141d}.dark body{color:#d3deea}.dark a{color:#86b8ec}small{color:#52647a}.dark small{color:#a3b4c8}</style>
 <script>${DARK}</script>
 </head>
 <body>
@@ -146,6 +149,7 @@ writeFileSync(new URL('all.html', here), `<!DOCTYPE html>
 <ol>
 ${sites.map(line).join('\n')}
 </ol>
+${COUNTER}
 </body>
 </html>
 `);
@@ -182,9 +186,10 @@ writeFileSync(new URL('engineering/index.html', here), `<!DOCTYPE html>
 <h2>Publishing</h2>
 <p>Chrome takes a picture of each new site, about 12 KB each and ${num(PICTURES)} so far. Then the new page is tested in Chrome, Firefox and Safari’s engine. If something breaks, the old page stays up.</p>
 <h2>Keeping it fast</h2>
-<p>The page itself holds only the first ${FIRST} cards. The rest come in one file of about ${Math.round(gzipSync(readFileSync(new URL('cards.json', here))).length / 1024)} KB, only the cards near your screen are drawn, and pictures load as you scroll. Search and filters run on your device. There is no framework and no tracking.</p>
+<p>The page itself holds only the first ${FIRST} cards. The rest come in one file of about ${Math.round(gzipSync(readFileSync(new URL('cards.json', here))).length / 1024)} KB, only the cards near your screen are drawn, and pictures load as you scroll. Search and filters run on your device. There is no framework. Visits are counted with GoatCounter, without cookies.</p>
 <p>The code is <a href="${CODE}" target="_blank" rel="noopener">on GitHub</a>. For questions, <a href="${DISCORD}" target="_blank" rel="noopener">ask on Discord</a>.</p>
 </article>
+${COUNTER}
 </body>
 </html>
 `);
