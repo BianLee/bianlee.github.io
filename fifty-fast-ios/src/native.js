@@ -120,8 +120,9 @@ window.SWIPE = async seen => {
   const gone = new Promise(go => addEventListener('popstate', go, {once: true})); history.back();
   await Promise.race([gone, new Promise(go => setTimeout(go, 800))]);
   window.SWIPED = false; where();
-  if (seen) scrollTo(0, spots[step()] || 0);   // as in the picture that the player saw
-  await frame(); await frame(); tell({drawn: true});
+  // As in the picture that the player saw. An iPhone can put a page that was just changed back to its top a moment later, so look again.
+  const y = spots[step()] || 0, top = () => { if (seen && Math.abs(scrollY - y) > 1) scrollTo(0, y); };
+  top(); await frame(); top(); await frame(); top(); await frame(); tell({drawn: true});
 };
 addEventListener('popstate', () => setTimeout(where));
 new MutationObserver(where).observe(document.body, {attributes: true, attributeFilter: ['class', 'open'], subtree: true});

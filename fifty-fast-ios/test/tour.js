@@ -92,12 +92,13 @@ if (only === 'ends') {   // pulled past the end and the top of every long page, 
 if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order
   const finger = o => window.webkit.messageHandlers.finger.postMessage(o), at = () => `${[...document.body.classList].filter(c => c !== 'new').join('.')}${document.documentElement.dataset.group ? '/' + document.documentElement.dataset.group : ''} ${history.state?.deep || 0} y${Math.round(scrollY)}`;
   let count = 0, wrong = 0; const sums = [];
+  const to = window.scrollTo, moves = []; window.scrollTo = function (...a) { moves.push(`to ${a[1]} at ${Math.round(scrollY)}`); return to.apply(this, a); }; addEventListener('scroll', () => moves.push(Math.round(scrollY)));
   const swipe = async (name, {to = .7, speed = 600, want, shot} = {}) => {   // want: the screen it should lead to
-    const was = at(), got = new Promise(d => window.FINGER = d); finger({to, speed, hold: shot ? 2500 : 0});
+    const was = at(), got = new Promise(d => window.FINGER = d); moves.length = 0; finger({to, speed, hold: shot ? 2500 : 0});
     if (shot) { await sleep(900); await ask(`snap/${String(++n).padStart(2, 0)}-${name}-half`); }
     const r = await Promise.race([got, sleep(15e3).then(() => null)]); await wait(200);
     const ok = r && (r.refused || (r.blank < .99 && r.left === 0 && r.jump < .06)) && (!want || (want === 'same' ? at() === was : at().startsWith(want))); count++; if (!ok) wrong++;
-    await log(`${ok ? 'ok' : 'WRONG'} ${name}: ${was} > ${at()} ${r ? JSON.stringify(r) : 'no answer'}`);
+    await log(`${ok ? 'ok' : 'WRONG'} ${name}: ${was} > ${at()} ${r ? JSON.stringify(r) : 'no answer'}${ok ? '' : ' scrolled ' + moves.join(', ')}`);
     if (r && !r.refused) sums.push(r); if (shot || !ok) await ask(`snap/${String(++n).padStart(2, 0)}-${name}`);
   };
   const press = async (s, ms = 800) => { const e = [...document.querySelectorAll(s)].find(shown); if (!e) return log('ERROR nothing to tap: ' + s); e.click(); await wait(ms); };
@@ -109,7 +110,7 @@ if (only === 'swipes') {   // the swipe back, by the app's own code but without 
   }
   scrollTo(0, 0); await wait(300);
   await tab('places'); await wait(600); await swipe('half', {to: .3, speed: 0, want: 'same', shot: true}); await swipe('half-back', {to: .8, speed: -600, want: 'same'}); await swipe('flick', {to: .12, speed: 1500, want: 'home 0'});
-  await tab('learn'); await wait(500); scrollTo(0, 250); await wait(300); await press('#decks button'); await press('#decks button'); await swipe('card-to-shelf', {want: 'learn', shot: true}); await swipe('shelf-to-learn', {want: 'learn'}); await swipe('learn-to-home', {want: 'home 0'});
+  await tab('learn'); await wait(500); scrollTo(0, 250); await wait(300); await press('#decks button'); await swipe('shelf-250', {want: 'learn.topics 1 y250'}); await press('#decks button'); await press('#decks button'); await swipe('card-to-shelf', {want: 'learn', shot: true}); await swipe('shelf-to-learn', {want: 'learn.topics 1 y250'}); await swipe('learn-to-home', {want: 'home 0'});
   await tab('learn'); await wait(500); await press('#decks button'); await press('#decks button'); for (let k = 0; k < 3; k++) await swipe('quick-' + k, {to: .5, speed: 1800}); await log('after three quick ones: ' + at());
   if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
   await tab('places'); await wait(700); type($$('#places-find'), 'Denv'); await wait(1500); await swipe('search-with-keyboard', {shot: true}); await wait(1000); if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
