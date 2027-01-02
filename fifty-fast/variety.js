@@ -674,6 +674,12 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
   list('dome', add => {
     for (const row of CAPITOL_CLUES.split('\n')) { const id = row.slice(0, 2); for (const q of row.slice(4).match(/[^?]+\?/g)) add(q.trim(), named(id), id, {by: id, from: `Which state’s capitol is this?|${named(id)}`}); }
   });
+  // The same facts, and those of the Learn cards, with the capital to name instead of the state.
+  list('seat', add => {
+    const facts = [...CAPITOL_CLUES.split('\n').flatMap(row => row.slice(4).match(/[^?]+\?/g).map(q => [row.slice(0, 2), q.trim()])), ...DECKS.statehouses.cards.map(c => [c.part, c.ask[0]])];
+    for (const [id, q] of facts) if (/^(In which|Which) state’s capitol /.test(q)) add(q.replace('state’s capitol', 'city’s state capitol'), CAPITALS[id], id,
+      {by: id, from: `Which state’s capitol is this?|${named(id)}`, spot: [CAPITALS[id], id], where: named(id), wrong: rand => around(id, FIFTY.filter(s => s.id !== id), s => s.id, rand, 12).slice(0, 3).map(s => CAPITALS[s.id])});
+  });
   list('park', add => {
     for (const p of PARKS) for (const st of p.st.slice(0, 1)) if (!p.st.some(x => gives(p.name, x))) add(`Which of these national parks is in ${named(st)}?`, p.name, p.st,
       {by: p.name, from: `Which national park is this?|${p.name}`, wrong: rand => around(st, PARKS.filter(o => o.st.length && !o.st.includes(st) && !gives(o.name, o.st[0])), o => o.st[0], rand, 16).slice(0, 3).map(o => o.name)});
@@ -806,8 +812,8 @@ function Variety({S, drives, FIFTY, once, shuffle, seeded, CITY, CLUES, AIRPORT,
     for (const {id} of FIFTY) add(`What is the nickname of ${named(id)}?`, bare(NICKNAMES[id]), id, {by: id, wrong: rand => three(shuffle(FIFTY.filter(s => s.id !== id && s.id !== 'WV'), rand)).map(s => bare(NICKNAMES[s.id]))});
     for (const [x, city, st] of NICKS) if (!DULL.test(x)) add(`What is the nickname of ${city}?`, bare(x), st, {by: city, spot: [city, st], from: `Which city is ${x}?|${city}`, wrong: rand => three(shuffle(NICKS.filter(n => n[1] !== city), rand)).map(n => bare(n[0]))});
   });
-  // The clues of Mystery state, one at a time.
-  list('clue', add => { for (const [id, levels] of Object.entries(CLUES)) for (const text of Object.values(levels).flat()) add(`Which state is this? ${text}`, named(id), id, {by: text}); });
+  // The clues of Mystery state, one at a time. The third and fourth of a level say what other questions already ask, so they are left out.
+  list('clue', add => { for (const [id, levels] of Object.entries(CLUES)) for (const text of Object.values(levels).flatMap(list => list.slice(0, 2))) add(`Which state is this? ${text}`, named(id), id, {by: text}); });
   // The questions of the Learn cards, with choices.
   const LURED = CARD_LURES.split('\n').map(l => { const [words, names] = l.split(/: (?=[^:]+$)/); return [words, names.split(/, (?!D\.C\.)/)]; });
   list('card', add => {

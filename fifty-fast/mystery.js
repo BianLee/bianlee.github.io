@@ -2,8 +2,8 @@
 // bank.js builds their questions and game.js calls the stage below, which stands where the map was.
 
 // Mystery state. The clues go from hard to easy, a new one every CLUE_SECS, and each one lowers what the state is worth.
-// Levels 1 and 2 are written in mystery.txt. Levels 3 to 5 are made here from what the game already knows.
-// A question carries only which set of clues it uses (1 or 2), so rewording a clue doesn't break a friend's link.
+// Levels 1 and 2 are written in mystery.txt, which the page loads as clues.txt. Levels 3 to 5 are made here from what the game already knows.
+// A question carries only which set of clues it uses (1 to 4), so rewording a clue doesn't break a friend's link.
 const CLUE_SECS = 10;
 const cluePoints = n => 1200 - 200 * n;
 function mysteryClues({rows, states, landmarks, most, biggest, nicknames, capitals}) {
@@ -17,10 +17,10 @@ function mysteryClues({rows, states, landmarks, most, biggest, nicknames, capita
     if (nb.length > 3) for (const a of nb) for (const b of nb) for (const c of nb) if (a < b && b < c && only([a, b, c])) return `It borders ${and([a, b, c].map(name))}.`;
     return nb.length === 1 ? `The only state it borders is ${name(nb[0])}.` : `The only states it borders are ${and(nb.map(name))}.`;
   }
-  const pick = (list, set) => list[set - 1] || list[0];
+  const pick = (list, set) => list[(set - 1) % list.length];
   return (id, set) => {
     const mine = rows[id] || {}, others = states.filter(s => s.id !== id && s.id !== 'DC');
-    const sights = [...landmarks(id).filter(x => !gives(id, x) && !others.some(s => x.includes(s.n))).map(x => `It is home to ${x}.`), ...most(id).map(([does, x]) => `It ${does} the most ${x} of any state.`)];
+    const sights = [...landmarks(id).filter(x => !gives(id, x) && !x.includes(biggest[id]) && !x.includes(capitals[id]) && !others.some(s => x.includes(s.n))).map(x => `It is home to ${x}.`), ...most(id).map(([does, x]) => `It ${does} the most ${x} of any state.`)];
     // Portland is the biggest city in two states, and Kansas City points to the wrong one.
     const clear = c => c && !gives(id, c) && c !== capitals[id] && !others.some(s => biggest[s.id] === c || c.includes(s.n));
     const city = biggest[id], nick = `It is nicknamed ${nicknames[id]}.`;

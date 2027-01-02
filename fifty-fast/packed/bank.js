@@ -293,7 +293,8 @@ return set;
 const FIND = FIFTY.map(s => ({q: `Find ${s.n}`, a: s.n, st: [s.id], tap: 1}));
 const TYPED_SHAPES = FIFTY.map(s => ({q: 'Which state has this shape?', a: s.n, st: [s.id], shape: 1})), SHAPES = picked(TYPED_SHAPES);
 const TWINS = {CO: 'WY', WY: 'CO'};
-const MYSTERIES = FIFTY.flatMap(s => [1, 2].map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set})));
+const MYSTERIES = [[1, 2], [3, 4]].flatMap(sets => FIFTY.flatMap(s => sets.map(set => ({q: 'Which state do these clues describe?', a: s.n, st: [s.id], clues: set}))));
+const nextClues = c => { const sets = MYSTERIES.filter(x => x.a === c.a), asked = past.q?.[`${c.q}|${c.a}`]?.[0] || 0; return sets[(asked + FIFTY.findIndex(s => s.n === c.a)) % sets.length]; };
 const clueList = mysteryClues({rows: CLUES, states: STATES, nicknames: NICKNAMES, capitals: CAPITALS, biggest: Object.fromEntries(CITY.biggest.map(([c, st]) => [st, c])),
 landmarks: id => [LANDMARKS, ...MORE.map(b => b.land || {})].flatMap(b => b[id] || []), most: id => MORE.flatMap(b => b.most || []).filter(m => m[2] === id)});
 const DUELS = Versus.build({...FIGURES, capitols: FIGURES.states.length ? FIFTY.map(s => ['states', [s.n, ...CAPITOLS[s.id]].join(' | ')]) : []}, {seeded, shuffle, fresh, code: p => p.st || idOf(p.name)});
@@ -388,13 +389,13 @@ horizons: ['Skylines, hard', `20 from ${new Set(OTHER_SKIES.map(c => c.a)).size}
 sights: [...CARDS.sights, () => drawn('sights')],
 parks: [...CARDS.parks, () => drawn('parks')],
 capitols: [...CARDS.capitols, () => drawn('capitols')],
-domes: [...CARDS.domes, () => byTurns([...HALL_CLUES(), ...mixed('dome')], 15, mixed('halls'), 20, c => c.st[0])],
+domes: [...CARDS.domes, () => byTurns([...HALL_CLUES(), ...mixed('dome'), ...mixed('seat')], 13, mixed('halls'), 20, c => c.st[0])],
 airports: ['Airports, easy', '20 from the best known', () => airportRound(AIRPORTS.filter(p => AIRPORT.well.includes(p) || FAMILIAR_AIRPORTS.includes(p.code)))],
 airfields: ['Airports, hard', `20 from all ${AIRPORTS.length} airports`, () => airportRound(AIRPORTS)],
 area: ['Area codes, easy', '20 from big cities', () => areaRound(AREA.well)],
 areas: ['Area codes, hard', '20 from smaller cities', () => areaRound(AREA.harder)],
 find: [...CARDS.find, () => byTurns(FIND, 4, drawnFinds(), 25, c => c.st[0])],
-mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(c => shuffle(MYSTERIES.filter(x => x.a === c.a), Math.random)[0])],
+mystery: [...CARDS.mystery, () => some(MYSTERIES.filter(c => c.clues === 1), 5).map(nextClues)],
 shapes: [...CARDS.shapes, () => byTurns(SHAPES, 4, mixed('shape'), 25, c => c.st[0])],
 ...rounds.modes,
 caps: [...CARDS.caps, () => shuffle(FIFTY, Math.random).map(s => ({q: `What is the capital of ${s.n}?`, a: CAPITALS[s.id], st: [s.id], lit: 1}))],
@@ -450,7 +451,7 @@ MODES.challenge = ['Challenge', '', () => []];
 const everyQuestion = () => [...Object.values(BANK).flat(), ...SKIES, ...SIGHTS, ...PARK_QS, ...HALLS, ...HALL_CLUES(), ...FIND, ...SHAPES, ...MYSTERIES, ...DUELS.all, ...rounds.all,
 ...COLLEGES, ...picked([...COLLEGES, ...BANK.team, ...BANK.nick, ...BANK.cap, ...BANK.map, ...BANK.land, ...BANK.food, ...BANK.fact, ...BANK.past, ...BANK.big, ...BANK.edge, ...BANK.flag]), ...ALL_CITIES, ...AIRPORTS.flatMap(airportQs), ...AREA_ALL.flatMap(areaQs), ...TYPED_CITIES, ...EVERY_LIST.map(listQ), 
 ...['caps', 'all'].flatMap(k => MODES[k][2]()), ...FIFTY.map(s => flagQ(s.id)), ...FACT_DECKS.flatMap(cardQs), ...TYPED_SHAPES, ...variety ? [...variety.all(), ...variety.finds()] : []];
-const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], hall: ['hall', 'dome', 'halls'], shape: ['shape'], school: ['school', 'schools'], team: ['team', 'club'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
+const MIX_KINDS = {city: ['cities', 'towns'], air: ['air', 'airs'], area: ['area'], road: ['road', 'roads'], sky: ['sky'], sight: ['sight'], park: ['park'], hall: ['hall', 'dome', 'seat', 'halls'], shape: ['shape'], school: ['school', 'schools'], team: ['team', 'club'], food: ['turned', 'nick', 'clue', 'card', 'figure', 'border']};
 const mixedKind = k => (MIX_KINDS[k] || []).flatMap(mixed), finds = () => variety ? variety.finds() : [];
 return {S, FIFTY, once, QUICK_SECS, short, file, flagQ, BANK, FIGURES, AIRPORTS, airportQs, AIRPORT_OF, AREA_OF, AREA_QS: AREA_ALL.flatMap(areaQs), COLLEGES, ALL_CITIES, SPORTS,
 SIGHTS, PARKS, PARK_QS, HALLS, HALL_CLUES, SKIES, skyOf, FIND, SHAPES, MYSTERIES, LEFT_OUT, leftOut, DUELS, rounds, FACT_DECKS, cardQs, clueList, idOf, ids, picked, choices,

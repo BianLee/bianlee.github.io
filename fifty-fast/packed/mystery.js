@@ -10,10 +10,10 @@ const only = list => states.filter(s => s.id !== 'DC' && list.every(x => s.nb.in
 if (nb.length > 3) for (const a of nb) for (const b of nb) for (const c of nb) if (a < b && b < c && only([a, b, c])) return `It borders ${and([a, b, c].map(name))}.`;
 return nb.length === 1 ? `The only state it borders is ${name(nb[0])}.` : `The only states it borders are ${and(nb.map(name))}.`;
 }
-const pick = (list, set) => list[set - 1] || list[0];
+const pick = (list, set) => list[(set - 1) % list.length];
 return (id, set) => {
 const mine = rows[id] || {}, others = states.filter(s => s.id !== id && s.id !== 'DC');
-const sights = [...landmarks(id).filter(x => !gives(id, x) && !others.some(s => x.includes(s.n))).map(x => `It is home to ${x}.`), ...most(id).map(([does, x]) => `It ${does} the most ${x} of any state.`)];
+const sights = [...landmarks(id).filter(x => !gives(id, x) && !x.includes(biggest[id]) && !x.includes(capitals[id]) && !others.some(s => x.includes(s.n))).map(x => `It is home to ${x}.`), ...most(id).map(([does, x]) => `It ${does} the most ${x} of any state.`)];
 const clear = c => c && !gives(id, c) && c !== capitals[id] && !others.some(s => biggest[s.id] === c || c.includes(s.n));
 const city = biggest[id], nick = `It is nicknamed ${nicknames[id]}.`;
 const fourth = [borders(id), clear(city) ? `Its biggest city is ${city}.` : gives(id, capitals[id]) ? '' : nick].filter(Boolean);

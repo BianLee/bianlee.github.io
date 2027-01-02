@@ -1,6 +1,6 @@
 /* Gives every file the pages load a ?v= made from what is in it. Run before publishing: node fifty-fast/version.mjs
    A file that didn't change keeps its address, so returning players download only the ones that did. sw.js reads these too.
-   It also makes spots.txt, trips.txt, cards.js and cards-more.js out of other files, so never edit those four, and the page people play at,
+   It also makes spots.txt, trips.txt, clues.txt, cards.js and cards-more.js out of other files, so never edit those five, and the page people play at,
    ../knowmy50/index.html, with its own copies of the code in packed/.
    With --check it changes nothing, lists what is out of date, and exits with 1 if there is any. */
 import {createHash} from 'node:crypto';
@@ -25,6 +25,8 @@ const make = (file, made) => { const at = new URL(file, import.meta.url); if (!e
     text('places.txt').split('[Airports]')[0].split('\n').filter(l => l[0] !== '#' && l.includes('|') && needs(...l.split('|'))).join('\n') + '\n';
   make('spots.txt', spots);
 }
+// clues.txt is mystery.txt without where each clue was checked.
+make('clues.txt', '# Made from mystery.txt by version.mjs\n' + text('mystery.txt').split('\n').filter(l => l && l[0] !== '#').map(l => l.split(' | ').slice(0, 2).join(' | ')).join('\n') + '\n');
 // The page doesn't load learn-map.js, learn.js, pictures.js and drives.txt themselves. cards.js has what the questions and the topics need of them as the
 // game opens. The rest, about half, is what shows only once a card or a photo is open: cards-more.js puts it in place right after the start.
 {
