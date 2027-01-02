@@ -22,16 +22,17 @@ h1,h2{font-family:Bricolage,Figtree,sans-serif}
 
 header{position:relative;z-index:3;background:var(--navy);color:#fff}
 #top{position:relative;overflow:hidden}
-.bar{position:absolute;z-index:2;top:0;right:var(--side);display:flex;min-height:60px;align-items:center;gap:8px}
+.bar{--side:clamp(10px,1.1vw,16px);position:absolute;z-index:2;top:0;right:var(--side);display:flex;min-height:60px;align-items:center;gap:8px}
 .bar strong{display:none}
 /* The button keeps its size and place when the top folds, so both words get the same width. */
-.bar button{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:124px;height:42px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:var(--navy);font-size:15px;font-weight:500;white-space:nowrap;box-shadow:0 2px 12px rgba(0,15,35,.35)}
+.bar button{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;width:105px;height:39px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:var(--navy);font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 2px 12px rgba(0,15,35,.35)}
 .bar button:hover{background:#e4edf7}
 .slim #top{display:none}
 .slim .bar{position:static;padding-inline:var(--side)}
 .slim .bar strong{display:block;flex:1;font:600 18px/1.15 Bricolage,Figtree,sans-serif}
+#fold svg{flex:none;width:10px}
 .slim #fold svg{transform:rotate(180deg)}
-header .in{position:relative;z-index:1;padding-block:clamp(36px,4.6vw,68px) clamp(64px,6.4vw,92px)}
+header .in{position:relative;z-index:1;padding-block:clamp(36px,4.6vw,68px) clamp(32px,4vw,60px)}
 h1{margin:0;max-width:11em;font-size:clamp(34px,5vw,70px);line-height:.98;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 header p{max-width:30em;margin:20px 0 0;font-size:clamp(15px,1.35vw,18px);color:#cbd9ea}
 .do{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -52,13 +53,11 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(15px,1.35vw,18px);color:
 @media (prefers-reduced-motion:reduce){.wall div{animation:none}html{scroll-behavior:auto}}
 
 /* The cards use the whole width of the screen, with about the same space at the sides as between them. */
-main,.slim header{--side:clamp(10px,1.1vw,16px)}
-main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.6px) 0 0/26px 26px}
-/* It stays in view while the cards scroll under it. */
-#tools{position:sticky;top:0;z-index:4;display:flex;gap:8px;margin-top:-30px;padding:10px;border-radius:17px;font-size:14px;background:var(--card);box-shadow:0 10px 30px rgba(2,40,81,.14);}
-.slim #tools{margin-top:16px}
-#tools.stuck{padding-inline:0;border-radius:0;box-shadow:none}
-#tools.stuck:before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--side));background:var(--card);box-shadow:0 4px 16px rgba(2,40,81,.14)}
+main{--side:clamp(10px,1.1vw,16px)}
+main{flex:1 0 auto;padding:0 var(--side) 64px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.6px) 0 0/26px 26px}
+/* It reaches from edge to edge, and stays in view while the cards scroll under it. */
+#tools{position:sticky;top:0;z-index:4;display:flex;gap:8px;padding:10px 0;font-size:14px}
+#tools:before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--side));background:var(--card);box-shadow:0 4px 16px rgba(2,40,81,.14)}
 #more{display:contents}
 .pick{flex:none}
 #filters{display:none}
@@ -120,7 +119,7 @@ li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
 /* A light top edge and a dark shadow, so that each card stands off the background. */
 .dark li{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35)}
 .dark li:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 30px rgba(0,0,0,.6)}
-.dark #tools{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.4)}.dark #tools.stuck{box-shadow:none}.dark #tools.stuck:before{box-shadow:0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
+.dark #tools:before{box-shadow:0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
 .tag:hover{text-decoration:underline;text-underline-offset:3px}
 #none{padding:40px 0;font-size:16px}
 
@@ -131,12 +130,11 @@ header p a,footer a{color:#fff}
 /* On a phone or tablet the bar is one line, and the rest opens under it. */
 @media (max-width:1380px){#more select{max-width:152px}}
 @media (max-width:1279px){
-#tools{gap:7px;margin-top:-28px;padding:8px;border-radius:15px;flex-wrap:nowrap}
+#tools{gap:7px;padding:8px 0}
 #filters{display:block;padding:0 14px;border:0;border-radius:10px;background:var(--field,var(--sky));font-weight:500}
 #filters.on{background:var(--on);color:#fff}
-#more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:var(--card);box-shadow:0 16px 40px rgba(2,40,81,.28)}
+#more{position:absolute;top:100%;left:calc(-1*var(--side));right:calc(-1*var(--side));display:none;flex-wrap:wrap;gap:8px;padding:0 var(--side) 12px;border-radius:0 0 16px 16px;background:var(--card);box-shadow:0 16px 24px rgba(2,40,81,.2)}
 .open #more{display:flex}
-.stuck #more{top:100%;left:calc(-1*var(--side));right:calc(-1*var(--side));padding:0 var(--side) 12px;border-radius:0 0 16px 16px;box-shadow:0 16px 24px rgba(2,40,81,.2)}
 .pick{flex:1 1 100%}.pick button{flex:1;padding:0 6px}#more select{flex:1 1 40%;max-width:none}
 }
 #find:focus,select:focus-visible,#filters:focus-visible,#theme:focus-visible,#clear:focus-visible,.pick button:focus-visible{background-color:var(--shade);color:var(--text)}
@@ -151,6 +149,6 @@ select.on:hover,#filters.on:hover{background-color:var(--lit);color:#fff}
 }
 #tools button,#tools input,select,#clear{transition:background-color .12s}
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){body{font-size:14px}li{padding:7px 7px 11px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{margin:2px 5px 0;font-size:11.5px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
-@media (max-width:760px){.bar button{width:112px;height:40px;padding:0 15px;font-size:14px}h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
+@media (max-width:620px){body{font-size:14px}li{padding:7px 7px 11px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{margin:2px 5px 0;font-size:11.5px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}.bar button{width:99px;height:38px;font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:760px){h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}

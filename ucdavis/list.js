@@ -139,9 +139,6 @@ $('any').onclick = () => { const from = seen.length ? seen : rows, pick = from[M
 const tally = (url, name) => { const discord = /discord/.test(url), add = /github\.com\/BianLee\//.test(url); window.goatcounter?.count?.({event: true, path: discord ? 'discord' : add ? 'add-or-fix' : 'open ' + url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), title: discord ? 'Discord link' : add ? 'Add yours, correct or take off' : name}); };
 for (const type of ['click', 'auxclick']) document.addEventListener(type, e => { const a = e.target.closest?.('a[target=_blank]'); if (a && e.button < 2) tally(a.href, a.textContent); });
 
-/* The filter bar reaches from edge to edge while it is held at the top of the screen. */
-new IntersectionObserver(([e]) => $('tools').classList.toggle('stuck', e.boundingClientRect.top < 1), {rootMargin: '-1px 0px 0px', threshold: 1}).observe($('tools'));
-
 /* The top folds into a thin bar. The device remembers it. */
 const root = document.documentElement;
 const panel = open => { $('tools').classList.toggle('open', open); $('filters').setAttribute('aria-expanded', open); };
