@@ -24,7 +24,7 @@ header{position:relative;z-index:3;background:var(--navy);color:#fff}
 .bar strong{display:none}
 /* The button keeps its size and place when the top folds, so both words get the same width. */
 .bar button{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:124px;height:42px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:var(--navy);font-size:15px;font-weight:500;white-space:nowrap;box-shadow:0 2px 12px rgba(0,15,35,.35)}
-.bar button:hover{background:#ffe49a}
+.bar button:hover{background:#e4edf7}
 .slim #top{display:none}
 .slim .bar{position:static;padding-inline:var(--side)}
 .slim .bar strong{display:block;flex:1;font:600 18px/1.15 Bricolage,Figtree,sans-serif}
