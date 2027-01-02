@@ -58,9 +58,19 @@ async function restore() {
   const {value} = await Preferences.get({key: 'progress'});
   if (!value) return;
   for (const [k, v] of Object.entries(JSON.parse(value))) localStorage.setItem(k, v);
-  location.reload();
+  location.reload(); return true;
 }
-quiet(restore());
+const again = restore().catch(() => {});   // true when the page is about to open once more
+
+/* ---------- the loading screen ---------- */
+// CapacitorView.swift keeps it over the page until this says that the start page is there, with the photos and the font on its first screen.
+addEventListener('DOMContentLoaded', async () => {
+  if (await again) return;
+  const frame = () => new Promise(requestAnimationFrame);
+  while (!START.shown()) await frame();   // the questions are still being read; then it is the promise of the first photos
+  await START.shown(); await document.fonts.ready; await frame(); await frame();
+  window.webkit?.messageHandlers?.drawn?.postMessage(true);
+});
 
 /* ---------- vibration ---------- */
 const say = $('say'), clock = $('clock');

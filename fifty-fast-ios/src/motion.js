@@ -1,5 +1,6 @@
 /* Screens slide in and back out instead of changing at once. app.js calls MOVED() when the screen has changed and says which way:
-   push, pop, rise or fade. hover.css holds the movements. Nothing waits for this file: without it screens change at once. */
+   push, pop, rise or fade. native.css holds the movements. Only the app has them;
+   the website doesn't load this file, and there screens change at once. */
 {
 const root = document.documentElement, app = document.getElementById('app'), calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width:600px)'), touch = matchMedia('(pointer:coarse)');
 // The buttons that lead to another screen. Starting a mode isn't among them: an iPhone only opens its keyboard during the tap itself.

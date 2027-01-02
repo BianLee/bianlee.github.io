@@ -21,6 +21,7 @@ for (const f of readdirSync(here('www')).filter(f => /\.(js|css)$/.test(f) && f 
 
 await build({entryPoints: [here('src/native.js')], outfile: here('www/native.js'), bundle: true, minify: true, format: 'iife', target: 'safari16'});
 cpSync(here('src/native.css'), here('www/native.css'));
+writeFileSync(here('www/motion.js'), transformSync(readFileSync(here('src/motion.js'), 'utf8'), {loader: 'js', minify: true, target: 'safari16', charset: 'utf8'}).code);
 
 // native.js goes before the game's own scripts, because the game looks for FiftyFastApp as it runs.
 let html = readFileSync(here('www/index.html'), 'utf8');
@@ -29,6 +30,7 @@ swap('<base href="/fifty-fast/">', '');   // in the app the game is at the top
 swap('<link rel="manifest" href="manifest.webmanifest">', '');
 swap('</head>', '<link rel="stylesheet" href="native.css"></head>');
 swap('<script fetchpriority="low" src="data.js', '<script src="native.js"></script><script fetchpriority="low" src="data.js');   // map.js and start.js are in the head, before there is a page for native.js to use
+swap('</body>', '<script src="motion.js"></script></body>');
 const badge = html.match(/<a id="app-store".*?<\/a>/);   // the website's link to this very app
 if (!badge) throw new Error('index.html no longer has the App Store badge');
 swap(badge[0], '');   // its picture stays, for the story picture (story.js)
