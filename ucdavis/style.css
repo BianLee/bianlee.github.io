@@ -130,5 +130,6 @@ select.on:hover,#filters.on:hover{background-color:#f0ae00}
 #tools button,#tools input,select,#clear{transition:background-color .12s}
 /* Two cards side by side on a phone, without the line about the person. */
 @media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#find,select,.pick,#filters{min-height:42px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:620px){.do{gap:8px}.do>*{padding:11px 14px;font-size:14px;white-space:nowrap}}
 @media (max-width:760px){.bar button{width:112px;height:40px;padding:0 15px;font-size:14px}h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
-@media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}
+@media (max-width:360px){h1{font-size:30px}.do{gap:6px}.do>*{padding:10px 9px;font-size:13px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}

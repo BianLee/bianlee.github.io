@@ -14,6 +14,8 @@ const shown = u => { const x = new URL(u); return (x.hostname.replace(/^www\./, 
 const issue = (title, body) => esc(`https://github.com/BianLee/bianlee.github.io/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`);
 const ADD = issue('Add my site to the UC Davis list', 'My name:\nMy website:\nStudent or alumni:\nUndergraduate or graduate:\nMajor or field:\nClass of:\n');
 const FIX = issue('Change my card on the UC Davis list', 'My website:\nWhat to change (student or alumni, undergraduate or graduate, major, class year, picture):\n');
+/* For support and for reaching Bian. */
+const DISCORD = 'https://discord.com/invite/hMUU5tzVWH';
 const REMOVE = issue('Take my site off the UC Davis list', 'The website to take off:\n');
 /* Files that change get a new address, so nobody keeps an old copy. */
 const v = f => f + '?v=' + createHash('sha1').update(readFileSync(new URL(f, here))).digest('hex').slice(0, 8);
@@ -85,7 +87,7 @@ ${''/* An iPhone zooms in on a field with small text unless the page names a lar
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
 <p>Directory of ${COUNT} sites made by UC Davis students and alumni. Updated every week.</p>
-<div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}" target="_blank" rel="noopener">Add yours</a></div>
+<div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}" target="_blank" rel="noopener">Add yours</a><a class="line" href="${DISCORD}" target="_blank" rel="noopener">Discord</a></div>
 </div>
 ${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => { const col = wall.filter((_, i) => i % 3 === c).map(s => `<img src="${picture(s)}" alt="" width="560" height="350" loading="lazy" decoding="async">`).join(''); return `<div>${col}${col}</div>`; }).join('')}</div>` : ''}
 </div>
@@ -112,6 +114,7 @@ ${sites.slice(0, FIRST).map(card).join('\n')}
 <div class="in">
 <p>These are UC Davis students and alumni, found from public pages. Tags are added automatically, so some may be missing or wrong.</p>
 <p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>. <a href="all.html">Everyone as a plain list</a></p>
+<p>Questions or ideas? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>.</p>
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
 </div>
 </footer>
