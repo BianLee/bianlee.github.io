@@ -796,6 +796,9 @@
     {"name": "Vivienne Aguilar", "url": "https://vivaguilar.wordpress.com/"}
   ],
   "tags": {
+    "https://www.kittu.ai/": {"status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science"], "year": 2026},
+    "https://toki.moe/": {"status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science"], "year": 0},
+    "https://ericdoo.com/": {"status": "Alumni", "level": "Undergraduate", "fields": ["Computer Science"], "year": 2023},
     "https://anyastewartphd.com/": {"status": "Alumni", "level": "Graduate", "fields": ["Political Science"], "year": 2026},
     "https://www.codymarkelz.com/": {},
     "https://www.akshitagandra.com/": {"fields": ["Cognitive Science"]},

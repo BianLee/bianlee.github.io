@@ -466,11 +466,12 @@ async function main() {
   for (const [u, t] of Object.entries(own.tags || {})) hand.set(key(address(u) || u), t);
   for (const s of all) {
     const t = hand.get(key(s.url)); if (!t || !Object.keys(t).length && !(own.tags || {})[s.url]) continue;
-    /* A year from the site stays only when it fits the status given by hand. */
+    /* A year from the site stays only when it fits the status given by hand. "year": 0 takes a wrong one off. */
     const fits = s.year && t.status && (s.year > new Date().getFullYear() - 1) === (t.status === 'Student') && (!t.level || t.level === s.level);
-    if (!fits || t.year) delete s.year;
+    if (!fits || 'year' in t) delete s.year;
     for (const k of ['status', 'level', 'fields']) if (k in t || (own.tags || {})[s.url]) delete s[k];
     Object.assign(s, t);
+    if (!s.year) delete s.year;
   }
   const count = k => all.filter(s => s[k]).length;
   console.log(`Tags: status ${count('status')}, level ${count('level')}, field ${count('fields')}, year ${count('year')}`);

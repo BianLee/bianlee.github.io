@@ -635,7 +635,7 @@
 {"name":"Emre Mengi","url":"https://emremengi.wixsite.com/mypage","about":"Welcome to my portfolio website. My name is Emre Mengi and I am a dedicated engineering professional passionate about solving…"},
 {"name":"Enzo Zhu","url":"https://zhuez16.github.io/","about":"","status":"Student","level":"Graduate","fields":["Computer Science"],"login":"zhuez16"},
 {"name":"Eric Bravo","url":"https://www.eric-bravo.com/","about":"Eric Bravo is an animation writer, author, photographer, and musician who performs under the stage name RAVO. He is the creator…","level":"Undergraduate","fields":["Managerial Economics"]},
-{"name":"Eric Du","url":"https://ericdoo.com/","about":"","status":"Alumni","level":"Undergraduate","fields":["Computer Science"],"year":2020},
+{"name":"Eric Du","url":"https://ericdoo.com/","about":"","status":"Alumni","level":"Undergraduate","fields":["Computer Science"],"year":2023},
 {"name":"Eric G Booth","url":"https://www.ericbooth.org/","about":"","status":"Alumni","level":"Graduate","fields":["Hydrology"],"year":2006},
 {"name":"Eric Gao","url":"https://ejgao.github.io/ejgao/website.html","about":"","status":"Student","level":"Undergraduate","fields":["Statistics"]},
 {"name":"Eric Le","url":"https://ericsle.com/","about":"Eric Le is a product designer who sweats the small stuff. Case studies: interlude, a class-music app for instructors; Pounce, a…","status":"Alumni","level":"Undergraduate","fields":["Design"],"year":2026},
@@ -1179,7 +1179,7 @@
 {"name":"Kim Iversen","url":"https://www.kimiversen.com/","about":"","status":"Alumni"},
 {"name":"Kimberly A. Nicholas","url":"https://www.kimnicholas.com/","about":"Professional homepage for Kim Nicholas, climate and sustainability scientist at Lund University.","status":"Alumni","level":"Graduate","fields":["Plant Science"],"year":2009},
 {"name":"Kiran Shirish","url":"https://www.kiranshirish.com/","about":"","status":"Alumni","fields":["Biomedical Engineering"]},
-{"name":"Kittu Katakam","url":"https://www.kittu.ai/","about":"Kittu Katakam, ML systems engineer (UC Davis CS ’26). Compilers and kernels, LLM systems, graph ML and more: the projects, in…","status":"Alumni","level":"Graduate","fields":["Computer Science"],"year":2026},
+{"name":"Kittu Katakam","url":"https://www.kittu.ai/","about":"Kittu Katakam, ML systems engineer (UC Davis CS ’26). Compilers and kernels, LLM systems, graph ML and more: the projects, in…","status":"Alumni","level":"Undergraduate","fields":["Computer Science"],"year":2026},
 {"name":"Kody Nguyen","url":"https://kody-chuong-portfolio.netlify.app/","about":"","status":"Alumni","level":"Undergraduate","fields":["Computer Science & Engineering"],"year":2021},
 {"name":"Konrad Leo Franco","url":"https://www.konradfranco.com/","about":"","status":"Alumni","level":"Graduate","fields":["Sociology"]},
 {"name":"Kory Matteoli","url":"https://kmatteoli.neocities.org/","about":"","status":"Alumni","level":"Graduate","fields":["Philosophy"],"year":2022},
@@ -2244,7 +2244,7 @@
 {"name":"Zoe Nicole Martin","url":"https://zoenicole.design/","about":"clothing and textile designer","status":"Alumni","level":"Undergraduate","fields":["History"]},
 {"name":"Zoe Plakias","url":"https://www.zoeplakias.com/","about":"Find out more about my research, teaching and outreach."},
 {"name":"Zoe Romine","url":"https://zoeromine.framer.website/","about":"im an experiential graphic designer based in california. check out some of my work!","status":"Alumni","level":"Undergraduate","fields":["Design"],"year":2025},
-{"name":"Zoe Zhang","url":"https://toki.moe/","about":"Software engineer. Google, Stripe, AWS, Intuit.","year":2026,"status":"Alumni","level":"Undergraduate","fields":["Computer Science"]},
+{"name":"Zoe Zhang","url":"https://toki.moe/","about":"Software engineer. Google, Stripe, AWS, Intuit.","status":"Alumni","level":"Undergraduate","fields":["Computer Science"]},
 {"name":"Zongwu Cai","url":"https://zongwucai.github.io/","about":"","level":"Graduate","fields":["Statistics"],"login":"zongwucai"},
 {"name":"Zuge Li","url":"https://mowon0303.github.io/","about":"Zuge Li's academic homepage: LLM agent evaluation and reliable AI systems.","status":"Alumni","level":"Undergraduate","fields":["Computer Science"],"login":"Mowon0303"}
 ]
