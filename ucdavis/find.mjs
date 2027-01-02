@@ -182,7 +182,7 @@ async function look({name, login, url, bio, sure, loose, listed, guess, register
   const real = name && /\S\s+\S/.test(name.trim()) ? name : '';
   /* A title such as "Museum Exhibit" looks like a name too, so it has to share something with what is known. */
   const titled = owner(title), known = `${name || ''} ${login || ''} ${host(final)}`.toLowerCase();
-  const shown = (real || (titled.toLowerCase().split(/\s+/).some(w => w.length > 2 && known.includes(w)) ? titled : name) || '').replace(/^about\s+|\s*(?:['’]s)?\s*(?:homepage|personal (?:web)?site|的博客)$/gi, '');
+  const shown = (real || (titled.toLowerCase().split(/\s+/).some(w => w.length > 2 && known.includes(w)) ? titled : name) || '').replace(/^dr\.?\s+(?=\S+\s)|,?\s+(?:ph\.?\s?d|m\.?d|d\.?v\.?m)\.?$/gi, '').replace(/^about\s+|\s*(?:['’]s)?\s*(?:homepage|personal (?:web)?site|的博客)$/gi, '');
   if (!shown || /\d|\b(?:analyst|engineer|developer|designer|portfolio|website|uc davis|courses)\b/i.test(shown)) return {why: 'no name'};
   const clean = plain(plain(shown).replace(/\s*[([].*$/, '').replace(/[^\p{L}\p{N}.'’ -]/gu, '')) || plain(shown);
   const neat = clean === clean.toLowerCase() || (clean === clean.toUpperCase() && clean.length > 4) ? clean.toLowerCase().replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase()) : clean;
