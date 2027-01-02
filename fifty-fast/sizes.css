@@ -23,6 +23,7 @@
 --p-small:7px 12px 5px;
 --p-row:9px 14px 7px;
 --p-tile:10px 10px 6px;   /* a number that is also a button */
+--p-count:8px 4px 5px;   /* a number in Places that is also a switch */
 --p-found:11px 0 9px;   /* a line of what a search found */
 --p-text:8px 0 6px;   /* a word to tap in a list of small text */
 --w-page:1280px;    /* how wide a page gets, questions included */

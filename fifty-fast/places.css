@@ -1,9 +1,9 @@
 /* Places you've been. Shares the colours, buttons and list styles in index.html. */
 /* The four numbers are also the switch between the lists. */
 #places-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-#places-tiles button{padding:var(--p-tile);border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift);text-align:left}
-#places-tiles span{display:block;font-size:var(--t-note)}
-#places-tiles b{display:block;font:600 var(--t-large)/var(--l-head) Overpass,sans-serif;font-variant-numeric:tabular-nums}
+#places-tiles button{padding:var(--p-count);border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift);text-align:center}
+#places-tiles span{display:block;font-size:var(--t-note);line-height:var(--l-note)}
+#places-tiles b{display:block;font:600 var(--t-title)/var(--l-head) Overpass,sans-serif;font-variant-numeric:tabular-nums}
 #places-tiles [aria-pressed=true]{background:var(--accent);color:var(--sea)}
 .places #map{margin-block:16px;cursor:pointer}
 /* Each state the player has been to is filled with its flag (fly() in places.js). The others are gray, so that white flags stand out. */
@@ -34,6 +34,9 @@ body:not(.places) #place-flags{display:none}
 #places-say{font-size:var(--t-note);color:color-mix(in srgb,var(--ink) 68%,var(--page));margin:0 0 8px}
 #places-rows,#places-found{display:grid;margin:0;padding:8px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #places-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+#places-rows[data-kind=states]{grid-template-columns:repeat(3,auto);column-gap:8px}
+/* No room for three: the smallest phones, and the ticks of the full list beside the map. */
+@media(max-width:359px){#places-rows[data-kind=states]{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:379px),(min-width:900px){#places-rows[data-kind=states]:has([aria-pressed]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 #places-rows[data-kind=cities]{grid-template-columns:minmax(0,1fr)}
 #places-rows .chip,#places-found .chip{font-size:var(--t-note)}#places-rows .chip:not([aria-pressed]){color:var(--ink)}
 #places-more{font-size:var(--t-note);margin-top:8px;text-decoration:underline;text-underline-offset:4px}
@@ -61,11 +64,11 @@ body:not(.places) #place-flags{display:none}
 #account-places{font-size:var(--t-note);margin-top:16px}
 /* Wide screens: the map takes the room, and everything that goes with it is beside it. */
 @media(min-width:900px){
-.places #app{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) 320px;column-gap:32px;min-height:0}
+.places #app{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) 344px;column-gap:24px;min-height:0}
 .places header{grid-column:1/-1}
 .places #map{grid-area:2/1/4/2;align-self:start;margin-block:8px 0}
 #places-top{grid-area:2/2}#places-side{grid-area:3/2/5/3;margin-top:16px}#places-rest{grid-area:4/1}#places-back{display:none}
-.places.inside #back{left:auto;right:max(16px,3vw);width:320px;text-align:left}
+.places.inside #back{left:auto;right:max(16px,3vw);width:344px;text-align:left}
 }
 /* The story picture, seen before it is shared; see story.js. */
 #story-picture{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 318px);margin:12px auto 0;border-radius:var(--r-box)}
