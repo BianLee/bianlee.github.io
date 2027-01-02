@@ -49,7 +49,7 @@ header p{max-width:30em;margin:20px 0 0;font-size:clamp(15px,1.35vw,18px);color:
 
 main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circle,#c6d4e4 1.2px,transparent 1.6px) 0 0/26px 26px}
 /* It stays in view while the cards scroll under it. */
-#tools{position:sticky;top:0;z-index:4;display:flex;gap:10px;margin-top:-36px;padding:14px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
+#tools{position:sticky;top:0;z-index:4;display:flex;gap:8px;margin-top:-30px;padding:10px;border-radius:17px;font-size:14px;background:#fff;box-shadow:0 10px 30px rgba(2,40,81,.14);}
 .slim #tools{margin-top:16px}
 #tools.stuck{padding-inline:0;border-radius:0;box-shadow:none}
 #tools.stuck:before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--side));background:#fff;box-shadow:0 4px 16px rgba(2,40,81,.14)}
@@ -57,13 +57,13 @@ main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circl
 .pick{flex:none}
 #filters{display:none}
 #find{flex:1 1 180px}
-#find,select,.pick{min-height:46px;border:0;border-radius:12px;background:var(--sky)}
-#find{padding:0 16px}
+#find,select,.pick{min-height:39px;border:0;border-radius:10px;background:var(--sky)}
+#find{padding:0 14px}
 #find::placeholder{color:var(--soft);opacity:1}
-select{flex:0 1 auto;max-width:200px;padding:0 34px 0 14px;appearance:none;background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23022851' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/11px;text-overflow:ellipsis}
+select{flex:0 1 auto;max-width:200px;padding:0 30px 0 12px;appearance:none;background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23022851' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/10px;text-overflow:ellipsis}
 select.on{background-color:var(--gold)}
-.pick{display:flex;padding:4px}
-.pick button{padding:0 12px;border:0;border-radius:9px;background:none;color:var(--soft);font-weight:500;white-space:nowrap}
+.pick{display:flex;padding:3px}
+.pick button{padding:0 11px;border:0;border-radius:8px;background:none;color:var(--soft);font-weight:500;white-space:nowrap}
 .pick button[aria-pressed=true]{background:var(--navy);color:#fff}
 #state{display:flex;align-items:center;gap:14px;min-height:32px;margin:22px 0 14px}
 #count{font:600 18px/1.2 Bricolage,Figtree,sans-serif}
@@ -109,8 +109,8 @@ header p a,footer a{color:#fff}
 /* On a phone or tablet the bar is one line, and the rest opens under it. */
 @media (max-width:1380px){#more select{max-width:152px}}
 @media (max-width:1279px){
-#tools{gap:8px;margin-top:-32px;padding:8px;border-radius:16px;flex-wrap:nowrap}
-#filters{display:block;padding:0 16px;border:0;border-radius:12px;background:var(--sky);font-weight:500}
+#tools{gap:7px;margin-top:-28px;padding:8px;border-radius:15px;flex-wrap:nowrap}
+#filters{display:block;padding:0 14px;border:0;border-radius:10px;background:var(--sky);font-weight:500}
 #filters.on{background:var(--gold)}
 #more{position:absolute;top:calc(100% + 6px);left:0;right:0;display:none;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;background:#fff;box-shadow:0 16px 40px rgba(2,40,81,.28)}
 .open #more{display:flex}
@@ -129,6 +129,6 @@ select.on:hover,#filters.on:hover{background-color:#f0ae00}
 }
 #tools button,#tools input,select,#clear{transition:background-color .12s}
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#find,select,.pick,#filters{min-height:42px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters{min-height:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
 @media (max-width:760px){.bar button{width:112px;height:40px;padding:0 15px;font-size:14px}h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}
