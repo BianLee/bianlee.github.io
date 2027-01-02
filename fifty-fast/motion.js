@@ -1,7 +1,7 @@
 /* Screens slide in and back out instead of changing at once. app.js calls MOVED() when the screen has changed and says which way:
    push, pop, rise or fade. hover.css holds the movements. Nothing waits for this file: without it screens change at once. */
 {
-const root = document.documentElement, app = document.getElementById('app'), calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width:600px)');
+const root = document.documentElement, app = document.getElementById('app'), calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width:600px)'), touch = matchMedia('(pointer:coarse)');
 // The buttons that lead to another screen. Starting a mode isn't among them: an iPhone only opens its keyboard during the tap itself.
 const WAYS = '#tabs button,#tabs b,#groups button,#group-back,#back,#places-back,#places-rows button,#day-fact,#go-on [data-for=reading],#decks button,#start-with button,#fifty button,#stats-tap button,#list .bare';
 // Those of them that lead one step further in, and the tabs do from the start page.
@@ -35,6 +35,10 @@ addEventListener('click', e => {
 window.MOVED = (way, swiped) => {
   if (changing) { how = root.dataset.move = way; return; }
   if (now) now.skipTransition();
+  // A phone's keyboard comes up in this same moment and holds every movement still, a closing pop-up included. So the round is there at once.
+  if (touch.matches && document.activeElement?.matches('input,textarea')) {
+    root.dataset.still = ''; requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.still)); return;
+  }
   if (swiped || calm.matches || way === 'fade' || !app.animate) return;
   const far = phone.matches ? 72 : 28, from = {push: `translateX(${far}px)`, pop: `translateX(${-far}px)`, rise: 'translateY(32px)'}[way];
   app.animate([{transform: from, opacity: 0}, {opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], {duration: 300, easing: 'cubic-bezier(.32,.72,0,1)'});
