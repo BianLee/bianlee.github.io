@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: full looks everywhere, quick only looks again at the sites already listed, clubs only prints the members of clubs.json that it finds
+        description: full looks everywhere, quick only looks again at the sites already listed, pictures is quick and takes every picture again, clubs only prints the members of clubs.json that it finds
         type: choice
-        options: [full, quick, clubs]
+        options: [full, quick, pictures, clubs]
         default: full
   push:
     branches: [main]
@@ -34,7 +34,7 @@ jobs:
           SHOW_TAGS: ${{ github.ref_name != 'main' && '1' || '' }}
           # many addresses are looked up at the same time
           UV_THREADPOOL_SIZE: 64
-        run: node ucdavis/find.mjs ${{ (inputs.mode == 'quick' || inputs.mode == 'clubs') && inputs.mode || '' }}
+        run: node ucdavis/find.mjs ${{ inputs.mode == 'pictures' && 'quick' || inputs.mode == 'full' && ' ' || inputs.mode == 'clubs' && 'clubs github' || inputs.mode }}
       - uses: actions/upload-artifact@v4
         with:
           name: sites
@@ -45,7 +45,7 @@ jobs:
     needs: find
     if: ${{ inputs.mode != 'clubs' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,7 +60,7 @@ jobs:
       - name: Take the pictures
         run: |
           npm install --no-save --no-package-lock --ignore-scripts=false playwright-core@1 sharp@0.34
-          node ucdavis/shots.mjs
+          node ucdavis/shots.mjs ${{ inputs.mode == 'pictures' && 'all' || '' }}
       - uses: actions/upload-artifact@v4
         with:
           name: pictures

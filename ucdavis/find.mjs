@@ -166,7 +166,7 @@ async function look({name, login, url, bio, sure, loose, listed, guess, register
     if (!alum && (staff(bio) || staff(lead) || SELFSTAFF.test(lead + ' ' + words.slice(0, 1500)) || /\bprofessor\b/i.test(words.slice(0, 160)))) return {why: 'staff or faculty'};
     /* Professors have pages on the university's own computers too, and often only say "Professor" under their name. */
     if (/(^|\.)ucdavis\.edu$/i.test(hostname) && staff(words.slice(0, 2500)) && !/\b(?:student|candidate)\b/i.test(words.slice(0, 400))) return {why: 'staff or faculty'};
-    /* A member of a student club is a student, so their site only has to show that it is about that person and not a namesake. */
+    /* A member of a student club is a student there ("club" in own.json), so their site only has to show that it is about that person and not a namesake. */
     const ok = t => studies(t) || (club && CLUB.test(t));
     if (!ok(bio) && !ok(about + ' . ' + words) && !(BARE.test(bio) && STUDENT.test(words))) {
       const more = await deeper();
@@ -299,7 +299,7 @@ async function main() {
     for (const s of old) { const u = bios.get(of(s).toLowerCase()); found.set(key(s.url), {login: u?.login || '', name: s.name, url: s.url, bio: u ? say(u) : '', from: 'listed'}); }
   } else { await github(); await friends(); await guesses(); }
   if (missed > 20) throw new Error('GitHub did not answer ' + missed + ' searches. Nothing was changed.');
-  for (const {name, url, listed: student, register} of own.look || []) { const k = key(url); if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, listed: student, register, from: 'by hand'}); }
+  for (const {name, url, listed: student, register, club} of own.look || []) { const k = key(url); if (club && found.has(k)) found.get(k).club = club; if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, listed: student, register, club, from: 'by hand'}); }
   console.log(`${people.size} GitHub profiles read, ${found.size} websites to open`);
 
   const hide = new Set(own.hide.map(h => key(address(h)))), hidden = u => hide.has(key(u)) || hide.has(host(u));
@@ -363,9 +363,10 @@ async function main() {
 async function clubs() {
   const all = read('clubs.json'), jobs = new Map(), flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
   const put = (c, site, more = {}) => { const url = site && address(site); if (url && !jobs.has(key(url))) jobs.set(key(url), {name: c.name, login: '', url, bio: '', club: c.club, ...more}); };
-  for (let i = 0; i < all.length; i += 10) {
-    const part = all.slice(i, i + 10), q = '{' + part.map((c, n) => `s${n}:search(type:USER,first:60,query:${JSON.stringify(`"${c.name}" in:name`)}){nodes{... on User{login name bio company location websiteUrl ${PAGES}}}}`).join(' ') + '}';
-    const d = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})}).then(r => r.json()).catch(() => null);
+  for (let i = 0; i < all.length; i += 5) {
+    const part = all.slice(i, i + 5), q = '{' + part.map((c, n) => `s${n}:search(type:USER,first:30,query:${JSON.stringify(`"${c.name}" in:name`)}){nodes{... on User{login name bio company location websiteUrl ${PAGES}}}}`).join(' ') + '}';
+    let d = null;
+    for (let n = 0; n < 4 && !d?.data; n++) { if (n) await sleep(5000); d = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})}).then(r => r.json()).catch(() => null); }
     if (!d?.data) { console.log('::warning::' + JSON.stringify(d?.errors || 'no answer').slice(0, 200)); continue; }
     part.forEach((c, n) => { for (const u of d.data['s' + n]?.nodes || []) {
       if (!u.login || flat(u.name || '') !== flat(c.name)) continue;
@@ -376,7 +377,7 @@ async function clubs() {
   }
   console.log(`${jobs.size} websites on the GitHub profiles of people with those names`);
   const tries = [];
-  for (const c of all) {
+  if (!process.argv.includes('github')) for (const c of all) {
     const w = c.name.normalize('NFD').replace(/[\u0300-\u036f']/g, '').toLowerCase().split(/[^a-z]+/), names = new Set([w[0] + w.at(-1), w.join('')]);
     if (c.handle) names.add(c.handle.replace(/-/g, ''));
     for (const n of names) for (const end of ['com', 'dev', 'me', 'net', 'io', 'design', 'xyz', 'tech', 'co', 'vercel.app', 'netlify.app', 'github.io', 'framer.website', 'framer.ai', 'webflow.io', 'myportfolio.com', 'wixsite.com']) tries.push([c, `${n}.${end}`]);
