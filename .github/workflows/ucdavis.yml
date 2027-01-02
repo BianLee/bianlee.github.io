@@ -39,7 +39,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: sites
-          path: ucdavis/sites.json
+          path: |
+            ucdavis/sites.json
+            ucdavis/people.json
           retention-days: 3
   # Opens strangers' pages in a browser, so this part may not change anything in the repository.
   pictures:

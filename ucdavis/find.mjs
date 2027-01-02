@@ -3,7 +3,8 @@
 
    It looks at: people on GitHub who mention UC Davis or live in Davis, people whose projects there mention UC Davis or its
    classes and the teammates on those projects, people whom several listed people follow or are followed by, the address that
-   someone's name would have (anasmith.com), the addresses in own.json, and the sites that listed people link to. Most departments' own pages turn programs
+   someone's name would have (anasmith.com), the members of clubs and labs on GitHub, code there that mentions UC Davis, people
+   who are new or changed in ORCID, researchers in DBLP, profiles on Bluesky, the addresses in own.json, and the sites that listed people link to. Most departments' own pages turn programs
    away, so their student lists aren't read here.
 
    A site is listed when all of this is true:
@@ -53,7 +54,7 @@ const text = html => plain(html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<
 
 /* Nor does the coding bootcamp that another company runs under the university's name. */
 const CAMP = /^(?:['’]s?)?(?:[ :|-]+[\w&-]+){0,5}[ -]+(?:boot ?camp|full[ -]stack web development)/i;
-const CLUB = /\bUC[\s-]?Davis\b|\bucdavis\b|\bUniversity of California\s*[,@–-]?\s*(?:at\s+)?Davis\b|\bAggie ?Works\b|\bCode ?Lab\b|\bHack ?Davis\b|\bCattlelog\b/i;
+const CLUB = /\bUC[\s-]?Davis\b|\bucdavis\b|\bUniversity of California\s*[,@–-]?\s*(?:at\s+)?Davis\b|\bAggie ?Works\b|\bCode ?Lab\b|\bHack ?Davis\b|\bCattlelog\b|\bCalifornia Aggie\b|\btheaggie\.org\b/i;
 /* True when the words next to "UC Davis" are about being a student there. */
 export function studies(s) {
   for (const m of s.matchAll(DAVIS)) {
@@ -202,6 +203,16 @@ async function ask(query, variables) {
     await sleep(15000 * (i + 1));
   }
 }
+/* One question to GitHub with many parts. Accounts that are gone come back empty. */
+async function graph(query) {
+  for (let i = 0; i < 4; i++) {
+    const d = await fetch('https://api.github.com/graphql', {method: 'POST', signal: AbortSignal.timeout(60000), headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query})}).then(r => r.json()).catch(() => null);
+    if (d?.data) return d.data;
+    await sleep(8000 * (i + 1));
+  }
+  console.log('::warning::GitHub did not answer a question about ' + query.length + ' characters of names');
+  return null;
+}
 const PAGES = 'repositories(first:20,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name homepageUrl}}';
 const USERS = `query($q:String!,$after:String){search(type:USER,query:$q,first:50,after:$after){userCount pageInfo{hasNextPage endCursor} nodes{... on User{login name bio company websiteUrl ${PAGES}}}}}`;
 const TEAMS = 'query($q:String!,$after:String){search(type:REPOSITORY,query:$q,first:50,after:$after){repositoryCount pageInfo{hasNextPage endCursor} nodes{... on Repository{name homepageUrl owner{login ... on User{name bio company websiteUrl}} mentionableUsers(first:10){nodes{login name bio company websiteUrl}}}}}}';
@@ -288,16 +299,101 @@ async function main() {
     await Promise.all(Array.from({length: 60}, async () => { while (next < tries.length) { const [p, h] = tries[next++]; if (await Promise.race([resolve4(h).catch(() => null), sleep(5000)]) && !found.has(h)) { found.set(h, {login: p.login, name: p.name, url: 'https://' + h + '/', bio: p.bio, guess: true, from: 'name'}); n++; } } }));
     console.log(`${tries.length} addresses made from names, ${n} exist`);
   };
+  /* Clubs, labs and teams have accounts of their own on GitHub. Their members and the people who work on their projects get checked. */
+  const teams = async () => {
+    const seen = new Set();
+    for (const q of ['"UC Davis" type:org', 'ucdavis type:org', 'hackdavis type:org', 'aggieworks type:org', 'codelab davis type:org', 'aggie type:org location:Davis', 'location:"Davis, CA" type:org'])
+      for await (const o of every('query($q:String!,$after:String){search(type:USER,query:$q,first:50,after:$after){pageInfo{hasNextPage endCursor} nodes{... on Organization{login}}}}', q)) if (o.login) seen.add(o.login);
+    const all = [...seen], who = 'nodes{login name bio company websiteUrl}'; let n = 0;
+    for (let i = 0; i < all.length; i += 4) {
+      const d = await graph('{' + all.slice(i, i + 4).map((l, k) => `o${k}:organization(login:${JSON.stringify(l)}){membersWithRole(first:100){${who}} repositories(first:20,privacy:PUBLIC,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{mentionableUsers(first:30){${who}}}}}`).join(' ') + '}');
+      for (const o of Object.values(d || {})) for (const u of [...o?.membersWithRole?.nodes || [], ...(o?.repositories?.nodes || []).flatMap(x => x.mentionableUsers?.nodes || [])]) if (u?.websiteUrl && !people.has(u.login)) { n++; person(u, 'club'); }
+    }
+    console.log(`${all.length} clubs, labs and teams, ${n} more people with a website`);
+  };
+  /* Code that mentions UC Davis, in projects that look like someone's website. GitHub allows ten of these searches a minute, so each
+     week has its own share of them. */
+  const code = async () => {
+    const files = ['about.html', 'about.md', 'index.md', 'cv.md', 'resume.json', '_config.yml', 'Hero.tsx', 'About.tsx', 'Hero.jsx', 'About.jsx', 'About.js', 'Education.jsx', 'Education.tsx', 'page.tsx', 'App.jsx', 'App.js', 'App.tsx', 'Home.jsx', 'index.astro', 'data.json', 'constants.ts', 'constants.js', 'data.ts', 'data.js', 'experience.html', 'resume.html', 'cv.html', 'index.tsx', 'index.js', 'App.vue', 'content.ts', 'config.toml', 'site.ts'];
+    const some = [...files.map(f => `"UC Davis" filename:${f}`), ...Array.from({length: 24}, (_, i) => `"UC Davis" filename:index.html size:${i * 1500}..${(i + 1) * 1500 - 1}`), '"University of California, Davis" filename:index.md', '"University of California, Davis" filename:about.md'];
+    const week = Math.floor(Date.now() / 6048e5) % 4, owners = new Set();
+    for (const q of some.filter((_, i) => i % 4 === week)) for (let page = 1; page <= 5; page++) {
+      const r = await fetch(`https://api.github.com/search/code?per_page=100&page=${page}&q=${encodeURIComponent(q)}`, {signal: AbortSignal.timeout(30000), headers: {authorization: 'Bearer ' + TOKEN, accept: 'application/vnd.github+json', 'user-agent': 'personal-site-finder'}}).catch(() => null);
+      await sleep(6500);
+      if (!r?.ok) { await sleep(20000); break; }
+      const d = await r.json();
+      for (const x of d.items) if (/\.github\.io$|portfolio|personal|website|resume|homepage|^cv$/i.test(x.repository.name)) owners.add(x.repository.owner.login);
+      if (d.items.length < 100) break;
+    }
+    const all = [...owners].filter(l => !people.has(l)); let n = 0;
+    for (let i = 0; i < all.length; i += 20) {
+      const d = await graph('{' + all.slice(i, i + 20).map((l, k) => `u${k}:user(login:${JSON.stringify(l)}){login name bio company websiteUrl ${PAGES}}`).join(' ') + '}');
+      for (const u of Object.values(d || {})) if (u) { n++; person(u, 'code'); }
+    }
+    console.log(`${owners.size} people with UC Davis in the code of a website, ${n} new`);
+  };
+  /* People who list UC Davis as their school in ORCID and were added or changed something in the last days. They are kept in people.json. */
+  const orcid = async () => {
+    const get = async u => { for (let i = 0; i < 3; i++) { const r = await fetch('https://pub.orcid.org/v3.0/' + u, {signal: AbortSignal.timeout(20000), headers: {accept: 'application/json'}}).catch(() => null); if (r?.ok) return r.json(); await sleep(3000); } return null; };
+    const have = new Set(registers.map(x => key(x.url))), ids = []; let n = 0;
+    for (let start = 0; start < 3000; start += 500) {
+      const d = await get(`expanded-search/?rows=500&start=${start}&q=` + encodeURIComponent('affiliation-org-name:"University of California Davis" AND profile-last-modified-date:[NOW-9DAYS TO NOW]')), part = d?.['expanded-result'] || [];
+      ids.push(...part.map(x => x['orcid-id'])); if (part.length < 500) break;
+    }
+    for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(async id => {
+      const d = await get(id + '/record'); if (!d) return;
+      const schools = (d['activities-summary']?.educations?.['affiliation-group'] || []).flatMap(g => g.summaries.map(x => x['education-summary'])).filter(e => /^University of California,?\s*(?:at )?Davis|^UC Davis/i.test(e.organization?.name || ''));
+      if (!schools.length) return;
+      const e = schools.sort((a, b) => (+b['end-date']?.year?.value || 9999) - (+a['end-date']?.year?.value || 9999))[0], role = e['role-title'] || '', end = +e['end-date']?.year?.value || 0;
+      const name = [d.person?.name?.['given-names']?.value, d.person?.name?.['family-name']?.value].filter(Boolean).join(' ');
+      const more = {...(end && {status: end < year ? 'Alumni' : 'Student'}), ...(/ph\.? ?d|doctor|master|\bm\.?[sa]\b|mba|mfa|graduate student/i.test(role) ? {level: 'Graduate'} : /bachelor|\bb\.?[sa]\b|undergrad/i.test(role) ? {level: 'Undergraduate'} : {}), ...(end && {year: end})};
+      for (const x of d.person?.['researcher-urls']?.['researcher-url'] || []) {
+        const url = address(x.url?.value || ''); if (!name || !url || have.has(key(url))) continue;
+        have.add(key(url)); n++; const one = {name, url, listed: true, ...more}; registers.push(one); own.look.push({...one, register: true});
+      }
+    }));
+    console.log(`${ids.length} people changed in ORCID, ${n} new websites`);
+  };
+  /* Computer scientists in DBLP who are marked as being or having been at UC Davis, with the homepage given there. */
+  const dblp = async () => {
+    const q = 'PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT DISTINCT ?name ?page WHERE { ?p dblp:affiliation ?a ; dblp:primaryCreatorName ?name ; dblp:primaryHomepage ?page . FILTER(CONTAINS(?a, "University of California, Davis") || CONTAINS(?a, "UC Davis")) } LIMIT 3000';
+    const r = await fetch('https://sparql.dblp.org/sparql?query=' + encodeURIComponent(q), {signal: AbortSignal.timeout(60000), headers: {accept: 'application/sparql-results+json', 'user-agent': 'personal-site-finder'}});
+    if (!r.ok) throw new Error('status ' + r.status);
+    const rows = (await r.json()).results.bindings; let n = 0;
+    for (const x of rows) n += put('', x.name.value.replace(/\s+\d{4}$/, ''), x.page.value, '', 'dblp') ? 1 : 0;
+    console.log(`${rows.length} homepages in DBLP, ${n} to open`);
+  };
+  /* Bluesky's own public search, which needs no account. */
+  const bluesky = async () => {
+    let n = 0;
+    for (const q of ['"UC Davis"', 'ucdavis', 'UC Davis PhD', 'UC Davis student', 'UC Davis alum', 'UC Davis grad']) for (let cursor = '', i = 0; i < 10; i++) {
+      const r = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors?limit=100&q=${encodeURIComponent(q)}${cursor && '&cursor=' + encodeURIComponent(cursor)}`, {signal: AbortSignal.timeout(20000), headers: {accept: 'application/json', 'user-agent': 'personal-site-finder'}});
+      if (!r.ok) throw new Error('status ' + r.status);
+      const d = await r.json();
+      for (const a of d.actors) {
+        const text = a.description || '', name = (a.displayName || '').replace(/[^\p{L}.'’ -]/gu, '').trim(); if (!/davis/i.test(text) || !name) continue;
+        const links = [...text.matchAll(/(?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,12}(?:\/[\w~./-]*)?/gi)].map(m => m[0].replace(/[.)]+$/, ''));
+        if (!/\.bsky\.(?:social|team)$/.test(a.handle)) links.push(a.handle);
+        for (const u of links) n += put('', name, u, text, 'bluesky') ? 1 : 0;
+      }
+      cursor = d.cursor; if (!cursor) break; await sleep(300);
+    }
+    console.log(`${n} websites on Bluesky profiles`);
+  };
+  /* One that fails only costs its own finds. */
+  const extra = list => Promise.all(list.map(f => f().catch(e => console.log(`::warning::${f.name}: ${e.message.slice(0, 200)}`))));
   /* "quick" only looks again at the sites already listed, which takes a minute. */
-  if (QUICK) {
+  const known = async () => {
     const of = s => s.login || (/^([\w-]+)\.github\.io$/.exec(host(s.url)) || [])[1] || '', logins = [...new Set(old.map(of).filter(Boolean))], bios = new Map();
     for (let i = 0; i < logins.length; i += 80) {
       const q = '{' + logins.slice(i, i + 80).map((l, n) => `u${n}:user(login:${JSON.stringify(l)}){login name bio company}`).join(' ') + '}';
       const r = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})});
       for (const u of Object.values((await r.json()).data || {})) if (u) bios.set(u.login.toLowerCase(), u);
     }
-    for (const s of old) { const u = bios.get(of(s).toLowerCase()); found.set(key(s.url), {login: u?.login || '', name: s.name, url: s.url, bio: u ? say(u) : '', from: 'listed'}); }
-  } else { await github(); await friends(); await guesses(); }
+    for (const s of old) if (!found.has(key(s.url))) { const u = bios.get(of(s).toLowerCase()); found.set(key(s.url), {login: u?.login || '', name: s.name, url: s.url, bio: u ? say(u) : '', from: 'listed'}); }
+  };
+  if (QUICK) await known();
+  else { const slow = extra([code, orcid, dblp, bluesky]); await github(); await friends(); await extra([teams]); await slow; await guesses(); await known(); writeFileSync(new URL('people.json', here), '[\n' + registers.map(x => JSON.stringify(x)).join(',\n') + '\n]\n'); }
   if (missed > 20) throw new Error('GitHub did not answer ' + missed + ' searches. Nothing was changed.');
   for (const {name, url, listed: student, register, club} of own.look || []) { const k = key(url); if (club && found.has(k)) found.get(k).club = club; if (!found.has(k) || (student && !studies(found.get(k).bio))) found.set(k, {login: '', name: name || '', url, bio: student ? 'graduate student at UC Davis' : '', loose: !name, listed: student, register, club, from: 'by hand'}); }
   console.log(`${people.size} GitHub profiles read, ${found.size} websites to open`);
@@ -366,9 +462,19 @@ async function main() {
    search on a branch and never goes to main. Run it from the workflow with the mode "clubs". */
 async function clubs() {
   const all = read('clubs.json'), jobs = new Map(), flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
-  const put = (c, site, more = {}) => { const url = site && address(site); if (url && !jobs.has(key(url))) jobs.set(key(url), {name: c.name, login: '', url, bio: '', club: c.club, ...more}); };
-  for (let i = 0; i < all.length; i += 5) {
-    const part = all.slice(i, i + 5), q = '{' + part.map((c, n) => `s${n}:search(type:USER,first:30,query:${JSON.stringify(`"${c.name}" in:name`)}){nodes{... on User{login name bio company location websiteUrl ${PAGES}}}}`).join(' ') + '}';
+  const put = (c, site, more = {}) => { const url = site && address(site); if (url && !jobs.has(key(url))) jobs.set(key(url), {name: c.name, login: '', url, bio: '', club: c.club, ...more}); return !!url; };
+  /* Some are given by their GitHub account instead of a name. */
+  const logins = all.filter(c => c.login), named = all.filter(c => c.name);
+  for (let i = 0; i < logins.length; i += 20) {
+    const d = await graph('{' + logins.slice(i, i + 20).map((c, n) => `u${n}:user(login:${JSON.stringify(c.login)}){login name bio company location websiteUrl ${PAGES}}`).join(' ') + '}');
+    for (const u of Object.values(d || {})) { if (!u) continue;
+      const c = {name: u.name || '', club: ''}, more = {login: u.login, bio: `${u.bio || ''} . ${u.company || ''}`}; let any = put(c, u.websiteUrl, more);
+      for (const r of u.repositories.nodes) if (r.name.toLowerCase() === u.login.toLowerCase() + '.github.io') { if (!any) any = put(c, r.homepageUrl || 'https://' + r.name, more); } else if (!any && r.homepageUrl && /portfolio|personal|website|resume|homepage/i.test(r.name)) any = put(c, r.homepageUrl, more);
+    }
+  }
+  console.log(`${jobs.size} websites of ${logins.length} accounts`);
+  for (let i = 0; i < named.length; i += 5) {
+    const part = named.slice(i, i + 5), q = '{' + part.map((c, n) => `s${n}:search(type:USER,first:30,query:${JSON.stringify(`"${c.name}" in:name`)}){nodes{... on User{login name bio company location websiteUrl ${PAGES}}}}`).join(' ') + '}';
     let d = null;
     for (let n = 0; n < 4 && !d?.data; n++) { if (n) await sleep(5000); d = await fetch('https://api.github.com/graphql', {method: 'POST', headers: {authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json', 'user-agent': 'personal-site-finder'}, body: JSON.stringify({query: q})}).then(r => r.json()).catch(() => null); }
     if (!d?.data) { console.log('::warning::' + JSON.stringify(d?.errors || 'no answer').slice(0, 200)); continue; }
@@ -381,7 +487,7 @@ async function clubs() {
   }
   console.log(`${jobs.size} websites on the GitHub profiles of people with those names`);
   const tries = [];
-  for (const c of all) {
+  for (const c of named) {
     const w = c.name.normalize('NFD').replace(/[\u0300-\u036f']/g, '').toLowerCase().split(/[^a-z]+/), names = new Set([w[0] + w.at(-1), w.join('')]);
     if (c.handle) names.add(c.handle.replace(/-/g, ''));
     for (const n of names) for (const end of ['com', 'dev', 'me', 'net', 'io', 'design', 'xyz', 'tech', 'co', 'vercel.app', 'netlify.app', 'github.io', 'framer.website', 'framer.ai', 'webflow.io', 'myportfolio.com', 'wixsite.com']) tries.push([c, `${n}.${end}`]);
