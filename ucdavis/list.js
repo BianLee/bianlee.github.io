@@ -35,7 +35,7 @@ let order = '', line = rows, seen = rows, next = 0, ends = [], lefts = [], wide 
 const GAP = 12, STEP = [0, 32, 12, 44, 20, 38, 6, 28], AHEAD = 2;
 function lay() {
   const full = list.clientWidth, least = innerWidth > 620 ? 240 : 210, cols = Math.max(full < 250 ? 1 : 2, Math.floor((full + GAP) / (least + GAP))), room = full - GAP * (cols - 1);
-  const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + (cols === 2 ? [.08, -.08] : [.03, -.04, .05, -.03, .02, -.05])[c % 6] : 1), sum = size.reduce((a, b) => a + b);
+  const size = Array.from({length: cols}, (_, c) => cols > 1 ? 1 + (cols === 2 ? [.02, -.02] : [.03, -.04, .05, -.03, .02, -.05])[c % 6] : 1), sum = size.reduce((a, b) => a + b);
   ends = []; lefts = []; wide = [];
   for (let c = 0, x = 0; c < cols; c++) { wide[c] = Math.round(room * size[c] / sum); lefts[c] = x; x += wide[c] + GAP; ends[c] = cols > 1 ? STEP[c % 8] : 0; }
   list.replaceChildren();
