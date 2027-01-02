@@ -2,7 +2,7 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:400 500;font-display:swap}
 :root{--navy:#022851;--gold:#ffbf00;--ink:#10233b;--soft:#52647a;--line:#d3dde9;--sky:#e9f0f8;--card:#fff;--shade:#d2e1f1;--on:#022851;--lit:#1d4a80;--text:#022851;--link:#1f5c99;--dot:#c6d4e4;--side:clamp(16px,4vw,48px)}
 /* Dark mode: the script in the page's head adds the class. */
-.dark{color-scheme:dark;--ink:#e6edf6;--soft:#b4c3d4;--line:#2c3d53;--sky:#090e15;--card:#243447;--field:#34485f;--shade:#435a75;--on:#3168a8;--lit:#3a77bd;--text:#fff;--link:#86b8ec;--dot:transparent}
+.dark{color-scheme:dark;--ink:#e6edf6;--soft:#a3b4c8;--line:#2c3d53;--sky:#0c1520;--card:#17232f;--field:#24344a;--shade:#31455f;--on:#3168a8;--lit:#3a77bd;--text:#fff;--link:#86b8ec;--dot:transparent}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 /* These do nothing without the script. */
@@ -68,7 +68,7 @@ main{flex:1 0 auto;padding:1px var(--side) 64px;background:radial-gradient(circl
 select{flex:0 1 auto;max-width:200px;padding:0 30px 0 12px;appearance:none;background:var(--field,var(--sky)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23022851' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/10px;text-overflow:ellipsis}
 #state #sort{background-color:var(--card)}
 .dark select:not(.on){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3b4c8' stroke-width='2'/%3E%3C/svg%3E")}
-.dark select option,.dark select.on option{background:#243447;color:#e6edf6}
+.dark select option,.dark select.on option{background:#17232f;color:#e6edf6}
 select.on{background-color:var(--on);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
 select.on option{background:#fff;color:#10233b}
 .pick{display:flex;padding:3px}
@@ -81,7 +81,7 @@ select.on option{background:#fff;color:#10233b}
 #state #sort{min-height:38px;margin-left:auto;font-size:14px}
 
 ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin:0;padding:0;list-style:none}
-li{position:relative;display:flex;flex-direction:column;padding:7px 7px 12px;border-radius:12px;background:var(--card);transition:transform .18s,box-shadow .18s;box-shadow:0 2px 10px rgba(2,40,81,.07)}
+li{position:relative;display:flex;flex-direction:column;padding:9px 9px 14px;border-radius:12px;background:var(--card);transition:transform .18s,box-shadow .18s;box-shadow:0 2px 10px rgba(2,40,81,.07)}
 /* list.js lays the cards out loosely. Without it they stay in the plain grid above. */
 .js #list{display:block;position:relative;min-height:100vh}
 .js #list[style]{min-height:0}
@@ -108,19 +108,18 @@ li h2 a:focus-visible:after{outline:1px solid #5b8fc4;outline-offset:2px}
 .tag[data-v=Alumni]{background:var(--navy);color:#fff}
 .tag.level{background:#d5ece5;color:#0f4a3e}
 .tag.year{background:#f8ddd5;color:#7a2413}
-.dark .tag{background:#34495f;color:#b9d5f3}
-.dark .tag[data-v=Student]{background:#5a4a17;color:#ffe08a}
+.dark .tag{background:#22374f;color:#b9d5f3}
+.dark .tag[data-v=Student]{background:#4a3d12;color:#ffe08a}
 .dark .tag[data-v=Alumni]{background:#2f5f99;color:#fff}
-.dark .tag.level{background:#1f4f45;color:#a9dccf}
-.dark .tag.year{background:#5c352d;color:#f5c2b4}
+.dark .tag.level{background:#1b4038;color:#a9dccf}
+.dark .tag.year{background:#4b2a24;color:#f5c2b4}
 .dark footer,.dark header{--navy:#051c38}
 .dark :is(.gold,.bar button){--navy:#022851}
 .dark .pic{box-shadow:none}
 /* A light top edge and a dark shadow, so that each card stands off the background. */
-.dark li{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 14px rgba(0,0,0,.5)}
-.dark li:hover{background:#2c3f55;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.6)}
-/* The bar is darker than the cards that scroll under it. */
-.dark #tools{--card:#141d28;--field:#2a3a4e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.5)}.dark #tools.stuck{box-shadow:none}.dark #tools.stuck:before{box-shadow:0 1px 0 rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.6)}
+.dark li{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35)}
+.dark li:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 30px rgba(0,0,0,.6)}
+.dark #tools{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.4)}.dark #tools.stuck{box-shadow:none}.dark #tools.stuck:before{box-shadow:0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.5)}
 .tag:hover{text-decoration:underline;text-underline-offset:3px}
 #none{padding:40px 0;font-size:16px}
 
@@ -151,6 +150,6 @@ select.on:hover,#filters.on:hover{background-color:var(--lit);color:#fff}
 }
 #tools button,#tools input,select,#clear{transition:background-color .12s}
 /* Two cards side by side on a phone, without the line about the person. */
-@media (max-width:620px){body{font-size:14px}li{padding:5px 5px 9px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
+@media (max-width:620px){body{font-size:14px}li{padding:7px 7px 11px}li h2{margin:8px 5px 0;font-size:15px}.at{margin:1px 5px 0;font-size:11px}.say{display:none}.tags{gap:3px;margin-inline:5px;padding-top:7px}.tag{padding:1px 6px;font-size:10px}.none{font-size:36px}#count{font-size:16px}#tools{font-size:13px}#find,select,.pick,#filters,#theme{min-height:38px}#theme{width:38px}#state #sort{min-height:34px;font-size:13px}header p{font-size:15px}}
 @media (max-width:760px){.bar button{width:112px;height:40px;padding:0 15px;font-size:14px}h1{margin-top:32px}.slim .bar strong{font-size:15px}#state{gap:8px}#state #sort{flex:0 1 168px;min-width:0}}
 @media (max-width:360px){h1{font-size:30px}#find,#filters{padding-inline:12px}#more .pick button{flex:1 1 auto;padding:0 4px;font-size:13px}}
